@@ -191,7 +191,10 @@ class Menu(private val c: Context, private val lib: List<Info>) {
                 )
             },
             Section("st/lists", t(R.string.st_public_lists), label) {
-                Playlists.SOURCES.map { s -> Section("st/lists/${s.name}", s.name, t(R.string.st_public_lists), slow = true) { Playlists.folders(c, s) } }
+                Playlists.all().map { s ->
+                    val name = if (s.name == Playlists.PERSONAL) t(R.string.my_list) else s.name
+                    Section("st/lists/${s.name}", name, t(R.string.st_public_lists), slow = true) { Playlists.folders(c, s) }
+                }
             },
         )
         return Section("streaming", label) { kids }
@@ -216,8 +219,12 @@ class Menu(private val c: Context, private val lib: List<Info>) {
 
     private fun movies() = kind("movies", R.string.rail_movies, Genre.MOVIES, arrayOf(Cat.MOVIES), R.string.by_genre, MOVIE_CUTS, R.string.all_movie_channels, R.string.lang_other)
     private fun series() = kind("series", R.string.rail_series, Genre.SERIES, arrayOf(Cat.SERIES), R.string.by_genre, SERIES_CUTS, R.string.all_series_channels, R.string.lang_other)
-    private fun sport() = kind("sport", R.string.rail_sport, Genre.SPORT, arrayOf(Cat.SPORT), R.string.by_discipline, SPORT_CUTS, R.string.all_sport_channels, R.string.sp_int,
-        listOf(live("sport/guide", t(R.string.sp_guide), t(R.string.rail_sport), true) { sportProgrammes() }))
+    private fun sport(): Section {
+        val s = kind("sport", R.string.rail_sport, Genre.SPORT, arrayOf(Cat.SPORT), R.string.by_discipline, SPORT_CUTS, R.string.all_sport_channels, R.string.sp_int,
+            listOf(live("sport/guide", t(R.string.sp_guide), t(R.string.rail_sport), true) { sportProgrammes() }))
+        val sportTv = Section("sport/sporttv", "SPORT TV", t(R.string.rail_sport)) { SPORT_TV } // its own category, first
+        return Section(s.key, s.title) { listOf(sportTv) + s.load() }
+    }
     private fun docs() = kind("docs", R.string.rail_docs, Genre.DOCS, arrayOf(Cat.DOCS), R.string.by_theme, DOC_CUTS, R.string.all_doc_channels, R.string.doc_int)
 
     private fun favorites(): Section {
@@ -320,6 +327,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             },
             live("set/data", t(R.string.set_data), label) {
                 listOf(Setting("refresh", t(R.string.refresh), t(R.string.refresh_value)), Setting("guide", t(R.string.set_guide), t(R.string.refresh_value)),
+                    Setting("personal", t(R.string.my_list_set), Store.personalList.let { if (it.isEmpty()) t(R.string.my_list_none) else Uri.parse(it).host.orEmpty() }),
                     Setting("clear", t(R.string.clear_history)))
             },
             live("set/help", t(R.string.set_help), label) {
@@ -353,7 +361,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             .sortedBy { it.prog.start }.take(200)
         val apps = APPS.filter { it.visible(pm) && fold(it.title).contains(n) }
         val known = channels.mapTo(HashSet()) { (it as Channel).url }
-        val lists = Playlists.SOURCES.flatMap { Playlists.loaded(it) }.filter { it.url !in known && fold(it.title).contains(n) }.distinctBy { it.url }.take(300)
+        val lists = Playlists.all().flatMap { Playlists.loaded(it) }.filter { it.url !in known && fold(it.title).contains(n) }.distinctBy { it.url }.take(300)
         val youtube = Channel(c.getString(R.string.search_youtube, q.trim()), "https://www.youtube.com/results?search_query=" + Uri.encode(q.trim()))
         return listOfNotNull(
             leaf("search/channels", t(R.string.search_channels), label, channels),

@@ -46,6 +46,11 @@ object Store {
         get() = prefs.getString("lang", "")!!
         set(v) = prefs.edit().putString("lang", v).apply()
 
+    /** The user's own M3U list (an operator or subscription list): kept on this TV only, never logged or sent elsewhere. */
+    var personalList: String
+        get() = prefs.getString("personalList", "")!!
+        set(v) = prefs.edit().putString("personalList", v).apply()
+
     /** 0 lets the player pick the quality from the bandwidth. */
     var maxHeight: Int
         get() = prefs.getInt("maxHeight", 0)
@@ -94,7 +99,8 @@ object Store {
     private fun setHealth(url: String, h: Health) = failures.edit().putString(url, h.encode()).apply()
 
     /** A stream that failed on this TV for a reason of its own stays greyed out for a day, or until it plays again. */
-    fun isDead(url: String) = health(url)?.dead(System.currentTimeMillis()) == true
+    /** What the TV saw decides; a URL it never opened is greyed when the last check outside the TV saw it fail. */
+    fun isDead(url: String) = health(url)?.dead(System.currentTimeMillis()) ?: (Checks.works(url) == false)
 
     private fun list(name: String): List<Item> = try {
         JSONArray(prefs.getString(name, "[]")).objects().mapNotNull { o ->
@@ -164,6 +170,66 @@ internal fun playlistCacheExpired(modified: Long, now: Long, maxAge: Long = 12 *
 /** An empty download is refused; so is a truncated one (less than half the old count) unless [force]d, as a list may really shrink. */
 internal fun keepOldPlaylist(fresh: Int, old: Int, force: Boolean = false) = fresh == 0 || !force && fresh * 2 < old
 
+/**
+ * The last stream checks made outside the TV by tools/check_streams.py: the one built into the APK (tv/health.json, from
+ * the home line, with the TV lists) and the one GitHub Actions publishes every day for the catalog (branch `health`).
+ * A download that does not parse keeps the last good copy.
+ */
+object Checks {
+    private const val URL_CI = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/health.json"
+    @Volatile private var all: List<Checked> = emptyList()
+
+    fun init(c: Context) = IO.execute {
+        val app = c.applicationContext
+        read(app)
+        refresh(app)
+    }
+
+    fun latest(url: String): Checked? = Checked.latest(all, url, System.currentTimeMillis())
+    fun works(url: String): Boolean? = latest(url)?.works(url, System.currentTimeMillis())
+
+    private fun file(c: Context) = File(c.filesDir, "health.json")
+
+    private fun read(c: Context) {
+        val bundled = try { c.assets.open("tv/health.json").bufferedReader().use { parse(it.readText()) } } catch (e: IOException) { null }
+        val ci = file(c).takeIf { it.isFile }?.let { parse(it.readText()) }
+        all = listOfNotNull(bundled, ci)
+    }
+
+    private fun refresh(c: Context) {
+        if (!playlistCacheExpired(file(c).lastModified(), System.currentTimeMillis())) return
+        try {
+            val http = URL(URL_CI).openConnection() as HttpURLConnection
+            val text = try {
+                http.connectTimeout = 10_000
+                http.readTimeout = 20_000
+                if (http.responseCode != 200) throw IOException("HTTP ${http.responseCode}")
+                http.inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
+            } finally {
+                http.disconnect()
+            }
+            if (text.length > 4_000_000 || parse(text) == null) throw IOException("not a health file")
+            val tmp = File(c.filesDir, "health.tmp")
+            tmp.writeText(text)
+            if (!tmp.renameTo(file(c))) throw IOException("cannot store the health file")
+            read(c)
+        } catch (e: Exception) {
+            Log.w(TAG, "health: $e")
+        }
+    }
+
+    /** {"v":1,"vantage":"home-pt","checked":<ms>,"s":{"<urlKey>":"PLAYS",...}}, or null when it is anything else. */
+    internal fun parse(text: String): Checked? = try {
+        val o = JSONObject(text)
+        val s = o.getJSONObject("s")
+        val status = HashMap<String, String>(s.length())
+        for (k in s.keys()) status[k] = s.getString(k)
+        if (o.getInt("v") != 1 || status.isEmpty()) null else Checked(o.getString("vantage"), o.getLong("checked"), status)
+    } catch (e: Exception) {
+        null
+    }
+}
+
 object Playlists {
     class Source(val name: String, val url: String)
 
@@ -177,6 +243,22 @@ object Playlists {
     private val folders = ConcurrentHashMap<String, List<Folder>>()
     private val failedAt = ConcurrentHashMap<String, Long>() // no new download for 10 minutes after a failed one
     private val FIRST = listOf("TV", "Portugal", "France", "Brazil", "Belgium", "Switzerland")
+    const val PERSONAL = "personal"
+    @Volatile private var mine: Source? = null
+
+    /** The user's own list as a source, the same object while its address stays the same (downloads lock on it). */
+    fun personal(): Source? = Store.personalList.takeIf { it.isNotEmpty() }?.let { u -> mine?.takeIf { it.url == u } ?: Source(PERSONAL, u).also { mine = it } }
+
+    /** The public lists and the user's own, if any. */
+    fun all(): List<Source> = SOURCES + listOfNotNull(personal())
+
+    /** A new or removed personal list: its old copy goes, so nothing of a former subscription stays on the TV. */
+    fun forgetPersonal(c: Context) {
+        file(c, Source(PERSONAL, "")).delete()
+        memory.remove(PERSONAL)
+        folders.remove(PERSONAL)
+        failedAt.remove(PERSONAL)
+    }
 
     fun file(c: Context, s: Source) = File(c.filesDir, s.name + ".m3u")
 

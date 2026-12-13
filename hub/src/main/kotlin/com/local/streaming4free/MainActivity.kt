@@ -1,7 +1,10 @@
 package com.local.streaming4free
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
+import android.net.Uri
+import android.text.InputType
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -164,6 +167,7 @@ class MainActivity : Activity() {
         previewLogo.setImageResource(R.drawable.iptv4free_logo)
 
         val app = applicationContext
+        Checks.init(app)
         IO.execute {
             val m = try {
                 val lib = Library.get(app)
@@ -400,7 +404,7 @@ class MainActivity : Activity() {
         when (i) {
             is Channel -> {
                 num.text = (p + 1).toString()
-                logo.logo(i.logo)
+                logo.channelLogo(i)
                 val cur = Guide.now(i, country(i), now)
                 sub.text = cur?.title ?: rowFacts(i)
                 bar.show(cur?.progress(now))
@@ -482,7 +486,7 @@ class MainActivity : Activity() {
             is Setting -> { dSub.text = i.value; dBody.show(null) }
         }
         if (mode != Mode.PREVIEW) when (i) {
-            is Channel -> previewLogo.logo(i.logo)
+            is Channel -> previewLogo.channelLogo(i)
             is Programme -> previewLogo.logo(i.channel.logo)
             is App -> previewLogo.appArt(this, i)
             else -> { previewLogo.dispose(); previewLogo.setImageResource(R.drawable.iptv4free_logo) }
@@ -516,6 +520,12 @@ class MainActivity : Activity() {
         if (ch.quality.isNotEmpty()) lines += ch.quality.substringBefore(' ')
         if (ch.source.isNotEmpty()) lines += getString(R.string.source_line, ch.source)
         officialApp(ch.id, ch.title)?.let { lines += getString(R.string.official_app, it) }
+        if (ch.officialApp != null) lines += getString(R.string.sporttv_info)
+        Checks.latest(ch.url)?.let { c ->
+            val where = getString(if (c.vantage.startsWith("home")) R.string.vantage_home else R.string.vantage_ci)
+            val day = android.text.format.DateFormat.format("dd/MM", c.at)
+            lines += if (c.works(ch.url, now) == true) getString(R.string.checked_ok, day, where) else getString(R.string.checked_fail, day, where, c.status(ch.url).orEmpty())
+        }
         rightsService(ch.id, ch.title)?.let { lines += getString(R.string.rights_short, it) }
         lines += getString(if (Guide.loaded()) R.string.guide_none else R.string.guide_loading)
         dBody.show(lines.joinToString("\n"))
@@ -560,6 +570,10 @@ class MainActivity : Activity() {
     private fun play(ch: Channel, list: List<Channel>) {
         if (ch.isYouTube) {
             openYouTube(this, ch)
+            return
+        }
+        ch.officialApp?.let { id -> // a pay channel watched in its official app (SPORT TV): no stream here
+            APPS.firstOrNull { it.id == id }?.let { openOfficial(this, it, ch) }
             return
         }
         if (playback.channel?.url == ch.url && playback.playing && !playback.failed) { // Kodi: OK on the channel playing = full screen
@@ -691,8 +705,9 @@ class MainActivity : Activity() {
             s.id == "refresh" -> {
                 Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
                 IO.execute {
-                    val ok = Playlists.SOURCES.count { src -> try { Playlists.folders(app, src, true); true } catch (e: Exception) { Log.w(TAG, "refresh ${src.name}: $e"); false } }
-                    ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, Playlists.SOURCES.size), Toast.LENGTH_LONG).show() }
+                    val lists = Playlists.all()
+                    val ok = lists.count { src -> try { Playlists.folders(app, src, true); true } catch (e: Exception) { Log.w(TAG, "refresh ${src.name}: $e"); false } }
+                    ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, lists.size), Toast.LENGTH_LONG).show() }
                 }
             }
             s.id == "guide" -> {
@@ -706,7 +721,38 @@ class MainActivity : Activity() {
                 Store.clearHistory()
                 Toast.makeText(this, R.string.cleared, Toast.LENGTH_SHORT).show()
             }
+            s.id == "personal" -> askPersonalList()
         }
+    }
+
+    /** The user's own M3U address (operator or subscription list), typed with the TV keyboard; empty removes it. */
+    private fun askPersonalList() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setText(Store.personalList)
+            hint = "https://…/liste.m3u"
+        }
+        fun save(url: String) {
+            if (url.isNotEmpty() && Uri.parse(url).let { it.scheme !in setOf("http", "https") || it.host.isNullOrEmpty() }) {
+                Toast.makeText(this, R.string.my_list_bad, Toast.LENGTH_LONG).show()
+                return
+            }
+            Playlists.forgetPersonal(applicationContext) // nothing of the former list stays on the TV
+            Store.personalList = url
+            Toast.makeText(this, if (url.isEmpty()) R.string.my_list_removed else R.string.my_list_saved, Toast.LENGTH_LONG).show()
+            reload3()
+        }
+        AlertDialog.Builder(this).setTitle(R.string.my_list_set).setMessage(R.string.my_list_help).setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ -> save(input.text.toString().trim()) }
+            .setNeutralButton(R.string.my_list_remove) { _, _ -> save("") }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** A channel's logo; one only its official app shows gets that app's banner (the broadcaster's own artwork). */
+    private fun ImageView.channelLogo(ch: Channel) {
+        val app = ch.officialApp?.let { id -> APPS.firstOrNull { it.id == id } }
+        if (app != null) appArt(this@MainActivity, app) else logo(ch.logo)
     }
 
     private fun reload3() {
@@ -730,7 +776,7 @@ class MainActivity : Activity() {
         if (listsLoading) return
         listsLoading = true
         val app = applicationContext
-        for (s in Playlists.SOURCES) IO.execute { // so that the public playlists can be searched too
+        for (s in Playlists.all()) IO.execute { // so that the public playlists (and the user's own) can be searched too
             try { Playlists.load(app, s) } catch (e: Exception) { Log.w(TAG, "search ${s.name}: $e") }
         }
     }

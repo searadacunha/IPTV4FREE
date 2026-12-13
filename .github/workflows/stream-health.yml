@@ -1,0 +1,79 @@
+name: Stream health (catalog, checked from GitHub)
+
+# Every day: the catalog's streams checked from a GitHub runner (playlist, variant, first bytes of a segment; no video
+# decoding, light on the servers: 16 threads, 2 requests per host at a time). The result goes to the branch `health`,
+# where IPTV4FREE reads health.json every 12 hours. A run where far fewer streams work than the day before (a runner's
+# network problem more often than a mass outage) is not published: the last good file stays, and the job says so.
+# Results from GitHub (abroad) only publish "works" and failures that hold from anywhere (404, DNS, DRM...): a refusal
+# or a time-out here may be geo-blocking. The check from the home line (the TV's view) is tools/check_streams.py run
+# at home, built into the APK as tv/health.json.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stream-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Last published results
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if git fetch --depth 1 origin health 2>/dev/null; then
+            git show FETCH_HEAD:github-actions.json > out/github-actions.json 2>/dev/null || true
+            git show FETCH_HEAD:history.json > out/history-github-actions.json 2>/dev/null || true
+          fi
+      - name: Check the catalog
+        id: check
+        shell: bash
+        run: |
+          set +e
+          python3 tools/check_streams.py --catalog-only --no-deep --vantage github-actions --workers 16 --out out > report.md
+          code=$?
+          set -e
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::Far fewer streams work than in the last run: not published, the last good health file stays."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish to the health branch
+        if: steps.check.outputs.publish == 'true'
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          cd "$dir"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 "$remote" health 2>/dev/null; then git checkout -q -b health FETCH_HEAD; else git checkout -q --orphan health; fi
+          cp "$GITHUB_WORKSPACE/out/health-github-actions.json" health.json
+          cp "$GITHUB_WORKSPACE/out/history-github-actions.json" history.json
+          cp "$GITHUB_WORKSPACE/out/github-actions.json" github-actions.json
+          cp "$GITHUB_WORKSPACE/report.md" report.md
+          git add health.json history.json github-actions.json report.md
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -q -m "Stream health $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q "$remote" HEAD:health

@@ -30,6 +30,9 @@ data class Channel(
     /** A YouTube page, not a stream: opened by SmartTube or the YouTube app. */
     val isYouTube get() = YOUTUBE.containsMatchIn(url)
 
+    /** The id in [APPS] of the official app that shows this channel (its page on the broadcaster's site), or null for a stream. */
+    val officialApp get() = if (url.startsWith("https://sporttv.pt/")) "sporttv" else null
+
     private companion object {
         val YOUTUBE = Regex("^https?://([a-z]+\\.)?(youtube\\.com|youtu\\.be)/")
     }
@@ -129,3 +132,17 @@ val APPS = listOf(
     App("sporttv", listOf("pt.sporttv.app.androidtv"), "Sport TV", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
     App("dazn", listOf("com.dazn"), "DAZN", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
 )
+
+/**
+ * SPORT TV Portugal, as sporttv.pt lists its live channels (read on 2026-12-13, ids of its /live/canal/ pages): pay
+ * channels with DRM, watched with a subscription (SPORT TV's own, or MEO, NOS, Vodafone, NOWO) in the official app.
+ * IPTV4FREE plays no stream of them: OK opens the official app at the channel's sporttv.pt page, a link the app declares
+ * it handles. Guide ids are those of the Portuguese guide (epgshare01 PT1).
+ */
+val SPORT_TV = listOf(
+    Triple("SPORT TV1", 727, "SPORT.TV1.HD.pt"), Triple("SPORT TV2", 728, "SPORT.TV2.HD.pt"), Triple("SPORT TV3", 729, "SPORT.TV3.HD.pt"),
+    Triple("SPORT TV4", 5406, "SPORT.TV4.HD.pt"), Triple("SPORT TV5", 5422, "SPORT.TV5.HD.pt"), Triple("SPORT TV6", 7577, "Sport.TV.6.HD.pt"),
+    Triple("SPORT TV7", 7600, "Sport.TV.7.HD.pt"), Triple("SPORT TV+", 7133, "SPORT.TV+.HD.pt"),
+).map { (name, page, guide) ->
+    Channel(name, "https://sporttv.pt/live/canal/$page/" + name.replace(" ", ".").replace("+", "-+"), source = "SPORT TV", id = guide, group = "SPORT TV")
+}

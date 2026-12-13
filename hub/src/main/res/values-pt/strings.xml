@@ -286,4 +286,18 @@
     <string name="source_line">Fonte: %s</string>
     <string name="rights_short">Direto oficial só em França (%s)</string>
     <string name="headers_needed">Esta lista pede um cabeçalho de navegador (Referer ou agente): o IPTV4FREE não o envia, o canal pode recusar.</string>
+    <string name="kind_ended">emissão parada pelo canal</string>
+    <string name="sporttv_info">Canal pago (DRM): com uma subscrição SPORT TV, direta ou pela MEO, NOS, Vodafone ou NOWO, o OK abre-o na app oficial SPORT TV. O IPTV4FREE não o reproduz.</string>
+    <string name="vantage_home">a partir de Portugal</string>
+    <string name="vantage_ci">a partir do GitHub</string>
+    <string name="checked_ok">Reprodução verificada a %1$s (%2$s)</string>
+    <string name="checked_fail">Falhou na verificação de %1$s (%2$s): %3$s</string>
+    <string name="my_list">A minha lista</string>
+    <string name="my_list_set">A minha lista pessoal (M3U)</string>
+    <string name="my_list_none">nenhuma</string>
+    <string name="my_list_help">Endereço de uma lista M3U a que tem direito (operador, subscrição). Fica nesta TV, não é enviada a lado nenhum e aparece em STREAMING → Listas IPTV públicas → A minha lista.</string>
+    <string name="my_list_bad">Endereço inválido: deve começar por http:// ou https://</string>
+    <string name="my_list_saved">Lista guardada: STREAMING → Listas IPTV públicas → A minha lista</string>
+    <string name="my_list_removed">Lista pessoal retirada desta TV</string>
+    <string name="my_list_remove">Retirar</string>
 </resources>

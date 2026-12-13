@@ -34,6 +34,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.ui.PlayerView
+import java.net.UnknownHostException
 import java.util.Locale
 
 /**
@@ -45,7 +46,8 @@ import java.util.Locale
 @OptIn(UnstableApi::class)
 class Playback(private val a: Activity, private val view: PlayerView, private val message: TextView, private val onEnded: () -> Unit) {
     companion object {
-        private const val STARTUP_MS = 20_000L
+        private const val STARTUP_MS = 15_000L // first picture, home line 2026-12-13: median 1.7 s, 99 % within 6.5 s (FFmpeg, 609 streams)
+        private const val FILM_MS = 10 * 60_000L // shorter than this, an "ended" item is a live channel whose playlist stopped
         private val PLAYERS = listOf("org.videolan.vlc" to "VLC", "is.xyz.mpv" to "mpv") // for codecs this TV lacks
     }
 
@@ -68,13 +70,14 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private val handler = Handler(Looper.getMainLooper())
     private val watchdog = Runnable { player?.let { it.stop(); fail(if (offline()) Kind.LOCAL_NETWORK else Kind.TIMEOUT, "") } }
 
-    /** Before the first picture, a refused or missing playlist fails at once so the next source is tried; once playing, Media3 switches variant itself. */
+    /**
+     * Before the first picture, a playlist that fails (refused, missing, unknown host, no answer) fails at once: [Recovery]
+     * decides on one more try or the next source, instead of Media3 retrying it six times behind the "opening" message.
+     * Once playing, Media3 retries and switches variant itself.
+     */
     private val loadErrors = object : DefaultLoadErrorHandlingPolicy(6) {
-        override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
-            val code = (info.exception as? HttpDataSource.InvalidResponseCodeException)?.responseCode
-            return if (!started && code != null && code in 400..499 && code != 408 && code != 429 && info.mediaLoadData.dataType == C.DATA_TYPE_MANIFEST) C.TIME_UNSET
-                else super.getRetryDelayMsFor(info)
-        }
+        override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+            if (!started && info.mediaLoadData.dataType == C.DATA_TYPE_MANIFEST) C.TIME_UNSET else super.getRetryDelayMsFor(info)
     }
 
     private val connectivity get() = a.getSystemService(ConnectivityManager::class.java)
@@ -121,7 +124,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private fun restart() {
         val ch = channel ?: return
         val m3upt = Playlists.SOURCES.first { it.name == "M3UPT" }
-        urls = candidates(ch, Catalog.all(a), Playlists.loaded(m3upt), Store::health, System.currentTimeMillis())
+        urls = candidates(ch, Catalog.all(a), Playlists.loaded(m3upt), Store::health, System.currentTimeMillis(), Checks::works)
         recovery = Recovery(urls.size)
         failed = false
         waiting = false
@@ -141,7 +144,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             .setLoadErrorHandlingPolicy(loadErrors)
         val p = ExoPlayer.Builder(a, DefaultRenderersFactory(a).setEnableDecoderFallback(true))
             .setMediaSourceFactory(sources)
-            .setStuckBufferingDetectionTimeoutMs(30_000) // the default is 10 minutes
+            .setStuckBufferingDetectionTimeoutMs(15_000) // the default is 10 minutes; past 15 s a retry at the live edge beats waiting
             .build()
         val langs = listOf(Store.lang, Locale.getDefault().language, "pt", "fr").filter { it.isNotEmpty() }
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
@@ -161,7 +164,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         started = false
         notice = null
         quality(0)
-        Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${url.substringBefore('?')}")
+        Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${Uri.parse(url).host}") // the host only: a personal list may carry credentials
         val item = MediaItem.Builder().setUri(url).setMimeType(mime).build()
         val resume = Store.position(url)
         if (resume > 0) p.setMediaItem(item, resume) else p.setMediaItem(item)
@@ -175,7 +178,8 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     }
 
     private fun retry(toLiveEdge: Boolean) {
-        if (toLiveEdge) player?.seekToDefaultPosition()
+        // an ended player ignores prepare(): seeking reopens the stream
+        if (toLiveEdge || player?.playbackState == Player.STATE_ENDED) player?.seekToDefaultPosition()
         prepare()
     }
 
@@ -210,21 +214,22 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
             if (state == Player.STATE_READY) {
-                handler.removeCallbacks(watchdog)
                 notice?.let(::show) ?: run { message.visibility = View.GONE }
                 recovery.ready(SystemClock.elapsedRealtime())
-                if (!started) {
-                    started = true
-                    val url = urls[recovery.source]
-                    Log.i(TAG, "${channel?.title}: source ${recovery.source + 1} plays (${Uri.parse(url).host})")
-                    channel?.let(Store::addHistory)
-                    Store.recordOk(url)
-                }
+                // with a picture to show, the stream plays once it is on screen (onRenderedFirstFrame): ready and black is not playing
+                if (player?.currentTracks?.isTypeSupported(C.TRACK_TYPE_VIDEO) != true) playing()
             } else if (state == Player.STATE_ENDED) {
+                val d = player?.duration ?: C.TIME_UNSET
+                // a channel does not end: a direct stream (no duration) whose server closed the connection reconnects;
+                // a short ended item is a live playlist the server closed (#EXT-X-ENDLIST, TVI on 2026-12-13), not a film
+                if (d == C.TIME_UNSET) { handler.post { fail(Kind.NETWORK, "EOF") }; return }
+                if (d < FILM_MS) { handler.post { fail(Kind.ENDED, "ENDLIST") }; return }
                 Store.setPosition(urls[recovery.source], 0)
                 handler.post(onEnded)
             }
         }
+
+        override fun onRenderedFirstFrame() = playing()
 
         /** A track no decoder of this TV reads is left out silently by Media3: say so instead. */
         override fun onTracksChanged(tracks: Tracks) {
@@ -248,15 +253,27 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             val causes = generateSequence<Throwable>(e) { it.cause }.toList()
             val http = causes.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()
             val kind = classify(e.errorCode, http?.responseCode, http?.headerFields.orEmpty(), http?.responseBody,
-                offline(), ch.geo && urls[recovery.source].let { it == ch.url || it in ch.alts }, causes.any { it is StuckPlayerException }, started)
+                offline(), ch.geo && urls[recovery.source].let { it == ch.url || it in ch.alts }, causes.any { it is StuckPlayerException }, started,
+                causes.any { it is UnknownHostException })
             fail(kind, http?.let { "HTTP ${it.responseCode}" } ?: e.errorCodeName)
         }
+    }
+
+    /** The picture (or, without video, the sound) is out: the watchdog stops, and the first time the source counts as working. */
+    private fun playing() {
+        handler.removeCallbacks(watchdog)
+        if (started) return
+        started = true
+        val url = urls[recovery.source]
+        Log.i(TAG, "${channel?.title}: source ${recovery.source + 1} plays (${Uri.parse(url).host})")
+        channel?.let(Store::addHistory)
+        Store.recordOk(url)
     }
 
     private fun fail(kind: Kind, detail: String) {
         val p = player ?: return
         val url = urls[recovery.source]
-        Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${url.substringBefore('?')} failed: $kind $detail")
+        Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${Uri.parse(url).host} failed: $kind $detail")
         when (val step = recovery.fail(kind, p.isCurrentMediaItemLive, SystemClock.elapsedRealtime(), started)) {
             is Step.Retry -> {
                 if (step.delayMs > 0) show(a.getString(R.string.reconnecting, recovery.tries, recovery.limit))
@@ -264,7 +281,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
                 handler.postDelayed({ retry(step.toLiveEdge) }, step.delayMs)
             }
             is Step.Next -> {
-                if (!started) Store.recordFail(url, kind) // a source that played here is not greyed for a later drop
+                if (!started || kind == Kind.ENDED) Store.recordFail(url, kind) // a source that played here is not greyed for a later drop, unless it stopped for good
                 show(a.getString(R.string.switching, step.source, reason(kind, detail), step.source + 1, urls.size))
                 mime = null
                 handler.post { load() }
@@ -275,7 +292,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
                 watch()
             }
             Step.GiveUp -> {
-                if (!started) Store.recordFail(url, kind)
+                if (!started || kind == Kind.ENDED) Store.recordFail(url, kind)
                 giveUp(kind, detail, url)
             }
         }
@@ -317,6 +334,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         Kind.CODEC -> R.string.kind_codec
         Kind.SERVER -> R.string.kind_server
         Kind.TIMEOUT, Kind.BEHIND_LIVE -> R.string.kind_timeout
+        Kind.ENDED -> R.string.kind_ended
         Kind.NETWORK -> R.string.kind_network
         Kind.LOCAL_NETWORK -> R.string.kind_local
         Kind.OTHER -> R.string.kind_other

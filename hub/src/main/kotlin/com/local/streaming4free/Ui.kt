@@ -120,6 +120,17 @@ fun openApp(a: Activity, app: App) {
     }
 }
 
+/** A channel only its official app shows: that app at the channel's page; without it, the app's Play Store page (see [openApp]). */
+fun openOfficial(a: Activity, app: App, ch: Channel) {
+    val pkg = app.installedPackage(a.packageManager) ?: return openApp(a, app)
+    try {
+        a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ch.url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        Store.addHistory(ch)
+    } catch (e: ActivityNotFoundException) {
+        openApp(a, app) // a version of the app without the link: its home screen
+    }
+}
+
 /** YouTube pages go to SmartTube when installed (no ads), else to the YouTube app: Google allows no other player. */
 fun openYouTube(a: Activity, ch: Channel) {
     val pm = a.packageManager
