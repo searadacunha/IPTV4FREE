@@ -165,9 +165,10 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             .setMediaSourceFactory(sources)
             .setStuckBufferingDetectionTimeoutMs(15_000) // the default is 10 minutes; past 15 s a retry at the live edge beats waiting
             .build()
-        val langs = listOf(Store.lang, Locale.getDefault().language, "pt", "fr").filter { it.isNotEmpty() }
+        val langs = Store.audio.split(',') + Locale.getDefault().language.takeIf { Store.audio.isEmpty() }.orEmpty() // audio is not the menu's language
+        val preferred = langs.map(String::trim).filter { it.isNotEmpty() }
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .setPreferredAudioLanguages(*langs.distinct().toTypedArray())
+            .setPreferredAudioLanguages(*preferred.distinct().toTypedArray())
             .build()
         p.addListener(listener)
         p.addAnalyticsListener(loads)

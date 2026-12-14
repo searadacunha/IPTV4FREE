@@ -23,6 +23,8 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -611,6 +613,7 @@ class MainActivity : Activity() {
 
     private var browseCol = Col.RAIL // where the remote was in the menu before full screen
 
+    @OptIn(UnstableApi::class) // PlayerView.hideController
     private fun setMode(m: Mode) {
         if (mode != Mode.FULL) browseCol = focusCol
         mode = m
@@ -628,7 +631,7 @@ class MainActivity : Activity() {
             }
             Mode.PREVIEW -> {
                 playerBox.layoutParams = FrameLayout.LayoutParams((290 * d).toInt(), (163 * d).toInt()).apply {
-                    leftMargin = (650 * d).toInt()
+                    marginStart = (650 * d).toInt() // start, not left: the layout mirrors in Arabic
                     topMargin = (70 * d).toInt()
                 }
                 playerBox.visibility = View.VISIBLE
@@ -697,6 +700,10 @@ class MainActivity : Activity() {
             s.id.startsWith("lang:") -> if (Store.lang != s.id.substring(5)) {
                 Store.lang = s.id.substring(5)
                 recreate()
+            }
+            s.id.startsWith("audio:") -> { // the player picks it up at the next channel
+                Store.audio = s.id.substring(6)
+                reload3()
             }
             s.id.startsWith("q:") -> {
                 Store.maxHeight = s.id.substring(2).toInt()
@@ -826,6 +833,7 @@ class MainActivity : Activity() {
         return if (mode == Mode.FULL) fullKey(e) else browseKey(e)
     }
 
+    @OptIn(UnstableApi::class) // PlayerView controller state
     private fun fullKey(e: KeyEvent): Boolean {
         val down = e.action == KeyEvent.ACTION_DOWN
         val controls = playerView.isControllerFullyVisible

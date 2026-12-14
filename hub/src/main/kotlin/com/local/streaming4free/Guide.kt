@@ -39,7 +39,7 @@ object Guide {
         private val shared = HashSet<String>()
 
         fun add(id: String, displayNames: List<String>) {
-            ids.putIfAbsent(id.lowercase(), id)
+            ids.getOrPut(id.lowercase()) { id } // not putIfAbsent(): API 24
             for (d in displayNames) {
                 put(display, "d:" + d.trim().lowercase(), id)
                 put(names, "n:" + matchKey(d), id)

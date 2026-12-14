@@ -41,7 +41,7 @@ fun feedLanguage(tvgId: String) = FEED_LANG[feed(tvgId)].orEmpty()
 fun channelCountry(tvgId: String) = FEED_COUNTRY[feed(tvgId)] ?: countryOf(tvgId)
 
 private val LANGS: Map<String, List<String>> = HashMap<String, List<String>>().apply {
-    fun put(lang: String, cc: String) = cc.split(' ').forEach { merge(it, listOf(lang)) { a, b -> a + b } }
+    fun put(lang: String, cc: String) = cc.split(' ').forEach { this[it] = this[it].orEmpty() + lang } // not merge(): API 24, the app runs from API 23
     put("fr", "fr be ch lu mc ca sn ci cm cd cg ga bj bf ml ne tg gn mg ht mq gp re gf pf nc bi td cf dj km rw sc yt pm wf")
     put("pt", "pt br ao mz cv gw st tl mo")
     put("en", "us gb ie ca au nz za jm tt bs bb gy ng gh ke ug zw zm bz mt lr sl gm bw na")

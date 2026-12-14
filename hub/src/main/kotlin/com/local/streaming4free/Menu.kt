@@ -320,8 +320,14 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         fun mark(on: Boolean) = if (on) t(R.string.current) else ""
         val kids = listOf(
             live("set/lang", t(R.string.set_lang), label) {
-                listOf("" to R.string.lang_auto, "fr" to R.string.lang_fr, "pt" to R.string.lang_pt)
+                listOf("" to R.string.lang_auto, "fr" to R.string.lang_fr, "en" to R.string.lang_en, "pt" to R.string.lang_pt,
+                    "es" to R.string.lang_es, "de" to R.string.lang_de, "it" to R.string.lang_it, "ar" to R.string.lang_ar)
                     .map { (code, name) -> Setting("lang:$code", t(name), mark(Store.lang == code)) }
+            },
+            live("set/audio", t(R.string.set_audio), label) {
+                listOf("" to R.string.lang_auto, "fr,pt" to R.string.audio_fr_pt, "pt,fr" to R.string.audio_pt_fr, "en" to R.string.lang_en,
+                    "es" to R.string.lang_es, "de" to R.string.lang_de, "it" to R.string.lang_it, "ar" to R.string.lang_ar)
+                    .map { (code, name) -> Setting("audio:$code", t(name), mark(Store.audio == code)) }
             },
             live("set/quality", t(R.string.set_quality), label) {
                 listOf(0 to R.string.q_auto, 1080 to R.string.q_1080, 720 to R.string.q_720, 480 to R.string.q_480)

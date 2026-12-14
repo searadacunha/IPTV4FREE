@@ -39,15 +39,25 @@ object Store {
         prefs = app.getSharedPreferences("hub", Context.MODE_PRIVATE)
         positions = app.getSharedPreferences("positions", Context.MODE_PRIVATE)
         failures = app.getSharedPreferences("failures", Context.MODE_PRIVATE)
+        defaultLang = app.getString(R.string.default_ui_lang)
+        defaultAudio = app.getString(R.string.default_audio_langs)
         val now = System.currentTimeMillis() // one entry per URL ever opened: forget the old ones
         val stale = failures.all.filter { (it.value as? String)?.let(Health::decode)?.stale(now) != false }.keys
         if (stale.isNotEmpty()) failures.edit().apply { stale.forEach(::remove) }.apply()
     }
 
-    /** "" follows the TV's language. */
+    private var defaultLang = ""
+    private var defaultAudio = ""
+
+    /** Interface language; "" follows the TV's. Until chosen: the build's default (lab: French, public: the TV's). */
     var lang: String
-        get() = prefs.getString("lang", "")!!
+        get() = prefs.getString("lang", null) ?: defaultLang
         set(v) = prefs.edit().putString("lang", v).apply()
+
+    /** Preferred audio languages, comma-separated, independent of [lang]; "" follows the TV's language. */
+    var audio: String
+        get() = prefs.getString("audio", null) ?: defaultAudio
+        set(v) = prefs.edit().putString("audio", v).apply()
 
     /** The user's own M3U list (an operator or subscription list): kept on this TV only, never logged or sent elsewhere. */
     var personalList: String
