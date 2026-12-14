@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.1 (versionCode 6), 2026-12-14
+
+- **Source Discovery Engine** (`tools/sources.py`, `docs/SOURCE-ENGINE.md`): one `SourceAdapter` per list (M3UPT,
+  official, iptv-org, Free-TV report-only, lab lists never public); conditional downloads (ETag) that keep the last
+  good copy; kids and sport channels discovered in every language (official FAST platforms only); incremental
+  probing (new streams and results older than a day) with expiry of unlisted URLs.
+- **Maintenance without AI** (`tools/maintain.py`, `tools/schedule.sh`): catalog refresh from the home line in its own
+  worktree with an anomaly guard and a pull request (never merged automatically), lab health, signed builds through
+  the disk guard, install on the TV only when it is idle (screen off or screensaver, nothing playing, HDMI device in
+  standby).
+- **TV guide**: France and Portugal always, Spain, Germany, Italy, UK, Brazil, Belgium and Netherlands on demand (the
+  countries of the favourites and the history); conditional downloads (304), streamed inflation capped at 400 MiB.
+- **Filters and diagnostics**: TELEVISION → by quality (1080p, 720p, SD, unknown); Settings → display: hide unavailable
+  channels, technical overlay in full screen (protocol, picture, codec, bitrate, decoder hardware/software, first
+  picture, interruptions and their length, buffer, dropped frames, last error, source; never a URL).
+- **Source ranking**: with no history on the TV, a source that played a full minute without a stall in the last check
+  comes first; `DECODES` (DASH checked from its segments) now counts as working in the app.
+- Kids in other languages get their own catalog row.
+
 ## 3.0 (versionCode 5), 2026-12-14
 
 - **Public and lab builds** (`docs/LAB.md`): the public APK is built from a clean clone and holds nothing private;

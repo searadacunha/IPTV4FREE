@@ -53,6 +53,9 @@ import java.util.Locale
  * tracks in the player's settings. No browser user agent, no Referer, no DRM: a stream that needs them is reported
  * as unavailable. Moved unchanged from the hub's PlayerActivity, minus the activity.
  */
+/** Google's and Android's own codecs run on the CPU; the TV maker's (OMX.realtek..., c2.mtk...) on the chip. */
+private val SOFTWARE_DECODER = Regex("^(OMX\\.google\\.|c2\\.android\\.|c2\\.google\\.|OMX\\.ffmpeg)", RegexOption.IGNORE_CASE)
+
 @OptIn(UnstableApi::class)
 class Playback(private val a: Activity, private val view: PlayerView, private val message: TextView, private val onEnded: () -> Unit) {
     companion object {
@@ -77,6 +80,14 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private var waiting = false // offline: waiting for the network or for OK
     private var watching = false
     private var notice: String? = null // a track this TV cannot decode
+    // diagnostics overlay (Settings): measures only, never a URL or a host (a personal list may carry credentials)
+    private var openedAt = 0L
+    private var ttffMs = -1L
+    private var rebuffers = 0
+    private var rebufferMs = 0L
+    private var bufferingSince = -1L
+    private var decoder = ""
+    private var lastKind: Kind? = null
     private var external: Pair<String, String>? = null // VLC or mpv, offered after a codec failure
     private var provider: App? = null // official app handoff, not an IPTV URL
     private val handler = Handler(Looper.getMainLooper())
@@ -117,6 +128,12 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     fun open(ch: Channel) {
         release()
         channel = ch
+        openedAt = SystemClock.elapsedRealtime()
+        ttffMs = -1
+        rebuffers = 0
+        rebufferMs = 0
+        bufferingSince = -1
+        lastKind = null
         restart()
     }
 
@@ -136,7 +153,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private fun restart() {
         val ch = channel ?: return
         val m3upt = Playlists.SOURCES.first { it.name == "M3UPT" }
-        urls = candidates(ch, Catalog.all(a), Playlists.loaded(m3upt), Store::health, System.currentTimeMillis(), Checks::works)
+        urls = candidates(ch, Catalog.all(a), Playlists.loaded(m3upt), Store::health, System.currentTimeMillis(), Checks::works, Checks::stable)
         recovery = Recovery(urls.size)
         failed = false
         waiting = false
@@ -242,6 +259,10 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
      * source. At W level: the TV's 64 KiB log is flooded at D/I by its picture service. Hosts only, never the URL.
      */
     private val loads = object : AnalyticsListener {
+        override fun onVideoDecoderInitialized(t: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long) {
+            decoder = decoderName
+        }
+
         override fun onLoadError(t: AnalyticsListener.EventTime, info: LoadEventInfo, data: MediaLoadData, error: IOException, wasCanceled: Boolean) {
             val code = (error as? HttpDataSource.InvalidResponseCodeException)?.responseCode
             Log.w(TAG, "${channel?.title}: load error ${dataType(data.dataType)} ${info.uri.host} ${code?.let { "HTTP $it" } ?: error.javaClass.simpleName} ${error.message.orEmpty().take(60)}")
@@ -265,6 +286,9 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
+            val now = SystemClock.elapsedRealtime()
+            if (state == Player.STATE_BUFFERING && started && bufferingSince < 0) { rebuffers++; bufferingSince = now }
+            if (state != Player.STATE_BUFFERING && bufferingSince >= 0) { rebufferMs += now - bufferingSince; bufferingSince = -1 }
             if (state == Player.STATE_READY) {
                 notice?.let(::show) ?: run { message.visibility = View.GONE }
                 recovery.ready(SystemClock.elapsedRealtime())
@@ -316,6 +340,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         handler.removeCallbacks(watchdog)
         if (started) return
         started = true
+        if (ttffMs < 0) ttffMs = SystemClock.elapsedRealtime() - openedAt
         val url = urls[recovery.source]
         Log.i(TAG, "${channel?.title}: source ${recovery.source + 1} plays (${Uri.parse(url).host})")
         channel?.let(Store::addHistory)
@@ -324,6 +349,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
 
     private fun fail(kind: Kind, detail: String) {
         val p = player ?: return
+        lastKind = kind
         val url = urls[recovery.source]
         Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${Uri.parse(url).host} failed: $kind $detail")
         when (val step = recovery.fail(kind, p.isCurrentMediaItemLive, SystemClock.elapsedRealtime(), started)) {
@@ -373,6 +399,24 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             else -> a.getString(R.string.ok_retry)
         }
         show(lines.joinToString("\n"))
+    }
+
+    /** Settings → display: protocol, picture, decoder, first picture, interruptions, buffer, dropped frames, last error. */
+    fun diagnostics(): String {
+        val p = player ?: return ""
+        val url = urls.getOrNull(recovery.source) ?: return ""
+        val proto = when (Util.inferContentTypeForUriAndMimeType(Uri.parse(url), mime)) { C.CONTENT_TYPE_HLS -> "HLS"; C.CONTENT_TYPE_DASH -> "DASH"; else -> "HTTP" }
+        val f = p.videoFormat
+        val video = if (f == null) "-" else listOf("${f.width}x${f.height}", if (f.frameRate > 0) "%.0f fps".format(f.frameRate) else "", f.codecs ?: f.sampleMimeType.orEmpty(),
+            if (f.bitrate > 0) "%.1f Mb/s".format(f.bitrate / 1e6) else "").filter { it.isNotEmpty() }.joinToString(" · ")
+        val hw = decoder.isNotEmpty() && !SOFTWARE_DECODER.containsMatchIn(decoder)
+        val seconds = { ms: Long -> "%.1f s".format(ms / 1000.0) }
+        val stalled = rebufferMs + if (bufferingSince >= 0) SystemClock.elapsedRealtime() - bufferingSince else 0
+        return listOf("$proto · $video",
+            a.getString(R.string.diag_decoder, decoder.ifEmpty { "?" }, a.getString(if (hw) R.string.diag_hw else R.string.diag_sw)),
+            a.getString(R.string.diag_timing, if (ttffMs >= 0) seconds(ttffMs) else "…", rebuffers, seconds(stalled), seconds(p.totalBufferedDuration)),
+            a.getString(R.string.diag_errors, p.videoDecoderCounters?.droppedBufferCount ?: 0, lastKind?.let(::kindText) ?: "-"),
+            a.getString(R.string.diag_source, recovery.source + 1, urls.size)).joinToString("\n")
     }
 
     private fun reason(kind: Kind, detail: String) = if (detail.startsWith("HTTP")) detail else kindText(kind)

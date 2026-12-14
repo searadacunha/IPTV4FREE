@@ -6,10 +6,12 @@ import java.util.Calendar
 import java.util.Locale
 
 /** Titles of the catalog rows written by tools/probe_streams.py, keyed "cat/row". */
+private val QUALITY = Regex("(\\d{3,4})p")
+
 val ROW_TITLES = mapOf(
     "live/pt" to R.string.row_live_pt, "live/fra" to R.string.row_live_fra, "live/por" to R.string.row_live_por,
     "live/kids" to R.string.row_live_kids, "live/music" to R.string.row_live_music, "live/news" to R.string.row_live_news,
-    "live/other" to R.string.row_live_other,
+    "live/other" to R.string.row_live_other, "live/kids_int" to R.string.row_live_kids_int,
     "sport/por" to R.string.row_sport_por, "sport/fra" to R.string.row_sport_fra, "sport/int" to R.string.row_sport_int,
     "docs/por" to R.string.row_docs_por, "docs/fra" to R.string.row_docs_fra, "docs/int" to R.string.row_docs_int,
     "movies/por" to R.string.row_movies_por, "movies/fra" to R.string.row_movies_fra, "movies/int" to R.string.row_movies_int,
@@ -44,7 +46,8 @@ class Menu(private val c: Context, private val lib: List<Info>) {
     private val pm = c.packageManager
     private fun t(id: Int) = c.getString(id)
 
-    private fun chans(p: (Info) -> Boolean): List<Item> = lib.filter(p).map { it.ch }
+    private val dead: Set<String> = if (Store.hideDead) lib.mapNotNullTo(HashSet()) { i -> i.ch.url.takeIf(Store::isDead) } else emptySet()
+    private fun chans(p: (Info) -> Boolean): List<Item> = lib.filter { p(it) && it.ch.url !in dead }.map { it.ch }
 
     @Suppress("DEPRECATION") // configuration.locales needs API 24
     private fun uiLocale(): Locale = c.resources.configuration.locale
@@ -137,8 +140,18 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         ))
         // what no rule files: no country and no kind of programmes stated anywhere
         val others = leaf("tv/other", t(R.string.tv_other_channels), tvLabel, chans { (it.genres.isEmpty() || it.has(Genre.OTHER)) && it.country.isEmpty() })
-        val kids = listOfNotNull(france, portugal, lusophone, fast, international, others)
+        val quality = node("tv/quality", t(R.string.tv_by_quality), tvLabel, byQuality())
+        val kids = listOfNotNull(france, portugal, lusophone, fast, international, quality, others)
         return Section("tv", tvLabel) { kids }
+    }
+
+    /** The catalog's probed resolution ("720p avc1..."); the lists' channels have none: unknown. */
+    private fun byQuality(): List<Section?> {
+        val label = t(R.string.tv_by_quality)
+        fun height(i: Info) = QUALITY.find(i.ch.quality)?.groupValues?.get(1)?.toInt() ?: 0
+        return listOf("1080p" to 1080..9999, "720p" to 720..1079, "SD" to 1..719).map { (name, range) ->
+            leaf("tv/quality/$name", name, label, chans { height(it) in range })
+        } + leaf("tv/quality/unknown", t(R.string.q_unknown), label, chans { height(it) == 0 })
     }
 
     private fun byCountry(p: (Info) -> Boolean): List<Section?> {
@@ -332,6 +345,10 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             live("set/quality", t(R.string.set_quality), label) {
                 listOf(0 to R.string.q_auto, 1080 to R.string.q_1080, 720 to R.string.q_720, 480 to R.string.q_480)
                     .map { (h, name) -> Setting("q:$h", t(name), mark(Store.maxHeight == h)) }
+            },
+            live("set/display", t(R.string.set_display), label) {
+                fun state(on: Boolean) = t(if (on) R.string.state_on else R.string.state_off)
+                listOf(Setting("hideDead", t(R.string.set_hide_dead), state(Store.hideDead)), Setting("diag", t(R.string.set_diag), state(Store.diag)))
             },
             live("set/data", t(R.string.set_data), label) {
                 listOf(Setting("refresh", t(R.string.refresh), t(R.string.refresh_value)), Setting("guide", t(R.string.set_guide), t(R.string.refresh_value)),

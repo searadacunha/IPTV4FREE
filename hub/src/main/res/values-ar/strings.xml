@@ -34,6 +34,7 @@
     <string name="row_live_fra">قنوات بالفرنسية</string>
     <string name="row_live_por">بالبرتغالية (البرازيل، أفريقيا، ماكاو)</string>
     <string name="row_live_kids">أطفال</string>
+    <string name="row_live_kids_int">أطفال، لغات أخرى</string>
     <string name="row_live_music">موسيقى</string>
     <string name="row_live_news">أخبار العالم</string>
     <string name="row_live_other">دين ومؤسسات</string>
@@ -309,4 +310,17 @@
     <string name="set_audio">لغة الصوت المفضلة</string>
     <string name="audio_fr_pt">الفرنسية ثم البرتغالية</string>
     <string name="audio_pt_fr">البرتغالية ثم الفرنسية</string>
+    <string name="tv_by_quality">حسب الجودة</string>
+    <string name="q_unknown">جودة غير معروفة</string>
+    <string name="set_display">العرض</string>
+    <string name="set_hide_dead">إخفاء القنوات غير المتاحة</string>
+    <string name="set_diag">التشخيص التقني (ملء الشاشة)</string>
+    <string name="state_on">مفعّل</string>
+    <string name="state_off">معطّل</string>
+    <string name="diag_decoder">فك الترميز: %1$s (%2$s)</string>
+    <string name="diag_hw">عتادي</string>
+    <string name="diag_sw">برمجي</string>
+    <string name="diag_timing">أول صورة %1$s · انقطاعات %2$d (%3$s) · المخزن المؤقت %4$s</string>
+    <string name="diag_errors">صور مفقودة %1$d · آخر خطأ: %2$s</string>
+    <string name="diag_source">المصدر %1$d/%2$d</string>
 </resources>

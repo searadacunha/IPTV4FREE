@@ -74,6 +74,7 @@ class MainActivity : Activity() {
     private lateinit var dBody: TextView
     private lateinit var progDesc: TextView
     private lateinit var playerBox: FrameLayout
+    private lateinit var diagView: TextView
     private lateinit var playerView: PlayerView
     private lateinit var message: TextView
     private lateinit var playingBar: TextView
@@ -131,6 +132,16 @@ class MainActivity : Activity() {
         dBody = findViewById(R.id.d_body)
         progDesc = findViewById(R.id.prog_desc)
         playerBox = findViewById(R.id.player_box)
+        diagView = TextView(this).apply { // Settings → display: the technical overlay, full screen only
+            setTextColor(android.graphics.Color.WHITE)
+            setBackgroundColor(0xB0000000.toInt())
+            textSize = 13f
+            val pad = (12 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+            visibility = View.GONE
+        }
+        playerBox.addView(diagView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.TOP or android.view.Gravity.START))
         playerView = findViewById(R.id.player_view)
         message = findViewById(R.id.message)
         playingBar = findViewById(R.id.playing)
@@ -648,6 +659,8 @@ class MainActivity : Activity() {
                 browse.visibility = View.VISIBLE
             }
         }
+        ui.removeCallbacks(diagTick)
+        diagTick.run()
         footer.text = getString(R.string.footer) + if (m == Mode.PREVIEW) getString(R.string.footer_preview) else ""
         if (m != Mode.FULL) {
             itemRows.redraw() // playing marker
@@ -694,6 +707,17 @@ class MainActivity : Activity() {
         } else itemRows.redraw()
     }
 
+    private val diagTick = object : Runnable {
+        override fun run() {
+            val on = mode == Mode.FULL && Store.diag
+            diagView.visibility = if (on) View.VISIBLE else View.GONE
+            if (on) {
+                diagView.text = playback.diagnostics()
+                ui.postDelayed(this, 1000)
+            }
+        }
+    }
+
     private fun setting(s: Setting) {
         val app = applicationContext
         when {
@@ -703,6 +727,14 @@ class MainActivity : Activity() {
             }
             s.id.startsWith("audio:") -> { // the player picks it up at the next channel
                 Store.audio = s.id.substring(6)
+                reload3()
+            }
+            s.id == "hideDead" -> {
+                Store.hideDead = !Store.hideDead
+                recreate() // the menu is built once: rebuild it without (or with) the dead channels
+            }
+            s.id == "diag" -> {
+                Store.diag = !Store.diag
                 reload3()
             }
             s.id.startsWith("q:") -> {
