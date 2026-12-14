@@ -22,7 +22,10 @@ val IO = Executors.newFixedThreadPool(2)
 fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 
 fun channel(o: JSONObject) = Channel(o.getString("n"), o.getString("u"), o.optString("l"), o.optString("g"), o.optString("s"), o.optString("id"), o.optString("q"),
-    o.optJSONArray("a")?.let { a -> (0 until a.length()).map(a::getString) }.orEmpty(), o.optBoolean("geo"), o.optBoolean("h"))
+    o.optJSONArray("a")?.strings().orEmpty(), o.optBoolean("geo"), o.optBoolean("h"),
+    o.optJSONArray("ac")?.strings().orEmpty().mapNotNull { a -> Access.entries.firstOrNull { it.name == a } }, o.optString("oa").ifEmpty { null })
+
+fun JSONArray.strings() = (0 until length()).map(::getString)
 
 /** Favorites, history, resume positions and settings: kept on the TV, nothing leaves it. */
 object Store {
@@ -116,7 +119,7 @@ object Store {
         for (i in items) when (i) {
             is App -> a.put(JSONObject().put("app", i.id))
             is Channel -> a.put(JSONObject().put("n", i.title).put("u", i.url).put("l", i.logo).put("g", i.group).put("s", i.source).put("id", i.id).put("q", i.quality)
-                .put("a", JSONArray(i.alts)).put("geo", i.geo).put("h", i.headers))
+                .put("a", JSONArray(i.alts)).put("geo", i.geo).put("h", i.headers).put("ac", JSONArray(i.access.map { it.name })).put("oa", i.app))
             else -> {}
         }
         prefs.edit().putString(name, a.toString()).apply()
@@ -158,6 +161,43 @@ object Catalog {
     fun all(c: Context): List<Channel> {
         if (flat.isEmpty()) flat = rows(c).flatMap { it.items }
         return flat
+    }
+}
+
+/**
+ * The priority channels (tools/registry.py from tools/priority_channels.json): SPORT TV, DAZN, Canal 11, kids and sport
+ * brands, with what IPTV4FREE may play of each. A channel with a checked catalog stream of the same country is that
+ * stream; the others are listed with their statuses and never played.
+ */
+object Registry {
+    private var entries: List<JSONObject>? = null
+
+    @Synchronized
+    private fun entries(c: Context) = entries ?: try {
+        JSONObject(c.assets.open("registry.json").bufferedReader().use { it.readText() }).getJSONArray("channels").objects()
+    } catch (e: IOException) {
+        Log.w(TAG, "no registry: $e")
+        emptyList()
+    }.also { entries = it }
+
+    fun channels(c: Context, group: String): List<Channel> {
+        val all = Catalog.all(c)
+        val mine = entries(c).filter { it.getString("group") == group }
+        val names = mine.groupingBy { it.getString("name") }.eachCount()
+        return mine.flatMap { e ->
+            val id = e.getString("id").substringBefore('@')
+            // the probe's country codes are iptv-org's (uk), the registry's ISO 3166 (GB)
+            val ccs = e.getJSONArray("countries").strings().map { it.lowercase(Locale.ROOT).let { c -> if (c == "gb") "uk" else c } }
+            val own = all.filter { it.id.substringBefore('@') == id && Catalog.countries[it.url].let { k -> k.isNullOrEmpty() || k in ccs } }
+            own.ifEmpty {
+                val name = e.getString("name")
+                val title = if (names.getValue(name) > 1) "$name · ${countryName(e.getString("country"))}" else name
+                val access = e.getJSONArray("access").strings().mapNotNull { a -> Access.entries.firstOrNull { it.name == a } }
+                listOf(Channel(title, e.optString("page").ifEmpty { "registry:" + e.getString("id") }, group = group.uppercase(Locale.ROOT),
+                    source = e.optString("provider").uppercase(Locale.ROOT), id = e.optString("epg"),
+                    access = access.ifEmpty { listOf(Access.NO_SOURCE) }, app = e.optString("app").ifEmpty { null }))
+            }
+        }
     }
 }
 

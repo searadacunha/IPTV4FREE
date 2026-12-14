@@ -1,0 +1,135 @@
+{
+  "about": "Seed of tools/registry.py: which channels matter (P0, P1) and what their provider allows. Channels, variants, languages and quality come from the iptv-org database; a closed channel is left out; nothing here is a stream.",
+  "providers": {
+    "sporttv": {
+      "name": "SPORT TV",
+      "app": "sporttv",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "PROVIDER_INTEGRATION_UNAVAILABLE"
+      ],
+      "checked": "2026-12-13",
+      "evidence": "sporttv.pt lists 8 live channels, all for subscribers (official app or MEO, NOS, Vodafone, NOWO), Widevine DRM, no API or licence offered to third-party players"
+    },
+    "dazn": {
+      "name": "DAZN",
+      "app": "dazn",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "PROVIDER_INTEGRATION_UNAVAILABLE"
+      ],
+      "checked": "2026-12-14",
+      "evidence": "DAZN linear channels are for subscribers of DAZN or of a TV operator; no integration offered to third-party players"
+    }
+  },
+  "groups": [
+    {
+      "key": "sporttv",
+      "priority": "P0",
+      "provider": "sporttv",
+      "ids": "^SportTV([1-7]|Plus)\\.pt$"
+    },
+    {
+      "key": "sporttv",
+      "priority": "P0",
+      "ids": "^SportTV.*\\.pt$"
+    },
+    {
+      "key": "canal11",
+      "priority": "P0",
+      "ids": "^Canal11\\.pt$"
+    },
+    {
+      "key": "dazn",
+      "priority": "P0",
+      "provider": "dazn",
+      "ids": "^(DAZN[1-6]|DAZNLaLiga[2-5]?|DAZNF1|DAZNCombat|DAZNWomensFootball|ZonaDAZN[2-5]?)\\.",
+      "countries": [
+        "PT",
+        "ES",
+        "FR",
+        "DE",
+        "IT",
+        "GB",
+        "BE"
+      ]
+    },
+    {
+      "key": "dazn",
+      "priority": "P0",
+      "ids": "^DAZN"
+    },
+    {
+      "key": "kids",
+      "priority": "P1",
+      "names": "^(Cartoon Network|Cartoonito|Disney Channel|Disney Junior|Nickelodeon|Nick Jr)\\b",
+      "countries": [
+        "PT",
+        "FR",
+        "ES",
+        "DE",
+        "IT",
+        "GB",
+        "US",
+        "BR"
+      ]
+    },
+    {
+      "key": "sport",
+      "priority": "P1",
+      "names": "^(Eurosport|beIN Sports|ESPN|Sky Sports|TNT Sports|Canal\\+ Sport|RMC Sport|CBS Sports|NBC Sports|Fox Sports|Sportdigital|UFC)\\b",
+      "countries": [
+        "PT",
+        "FR",
+        "ES",
+        "DE",
+        "IT",
+        "GB",
+        "US",
+        "BR"
+      ]
+    }
+  ],
+  "overrides": {
+    "SportTV1.pt": {
+      "page": "https://sporttv.pt/live/canal/727/SPORT.TV1",
+      "epg": "SPORT.TV1.HD.pt",
+      "name": "SPORT TV1"
+    },
+    "SportTV2.pt": {
+      "page": "https://sporttv.pt/live/canal/728/SPORT.TV2",
+      "epg": "SPORT.TV2.HD.pt",
+      "name": "SPORT TV2"
+    },
+    "SportTV3.pt": {
+      "page": "https://sporttv.pt/live/canal/729/SPORT.TV3",
+      "epg": "SPORT.TV3.HD.pt",
+      "name": "SPORT TV3"
+    },
+    "SportTV4.pt": {
+      "page": "https://sporttv.pt/live/canal/5406/SPORT.TV4",
+      "epg": "SPORT.TV4.HD.pt",
+      "name": "SPORT TV4"
+    },
+    "SportTV5.pt": {
+      "page": "https://sporttv.pt/live/canal/5422/SPORT.TV5",
+      "epg": "SPORT.TV5.HD.pt",
+      "name": "SPORT TV5"
+    },
+    "SportTV6.pt": {
+      "page": "https://sporttv.pt/live/canal/7577/SPORT.TV6",
+      "epg": "Sport.TV.6.HD.pt",
+      "name": "SPORT TV6"
+    },
+    "SportTV7.pt": {
+      "page": "https://sporttv.pt/live/canal/7600/SPORT.TV7",
+      "epg": "Sport.TV.7.HD.pt",
+      "name": "SPORT TV7"
+    },
+    "SportTVPlus.pt": {
+      "page": "https://sporttv.pt/live/canal/7133/SPORT.TV-+",
+      "epg": "SPORT.TV+.HD.pt",
+      "name": "SPORT TV+"
+    }
+  }
+}

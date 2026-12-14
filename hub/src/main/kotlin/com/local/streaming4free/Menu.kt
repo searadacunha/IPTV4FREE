@@ -222,8 +222,10 @@ class Menu(private val c: Context, private val lib: List<Info>) {
     private fun sport(): Section {
         val s = kind("sport", R.string.rail_sport, Genre.SPORT, arrayOf(Cat.SPORT), R.string.by_discipline, SPORT_CUTS, R.string.all_sport_channels, R.string.sp_int,
             listOf(live("sport/guide", t(R.string.sp_guide), t(R.string.rail_sport), true) { sportProgrammes() }))
-        val sportTv = Section("sport/sporttv", "SPORT TV", t(R.string.rail_sport)) { SPORT_TV } // its own category, first
-        return Section(s.key, s.title) { listOf(sportTv) + s.load() }
+        // pay channels first, each provider its own category: listed with their statuses, kept apart from what plays
+        val sportTv = Section("sport/sporttv", "SPORT TV", t(R.string.rail_sport)) { Registry.channels(c, "sporttv") }
+        val dazn = Section("sport/dazn", "DAZN", t(R.string.rail_sport)) { Registry.channels(c, "dazn") }
+        return Section(s.key, s.title) { listOf(sportTv, dazn) + s.load() }
     }
     private fun docs() = kind("docs", R.string.rail_docs, Genre.DOCS, arrayOf(Cat.DOCS), R.string.by_theme, DOC_CUTS, R.string.all_doc_channels, R.string.doc_int)
 
