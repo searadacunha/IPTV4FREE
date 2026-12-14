@@ -365,3 +365,11 @@ class OfficialListTests(unittest.TestCase):
             self.assertNotIn("__token__", c["url"])
             self.assertFalse(probe_streams.bare_ip(c["url"]) or c["drm"] or c["headers"], c["url"])
             self.assertFalse(probe_streams.sanctioned(c["name"], c["url"]))
+
+
+class EndedPlaylistTest(unittest.TestCase):
+    def test_a_live_channel_whose_playlist_ended_is_not_ok(self):
+        # TVI's CDN on 2026-12-13: 10 segments, #EXT-X-ENDLIST, media sequence frozen: players play one minute, then stop
+        ended = "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:299335677\n#EXTINF:6,\nsegment.ts\n#EXT-X-ENDLIST\n"
+        with fake({"/live.m3u8": (200, "application/vnd.apple.mpegurl", ended), "segment.ts": (200, "video/mp2t", TS)}):
+            self.assertEqual("ENDED", probe_streams.probe("http://x/live.m3u8")["status"])

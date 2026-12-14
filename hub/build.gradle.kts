@@ -19,8 +19,8 @@ android {
         applicationId = "com.local.streaming4free"
         minSdk = 23
         targetSdk = 34 // same as WATCHED and CINEFUSE TV
-        versionCode = 3
-        versionName = "2.0" // IPTV4FREE: the hub and the Kodi interface merged into one app
+        versionCode = 4
+        versionName = "2.1" // 2.0: the hub and the Kodi interface merged; 2.1: playback reliability, SPORT TV, personal list
     }
     // WATCHED and CINEFUSE TV run inside the app, from the same sources as their standalone builds
     sourceSets.getByName("main") { java.srcDirs("../src", "../cinefuse/src") }

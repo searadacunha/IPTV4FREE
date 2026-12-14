@@ -128,15 +128,17 @@ class RecoveryTest {
         assertEquals(Step.GiveUp, steps[4])
     }
 
-    @Test fun deadHostBeforeTheFirstPictureGetsOneRetryWhenAnotherSourceIsLeft() {
+    @Test fun deadHostBeforeTheFirstPictureGetsOneRetryEvenAsTheLastSource() {
         val r = Recovery(2)
         assertEquals(Step.Retry(1000, 0, false), r.fail(Kind.NETWORK, false, 0, played = false))
         assertEquals(1, r.limit)
         assertEquals(Step.Next(1), r.fail(Kind.TIMEOUT, false, 21_000, played = false))
-        // the last source keeps its full retries
-        val steps = (0 until 5).map { r.fail(Kind.TIMEOUT, false, 50_000L + it * 30_000, played = false) }
-        assertEquals(4, steps.count { it is Step.Retry })
-        assertEquals(Step.GiveUp, steps[4])
+        // the last source too: one more try, then the message (OK tries again), not a minute and a half of "reconnecting"
+        assertEquals(Step.Retry(1000, 0, false), r.fail(Kind.TIMEOUT, false, 50_000, played = false))
+        assertEquals(Step.GiveUp, r.fail(Kind.TIMEOUT, false, 80_000, played = false))
+        // once it has played, a source gets its full retries back
+        val s = Recovery(1)
+        assertEquals(4, (0 until 5).map { s.fail(Kind.TIMEOUT, true, it * 30_000L, played = true) }.count { it is Step.Retry })
     }
 
     @Test fun liveStreamDroppingEveryThirtySecondsKeepsPlaying() {

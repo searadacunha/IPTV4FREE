@@ -196,3 +196,87 @@ empty runner cache); the workflow now caches Gradle's downloads.
 **Not verified:** playback on the TCL TV (nothing installed, no ADB connection: the Mac's ADB key changed on
 2026-11-17 and connecting would show a prompt on the TV), BFM regional channels other than BFM Business beyond the
 probe, franceinfo in the YouTube app of the TV.
+
+## Follow-up, 2026-12-13: IPTV4FREE 2.1
+
+**Measured from the home line (Portugal), not on the TV.** [`tools/check_streams.py`](../tools/check_streams.py) (new)
+checked every URL of the app: the 7,995 URLs of the catalog and of the three IPTV4FREE lists got the fast check
+(playlist, variant, first bytes of a segment); the priority channels (Portugal, France, sport: 755 URLs, then the 30
+new ones of the rebuilt catalog) were decoded for 60 s each by FFmpeg: time to the first picture, stalls a player with Media3's buffers would show,
+segment errors, codecs against the TV's decoders (read over ADB), live playlist renewal. A second pass rechecked what
+the first version of the checker got wrong: FFmpeg 8 refusing `.fmp4` segments, kept-alive connections closed by a CDN
+counted as errors, interlaced streams counted as missing frames, a local DNS failure blamed on 553 streams.
+
+**What failed**
+
+- Ended live playlists: 44 URLs (all lists) answer `#EXT-X-ENDLIST` with a frozen media sequence, TVI's CloudFront
+  stream among them. Media3 reads such a playlist as a one-minute film: 2.0 played that minute, went back to the menu
+  without trying another source, and the probe counted it as working.
+- Dead sources: after the fixes, 158 of the 974 priority channels have no working source: HTTP 403 (53), 404 (34),
+  time-outs (20), ended playlists (15), HTTP 400 (12), refused (8), others (16). By 2.0's time-outs, a dead channel
+  could keep "Reconnexion…" on screen for about 115 s (5 tries of 20 s plus back-off) before saying so.
+- Black screen: 2.0 counted a source as playing once the player was ready, before any picture.
+- Where it plays: first picture in 1.7 s (median), 3.2 s (90 %), 6.5 s (99 %), FFmpeg from the Mac on 609 streams;
+  60 stalls in 22 of the 645 decoded streams; no stream uses a codec the TV cannot decode.
+- M3UPT moved 11 channels (RTP Mundo, Porto Canal, ARTV, Canção Nova, 4 Kuriakos, 3 TV Maná) from HLS to DASH
+  manifests of the same servers.
+
+**Changes**
+
+- Player: before the first picture a playlist error fails at once and a source gets one more try, the last one too
+  (2.0: six internal retries, then up to four tries); start-up time-out 15 s (was 20 s). By these time-outs a dead
+  channel now says so within about 31 s, within a second or two for a refusal, a 404 or an unknown host (then counted
+  as gone, not as a network hiccup). Not timed on the TV.
+- An ended playlist (`ENDED`) moves on to the next source or to a clear message, and the source is greyed; a direct
+  stream whose server closes the connection reconnects; a retry after an end seeks, so it really reopens.
+- A source counts as playing on its first picture (on its sound when it has no video): ready and black is retried.
+- A source that drops 6 times in 10 minutes leaves for the next one; stuck buffering is retried after 15 s (was 30 s).
+- Sources are ordered by what the TV saw, then by the last check made outside it: the home-line check built into the
+  APK (`tv/health.json`, out of git like the lists) and the daily GitHub check of the catalog (branch `health`, read
+  every 12 h, last good copy kept). URLs appear in these files as 12-digit SHA-1 keys only. Logs name the host only.
+- Catalog builder: ended playlists are refused; a channel's HLS stream comes before its DASH one (HLS media segments
+  are checked, DASH only the manifest and init segment); [`official.m3u`](../tools/official.m3u) gets the 11 HLS
+  streams above. Rebuilt from the home line: 907 channels (was 896). Priority channels: 816 of 974 play (2.0: 800 of
+  967); TVI, SIC Alta Definição and SIC Replay work again, RTP 1 is back, 12 working channels added, 6 dead ones left,
+  none that played was lost. ACTV and BX1, refused by a burst of 404s during the rebuild, were probed again and kept;
+  Rakuten TV - Top Movies left the catalog (iptv-org no longer gives it a category; still in the M3UPT list).
+- SPORT TV: a SPORT TV category first in SPORT, with the 8 live channels sporttv.pt lists (SPORT TV1 to TV7, SPORT TV+),
+  their guide (Portuguese guide ids) and the official app's banner. They are pay channels with DRM: OK opens the
+  official SPORT TV app at the channel's sporttv.pt page (a link the app declares it handles), or its Play Store page.
+  No stream of them is played or stored.
+- Personal list: Settings, "Ma liste personnelle (M3U)" takes the address of a list the user is entitled to (operator,
+  subscription); it stays on the TV and shows in STREAMING, IPTV lists. Removing it deletes its copy.
+- Maintenance: [`stream-health.yml`](../.github/workflows/stream-health.yml) checks the catalog every day from GitHub
+  (16 threads, 2 requests per host), publishes only what holds from abroad (works, or 404, DNS, DRM...) and does not
+  publish a run where far fewer streams work than the day before (the last good file stays). History, reliability
+  score per URL (last 30 runs) and outages are kept in `history.json`; the job summary lists what changed.
+
+**On the TV, 2026-12-14** (TCL, Android 12, 2.1 installed in place, data kept; times from the app's log, from the
+source opened to its first picture):
+
+- **Black screens found and fixed.** M6, TMC, Gulli, France 3 Côte d'Azur and France 5 (bare-IP relays of broadcast
+  feeds) downloaded their segments at 5 to 20 Mb/s but never showed a picture: the time-out ended them. Their H.264 has
+  no IDR frame at all (a 5 s segment of M6: 288 field pictures, NAL types 1, 6, 7, 8, 9, key pictures = I slices with a
+  recovery point SEI), and Media3 starts video only on an IDR unless `FLAG_ALLOW_NON_IDR_KEYFRAMES` is set (Media3 1.11's
+  HLS extractor sets only 16 and 32). FFmpeg starts on the recovery point, which is why the Mac saw them play. 2.1 sets
+  the flag for HLS and direct MPEG-TS: all five now open in 1.1 to 2.5 s.
+- **TNT list (26)**: 17 channels open in 0.8 to 2.5 s (1.3 s on average); TFX, NOVO19, TF1 Séries Films, 6ter and LCI
+  point to the relay 149.62.177.107, which refuses connections since November: they fail in about 1 s with the message
+  (no free legal source from Portugal); France 3's relay (85.14.32.26) does not answer.
+- **Portugal, national (36 entries)**: every channel that plays opens in 0.3 to 0.9 s (TVI, CNN Portugal, Porto Canal,
+  ARTV, RTP 1, RTP Notícias, Memória, Açores, Madeira, África, Mundo, TVI Ficção, Reality, V+, TVI Internacional,
+  Canal 11, SIC Alta Definição); RTP 2 (404), SIC and SIC Notícias (403) and SIC Replay have no free open stream.
+- **SPORT TV**: the category shows the 8 channels with their programmes; OK opens the official app on its home screen
+  ("Destaques"; the live channels are under "Emissão em Direto"), not on the channel itself.
+- **Diagnostics**: the player logs Media3's load errors and the speed of the first three segments of each source at
+  W level. The TV's log buffer is 64 KiB and its picture service floods it: read it live (`adb logcat -s S4F`).
+
+**Not verified**: memory use over hours; the personal-list dialog on the TV; DASH decoding on the Mac (its FFmpeg has
+no DASH demuxer).
+
+Checks from home, before a release build:
+
+```bash
+python3 tools/check_streams.py --lists hub/src/main/assets/tv    # fast check of all, 60 s decoding of the priority channels
+cp tools/.cache/health/health-home-pt.json hub/src/main/assets/tv/health.json
+```

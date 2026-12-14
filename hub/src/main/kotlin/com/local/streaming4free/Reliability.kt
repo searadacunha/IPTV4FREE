@@ -1,17 +1,18 @@
 package com.local.streaming4free
 
 import androidx.media3.common.PlaybackException
+import java.security.MessageDigest
 import java.util.Locale
 
 /** Why a source failed. Pure Kotlin, so the player's decisions are unit-tested without a TV. */
 enum class Kind {
-    GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, NETWORK, LOCAL_NETWORK, BEHIND_LIVE, OTHER;
+    GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, NETWORK, LOCAL_NETWORK, BEHIND_LIVE, ENDED, OTHER;
 
     /** Waiting may fix it: the same source is tried again. */
     val transient get() = this == NETWORK || this == TIMEOUT || this == SERVER || this == LOCAL_NETWORK
 
     /** About the stream itself, so the card is greyed for a day. */
-    val dead get() = this in setOf(GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT)
+    val dead get() = this in setOf(GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, ENDED)
 }
 
 private val GEO_TEXT = Regex("(?i)geo.?(block|restrict|fenc)|not available in your (country|region|location)|outside (of )?(the |your )?(country|region)|territor(y|ial) restrict")
@@ -19,13 +20,15 @@ private val GEO_TEXT = Regex("(?i)geo.?(block|restrict|fenc)|not available in yo
 /** Reads a failure from what ExoPlayer gives: error code, HTTP status, response headers and the first bytes of the body. */
 fun classify(
     code: Int, http: Int? = null, headers: Map<String, List<String>> = emptyMap(), body: ByteArray? = null,
-    offline: Boolean = false, listGeo: Boolean = false, stuck: Boolean = false, played: Boolean = false,
+    offline: Boolean = false, listGeo: Boolean = false, stuck: Boolean = false, played: Boolean = false, unknownHost: Boolean = false,
 ): Kind {
     if (code == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) return Kind.BEHIND_LIVE
     // without a validated network, a timeout, a portal page or a 401/403/511 says nothing about the stream;
     // any other HTTP status is the server's answer (Android's check may just be blocked by a DNS filter or VPN)
     if (offline && (http == null || http == 401 || http == 403 || http == 511)) return Kind.LOCAL_NETWORK
     if (stuck) return Kind.TIMEOUT
+    // the TV is online and its DNS has no such host: the stream's server is gone, waiting will not bring it back
+    if (unknownHost && !offline && !played) return Kind.NOT_FOUND
     if (http != null) {
         val geo = listGeo || headers.any { (k, v) -> k.equals("x-errortype", true) && v.any { "geo" in it.lowercase(Locale.ROOT) } } ||
             body != null && GEO_TEXT.containsMatchIn(String(body, 0, minOf(body.size, 1024), Charsets.UTF_8))
@@ -69,18 +72,40 @@ fun isBareIp(url: String): Boolean {
 /**
  * The URLs to try for [chosen], in order. Alternates come from the chosen entry, the checked catalog and M3UPT only:
  * Free-TV and iptv-org runtime entries include unofficial relays, so only the URL the user picked is used from them.
- * The chosen URL stays first unless it failed recently and another candidate has played since.
+ * The chosen URL stays first unless it failed recently and another candidate has played since. What the TV saw
+ * ([health]) comes first; for a URL it never opened, the last check made outside the TV ([checked]: true = played,
+ * false = failed, null = not checked) decides.
  */
-fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, health: (String) -> Health? = { null }, now: Long = 0): List<String> {
+fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, health: (String) -> Health? = { null }, now: Long = 0,
+               checked: (String) -> Boolean? = { null }): List<String> {
     val key = channelKey(chosen.id)
     val same = if (key.isEmpty()) emptyList() else
         catalog.filter { channelKey(it.id) == key }.flatMap { listOf(it.url) + it.alts } +
             runtime.filter { it.source == "M3UPT" && channelKey(it.id) == key }.map { it.url }
-    val others = (chosen.alts + same).filter { it != chosen.url && !isBareIp(it) }.distinct()
-        .sortedByDescending { health(it)?.score(now) ?: 1 }
-    val first = health(chosen.url)
-    val demote = first != null && first.failedRecently(now) && others.any { health(it)?.succeeded(now) == true }
-    return if (demote) (others + chosen.url).sortedByDescending { health(it)?.score(now) ?: 1 } else listOf(chosen.url) + others
+    fun rank(u: String) = health(u)?.score(now) ?: when (checked(u)) { true -> 2; false -> -1; null -> 1 }
+    fun works(u: String) = health(u)?.succeeded(now) ?: (checked(u) == true)
+    val others = (chosen.alts + same).filter { it != chosen.url && !isBareIp(it) }.distinct().sortedByDescending(::rank)
+    val failing = health(chosen.url)?.failedRecently(now) ?: (checked(chosen.url) == false)
+    return if (failing && others.any(::works)) (others + chosen.url).sortedByDescending(::rank) else listOf(chosen.url) + others
+}
+
+/** The key of a URL in the health files of tools/check_streams.py: 12 hex digits of its SHA-1, the URL itself is not published. */
+fun urlKey(url: String): String = MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }.take(12)
+
+/** One run of tools/check_streams.py: the status of each URL (by [urlKey]), where it ran (home-pt, github-actions) and when. */
+class Checked(val vantage: String, val at: Long, private val status: Map<String, String>) {
+    fun status(url: String): String? = status[urlKey(url)]
+
+    /** true = it played in that check, false = it failed, null = not checked, or a check too old (or dated in the future) to trust. */
+    fun works(url: String, now: Long): Boolean? = if (at !in 1..now || now - at > MAX_AGE) null else status(url)?.let { it in WORKING }
+
+    companion object {
+        const val MAX_AGE = 7 * Health.DAY
+        val WORKING = setOf("OK", "PLAYS", "UNSTABLE")
+
+        /** The newest of [checks] that has a usable answer for [url]. */
+        fun latest(checks: List<Checked>, url: String, now: Long): Checked? = checks.filter { it.works(url, now) != null }.maxByOrNull { it.at }
+    }
 }
 
 /** What this TV saw of one URL. Times are wall-clock; one stored in the future (clock corrected since) is ignored. */
@@ -123,10 +148,11 @@ class Recovery(private val sources: Int) {
     var source = 0; private set
     var tries = 0; private set
     var quality = 0; private set
-    /** Retries allowed on this source: 1 before its first picture while another source is left, else [MAX_TRIES]. */
+    /** Retries allowed on this source: 1 before its first picture, [MAX_TRIES] once it has played. */
     var limit = MAX_TRIES; private set
     private var readyAt = -1L
     private val behind = ArrayDeque<Long>()
+    private val drops = ArrayDeque<Long>()
 
     fun ready(now: Long) { readyAt = now }
 
@@ -141,8 +167,15 @@ class Recovery(private val sources: Int) {
             k = Kind.TIMEOUT
         }
         if (k == Kind.LOCAL_NETWORK) return Step.WaitForNetwork
-        // a host that never answered is not waited on for minutes while another source may play
-        limit = if (played || source + 1 >= sources) MAX_TRIES else 1
+        // a source that keeps dropping is left for the next one, so retries never loop on it while another may hold
+        if (played && k.transient && source + 1 < sources) {
+            while (drops.isNotEmpty() && now - drops.first() >= DROP_WINDOW) drops.removeFirst()
+            drops.addLast(now)
+            if (drops.size >= MAX_DROPS) return next()
+        }
+        // a host that never answered is not waited on for minutes, even as the last source: OK tries again on demand
+        // (home line, 2026-12-13, two runs: a second probe of the failed streams recovered 0 of 138, then 5 of 143)
+        limit = if (played) MAX_TRIES else 1
         if (k.transient && tries < limit) {
             tries++
             if (live && tries > 2 && quality < 2) quality++
@@ -157,10 +190,15 @@ class Recovery(private val sources: Int) {
         tries = 0
         quality = 0
         behind.clear()
+        drops.clear()
         return Step.Next(source)
     }
 
-    companion object { const val MAX_TRIES = 4 }
+    companion object {
+        const val MAX_TRIES = 4
+        const val MAX_DROPS = 6
+        const val DROP_WINDOW = 600_000L
+    }
 }
 
 /** A codec name people know, for "format non lu" messages. */

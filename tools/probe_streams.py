@@ -61,8 +61,9 @@ def fetch(url, limit=LIMIT):
             return r.status, r.geturl(), r.headers.get("Content-Type", ""), body
     except urllib.error.HTTPError as e:
         return e.code, url, "", b""
-    except Exception as e:  # DNS, timeout, TLS, refused...
-        return 0, url, type(e).__name__, b""
+    except Exception as e:  # DNS, timeout, TLS, refused...: the cause inside URLError (gaierror, SSLError...) names it
+        cause = getattr(e, "reason", None)
+        return 0, url, type(cause if isinstance(cause, BaseException) else e).__name__, b""
 
 
 def playlist(body):
@@ -247,6 +248,8 @@ def probe_hls(base, text, depth=0):
     segments = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("#")]
     if not segments:
         return {"status": "EMPTY", "detail": "playlist without segments"}
+    if "#EXT-X-ENDLIST" in text:  # every list entry is a live channel: an ended playlist plays its last minute, then stops
+        return {"status": "ENDED", "detail": "playlist ended (#EXT-X-ENDLIST)"}
     code, _, ctype, body = fetch(urllib.parse.urljoin(base, segments[-1]), 32768)
     if code == 204 or code == 200 and not body:
         return {"status": "EMPTY", "detail": "media segment without a body"}
@@ -454,7 +457,10 @@ def main():
     order = {"M3UPT": 0, "Officiel": 1, "Free-TV": 2, "iptv-org": 3}
     rows = collections.defaultdict(list)
     geo_ids = geo_flagged(cand)
-    for c, alts in group(sorted((c for c in cand if usable(c)), key=lambda c: order[c["source"]])):  # stable: keeps each list's own order
+    # an HLS stream before a DASH one of the same channel: HLS media segments are checked here, DASH ones are not (an MPD
+    # and its init segment only), and M3UPT moved several HLS channels to DASH in December 2026; stable sort otherwise
+    dash = lambda c: c["probe"].get("detail", "").startswith("DASH")
+    for c, alts in group(sorted((c for c in cand if usable(c)), key=lambda c: (dash(c), order[c["source"]]))):
         theme = next((THEMES[k] for k in c["cats"] if k in THEMES), None)
         if theme:
             row = (theme, c["lang"] if c["lang"] in ("por", "fra") else "int")
