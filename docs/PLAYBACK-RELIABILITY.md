@@ -65,7 +65,7 @@ Useful upstream patterns, **not copied into this repository**: [iptv-org/iptv](h
 
 ## How to verify on the user's TV
 
-- Build: `cd hub && S4F_TEST_BUILD=1 ./gradlew testDebugUnitTest assembleRelease` (test build; an APK for the TV needs the release key, see `docs/SIGNING.md`).
+- Build: `cd hub && S4F_TEST_BUILD=1 ./gradlew testPublicDebugUnitTest assemblePublicRelease` (test build; an APK for the TV needs the release key, see `docs/SIGNING.md`).
 - Run the Python regression suite: `python3 -m unittest discover -s tools/tests -p 'test_*.py' -v`.
 - On the actual television, launch the affected channels from both IPTV4FREE (Kodi) and the STREAMING4FREE hub; record whether each fails immediately or after playback begins.
 - While reproducing errors on authorised ADB connection: `adb logcat -d -s S4F:V ExoPlayerImplInternal:E`. Avoid sharing full URLs containing signed credentials or tokens.
@@ -277,6 +277,6 @@ no DASH demuxer).
 Checks from home, before a release build:
 
 ```bash
-python3 tools/check_streams.py --lists hub/src/main/assets/tv    # fast check of all, 60 s decoding of the priority channels
-cp tools/.cache/health/health-home-pt.json hub/src/main/assets/tv/health.json
+python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv    # fast check of all, 60 s decoding of the priority channels
+cp tools/.cache/health/health-home-pt.json ~/.local/state/iptv4free/lab/assets/tv/health.json
 ```

@@ -7,6 +7,8 @@ import java.util.Properties
 val signing = File(System.getenv("S4F_SIGNING") ?: "${System.getProperty("user.home")}/.config/streaming4free/signing/signing.properties")
 val signingProps = Properties().apply { if (signing.isFile) signing.inputStream().use { load(it) } }
 val testBuild = System.getenv("S4F_TEST_BUILD") == "1" || System.getenv("CI") == "true"
+// The local lab (docs/LAB.md): private lists and settings, read from a folder outside the repository by the lab flavor only.
+val labDir = File(System.getenv("IPTV4FREE_LAB") ?: "${System.getProperty("user.home")}/.local/state/iptv4free/lab")
 
 plugins {
     id("com.android.application") version "9.5.1" // Kotlin support is built in since AGP 9
@@ -19,9 +21,17 @@ android {
         applicationId = "com.local.streaming4free"
         minSdk = 23
         targetSdk = 34 // same as WATCHED and CINEFUSE TV
-        versionCode = 4
-        versionName = "2.1" // 2.0: the hub and the Kodi interface merged; 2.1: playback reliability, SPORT TV, personal list
+        versionCode = 5
+        versionName = "3.0" // 2.0: the hub and the Kodi interface merged; 2.1: playback reliability; 3.0: public/lab builds, languages, access statuses
     }
+    // public: what anyone builds from a clean clone, nothing private inside. lab: the same app plus the private lists of
+    // the lab folder, French by default. Same package and release key: either one updates the app on the TV, data kept.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("public") { dimension = "dist" }
+        create("lab") { dimension = "dist"; versionNameSuffix = "-lab" }
+    }
+    sourceSets.getByName("lab") { assets.srcDirs(labDir.resolve("assets")) }
     // WATCHED and CINEFUSE TV run inside the app, from the same sources as their standalone builds
     sourceSets.getByName("main") { java.srcDirs("../src", "../cinefuse/src") }
     if (signing.isFile) signingConfigs.create("stable") {
@@ -78,9 +88,9 @@ val checkReleaseKey by tasks.registering {
     }
 }
 // The IPTV4FREE lists (France, Portugal, Monde: the Kodi interface's 8 041 channels) are built on the Mac by
-// tcl_tv/iptv and kept out of git (they hold relays the public catalog excludes): ./import_tv_lists.sh copies them in.
+// tcl_tv/iptv and hold relays the public catalog excludes: ./import_tv_lists.sh copies them into the lab folder.
 val checkTvLists by tasks.registering {
-    val dir = file("src/main/assets/tv")
+    val dir = labDir.resolve("assets/tv")
     val test = testBuild
     doLast {
         val missing = listOf("france", "portugal", "monde").filter { !dir.resolve("$it.m3u").isFile }
@@ -89,4 +99,18 @@ val checkTvLists by tasks.registering {
         logger.warn("Test build without the IPTV4FREE lists $missing: catalog channels only.")
     }
 }
-tasks.matching { it.name == "packageRelease" }.configureEach { dependsOn(checkReleaseKey, checkTvLists) }
+// Nothing private may reach a public APK: no list in the repository's source sets, and no lab folder inside the repository.
+val checkPublicAssets by tasks.registering {
+    val src = file("src")
+    val repo = rootDir.resolve("..").canonicalPath + File.separator
+    val lab = labDir.canonicalPath
+    doLast {
+        if (lab.startsWith(repo)) throw GradleException("The lab folder $lab is inside the repository: keep it outside (docs/LAB.md).")
+        val leaks = src.walkTopDown().filter { f -> f.isFile && !f.path.contains("/src/lab/") &&
+            (f.extension.lowercase() in setOf("m3u", "m3u8") || f.path.contains("/assets/tv/")) }.toList()
+        if (leaks.isNotEmpty()) throw GradleException("Private lists in the public sources (move them to the lab folder): $leaks")
+    }
+}
+tasks.matching { it.name.startsWith("package") && it.name.endsWith("Release") }.configureEach { dependsOn(checkReleaseKey) }
+tasks.matching { it.name.startsWith("packageLab") }.configureEach { dependsOn(checkTvLists) }
+tasks.matching { it.name.startsWith("packagePublic") || it.name.startsWith("preBuild") }.configureEach { dependsOn(checkPublicAssets) }

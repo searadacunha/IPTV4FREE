@@ -7,8 +7,8 @@ France, sport) that pass it: FFmpeg reads and decodes the stream for --seconds, 
 picture, the stalls a player with Media3's default buffers would show, segment and decoding errors, the codecs against
 the TV's decoders and whether a live playlist keeps moving. An HTTP 200 alone never counts as working.
 
-    python3 tools/check_streams.py --lists hub/src/main/assets/tv        # every channel, deep check of the priority ones
-    python3 tools/check_streams.py --lists hub/src/main/assets/tv --only sport --seconds 120
+    python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv        # every channel, deep check of the priority ones
+    python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv --only sport --seconds 120
     python3 tools/check_streams.py --catalog-only --no-deep --vantage github-actions   # the scheduled CI job
 
 Writes in --out: <vantage>.json (this run), history-<vantage>.json (last 30 results per URL, outages, reliability

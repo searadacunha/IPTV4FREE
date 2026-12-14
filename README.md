@@ -142,14 +142,15 @@ From the repository root:
 ```bash
 ./build.sh                               # WATCHED
 (cd cinefuse && ./build.sh)             # CINEFUSE TV
-(cd hub && ./gradlew testDebugUnitTest assembleRelease)  # STREAMING4FREE hub
+(cd hub && ./gradlew testPublicDebugUnitTest assemblePublicRelease)  # IPTV4FREE, public build (docs/LAB.md for the lab one)
+python3 tools/check_apk.py hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk  # fails if anything private got in
 ```
 
 Expected output paths:
 
 - WATCHED: `build/watched-1.0.apk`
 - CINEFUSE TV: `cinefuse/build/cinefuse-tv-1.0.apk`
-- Hub: `hub/build/outputs/apk/release/streaming4free-hub-release.apk`
+- IPTV4FREE: `hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk` (lab build: `hub/build/outputs/apk/lab/release/streaming4free-hub-lab-release.apk`)
 
 ### Install over Wi-Fi
 
@@ -159,7 +160,7 @@ Enable authorised ADB debugging on your Android TV, then connect from a computer
 adb connect TV_IP:5555
 adb -s TV_IP:5555 install -r build/watched-1.0.apk
 adb -s TV_IP:5555 install -r cinefuse/build/cinefuse-tv-1.0.apk
-adb -s TV_IP:5555 install -r hub/build/outputs/apk/release/streaming4free-hub-release.apk
+adb -s TV_IP:5555 install -r hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk
 ```
 
 Some TVs require wireless-debugging pairing or a different port. For an automated streaming-app build/install workflow, see `tools/tv.sh install TV_IP` and `tools/tv.sh status TV_IP`.
