@@ -77,12 +77,13 @@ fun isBareIp(url: String): Boolean {
  * false = failed, null = not checked) decides.
  */
 fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, health: (String) -> Health? = { null }, now: Long = 0,
-               checked: (String) -> Boolean? = { null }): List<String> {
+               checked: (String) -> Boolean? = { null }, stable: (String) -> Boolean = { false }): List<String> {
     val key = channelKey(chosen.id)
     val same = if (key.isEmpty()) emptyList() else
         catalog.filter { channelKey(it.id) == key }.flatMap { listOf(it.url) + it.alts } +
             runtime.filter { it.source == "M3UPT" && channelKey(it.id) == key }.map { it.url }
-    fun rank(u: String) = health(u)?.score(now) ?: when (checked(u)) { true -> 2; false -> -1; null -> 1 }
+    // the TV's own history first; else the last check, a minute without a stall (PLAYS) before a mere start (OK, DECODES)
+    fun rank(u: String) = health(u)?.score(now) ?: when (checked(u)) { true -> if (stable(u)) 3 else 2; false -> -1; null -> 1 }
     fun works(u: String) = health(u)?.succeeded(now) ?: (checked(u) == true)
     val others = (chosen.alts + same).filter { it != chosen.url && !isBareIp(it) }.distinct().sortedByDescending(::rank)
     val failing = health(chosen.url)?.failedRecently(now) ?: (checked(chosen.url) == false)
@@ -101,7 +102,7 @@ class Checked(val vantage: String, val at: Long, private val status: Map<String,
 
     companion object {
         const val MAX_AGE = 7 * Health.DAY
-        val WORKING = setOf("OK", "PLAYS", "UNSTABLE")
+        val WORKING = setOf("OK", "PLAYS", "UNSTABLE", "DECODES") // DECODES: a DASH stream decoded from its segments
 
         /** The newest of [checks] that has a usable answer for [url]. */
         fun latest(checks: List<Checked>, url: String, now: Long): Checked? = checks.filter { it.works(url, now) != null }.maxByOrNull { it.at }

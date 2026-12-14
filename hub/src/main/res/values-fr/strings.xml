@@ -34,6 +34,7 @@
     <string name="row_live_fra">Chaînes en français</string>
     <string name="row_live_por">En portugais (Brésil, Afrique, Macao)</string>
     <string name="row_live_kids">Enfants</string>
+    <string name="row_live_kids_int">Enfants, autres langues</string>
     <string name="row_live_music">Musique</string>
     <string name="row_live_news">Infos du monde</string>
     <string name="row_live_other">Religion et institutions</string>
@@ -309,4 +310,17 @@
     <string name="set_audio">Langue audio préférée</string>
     <string name="audio_fr_pt">Français, puis portugais</string>
     <string name="audio_pt_fr">Portugais, puis français</string>
+    <string name="tv_by_quality">Par qualité</string>
+    <string name="q_unknown">Qualité inconnue</string>
+    <string name="set_display">Affichage</string>
+    <string name="set_hide_dead">Masquer les chaînes indisponibles</string>
+    <string name="set_diag">Diagnostic technique (plein écran)</string>
+    <string name="state_on">Activé</string>
+    <string name="state_off">Désactivé</string>
+    <string name="diag_decoder">Décodeur : %1$s (%2$s)</string>
+    <string name="diag_hw">matériel</string>
+    <string name="diag_sw">logiciel</string>
+    <string name="diag_timing">Première image %1$s · coupures %2$d (%3$s) · tampon %4$s</string>
+    <string name="diag_errors">Images perdues %1$d · dernière erreur : %2$s</string>
+    <string name="diag_source">Source %1$d/%2$d</string>
 </resources>

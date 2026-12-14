@@ -24,12 +24,24 @@ object Guide {
         fun progress(now: Long) = if (stop > start) ((now - start) * 100 / (stop - start)).toInt().coerceIn(0, 100) else 0
     }
 
-    class Source(val name: String, val url: String, val country: String)
+    class Source(val name: String, val url: String, val country: String, val always: Boolean = false)
 
+    private const val EPGSHARE = "https://epgshare01.online/epgshare01/epg_ripper_"
     val SOURCES = listOf(
-        Source("fr", "https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz", "fr"),
-        Source("pt", "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz", "pt"),
+        Source("fr", "https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz", "fr", true),
+        Source("pt", "${EPGSHARE}PT1.xml.gz", "pt", true),
+        // other countries only once a favourite or a recently watched channel is from there: never the whole world
+        Source("es", "${EPGSHARE}ES1.xml.gz", "es"), Source("de", "${EPGSHARE}DE1.xml.gz", "de"),
+        Source("it", "${EPGSHARE}IT1.xml.gz", "it"), Source("uk", "${EPGSHARE}UK1.xml.gz", "uk"),
+        Source("br", "${EPGSHARE}BR1.xml.gz", "br"), Source("be", "${EPGSHARE}BE2.xml.gz", "be"),
+        Source("nl", "${EPGSHARE}NL1.xml.gz", "nl"),
     )
+
+    /** The guides to keep: France and Portugal, and the countries of the favourites and of the history. */
+    internal fun wanted(countries: Set<String>) = SOURCES.filter { it.always || it.country in countries }
+
+    private fun wanted(): List<Source> = wanted((Store.favorites() + Store.history()).filterIsInstance<Channel>()
+        .mapTo(HashSet()) { ch -> Catalog.countries[ch.url].orEmpty().ifEmpty { countryOf(ch.id) } })
 
     /** Guide channel ids by lowercased id, display name and loose name; a name two channels share maps to none. */
     class Index {
@@ -59,6 +71,7 @@ object Guide {
     private const val MAX_AGE = 12 * 3600_000L
     private const val PAST = 4 * 3600_000L
     private const val AHEAD = 30 * 3600_000L
+    private const val MAX_XML = 400L shl 20 // inflated bytes: a broken or hostile guide never fills the TV's memory or time
     // names the TNT guide spells otherwise (from the IPTV4FREE list builder)
     private val ALIASES = mapOf("tfx" to "NT1.fr", "rmcstory" to "Numero23.fr", "lequipe" to "LEquipe21.fr",
         "lcp" to "LaChaineParlementaire.fr", "m6" to "M6.fr", "tmc" to "TMC.fr")
@@ -72,7 +85,7 @@ object Guide {
     private fun file(c: Context, s: Source) = File(c.filesDir, "guide-${s.name}.txt")
 
     /** True when a source's copy is missing or older than 12 hours. */
-    fun stale(c: Context) = SOURCES.any { val f = file(c, it); !f.exists() || System.currentTimeMillis() - f.lastModified() !in 0..MAX_AGE }
+    fun stale(c: Context) = wanted().any { val f = file(c, it); !f.exists() || System.currentTimeMillis() - f.lastModified() !in 0..MAX_AGE }
 
     /** Reads the copies kept on the TV. Blocking. */
     fun load(c: Context) {
@@ -91,8 +104,15 @@ object Guide {
         val out = HashMap(parsed)
         var ok = 0
         val now = System.currentTimeMillis()
-        for (s in SOURCES) try {
-            val p = try { download(s, now) } catch (e: IOException) { Log.w(TAG, "guide ${s.name}: $e, second try"); download(s, now) } // a reset was seen once on the TV
+        for (s in wanted()) try {
+            val f = file(c, s)
+            val since = if (f.exists() && s.name in parsed) f.lastModified() else 0L
+            val p = try { download(s, now, since) } catch (e: IOException) { Log.w(TAG, "guide ${s.name}: $e, second try"); download(s, now, since) } // a reset was seen once on the TV
+            if (p == null) { // 304: the copy on the TV is current
+                f.setLastModified(now)
+                ok++
+                continue
+            }
             if (p.progs.isEmpty()) throw IOException("no programme")
             val tmp = File(c.filesDir, "guide-${s.name}.tmp")
             tmp.bufferedWriter().use { w -> writeCache(p, w) }
@@ -107,17 +127,28 @@ object Guide {
         return ok
     }
 
-    private fun download(s: Source, now: Long): Parsed {
+    /** null when the server answers that [since] is still current (conditional request, 304). */
+    private fun download(s: Source, now: Long, since: Long): Parsed? {
         val http = URL(s.url).openConnection() as HttpURLConnection
         try {
             http.connectTimeout = 10_000
             http.readTimeout = 30_000
             http.setRequestProperty("User-Agent", "IPTV4FREE (Android TV)")
+            if (since > 0) http.ifModifiedSince = since
+            if (http.responseCode == 304) return null
             if (http.responseCode != 200) throw IOException("HTTP ${http.responseCode}")
-            return http.inputStream.use { raw -> GZIPInputStream(raw.buffered()).use { parse(Xml.newPullParser(), it, now - PAST, now + AHEAD) } }
+            return http.inputStream.use { raw -> Capped(GZIPInputStream(raw.buffered()), MAX_XML).use { parse(Xml.newPullParser(), it, now - PAST, now + AHEAD) } }
         } finally {
             http.disconnect()
         }
+    }
+
+    /** Streamed inflation that stops past [max] bytes. */
+    internal class Capped(input: InputStream, private val max: Long) : java.io.FilterInputStream(input) {
+        private var n = 0L
+        private fun count(k: Int) = k.also { if (it > 0) { n += it; if (n > max) throw IOException("guide over $max bytes") } }
+        override fun read(): Int = super.read().also { if (it >= 0) count(1) }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = count(super.read(b, off, len))
     }
 
     private fun set(p: Map<String, Parsed>) {

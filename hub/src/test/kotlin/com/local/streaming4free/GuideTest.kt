@@ -82,4 +82,16 @@ class GuideTest {
         assertEquals("rtpnoticias", matchKey("RTP Notícias HD"))
         assertEquals("canal+", matchKey("Canal+ (720p)"))
     }
+
+    @Test fun onlyFranceAndPortugalUntilAnotherCountryIsWatched() {
+        assertEquals(listOf("fr", "pt"), Guide.wanted(emptySet()).map { it.name })
+        assertEquals(listOf("fr", "pt", "es", "uk"), Guide.wanted(setOf("uk", "es", "zz")).map { it.name })
+    }
+
+    @Test fun inflationStopsPastTheCap() {
+        val big = java.io.ByteArrayInputStream(ByteArray(10_000))
+        val e = runCatching { Guide.Capped(big, 4096).readBytes() }.exceptionOrNull()
+        assertTrue(e is java.io.IOException)
+        assertEquals(100, Guide.Capped(java.io.ByteArrayInputStream(ByteArray(100)), 4096).readBytes().size)
+    }
 }

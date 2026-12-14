@@ -64,6 +64,14 @@ object Store {
         get() = prefs.getString("personalList", "")!!
         set(v) = prefs.edit().putString("personalList", v).apply()
 
+    /** Settings → display: hide the channels known to be down; the technical overlay in full screen. */
+    var hideDead: Boolean
+        get() = prefs.getBoolean("hideDead", false)
+        set(v) = prefs.edit().putBoolean("hideDead", v).apply()
+    var diag: Boolean
+        get() = prefs.getBoolean("diag", false)
+        set(v) = prefs.edit().putBoolean("diag", v).apply()
+
     /** 0 lets the player pick the quality from the bandwidth. */
     var maxHeight: Int
         get() = prefs.getInt("maxHeight", 0)
@@ -237,6 +245,8 @@ object Checks {
 
     fun latest(url: String): Checked? = Checked.latest(all, url, System.currentTimeMillis())
     fun works(url: String): Boolean? = latest(url)?.works(url, System.currentTimeMillis())
+    /** Played a full minute without a stall in the last check (tools/check_streams.py PLAYS, level L6). */
+    fun stable(url: String): Boolean = latest(url)?.let { it.works(url, System.currentTimeMillis()) == true && it.status(url) == "PLAYS" } ?: false
 
     private fun file(c: Context) = File(c.filesDir, "health.json")
 

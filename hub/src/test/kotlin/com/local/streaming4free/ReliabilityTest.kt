@@ -308,4 +308,12 @@ class RightsTest {
         assertEquals(0L, jittered(0, 0.9)) // a jump back to the live edge stays immediate
         repeat(100) { assertTrue(jittered(2000) in 2000L..2500L) }
     }
+
+    @Test fun aSourceThatPlayedAFullMinuteComesBeforeOneThatOnlyStarted() {
+        val a = "https://a.example/rtp1.m3u8"; val b = "https://b.example/rtp1.m3u8"; val c = "https://c.example/rtp1.m3u8"
+        val ch = Channel("RTP 1", a, id = "RTP1.pt", alts = listOf(b, c))
+        val stable = { u: String -> u == c } // c played a minute without a stall in the last check, b only started
+        assertEquals(listOf(a, c, b), candidates(ch, emptyList(), emptyList(), checked = { true }, stable = stable))
+        assertEquals(listOf(c, b, a), candidates(ch, emptyList(), emptyList(), checked = { it != a }, stable = stable)) // a failed: last
+    }
 }

@@ -21,8 +21,8 @@ android {
         applicationId = "com.local.streaming4free"
         minSdk = 23
         targetSdk = 34 // same as WATCHED and CINEFUSE TV
-        versionCode = 5
-        versionName = "3.0" // 2.0: the hub and the Kodi interface merged; 2.1: playback reliability; 3.0: public/lab builds, languages, access statuses
+        versionCode = 6
+        versionName = "3.1" // 2.0: hub + Kodi interface; 2.1: playback reliability; 3.0: public/lab, languages, statuses; 3.1: sources engine, guide, diagnostics
     }
     // public: what anyone builds from a clean clone, nothing private inside. lab: the same app plus the private lists of
     // the lab folder, French by default. Same package and release key: either one updates the app on the TV, data kept.
