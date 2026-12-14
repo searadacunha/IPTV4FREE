@@ -13,7 +13,7 @@ same channel (same tvg-id, quality feeds such as @SD and @HD merged) as fallback
 
 Writes hub/src/main/assets/catalog.json and docs/SOURCES.md. Standard library only.
 """
-import argparse, collections, concurrent.futures, datetime, ipaddress, json, re, sys, threading, urllib.parse, urllib.request, zlib
+import argparse, collections, concurrent.futures, datetime, http.client, ipaddress, json, math, re, socket, sys, threading, time, urllib.parse, urllib.request, zlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -47,11 +47,87 @@ LIMIT = 262144  # bytes read from a playlist
 DRM_PROP = re.compile(r"license|drm|clearkey|widevine|playready", re.I)  # also drm_legacy=org.w3.clearkey|... and drm={...}
 
 
+ALLOW_PRIVATE = False  # --allow-private: the lab's own test servers (localhost, LAN); see docs/LAB.md
+
+
+class PrivateAddress(OSError):
+    """A list's URL led to a loopback, LAN, link-local or reserved address: refused unless --allow-private."""
+
+
+def _connect(address, timeout=socket.getdefaulttimeout(), source_address=None):
+    """socket.create_connection that checks every address the host resolves to before any packet leaves, then
+    connects to those very addresses (no second DNS answer: no rebinding). Redirects go through it too."""
+    host, port = address
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    for *_, sa in infos:
+        if not (ALLOW_PRIVATE or ipaddress.ip_address(sa[0].split("%")[0]).is_global):
+            raise PrivateAddress(f"{host} is not a public address")
+    err = OSError(f"no address for {host}")
+    for *_, sa in infos:
+        try:
+            return socket.create_connection(sa[:2], timeout, source_address)
+        except OSError as e:
+            err = e
+    raise err
+
+
+class _HTTP(http.client.HTTPConnection):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self._create_connection = _connect
+
+
+class _HTTPS(http.client.HTTPSConnection):  # certificate checks unchanged: the default context of urllib
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self._create_connection = _connect
+
+
+class _HTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_HTTP, req)
+
+
+class _HTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_HTTPS, req, context=self._context)
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    max_redirections = 5  # a loop ends here
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme not in ("http", "https"):
+            raise urllib.error.HTTPError(newurl, 400, "redirect outside http(s)", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(_HTTPHandler, _HTTPSHandler, _Redirects)
+
+
+def public_url(url):
+    """True when the URL is http(s) and every address its host resolves to is public (or --allow-private): checked
+    before handing a URL to FFmpeg, which connects by itself. shortcut: resolved once, FFmpeg resolves again; the
+    fetch() path checks the connected address itself."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return False
+    if ALLOW_PRIVATE:
+        return True
+    try:
+        infos = socket.getaddrinfo(parts.hostname, parts.port or 443, proto=socket.IPPROTO_TCP)
+    except OSError:
+        return True  # unresolvable: FFmpeg will fail on its own, as the stream would on the TV
+    return all(ipaddress.ip_address(i[4][0].split("%")[0]).is_global for i in infos)
+
+
 def fetch(url, limit=LIMIT):
-    """GET like the hub: returns (status, final_url, content_type, first bytes)."""
+    """GET like the hub: returns (status, final_url, content_type, first bytes). Only http(s), only public addresses."""
+    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+        return 0, url, "SCHEME", b""  # file:, ftp:, data: in a list are never opened
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "gzip"})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with OPENER.open(req, timeout=TIMEOUT) as r:
             body = r.read(limit)
             if r.headers.get("Content-Encoding", "").lower() == "gzip":
                 try:  # only when declared, like Media3; a truncated read still inflates up to the limit
@@ -134,10 +210,35 @@ def probe(url):
     return {"status": "WEBPAGE", "detail": ctype[:40] or "not audio or video data"}
 
 
-def dash_init(base, body):
-    """URL of the initialization segment of the best video representation up to 1080p, in the last period (the
-    current one of a live manifest). None when the manifest gives none: SegmentBase, SegmentList, a template without
-    initialization. Raises ET.ParseError on a manifest that is not XML."""
+ISO_DURATION = re.compile(r"P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$")
+TEMPLATE = re.compile(r"\$(RepresentationID|Bandwidth|Number|Time|)(%0\d+[dixX])?\$")
+
+
+def seconds(duration):
+    """xs:duration (PT1H2M3.5S, P1DT2H) in seconds; 0 when absent or not understood."""
+    m = ISO_DURATION.match(duration or "")
+    return sum(float(v or 0) * k for v, k in zip(m.groups(), (86400, 3600, 60, 1))) if m else 0.0
+
+
+def fill(template, rep, number=None, time_=None):
+    """A SegmentTemplate URL with its identifiers replaced; ValueError when one has no value."""
+    def sub(m):
+        if not m.group(1):
+            return "$"
+        v = {"RepresentationID": rep.get("id"), "Bandwidth": rep.get("bandwidth"), "Number": number, "Time": time_}[m.group(1)]
+        if v is None:
+            raise ValueError(f"no value for ${m.group(1)}$")
+        return m.group(2) % int(v) if m.group(2) else str(v)
+    return TEMPLATE.sub(sub, template)
+
+
+def dash_segments(base, body, now=None):
+    """(initialization URL or None, media segment URL, ContentProtection found) of the best video representation up
+    to 1080p (audio when there is no video), in the last period. For a live manifest the media segment is three
+    segments behind the live edge, computed from SegmentTimeline or from availabilityStartTime and the duration;
+    for a static one, the first. SegmentList and single-file (SegmentBase) representations too. None when there
+    is no representation. Raises ET.ParseError on a manifest that is not XML or declares a DTD, ValueError on a
+    template that cannot be filled."""
     def tag(e):
         return e.tag.rsplit("}", 1)[-1]
 
@@ -148,7 +249,11 @@ def dash_init(base, body):
         u = next((c.text.strip() for c in kids(e, "BaseURL") if c.text and c.text.strip()), None)
         return urllib.parse.urljoin(b, u) if u else b
 
+    if b"<!DOCTYPE" in body[:4096] or b"<!ENTITY" in body:
+        raise ET.ParseError("DTD in a DASH manifest")  # a manifest never needs one; entities could expand
     root = ET.fromstring(body)
+    live = root.get("type") == "dynamic"
+    now = time.time() if now is None else now
     best, base = None, join(base, root)
     for period in kids(root, "Period")[-1:]:
         pbase = join(base, period)
@@ -156,36 +261,76 @@ def dash_init(base, body):
             abase = join(pbase, aset)
             for rep in kids(aset, "Representation"):
                 kind = rep.get("mimeType") or aset.get("mimeType") or aset.get("contentType") or ""
-                tpl = (kids(rep, "SegmentTemplate") or kids(aset, "SegmentTemplate") or kids(period, "SegmentTemplate") or [None])[0]
-                init = tpl.get("initialization") if tpl is not None else None
-                if "video" not in kind or not init:
+                if "video" not in kind and "audio" not in kind:
                     continue
                 h = int(rep.get("height") or aset.get("height") or 0)
-                url = urllib.parse.urljoin(join(abase, rep), init.replace("$RepresentationID$", rep.get("id", ""))
-                                           .replace("$Bandwidth$", rep.get("bandwidth", "")))
-                if best is None or (h <= 1080, h) > best[0]:
-                    best = ((h <= 1080, h), url)
-    return best and best[1]
+                key = ("video" in kind, h <= 1080, h)
+                if best is None or key > best[0]:
+                    best = (key, period, aset, rep, join(abase, rep))
+    if best is None:
+        return None
+    _, period, aset, rep, rbase = best
+    drm = bool(kids(aset, "ContentProtection") or kids(rep, "ContentProtection"))
+    tpl = (kids(rep, "SegmentTemplate") or kids(aset, "SegmentTemplate") or kids(period, "SegmentTemplate") or [None])[0]
+    seglist = (kids(rep, "SegmentList") or kids(aset, "SegmentList") or [None])[0]
+    if tpl is not None and tpl.get("media"):
+        start, scale = int(tpl.get("startNumber", 1)), int(tpl.get("timescale", 1))
+        init = tpl.get("initialization")
+        timeline = kids(tpl, "SegmentTimeline")
+        if timeline:
+            segs, t = [], 0
+            for e in kids(timeline[0], "S"):
+                t = int(e.get("t", t))
+                for _ in range(max(int(e.get("r", 0)), 0) + 1):
+                    segs.append(t)
+                    t += int(e.get("d"))
+            i = max(len(segs) - 3, 0) if live else 0
+            if not segs:
+                return None
+            media = fill(tpl.get("media"), rep, start + i, segs[i])
+        else:
+            d = int(tpl.get("duration", 0)) / scale
+            if live and d > 0:
+                ast = datetime.datetime.fromisoformat(root.get("availabilityStartTime", "1970-01-01T00:00:00Z").replace("Z", "+00:00"))
+                elapsed = now - ast.timestamp() - seconds(period.get("start"))
+                number = max(start, start + math.floor(elapsed / d) - 3)
+            else:
+                number = start
+            media = fill(tpl.get("media"), rep, number, None)
+        return (urllib.parse.urljoin(rbase, fill(init, rep)) if init else None), urllib.parse.urljoin(rbase, media), drm
+    if seglist is not None:
+        urls = [u.get("media") for u in kids(seglist, "SegmentURL") if u.get("media")]
+        init = next((i.get("sourceURL") for i in kids(seglist, "Initialization") if i.get("sourceURL")), None)
+        if not urls:
+            return None
+        pick = urls[max(len(urls) - 3, 0)] if live else urls[0]
+        return (urllib.parse.urljoin(rbase, init) if init else None), urllib.parse.urljoin(rbase, pick), drm
+    return None, rbase, drm  # SegmentBase or plain BaseURL: one file, its first bytes are media
 
 
-def probe_dash(base, body):
-    """A DASH manifest passes when the initialization segment of its video answers with MP4 data.
-    shortcut: media segments ($Number$, $Time$) are not computed, so a live stream whose init answers but whose
-    segments are gone still passes; add timeline maths if such streams show up."""
+def probe_dash(base, body, now=None):
+    """A DASH manifest passes when its initialization segment and a real media segment of the chosen representation
+    (near the live edge for a live one) both answer with media data (L4). Decoding is tools/check_streams.py's."""
     try:
-        init = dash_init(base, body)
-    except ET.ParseError:
-        return {"status": "MANIFEST_FORMAT", "detail": "DASH manifest is not XML"}
-    if not init:
-        return {"status": "OK", "detail": "DASH manifest (no initialization segment to check)"}
-    code, _, ctype, data = fetch(init, 32768)
-    if code == 204 or code == 200 and not data:
-        return {"status": "EMPTY", "detail": "DASH initialization segment without a body"}
-    if code != 200:
-        return {"status": "HTTP403" if code in (403, 451) else "SEGMENT" + str(code), "detail": "DASH initialization segment"}
-    if media(ctype, data) != "MP4":
-        return {"status": "SEGMENT_FORMAT", "detail": "DASH initialization segment is not MP4"}
-    return {"status": "OK", "detail": "DASH MP4"}
+        seg = dash_segments(base, body, now)
+    except (ET.ParseError, ValueError, KeyError) as e:
+        return {"status": "MANIFEST_FORMAT", "detail": f"DASH manifest: {e}"[:120]}
+    if seg is None:
+        return {"status": "MANIFEST_FORMAT", "detail": "DASH manifest without an audio or video segment"}
+    init, segment, drm = seg
+    if drm:
+        return {"status": "DRM", "detail": "DASH with ContentProtection"}
+    for what, url in (("initialization", init), ("media", segment)):
+        if not url:
+            continue
+        code, _, ctype, data = fetch(url, 32768)
+        if code == 204 or code == 200 and not data:
+            return {"status": "EMPTY", "detail": f"DASH {what} segment without a body"}
+        if code != 200:
+            return {"status": "HTTP403" if code in (403, 451) else "SEGMENT" + str(code), "detail": f"DASH {what} segment"}
+        if media(ctype, data) not in ("MP4", "TS") and data[:4] != b"\x1aE\xdf\xa3":  # fMP4/CMAF, TS or WebM
+            return {"status": "SEGMENT_FORMAT", "detail": f"DASH {what} segment is not media"}
+    return {"status": "OK", "detail": "DASH segments"}
 
 
 def probe_hls(base, text, depth=0):
@@ -389,13 +534,32 @@ def self_check():
     assert sanctioned("RT en français", "https://rt-fra.rttv.com/dvr/rtfrance/playlist.m3u8") and sanctioned("RT News", "https://rumble.com/x.m3u8")
     assert not any(sanctioned(n, "https://example.com/x.m3u8") for n in ("RTP 1", "RTL", "RTVE", "RTS Un", "Runtime"))
     assert not official("TMC", "https://viamotionhsi.netplus.ch/live/eds/tmc/browser-HLS8/tmc.m3u8")  # Swiss operator feed
+    assert seconds("PT1H2M3.5S") == 3723.5 and seconds("P1DT1S") == 86401 and seconds(None) == 0
+    assert fill("v_$RepresentationID$_$Number%05d$_$$.m4s", {"id": "720"}, 42) == "v_720_00042_$.m4s"
+    mpd = b"""<MPD type="dynamic" availabilityStartTime="2026-01-01T00:00:00Z"><Period start="PT0S"><AdaptationSet mimeType="video/mp4">
+      <SegmentTemplate timescale="1000" duration="2000" startNumber="1" initialization="i_$RepresentationID$.mp4" media="s_$Number$.m4s"/>
+      <Representation id="hd" height="1080"/><Representation id="uhd" height="2160"/></AdaptationSet></Period></MPD>"""
+    t0 = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc).timestamp()
+    assert dash_segments("https://x/live/m.mpd", mpd, t0 + 100) == ("https://x/live/i_hd.mp4", "https://x/live/s_48.m4s", False)
+    tl = mpd.replace(b'duration="2000" ', b"").replace(b'media="s_$Number$.m4s"/>', b'media="t_$Time$.m4s"><SegmentTimeline><S t="10" d="5" r="3"/></SegmentTimeline></SegmentTemplate>')
+    assert dash_segments("https://x/m.mpd", tl)[1] == "https://x/t_15.m4s"  # segments at 10, 15, 20, 25: the third from the last
+    for bad in (b'<!DOCTYPE x [<!ENTITY a "b">]><MPD/>', b"not xml"):
+        try:
+            dash_segments("https://x/m.mpd", bad)
+            raise AssertionError("parsed")
+        except ET.ParseError:
+            pass
+    assert fetch("file:///etc/passwd")[2] == "SCHEME" and not public_url("http://127.0.0.1:8080/x.m3u8") and not public_url("ftp://x/y")
 
 
 def main():
     self_check()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--reuse", action="store_true", help="rebuild the outputs from tools/.cache without any request")
+    ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     args = ap.parse_args()
+    global ALLOW_PRIVATE
+    ALLOW_PRIVATE = args.allow_private
     CACHE.mkdir(parents=True, exist_ok=True)
     texts = {}
     for name, url in {**LISTS, **LANGS}.items():

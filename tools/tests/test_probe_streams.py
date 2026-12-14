@@ -60,9 +60,12 @@ class LocalServerTests(unittest.TestCase):
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
+        cls.private = patch.object(probe_streams, "ALLOW_PRIVATE", True)  # a local test server: the lab's --allow-private
+        cls.private.start()
 
     @classmethod
     def tearDownClass(cls):
+        cls.private.stop()
         cls.server.shutdown()
         cls.server.server_close()
 
@@ -242,14 +245,46 @@ MPD = """<?xml version="1.0"?>
 </MPD>"""
 
 
+class PrivateAddressTests(unittest.TestCase):
+    """SSRF: a list must not make the tools reach the computer itself or the LAN, even through a redirect."""
+
+    def test_private_addresses_are_refused_without_the_lab_flag(self):
+        with patch.object(probe_streams, "ALLOW_PRIVATE", False):
+            self.assertEqual((0, "PrivateAddress"), probe_streams.fetch("http://127.0.0.1:9/x.m3u8")[0:3:2])
+            self.assertFalse(probe_streams.public_url("http://localhost/x.m3u8"))
+            self.assertFalse(probe_streams.public_url("http://192.168.0.42:5555/"))
+        with patch.object(probe_streams, "ALLOW_PRIVATE", True):
+            self.assertTrue(probe_streams.public_url("http://192.168.0.42:5555/"))
+
+    def test_only_http_and_https_are_opened(self):
+        for url in ("file:///etc/passwd", "ftp://example.com/x", "data:text/plain,x"):
+            self.assertEqual("SCHEME", probe_streams.fetch(url)[2], url)
+
+
+MOOF = b"\x00\x00\x00\x18moof" + b"\x00" * 300
+
+
 class DashProbeTests(unittest.TestCase):
-    def test_best_video_up_to_1080p_initialization_segment(self):
-        self.assertEqual("https://cdn.example.com/live/v1080_6000000/init.mp4",
-                         probe_streams.dash_init("https://origin.example.com/x/manifest.mpd", MPD.encode()))
+    def test_best_video_up_to_1080p_and_a_real_media_segment(self):
+        self.assertEqual(("https://cdn.example.com/live/v1080_6000000/init.mp4", "https://cdn.example.com/live/v1080/1.m4s", False),
+                         probe_streams.dash_segments("https://origin.example.com/x/manifest.mpd", MPD.encode()))
 
     def test_working_dash_stream(self):
-        with fake({"v1080_6000000/init.mp4": (200, "video/mp4", FMP4)}):
+        asked = []
+        with fake({"v1080_6000000/init.mp4": (200, "video/mp4", FMP4), "v1080/1.m4s": (200, "video/iso.segment", MOOF)}, asked):
             self.assertEqual("OK", probe_streams.probe_dash("https://origin.example.com/manifest.mpd", MPD.encode())["status"])
+        self.assertEqual(2, len(asked))  # the media segment is fetched, not only the initialization
+
+    def test_live_edge_segment_from_the_clock(self):
+        live = MPD.replace('type="dynamic"', 'type="dynamic" availabilityStartTime="2026-12-14T00:00:00Z"').replace(
+            'media="$RepresentationID$/$Number$.m4s"/>\n      <Representation id="v2160"', 'media="$RepresentationID$/$Number$.m4s" duration="6" startNumber="10"/>\n      <Representation id="v2160"')
+        at = probe_streams.datetime.datetime(2026, 12, 14, 1, tzinfo=probe_streams.datetime.timezone.utc).timestamp()
+        self.assertTrue(probe_streams.dash_segments("https://o/m.mpd", live.encode(), at)[1].endswith("/v1080/607.m4s"))  # 10 + 3600/6 - 3
+
+    def test_media_segment_gone_fails_even_with_a_good_initialization(self):
+        with fake({"init.mp4": (200, "video/mp4", FMP4), "1.m4s": (404, "", b"")}):
+            r = probe_streams.probe_dash("https://o.example.com/m.mpd", MPD.encode())
+        self.assertEqual(("SEGMENT404", "DASH media segment"), (r["status"], r["detail"]))
 
     def test_valid_manifest_but_segments_unavailable(self):
         for code, ctype, body, status in [(404, "", b"", "SEGMENT404"), (403, "", b"", "HTTP403"), (204, "", b"", "EMPTY"),
@@ -263,10 +298,12 @@ class DashProbeTests(unittest.TestCase):
             self.assertEqual("DRM", probe_streams.probe("https://o.example.com/m.mpd")["status"])
             self.assertEqual("MANIFEST_FORMAT", probe_streams.probe("https://o.example.com/bad.mpd")["status"])
 
-    def test_manifest_without_initialization_is_only_read(self):
+    def test_single_file_representation_is_read_from_its_base_url(self):
         base = '<MPD><Period><AdaptationSet mimeType="video/mp4"><Representation id="v" height="720"><BaseURL>v.mp4</BaseURL></Representation></AdaptationSet></Period></MPD>'
-        with fake({}):
+        with fake({"/v.mp4": (200, "video/mp4", FMP4)}):
             self.assertEqual("OK", probe_streams.probe_dash("https://o.example.com/m.mpd", base.encode())["status"])
+        with fake({"/v.mp4": (200, "text/html", HTML)}):
+            self.assertEqual("SEGMENT_FORMAT", probe_streams.probe_dash("https://o.example.com/m.mpd", base.encode())["status"])
 
     def test_every_kodiprop_drm_syntax_marks_the_entry(self):
         text = ("#EXTM3U\n#EXTINF:-1 tvg-id=\"RTP1.pt\",RTP 1\n#KODIPROP:inputstream.adaptive.drm_legacy=org.w3.clearkey|01:02\nhttps://a/m.mpd\n"
