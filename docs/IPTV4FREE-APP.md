@@ -12,6 +12,16 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 | Version | 2.0 (versionCode 3), signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
 
+## What 3.0 adds (2026-12-14)
+
+- Two builds of the same app (`docs/LAB.md`): **public** (nothing private, built from a clean clone) and **lab**
+  (the owner's lists from a folder outside the repository, French by default). Same package and key.
+- Interface in English, French, Portuguese, Spanish, German, Italian and Arabic (right-to-left); Settings choose the
+  interface language and, apart from it, the preferred audio languages.
+- SPORT → **SPORT TV** and **DAZN** come from the priority registry (`tools/registry.py`): OK on a channel without
+  an authorised stream says why (subscription required, no integration for third-party players...) and offers its
+  official app as a second choice. Zapping skips such channels.
+
 ## Navigation
 
 Home → category → sub-category → content → playback, with the remote only:

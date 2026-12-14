@@ -280,3 +280,33 @@ Checks from home, before a release build:
 python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv    # fast check of all, 60 s decoding of the priority channels
 cp tools/.cache/health/health-home-pt.json ~/.local/state/iptv4free/lab/assets/tv/health.json
 ```
+
+## Follow-up, 2026-12-14: IPTV4FREE 3.0
+
+### Validation levels
+
+`tools/check_streams.py` gives every URL a level: L2 connected (an HTTP answer, even 200, is no more), L3 manifest
+read, L4 segments are media, L5 decoded, L6 a minute of continuous playback. L0/L1 (listed, provenance) belong to the
+inventory and the registry; L7 is a test on the TV and is never set by a tool.
+
+- **DASH**: a manifest passes the probe only when its initialization and a real media segment (SegmentTemplate with
+  `$Number$` or SegmentTimeline, three segments behind the live edge for a live stream; SegmentList; single file)
+  are media. Re-probe of the catalog's 18 DASH URLs on 2026-12-14: 16 pass, 1 timeout, 1 HTTP 204.
+- FFmpeg from Homebrew has no dash demuxer: `check_streams.py` detects it (`ffmpeg -demuxers`) and decodes the
+  initialization plus one segment instead (`DECODES`, L5, never L6: continuity is not measured that way).
+- The tools open http(s) only and check every address they connect to (redirects and DNS rebinding included):
+  loopback, LAN and link-local are refused unless `--allow-private` (the lab's local test servers).
+- Fixtures: `tools/tests/fixtures/h264_no_idr_open_gop.ts` (keyframes without IDR, the M6/TMC case) and a real DASH
+  stream served locally (`tools/tests/test_fixtures.py`).
+
+### On the TV (TCL, Android 12), 2026-12-14 afternoon, lab build 3.0
+
+Installed over 2.1 with `adb install -r` (same certificate, data kept). Cold start 0.78 s; interface in French by
+default; history kept (40 channels); a SPORT TV entry saved by 2.1 opens the status dialog, not the app; DAZN
+section listed (44 entries). First picture while zapping the TNT row: TF1 1.37 s, France 2 1.48 s, France 3 Côte
+d'Azur 2.08 s; France 3 (one relay) no picture within 8 s. **Three measures only: nothing concluded.** The test
+stopped when someone took the TV back (home, then HDMI 1). Not tested on the TV: Portugal zapping, 30 minutes of
+playback, language switch, DASH, personal list. For the 2-hour run: start a channel, then
+`python3 tools/tv_endurance.py --tv TV_IP:5555 --minutes 120` (memory trend, CPU, decoder, errors; it never presses
+a key).
+
