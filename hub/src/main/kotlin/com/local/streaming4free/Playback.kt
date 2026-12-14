@@ -330,7 +330,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             is Step.Retry -> {
                 if (step.delayMs > 0) show(a.getString(R.string.reconnecting, recovery.tries, recovery.limit))
                 if (step.quality > 0) quality(step.quality)
-                handler.postDelayed({ retry(step.toLiveEdge) }, step.delayMs)
+                handler.postDelayed({ retry(step.toLiveEdge) }, jittered(step.delayMs))
             }
             is Step.Next -> {
                 if (!started || kind == Kind.ENDED) Store.recordFail(url, kind) // a source that played here is not greyed for a later drop, unless it stopped for good

@@ -134,6 +134,9 @@ data class Health(val okAt: Long = 0, val failAt: Long = 0, val kind: Kind? = nu
     }
 }
 
+/** A retry delay plus up to 25 % at random, so TVs that lost the same source do not all come back at once. */
+fun jittered(delayMs: Long, r: Double = kotlin.random.Random.nextDouble()) = delayMs + (delayMs * 0.25 * r).toLong()
+
 /** What the player does next after a failure. */
 sealed interface Step {
     /** Same source again after [delayMs]; [quality] 0 = the user's setting, 1 = 720p at most, 2 = SD. */
