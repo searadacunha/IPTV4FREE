@@ -2,8 +2,8 @@
 # Rebuilds the three apps and (re)installs them on an Android TV over Wi-Fi ADB.
 # Updates keep each app's data (adb install -r); nothing is ever uninstalled.
 #
-#   tools/tv.sh build                  build WATCHED, CINEFUSE TV and the STREAMING4FREE hub (with its unit tests)
-#   tools/tv.sh install TV_IP[:PORT]   build, then install the three APKs on the TV
+#   tools/tv.sh build                  build WATCHED, CINEFUSE TV and IPTV4FREE public + lab (with unit tests and leak check)
+#   tools/tv.sh install TV_IP[:PORT]   build, then install the three APKs on the TV (IPTV4FREE: the lab build)
 #   tools/tv.sh status  TV_IP[:PORT]   Android version, CPU, free space, installed versions, apps on the home screen
 #
 # First connection: enable network debugging on the TV. With Android 11+ "wireless debugging", pair once with
@@ -11,13 +11,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}
-APKS=(build/watched-1.0.apk cinefuse/build/cinefuse-tv-1.0.apk hub/build/outputs/apk/release/streaming4free-hub-release.apk)
+APKS=(build/watched-1.0.apk cinefuse/build/cinefuse-tv-1.0.apk hub/build/outputs/apk/lab/release/streaming4free-hub-lab-release.apk)
 PKGS=(com.local.watchedtv com.local.cinefusetv com.local.streaming4free)
 
 build() {
   ./build.sh
   (cd cinefuse && ./build.sh)
-  (cd hub && ./gradlew --no-daemon -q testDebugUnitTest assembleRelease)
+  (cd hub && ./gradlew --no-daemon -q testPublicDebugUnitTest assemblePublicRelease assembleLabRelease)
+  python3 tools/check_apk.py hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk  # the public APK carries nothing of the lab
   ls -l "${APKS[@]}"
 }
 

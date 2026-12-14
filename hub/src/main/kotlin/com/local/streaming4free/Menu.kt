@@ -222,8 +222,10 @@ class Menu(private val c: Context, private val lib: List<Info>) {
     private fun sport(): Section {
         val s = kind("sport", R.string.rail_sport, Genre.SPORT, arrayOf(Cat.SPORT), R.string.by_discipline, SPORT_CUTS, R.string.all_sport_channels, R.string.sp_int,
             listOf(live("sport/guide", t(R.string.sp_guide), t(R.string.rail_sport), true) { sportProgrammes() }))
-        val sportTv = Section("sport/sporttv", "SPORT TV", t(R.string.rail_sport)) { SPORT_TV } // its own category, first
-        return Section(s.key, s.title) { listOf(sportTv) + s.load() }
+        // pay channels first, each provider its own category: listed with their statuses, kept apart from what plays
+        val sportTv = Section("sport/sporttv", "SPORT TV", t(R.string.rail_sport)) { Registry.channels(c, "sporttv") }
+        val dazn = Section("sport/dazn", "DAZN", t(R.string.rail_sport)) { Registry.channels(c, "dazn") }
+        return Section(s.key, s.title) { listOf(sportTv, dazn) + s.load() }
     }
     private fun docs() = kind("docs", R.string.rail_docs, Genre.DOCS, arrayOf(Cat.DOCS), R.string.by_theme, DOC_CUTS, R.string.all_doc_channels, R.string.doc_int)
 
@@ -318,8 +320,14 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         fun mark(on: Boolean) = if (on) t(R.string.current) else ""
         val kids = listOf(
             live("set/lang", t(R.string.set_lang), label) {
-                listOf("" to R.string.lang_auto, "fr" to R.string.lang_fr, "pt" to R.string.lang_pt)
+                listOf("" to R.string.lang_auto, "fr" to R.string.lang_fr, "en" to R.string.lang_en, "pt" to R.string.lang_pt,
+                    "es" to R.string.lang_es, "de" to R.string.lang_de, "it" to R.string.lang_it, "ar" to R.string.lang_ar)
                     .map { (code, name) -> Setting("lang:$code", t(name), mark(Store.lang == code)) }
+            },
+            live("set/audio", t(R.string.set_audio), label) {
+                listOf("" to R.string.lang_auto, "fr,pt" to R.string.audio_fr_pt, "pt,fr" to R.string.audio_pt_fr, "en" to R.string.lang_en,
+                    "es" to R.string.lang_es, "de" to R.string.lang_de, "it" to R.string.lang_it, "ar" to R.string.lang_ar)
+                    .map { (code, name) -> Setting("audio:$code", t(name), mark(Store.audio == code)) }
             },
             live("set/quality", t(R.string.set_quality), label) {
                 listOf(0 to R.string.q_auto, 1080 to R.string.q_1080, 720 to R.string.q_720, 480 to R.string.q_480)

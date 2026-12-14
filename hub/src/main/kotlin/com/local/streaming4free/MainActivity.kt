@@ -23,6 +23,8 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -520,7 +522,7 @@ class MainActivity : Activity() {
         if (ch.quality.isNotEmpty()) lines += ch.quality.substringBefore(' ')
         if (ch.source.isNotEmpty()) lines += getString(R.string.source_line, ch.source)
         officialApp(ch.id, ch.title)?.let { lines += getString(R.string.official_app, it) }
-        if (ch.officialApp != null) lines += getString(R.string.sporttv_info)
+        if (ch.blocked.isNotEmpty()) lines += ch.blocked.map { getString(it.label) } + getString(R.string.access_hint)
         Checks.latest(ch.url)?.let { c ->
             val where = getString(if (c.vantage.startsWith("home")) R.string.vantage_home else R.string.vantage_ci)
             val day = android.text.format.DateFormat.format("dd/MM", c.at)
@@ -572,15 +574,15 @@ class MainActivity : Activity() {
             openYouTube(this, ch)
             return
         }
-        ch.officialApp?.let { id -> // a pay channel watched in its official app (SPORT TV): no stream here
-            APPS.firstOrNull { it.id == id }?.let { openOfficial(this, it, ch) }
+        if (ch.blocked.isNotEmpty()) { // listed but not playable here: say why; its official app is only a second choice
+            showAccess(ch)
             return
         }
         if (playback.channel?.url == ch.url && playback.playing && !playback.failed) { // Kodi: OK on the channel playing = full screen
             setMode(Mode.FULL)
             return
         }
-        zap = list.filter { !it.isYouTube }.ifEmpty { listOf(ch) }
+        zap = list.filter { !it.isYouTube && it.blocked.isEmpty() }.ifEmpty { listOf(ch) }
         playback.open(ch)
         setMode(Mode.FULL)
         banner(ch)
@@ -611,6 +613,7 @@ class MainActivity : Activity() {
 
     private var browseCol = Col.RAIL // where the remote was in the menu before full screen
 
+    @OptIn(UnstableApi::class) // PlayerView.hideController
     private fun setMode(m: Mode) {
         if (mode != Mode.FULL) browseCol = focusCol
         mode = m
@@ -628,7 +631,7 @@ class MainActivity : Activity() {
             }
             Mode.PREVIEW -> {
                 playerBox.layoutParams = FrameLayout.LayoutParams((290 * d).toInt(), (163 * d).toInt()).apply {
-                    leftMargin = (650 * d).toInt()
+                    marginStart = (650 * d).toInt() // start, not left: the layout mirrors in Arabic
                     topMargin = (70 * d).toInt()
                 }
                 playerBox.visibility = View.VISIBLE
@@ -698,6 +701,10 @@ class MainActivity : Activity() {
                 Store.lang = s.id.substring(5)
                 recreate()
             }
+            s.id.startsWith("audio:") -> { // the player picks it up at the next channel
+                Store.audio = s.id.substring(6)
+                reload3()
+            }
             s.id.startsWith("q:") -> {
                 Store.maxHeight = s.id.substring(2).toInt()
                 reload3()
@@ -747,6 +754,15 @@ class MainActivity : Activity() {
             .setNeutralButton(R.string.my_list_remove) { _, _ -> save("") }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun showAccess(ch: Channel) {
+        val app = ch.officialApp?.let { id -> APPS.firstOrNull { it.id == id } }
+        val why = ch.blocked.joinToString("\n") { "• " + getString(it.label) }
+        val b = AlertDialog.Builder(this).setTitle(ch.title).setMessage(why + "\n\n" + getString(R.string.access_no_stream))
+            .setNegativeButton(android.R.string.cancel, null)
+        if (app != null) b.setPositiveButton(getString(R.string.access_open_app, app.title)) { _, _ -> openOfficial(this, app, ch) }
+        b.show()
     }
 
     /** A channel's logo; one only its official app shows gets that app's banner (the broadcaster's own artwork). */
@@ -817,6 +833,7 @@ class MainActivity : Activity() {
         return if (mode == Mode.FULL) fullKey(e) else browseKey(e)
     }
 
+    @OptIn(UnstableApi::class) // PlayerView controller state
     private fun fullKey(e: KeyEvent): Boolean {
         val down = e.action == KeyEvent.ACTION_DOWN
         val controls = playerView.isControllerFullyVisible

@@ -7,8 +7,8 @@ France, sport) that pass it: FFmpeg reads and decodes the stream for --seconds, 
 picture, the stalls a player with Media3's default buffers would show, segment and decoding errors, the codecs against
 the TV's decoders and whether a live playlist keeps moving. An HTTP 200 alone never counts as working.
 
-    python3 tools/check_streams.py --lists hub/src/main/assets/tv        # every channel, deep check of the priority ones
-    python3 tools/check_streams.py --lists hub/src/main/assets/tv --only sport --seconds 120
+    python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv        # every channel, deep check of the priority ones
+    python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv --only sport --seconds 120
     python3 tools/check_streams.py --catalog-only --no-deep --vantage github-actions   # the scheduled CI job
 
 Writes in --out: <vantage>.json (this run), history-<vantage>.json (last 30 results per URL, outages, reliability
@@ -16,7 +16,8 @@ score), health-<vantage>.json (URL hashes and status only, read by the app) and 
 working count falls below 70 % of the previous run on the same URLs is kept apart as suspect-<vantage>.json and the
 previous files stay in place: exit code 3. Standard library and ffmpeg only.
 """
-import argparse, collections, concurrent.futures, datetime, hashlib, json, re, socket, subprocess, sys, threading, time, urllib.parse
+import argparse, collections, concurrent.futures, datetime, functools, hashlib, json, re, socket, subprocess, sys, tempfile, threading, time, urllib.parse
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,7 +30,7 @@ SPORT = re.compile(r"(?i)sport|desport|futebol|football|soccer|eleven|dazn|bein|
 TV_CODECS = {"h264", "hevc", "mpeg2video", "mpeg4", "h263", "av1", "vp8", "vp9", "vvc",
              "aac", "mp3", "mp2", "ac3", "eac3", "ac4", "dts", "opus", "vorbis", "flac", "pcm_s16le"}
 NOT_ON_TV = re.compile(r"(?i)high 10|high 4:2:2|high 4:4:4|4:2:2|4:4:4")
-WORKING = {"OK", "PLAYS", "UNSTABLE"}  # plays, possibly with stalls; NO_SOUND, CODEC, ENDED and failures do not
+WORKING = {"OK", "PLAYS", "UNSTABLE", "DECODES"}  # plays, possibly with stalls (DECODES: DASH, one segment); NO_SOUND, CODEC, ENDED and failures do not
 HARD = {"HTTP404", "HTTP410", "DNS", "EMPTY", "WEBPAGE", "DRM", "NOT_MEDIA", "CODEC"}  # true from any network
 KEEP = 30  # results kept per URL
 LOCAL = "LOCAL"  # this computer's network failed during the check: says nothing about the stream, kept out of every count
@@ -78,7 +79,7 @@ def cause(status, detail):
         return status
     d = detail.lower()
     return ("DNS" if "gaierror" in d else "TLS" if "ssl" in d or "certificate" in d else "REFUSED" if "refused" in d
-            else "TIMEOUT" if "timeout" in d else "RESET" if "reset" in d else "CDN" if "disconnected" in d or "incomplete" in d
+            else "TIMEOUT" if "timeout" in d else "PRIVATE" if "privateaddress" in d else "RESET" if "reset" in d else "CDN" if "disconnected" in d or "incomplete" in d
             else "UNREACHABLE")
 
 
@@ -178,6 +179,71 @@ def local_network_ok(resolve=socket.getaddrinfo):
     return False
 
 
+def level(fast, deep=None):
+    """The validation ladder (docs/PLAYBACK-RELIABILITY.md): L2 connected, L3 manifest read, L4 segments are media,
+    L5 decoded, L6 a minute of continuous playback. L0/L1 (listed, provenance) belong to the inventory and L7 to a
+    test on the TV: never set here. An HTTP 200 alone is L2 at most."""
+    d = (deep or {}).get("status")
+    if d == "PLAYS":
+        return "L6"
+    if d in ("UNSTABLE", "NO_SOUND", "DECODES", "ENDED") or d == "CODEC" and (deep or {}).get("frames"):
+        return "L5"
+    if fast == "OK":
+        return "L4"
+    if fast in ("EMPTY", "SEGMENT_FORMAT", "VARIANT_FORMAT", "VARIANT") or fast.startswith(("SEGMENT", "VARIANT")):
+        return "L3"
+    if fast in ("DNS", "TLS", "REFUSED", "TIMEOUT", "RESET", "CDN", "UNREACHABLE", "PRIVATE", "YOUTUBE"):
+        return "L0"
+    return "L2"  # answered: an HTTP error, a page, a manifest that cannot be used, DRM
+
+
+@functools.lru_cache(maxsize=1)
+def has_dash_demuxer():
+    """Homebrew's FFmpeg is built without the dash demuxer: checked once, never assumed."""
+    try:
+        out = subprocess.run(["ffmpeg", "-hide_banner", "-demuxers"], capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return bool(re.search(r"^\s*D\S*\s+dash\s", out, re.M))
+
+
+def dash_decode(url, run=subprocess.run):
+    """DASH when FFmpeg has no dash demuxer: the initialization and one real media segment near the live edge
+    (probe_streams.dash_segments) are downloaded and decoded as one fMP4 file. Proves L5, not L6: continuity
+    over a minute is not measured this way (status DECODES, never PLAYS)."""
+    t0 = time.monotonic()
+    code, final, _, body = ps.fetch(url)
+    if code != 200:
+        return {"status": "HTTP403" if code in (403, 451) else f"HTTP{code}" if code else "UNREACHABLE", "detail": "DASH manifest"}
+    try:
+        seg = ps.dash_segments(final, body)
+    except (ET.ParseError, ValueError, KeyError) as e:
+        return {"status": "NOT_MEDIA", "detail": f"DASH manifest: {e}"[:160]}
+    if not seg or seg[2]:
+        return {"status": "DRM" if seg else "NOT_MEDIA", "detail": "DASH: ContentProtection" if seg else "DASH: no segment"}
+    data = b""
+    for u in seg[:2]:
+        if u:
+            c, _, _, part = ps.fetch(u, 16 * 1024 * 1024)
+            if c != 200 or not part:
+                return {"status": "HTTP403" if c in (403, 451) else f"SEGMENT{c}", "detail": "DASH segment"}
+            data += part
+    with tempfile.NamedTemporaryFile(suffix=".mp4") as f:
+        f.write(data)
+        f.flush()
+        p = run(["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "info", "-i", f.name, "-map", "0:v:0?", "-map", "0:a:0?", "-f", "null", "-"],
+                capture_output=True, text=True, errors="replace", timeout=120)
+    err = p.stderr.splitlines()
+    used = streams(err)
+    frames = int((re.findall(r"frame=\s*(\d+)", p.stderr) or ["0"])[-1])
+    r = {"ttff": round(time.monotonic() - t0, 1), "frames": frames, "codecs": [f'{s["codec"]} {s["profile"]} {s["size"]}'.strip() for s in used],
+         "detail": "DASH: initialization + 1 media segment decoded, continuity not measured"}
+    if p.returncode != 0 or not used:
+        return {**r, "status": ffmpeg_failure(err)}
+    bad = [s for s in used if s["codec"] not in TV_CODECS or NOT_ON_TV.search(s["profile"])]
+    return {**r, "status": "CODEC" if bad else "DECODES"}
+
+
 def deep(url, seconds=60, run=subprocess.Popen, wait=10):
     """deep_once, again after a pause when this computer's own network failed; LOCAL when it still does."""
     for attempt in range(3):
@@ -190,6 +256,8 @@ def deep(url, seconds=60, run=subprocess.Popen, wait=10):
 
 def deep_once(url, seconds=60, run=subprocess.Popen):
     """Reads and decodes `seconds` of the stream like a player would; returns the measures and a status."""
+    if not ps.public_url(url):  # FFmpeg connects by itself: no LAN or loopback address unless --allow-private
+        return {"status": "PRIVATE", "detail": "non-public address (lab only: --allow-private)"}
     video, audio, hls = variant(url)
     seq0, vod = sequence(video)
     cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-progress", "pipe:1", "-stats_period", "0.5", "-loglevel", "info"]
@@ -280,7 +348,7 @@ def interleave(urls):
     return out
 
 
-def run_deep(urls, seconds, workers=8):
+def run_deep(urls, seconds, workers=8, dash=frozenset()):
     """At most per_host() readers per host, hosts interleaved."""
     gates = {}
     lock = threading.Lock()
@@ -293,7 +361,7 @@ def run_deep(urls, seconds, workers=8):
     def one(u):
         with gate(urllib.parse.urlsplit(u).hostname):
             try:
-                r = deep(u, seconds)
+                r = dash_decode(u) if u in dash and not has_dash_demuxer() else deep(u, seconds)
             except Exception as e:  # one broken stream must not stop the others
                 r = {"status": "ERROR", "detail": f"{type(e).__name__}: {e}"[:200]}
         done[0] += 1
@@ -398,7 +466,9 @@ def main(argv=None):
     ap.add_argument("--vantage", default="home-pt", help="where this runs: home-pt (the TV's line) or github-actions")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--fast-from", help="reuse the results of an earlier --no-deep run (<vantage>.json) instead of probing again")
+    ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     a = ap.parse_args(argv)
+    ps.ALLOW_PRIVATE = a.allow_private
     started = datetime.datetime.now(datetime.timezone.utc)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -409,13 +479,16 @@ def main(argv=None):
     fresh = ps.probe_all([u for u in urls if u not in old], a.workers) if len(old) < len(urls) else {}
     results = {u: {k: v for k, v in r.items() if k in ("status", "detail", "quality")} for u, r in old.items() if u in urls}
     results.update({u: {**r, "status": cause(r["status"], r.get("detail", ""))} for u, r in fresh.items()})
+    for r in results.values():
+        r["level"] = level(r["status"])
     if not a.no_deep:
         pick = sorted((e for e in entries if e["prio"] and results[e["url"]]["status"] == "OK"
                        and (a.only is None or ["pt", "fr", "sport"][rank(e)] == a.only)), key=rank)
         pick = list(dict.fromkeys(e["url"] for e in pick))[: a.max_deep or None]
         print(f"deep check of {len(pick)} streams, {a.seconds} s each", file=sys.stderr, flush=True)
-        for u, r in run_deep(pick, a.seconds).items():
-            results[u] = {**results[u], **r}
+        dash = {u for u in pick if results[u].get("detail", "").startswith("DASH")}
+        for u, r in run_deep(pick, a.seconds, dash=dash).items():
+            results[u] = {**results[u], **r, "level": level(results[u]["status"], r)}
     now = int(started.timestamp())
     chans = channel_status(entries, results, results)
     cur_path, hist_path = out / f"{a.vantage}.json", out / f"history-{a.vantage}.json"

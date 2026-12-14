@@ -25,17 +25,32 @@ data class Channel(
     val alts: List<String> = emptyList(), // other URLs of the same channel, checked by the probe
     val geo: Boolean = false, // the list says it is geo-blocked
     val headers: Boolean = false, // the list asks for a Referer or user agent, which this player never sends
+    val access: List<Access> = emptyList(), // why IPTV4FREE plays no stream of it; empty: it has one
+    val app: String? = null, // id in [APPS] of the provider's official app: a second choice, never counted as playback
 ) : Item() {
     override val key get() = url
     /** A YouTube page, not a stream: opened by SmartTube or the YouTube app. */
     val isYouTube get() = YOUTUBE.containsMatchIn(url)
 
-    /** The id in [APPS] of the official app that shows this channel (its page on the broadcaster's site), or null for a stream. */
-    val officialApp get() = if (url.startsWith("https://sporttv.pt/")) "sporttv" else null
+    /** The id in [APPS] of the official app that shows this channel, or null. Favourites saved before 3.0 have no [app]. */
+    val officialApp get() = app ?: if (url.startsWith(SPORTTV)) "sporttv" else null
+
+    /** Why it cannot be played here (registry statuses); empty when it has a stream. Pre-3.0 SPORT TV favourites included. */
+    val blocked get() = access.ifEmpty { if (url.startsWith(SPORTTV)) listOf(Access.SUBSCRIPTION_REQUIRED, Access.PROVIDER_INTEGRATION_UNAVAILABLE) else emptyList() }
 
     private companion object {
         val YOUTUBE = Regex("^https?://([a-z]+\\.)?(youtube\\.com|youtu\\.be)/")
+        const val SPORTTV = "https://sporttv.pt/"
     }
+}
+
+/** Why a listed channel has no stream IPTV4FREE may play (tools/registry.py statuses). */
+enum class Access(val label: Int) {
+    SUBSCRIPTION_REQUIRED(R.string.access_subscription),
+    PROVIDER_INTEGRATION_UNAVAILABLE(R.string.access_no_integration),
+    SOURCE_NOT_AUTHORIZED(R.string.access_not_authorized),
+    DRM_UNSUPPORTED(R.string.access_drm),
+    NO_SOURCE(R.string.access_no_source),
 }
 
 /** What using a service costs: shown on its card, so nothing paid or blocked passes for free. */
@@ -132,17 +147,3 @@ val APPS = listOf(
     App("sporttv", listOf("pt.sporttv.app.androidtv"), "Sport TV", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
     App("dazn", listOf("com.dazn"), "DAZN", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
 )
-
-/**
- * SPORT TV Portugal, as sporttv.pt lists its live channels (read on 2026-12-13, ids of its /live/canal/ pages): pay
- * channels with DRM, watched with a subscription (SPORT TV's own, or MEO, NOS, Vodafone, NOWO) in the official app.
- * IPTV4FREE plays no stream of them: OK opens the official app at the channel's sporttv.pt page, a link the app declares
- * it handles. Guide ids are those of the Portuguese guide (epgshare01 PT1).
- */
-val SPORT_TV = listOf(
-    Triple("SPORT TV1", 727, "SPORT.TV1.HD.pt"), Triple("SPORT TV2", 728, "SPORT.TV2.HD.pt"), Triple("SPORT TV3", 729, "SPORT.TV3.HD.pt"),
-    Triple("SPORT TV4", 5406, "SPORT.TV4.HD.pt"), Triple("SPORT TV5", 5422, "SPORT.TV5.HD.pt"), Triple("SPORT TV6", 7577, "Sport.TV.6.HD.pt"),
-    Triple("SPORT TV7", 7600, "Sport.TV.7.HD.pt"), Triple("SPORT TV+", 7133, "SPORT.TV+.HD.pt"),
-).map { (name, page, guide) ->
-    Channel(name, "https://sporttv.pt/live/canal/$page/" + name.replace(" ", ".").replace("+", "-+"), source = "SPORT TV", id = guide, group = "SPORT TV")
-}

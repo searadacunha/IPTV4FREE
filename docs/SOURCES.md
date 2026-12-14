@@ -161,3 +161,30 @@ official host; an unofficial relay (operator CDN, bare IP) that answers is liste
 | TVI | working (in the catalog) | M3UPT: OK; Free-TV: OK; iptv-org: OK (relay) |
 | CNN Portugal | working (in the catalog) | M3UPT: OK; Free-TV: OK; iptv-org: OK (relay) |
 | Porto Canal | working (in the catalog) | M3UPT: OK; Officiel: OK; Free-TV: OK; iptv-org: OK (relay) |
+
+## Priority channels, and adding a provider or a country
+
+`tools/priority_channels.json` names the channels that matter (P0: SPORT TV 1-7 and +, Canal 11, DAZN per country;
+P1: kids and sport brands) and what each provider allows. `python3 tools/registry.py` expands it with the iptv-org
+database (variants per country from its feeds, languages, quality; closed channels left out) into
+`hub/src/main/assets/registry.json`. A registry channel plays only through a checked catalog source of the same
+channel and the same country; otherwise it carries its statuses:
+
+| Status | Meaning |
+|---|---|
+| `SUBSCRIPTION_REQUIRED` | a pay channel (provider seed) |
+| `PROVIDER_INTEGRATION_UNAVAILABLE` | the provider offers no API or licence to third-party players |
+| `SOURCE_NOT_AUTHORIZED` | streams circulate (iptv-org lists one) but none passes the authorisation rules |
+| `DRM_UNSUPPORTED` | protected stream this player cannot use |
+| `NO_SOURCE` | nothing known |
+
+To add a provider or a country: add a group (`ids` or `names` regex, `countries`, `provider`) or a provider (its
+`access` and official `app`) to the seed, run the script, commit the seed and the JSON. No Kotlin change: the app
+reads the registry. A new playlist source for the catalog goes into `tools/probe_streams.py` with its licence and
+still has to pass `official()`; sources are never added for their reachability alone.
+
+2026-12-14 registry: 284 entries; SPORT TV 1-7 and + `SUBSCRIPTION_REQUIRED` + `PROVIDER_INTEGRATION_UNAVAILABLE`
+(SPORT TV Africa 1: `NO_SOURCE`); Canal 11 available (M3UPT, Canal 11 Internacional); DAZN: DAZN Combat available
+(FAST), the linear channels subscription only; P1: 10 channels available as FAST (beIN SPORTS XTRA, CBS
+Sports HQ, NBC Sports NOW...), the others not.
+

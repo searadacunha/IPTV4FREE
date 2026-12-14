@@ -28,7 +28,7 @@ case "${1:-build}" in
     (cd iptv-tv-preview/android-tv-launcher && gradle --no-daemon :app:assembleDebug)
     echo "Build output locations:"
     ls -lh build/watched-1.0.apk cinefuse/build/cinefuse-tv-1.0.apk \
-      hub/build/outputs/apk/release/streaming4free-hub-release.apk \
+      hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk \
       iptv-tv-preview/dist/script.iptv4free-0.3.1.zip \
       iptv-tv-preview/android-tv-launcher/app/build/outputs/apk/debug/app-debug.apk
     echo "Note: debug-signed IPTV APK may not update an app signed with a different key."

@@ -301,4 +301,11 @@ class RightsTest {
         assertEquals("OPUS", mimeLabel("audio/opus"))
         assertEquals("?", mimeLabel(null))
     }
+
+    @Test fun retryDelaysGetUpToAQuarterOfJitterNeverLess() {
+        assertEquals(4000L, jittered(4000, 0.0))
+        assertEquals(4999L, jittered(4000, 0.99975))
+        assertEquals(0L, jittered(0, 0.9)) // a jump back to the live edge stays immediate
+        repeat(100) { assertTrue(jittered(2000) in 2000L..2500L) }
+    }
 }

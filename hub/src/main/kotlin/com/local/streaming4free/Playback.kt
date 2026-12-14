@@ -165,9 +165,10 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             .setMediaSourceFactory(sources)
             .setStuckBufferingDetectionTimeoutMs(15_000) // the default is 10 minutes; past 15 s a retry at the live edge beats waiting
             .build()
-        val langs = listOf(Store.lang, Locale.getDefault().language, "pt", "fr").filter { it.isNotEmpty() }
+        val langs = Store.audio.split(',') + Locale.getDefault().language.takeIf { Store.audio.isEmpty() }.orEmpty() // audio is not the menu's language
+        val preferred = langs.map(String::trim).filter { it.isNotEmpty() }
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .setPreferredAudioLanguages(*langs.distinct().toTypedArray())
+            .setPreferredAudioLanguages(*preferred.distinct().toTypedArray())
             .build()
         p.addListener(listener)
         p.addAnalyticsListener(loads)
@@ -329,7 +330,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             is Step.Retry -> {
                 if (step.delayMs > 0) show(a.getString(R.string.reconnecting, recovery.tries, recovery.limit))
                 if (step.quality > 0) quality(step.quality)
-                handler.postDelayed({ retry(step.toLiveEdge) }, step.delayMs)
+                handler.postDelayed({ retry(step.toLiveEdge) }, jittered(step.delayMs))
             }
             is Step.Next -> {
                 if (!started || kind == Kind.ENDED) Store.recordFail(url, kind) // a source that played here is not greyed for a later drop, unless it stopped for good

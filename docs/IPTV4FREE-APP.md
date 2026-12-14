@@ -12,6 +12,16 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 | Version | 2.0 (versionCode 3), signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
 
+## What 3.0 adds (2026-12-14)
+
+- Two builds of the same app (`docs/LAB.md`): **public** (nothing private, built from a clean clone) and **lab**
+  (the owner's lists from a folder outside the repository, French by default). Same package and key.
+- Interface in English, French, Portuguese, Spanish, German, Italian and Arabic (right-to-left); Settings choose the
+  interface language and, apart from it, the preferred audio languages.
+- SPORT → **SPORT TV** and **DAZN** come from the priority registry (`tools/registry.py`): OK on a channel without
+  an authorised stream says why (subscription required, no integration for third-party players...) and offers its
+  official app as a second choice. Zapping skips such channels.
+
 ## Navigation
 
 Home → category → sub-category → content → playback, with the remote only:
@@ -41,7 +51,7 @@ in the preview box; OK on that channel (or PLAY) goes back to full screen. CH+/C
 | Source | In the app | Notes |
 |---|---|---|
 | Checked catalog | `hub/src/main/assets/catalog.json`, 896 channels | Unchanged; its checked alternates are used when a stream fails |
-| IPTV4FREE lists (France 216, Portugal 72, Monde 7 753 entries) | `hub/src/main/assets/tv/*.m3u`, copied by [`hub/import_tv_lists.sh`](../hub/import_tv_lists.sh) from the copy deployed to the TV by `tcl_tv/iptv` | **Kept out of git** (`.gitignore`): they hold relays and an operator stream that the public catalog excludes. A release build refuses to package without them; CI and `S4F_TEST_BUILD=1` builds carry the catalog only |
+| IPTV4FREE lists (France 216, Portugal 72, Monde 7 753 entries) | the lab folder `~/.local/state/iptv4free/lab/assets/tv/*.m3u`, outside the repository (docs/LAB.md), copied by [`hub/import_tv_lists.sh`](../hub/import_tv_lists.sh) from the copy deployed to the TV by `tcl_tv/iptv` | **Lab build only**: they hold relays and an operator stream that the public catalog excludes. The lab release build refuses to package without them; the public build never reads them, and `tools/check_apk.py` fails a public APK that carries any of them |
 | M3UPT, Free-TV, iptv-org | Downloaded by the TV, kept 12 h | As in the hub |
 
 The 8 041 list entries and the catalog merge into 7 992 channels (one per address; a catalog channel keeps its
@@ -102,7 +112,7 @@ programmes, Portugal 174 / 8 180.
 
 ## Tests
 
-- `hub`: 55 JVM unit tests (`./gradlew testDebugUnitTest`): the 42 of the hub (M3U, reliability, refresh policy)
+- `hub`: 55 JVM unit tests (`./gradlew testPublicDebugUnitTest`): the 42 of the hub (M3U, reliability, refresh policy)
   plus classification, XMLTV reading and guide matching (`MenuRulesTest`, `GuideTest`, Kodi YouTube links).
 - On the TCL TV (Android 12) on 23 Nov 2026, sound off: start and data kept, rail → TV → France → TNT, now/next,
   → programme, TF1 (1.1 s to the first picture, hardware decoder) and France 2 full screen, up/down zapping,

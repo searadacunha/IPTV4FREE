@@ -81,11 +81,16 @@ class CheckedTest {
 }
 
 class SportTvTest {
-    @Test fun theEightChannelsSportTvListsOpenItsOfficialApp() {
-        assertEquals(listOf("SPORT TV1", "SPORT TV2", "SPORT TV3", "SPORT TV4", "SPORT TV5", "SPORT TV6", "SPORT TV7", "SPORT TV+"), SPORT_TV.map { it.title })
-        assertEquals(8, SPORT_TV.map { it.url }.toSet().size)
-        assertTrue(SPORT_TV.all { it.url.startsWith("https://sporttv.pt/live/canal/") && it.officialApp == "sporttv" && it.id.endsWith(".pt") })
-        assertEquals("https://sporttv.pt/live/canal/7133/SPORT.TV-+", SPORT_TV.last().url) // as linked on sporttv.pt
+    @Test fun sportTvChannelsAreListedNotPlayedAndOfferTheirAppSecond() {
+        // the registry (tools/registry.py) lists them; a favourite saved before 3.0 has only the sporttv.pt page
+        val legacy = Channel("SPORT TV1", "https://sporttv.pt/live/canal/727/SPORT.TV1", id = "SPORT.TV1.HD.pt")
+        assertEquals(listOf(Access.SUBSCRIPTION_REQUIRED, Access.PROVIDER_INTEGRATION_UNAVAILABLE), legacy.blocked)
+        assertEquals("sporttv", legacy.officialApp)
+        val dazn = Channel("DAZN 1 · Portugal", "registry:DAZN1.uk@Portugal", access = listOf(Access.SUBSCRIPTION_REQUIRED), app = "dazn")
+        assertEquals(listOf(Access.SUBSCRIPTION_REQUIRED), dazn.blocked)
+        assertEquals("dazn", dazn.officialApp)
+        val stream = Channel("Canal 11", "https://example.org/canal11.m3u8")
+        assertTrue(stream.blocked.isEmpty() && stream.officialApp == null)
         assertEquals(listOf("pt.sporttv.app.androidtv"), APPS.first { it.id == "sporttv" }.packages)
         assertEquals(Terms.PAID, APPS.first { it.id == "sporttv" }.terms)
     }
