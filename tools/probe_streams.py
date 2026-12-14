@@ -21,12 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / ".cache"
 # what HttpURLConnection sends on the TV when the app sets no user agent (Media3's default)
 UA = "Dalvik/2.1.0 (Linux; U; Android 12; Smart TV Pro Build/STT2.230203.001)"
-LISTS = {
-    "M3UPT": "https://m3upt.com/iptv",
-    "Free-TV": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
-    "iptv-org": "https://iptv-org.github.io/iptv/index.m3u",
-}
-LANGS = {l: f"https://iptv-org.github.io/iptv/languages/{l}.m3u" for l in ("fra", "por", "eng", "spa")}
 OFFICIAL = Path(__file__).resolve().parent / "official.m3u"  # broadcasters' own streams outside the lists, kept in the repository
 FREETV_GROUPS = {"France": "fra", "Portugal": "por", "Brazil": "por", "Belgium": "fra", "Switzerland": "fra",
                  "Luxembourg": "fra", "Monaco": "fra", "News": "eng", "Documentaries (EN)": "eng"}
@@ -34,6 +28,7 @@ THEMES = {"Sports": "sport", "Documentary": "docs", "Science": "docs", "Outdoor"
           "Movies": "movies", "Classic": "movies", "Series": "series"}  # iptv-org category -> hub category
 LIVE_ROWS = {"Kids": "kids", "Animation": "kids", "Family": "kids", "Music": "music", "News": "news"}
 TIMEOUT = 8
+RESULT_MAX_AGE = 86400  # a probe result is reused for a day (incremental refresh)
 MAIN_CHANNELS = {  # tvg-id without feed, lower case -> name, for the report's "Main channels" table
     "tf1.fr": "TF1", "france2.fr": "France 2", "france3.fr": "France 3", "france4.fr": "France 4", "france5.fr": "France 5",
     "m6.fr": "M6", "arte.fr": "Arte", "tmc.fr": "TMC", "tfx.fr": "TFX", "w9.fr": "W9", "6ter.fr": "6ter", "lci.fr": "LCI", "franceinfo.fr": "franceinfo",
@@ -556,68 +551,40 @@ def main():
     self_check()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--reuse", action="store_true", help="rebuild the outputs from tools/.cache without any request")
+    ap.add_argument("--full", action="store_true", help="probe every stream again, not only new ones and those older than a day")
     ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     args = ap.parse_args()
     global ALLOW_PRIVATE
     ALLOW_PRIVATE = args.allow_private
+    import sources  # the Source Discovery Engine (tools/sources.py): one adapter per list
     CACHE.mkdir(parents=True, exist_ok=True)
-    texts = {}
-    for name, url in {**LISTS, **LANGS}.items():
-        f = CACHE / (name + ".m3u")
-        if not args.reuse:
-            code, _, _, body = fetch(url, 1 << 26)
-            if code != 200 or not body.lstrip(b"\xef\xbb\xbf").startswith(b"#EXTM3U"):
-                sys.exit(f"{name}: download failed ({code}) {url}")
-            f.write_bytes(body)
-        texts[name] = f.read_text("utf-8", "replace")
-    lists = {n: parse_m3u(texts[n], n) for n in LISTS}
-    lang_of = {}  # stream URL -> language, from iptv-org's per-language lists
-    for l in LANGS:
-        for c in parse_m3u(texts[l], l):
-            lang_of.setdefault(c["url"], l)
+    lists, cand = sources.discover_all(refresh=not args.reuse)
     cats = collections.defaultdict(set)  # tvg-id without feed -> iptv-org categories
     for c in lists["iptv-org"]:
         cats[base_id(c["id"])].update(c["group"].split(";"))
-
-    # candidates: Portuguese and French first, English and Spanish only for the themed categories
-    cand = []
-    for c in lists["M3UPT"]:
-        if c["group"] == "TV":
-            cand.append({**c, "lang": "por" if country(c["id"]) in ("pt", "br", "ao", "mz", "mo", "cv", "st", "gw", "tl") else
-                         lang_of.get(c["url"]) or ("fra" if re.search(r"Fran[cç]ais|French|\bFR$", c["name"]) else "eng")})
-    for c in parse_m3u(OFFICIAL.read_text("utf-8"), "Officiel"):
-        cand.append({**c, "lang": "por" if country(c["id"]) == "pt" else "fra"})
-    for c in lists["Free-TV"]:
-        if c["group"] in FREETV_GROUPS:
-            cand.append({**c, "lang": FREETV_GROUPS[c["group"]]})
-    for c in lists["iptv-org"]:
-        l = lang_of.get(c["url"])
-        themed = any(k in THEMES for k in c["group"].split(";"))
-        if l in ("fra", "por") or (l in ("eng", "spa") and themed):
-            cand.append({**c, "lang": l})
     for c in cand:
         c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({"News"} if c["group"] == "News" else set())
                            | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
 
     results_file = CACHE / "probe.json"
+    old = json.loads(results_file.read_text()) if results_file.is_file() else {}
     if args.reuse:
-        results = json.loads(results_file.read_text())
-    else:
+        results = old
+    else:  # incremental: only new streams and results older than a day are probed again; unlisted URLs expire
         urls = sorted({c["url"] for c in cand if c["url"].startswith("http") and not c["drm"]})
-        print(f"probing {len(urls)} streams ({len(cand)} candidates)...", file=sys.stderr)
-        results = probe_all(urls)
+        now = round(time.time())
+        stale = [u for u in urls if args.full or now - old.get(u, {}).get("t", 0) > RESULT_MAX_AGE]
+        print(f"probing {len(stale)} of {len(urls)} streams ({len(cand)} candidates)...", file=sys.stderr)
+        fresh = {u: {**r, "t": now} for u, r in probe_all(stale).items()}
+        results = {u: old[u] for u in urls if u in old} | fresh
         results_file.write_text(json.dumps(results, indent=0, sort_keys=True))
     for c in cand:
         c["probe"] = {"status": "DRM", "detail": "DRM key in the playlist"} if c["drm"] else \
             results.get(c["url"], {"status": "UNSUPPORTED", "detail": c["url"].split(":")[0]})
 
     # catalog: working streams only, official-looking hosts only, one card per channel with its other streams as fallbacks
-    def authorised(c):  # M3UPT, Free-TV and tools/official.m3u list official streams; from iptv-org only official-looking hosts
-        return not bare_ip(c["url"]) and (c["source"] != "iptv-org" or official(c["name"], c["url"]))
-
-    def usable(c):
-        # Free-TV states no license: its entries are probed for the report but not copied into the app, the TV downloads that list itself
-        return c["probe"]["status"] in ("OK", "YOUTUBE") and c["source"] != "Free-TV" and authorised(c) and not sanctioned(c["name"], c["url"])
+    def usable(c):  # provenance first (the adapter's authorised(): a gate, not a score), then a working probe
+        return c["authorised"] and c["probe"]["status"] in ("OK", "YOUTUBE")
     order = {"M3UPT": 0, "Officiel": 1, "Free-TV": 2, "iptv-org": 3}
     rows = collections.defaultdict(list)
     geo_ids = geo_flagged(cand)
@@ -630,8 +597,8 @@ def main():
             row = (theme, c["lang"] if c["lang"] in ("por", "fra") else "int")
         else:
             special = next((LIVE_ROWS[k] for k in c["cats"] if k in LIVE_ROWS), None)
-            if c["lang"] not in ("por", "fra"):
-                row = ("live", "news") if special == "news" else None  # foreign generalist channels stay in the IPTV section
+            if c["lang"] not in ("por", "fra"):  # foreign generalist channels stay in the IPTV section
+                row = ("live", "news") if special == "news" else ("live", "kids_int") if special == "kids" else None
             elif special in ("kids", "music"):
                 row = ("live", special)
             elif {"Religious", "Shop", "Legislative"} & set(c["cats"]):
@@ -644,7 +611,7 @@ def main():
             item = {"n": name, "u": c["url"], "a": alts, "l": c["logo"], "s": c["source"], "id": c["id"],
                     "q": c["probe"].get("quality", ""), "c": country(c["id"]), "geo": geo}
             rows[row].append({k: v for k, v in item.items() if v or k not in ("a", "geo")})
-    row_order = [("live", r) for r in ("pt", "fra", "por", "kids", "music", "news", "other")] + \
+    row_order = [("live", r) for r in ("pt", "fra", "por", "kids", "kids_int", "music", "news", "other")] + \
                 [(t, r) for t in ("sport", "docs", "movies", "series") for r in ("por", "fra", "int")]
     today = datetime.date.today().isoformat()
     catalog = {"checked": today, "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in row_order if rows[(t, r)]]}
@@ -669,7 +636,7 @@ def main():
           "(IPTV section).", "",
           "| List | Entries | Probed | Working | Needs browser headers | DRM | In the catalog |", "|---|---|---|---|---|---|---|"]
     in_catalog = collections.Counter(i["s"] for r in catalog["rows"] for i in r["items"])
-    for n in LISTS:
+    for n in lists:
         mine = [c for c in cand if c["source"] == n]
         ok = sum(1 for c in mine if c["probe"]["status"] in ("OK", "YOUTUBE"))
         md.append(f"| {n} | {len(lists[n])} | {len(mine)} | {ok} | {sum(1 for c in mine if c['headers'] and c['probe']['status'] not in ('OK', 'YOUTUBE'))} "
@@ -696,17 +663,20 @@ def main():
            "official host; an unofficial relay (operator CDN, bare IP) that answers is listed as such and never used.", "",
            "| Channel | Verdict | Streams (list: result) |", "|---|---|---|"]
     in_hub = {identity(i["id"]) for r in catalog["rows"] for i in r["items"]}
+
+    def official_host(c):  # the host's provenance alone, Free-TV included: the report's wording, not the app's gate
+        return not bare_ip(c["url"]) and (c["source"] != "iptv-org" or official(c["name"], c["url"]))
     for tid, title in MAIN_CHANNELS.items():
         mine = [c for c in cand if base_id(c["id"]).lower() == tid]
         works = [c for c in mine if c["probe"]["status"] == "OK"]
         statuses = {c["probe"]["status"] for c in mine}
         verdict = ("working (in the catalog)" if any(identity(c["id"]) in in_hub for c in mine) else
-                   "working from an official host, IPTV section only (Free-TV is not copied)" if any(map(authorised, works)) else
+                   "working from an official host, IPTV section only (Free-TV is not copied)" if any(map(official_host, works)) else
                    "no authorised stream: only unofficial relays answer" if works else
                    "DRM: official app only" if "DRM" in statuses else
                    "refused from here (403: geo-blocking or access control)" if "HTTP403" in statuses else
                    "unavailable" if mine else "not verified: no stream in the lists")
-        streams = "; ".join(f"{c['source']}: {c['probe']['status']}{'' if authorised(c) or c['probe']['status'] != 'OK' else ' (relay)'}" for c in mine)
+        streams = "; ".join(f"{c['source']}: {c['probe']['status']}{'' if official_host(c) or c['probe']['status'] != 'OK' else ' (relay)'}" for c in mine)
         md.append(f"| {title} | {verdict} | {streams or '-'} |")
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "SOURCES.md").write_text("\n".join(md) + "\n")

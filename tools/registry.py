@@ -162,7 +162,7 @@ def main(argv=None):
     self_check()
     seed = json.loads((ROOT / "tools/priority_channels.json").read_text(encoding="utf-8"))
     catalog = json.loads((ROOT / "hub/src/main/assets/catalog.json").read_text(encoding="utf-8"))
-    playlist = ROOT / "tools/.cache/iptv-org.m3u"  # every stream iptv-org lists (tools/probe_streams.py's download)
+    playlist = ROOT / "tools/.cache/sources/iptv-org.m3u"  # every stream iptv-org lists (tools/sources.py's copy)
     listed = set(TVG_ID.findall(playlist.read_text(encoding="utf-8", errors="replace"))) if playlist.is_file() else set()
     today = datetime.date.today().isoformat()
     entries = build(seed, download("channels", a.refresh), download("feeds", a.refresh), catalog, listed, today)
