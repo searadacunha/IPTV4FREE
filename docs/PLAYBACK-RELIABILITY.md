@@ -251,9 +251,28 @@ counted as errors, interlaced streams counted as missing frames, a local DNS fai
   publish a run where far fewer streams work than the day before (the last good file stays). History, reliability
   score per URL (last 30 runs) and outages are kept in `history.json`; the job summary lists what changed.
 
-**Not verified**: playback, zapping time and memory on the TV (it was not available for tests; 2.1 was installed as
-an update, data kept, nothing played); which screen the SPORT TV app opens from the link (the channel or its home);
-the personal-list dialog on the TV; DASH decoding (the FFmpeg on the Mac has no DASH demuxer).
+**On the TV, 2026-12-14** (TCL, Android 12, 2.1 installed in place, data kept; times from the app's log, from the
+source opened to its first picture):
+
+- **Black screens found and fixed.** M6, TMC, Gulli, France 3 Côte d'Azur and France 5 (bare-IP relays of broadcast
+  feeds) downloaded their segments at 5 to 20 Mb/s but never showed a picture: the time-out ended them. Their H.264 has
+  no IDR frame at all (a 5 s segment of M6: 288 field pictures, NAL types 1, 6, 7, 8, 9, key pictures = I slices with a
+  recovery point SEI), and Media3 starts video only on an IDR unless `FLAG_ALLOW_NON_IDR_KEYFRAMES` is set (Media3 1.11's
+  HLS extractor sets only 16 and 32). FFmpeg starts on the recovery point, which is why the Mac saw them play. 2.1 sets
+  the flag for HLS and direct MPEG-TS: all five now open in 1.1 to 2.5 s.
+- **TNT list (26)**: 17 channels open in 0.8 to 2.5 s (1.3 s on average); TFX, NOVO19, TF1 Séries Films, 6ter and LCI
+  point to the relay 149.62.177.107, which refuses connections since November: they fail in about 1 s with the message
+  (no free legal source from Portugal); France 3's relay (85.14.32.26) does not answer.
+- **Portugal, national (36 entries)**: every channel that plays opens in 0.3 to 0.9 s (TVI, CNN Portugal, Porto Canal,
+  ARTV, RTP 1, RTP Notícias, Memória, Açores, Madeira, África, Mundo, TVI Ficção, Reality, V+, TVI Internacional,
+  Canal 11, SIC Alta Definição); RTP 2 (404), SIC and SIC Notícias (403) and SIC Replay have no free open stream.
+- **SPORT TV**: the category shows the 8 channels with their programmes; OK opens the official app on its home screen
+  ("Destaques"; the live channels are under "Emissão em Direto"), not on the channel itself.
+- **Diagnostics**: the player logs Media3's load errors and the speed of the first three segments of each source at
+  W level. The TV's log buffer is 64 KiB and its picture service floods it: read it live (`adb logcat -s S4F`).
+
+**Not verified**: memory use over hours; the personal-list dialog on the TV; DASH decoding on the Mac (its FFmpeg has
+no DASH demuxer).
 
 Checks from home, before a release build:
 

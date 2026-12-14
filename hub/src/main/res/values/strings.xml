@@ -294,7 +294,7 @@
     <string name="rights_short">Direct officiel réservé à la France (%s)</string>
     <string name="headers_needed">Cette liste demande un en-tête de navigateur (Referer ou agent) : IPTV4FREE ne l\'envoie pas, la chaîne peut refuser.</string>
     <string name="kind_ended">flux arrêté par la chaîne</string>
-    <string name="sporttv_info">Chaîne payante (DRM) : avec un abonnement SPORT TV, en direct ou par MEO, NOS, Vodafone ou NOWO, OK l\'ouvre dans l\'appli officielle SPORT TV. IPTV4FREE ne la lit pas lui-même.</string>
+    <string name="sporttv_info">Chaîne payante (DRM) : avec un abonnement SPORT TV, en direct ou par MEO, NOS, Vodafone ou NOWO, OK ouvre l\'appli officielle SPORT TV (sur son accueil : la chaîne est dans « Emissão em Direto »). IPTV4FREE ne la lit pas lui-même.</string>
     <string name="vantage_home">depuis le Portugal</string>
     <string name="vantage_ci">depuis GitHub</string>
     <string name="checked_ok">Lecture vérifiée le %1$s (%2$s)</string>

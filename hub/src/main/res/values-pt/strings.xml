@@ -287,7 +287,7 @@
     <string name="rights_short">Direto oficial só em França (%s)</string>
     <string name="headers_needed">Esta lista pede um cabeçalho de navegador (Referer ou agente): o IPTV4FREE não o envia, o canal pode recusar.</string>
     <string name="kind_ended">emissão parada pelo canal</string>
-    <string name="sporttv_info">Canal pago (DRM): com uma subscrição SPORT TV, direta ou pela MEO, NOS, Vodafone ou NOWO, o OK abre-o na app oficial SPORT TV. O IPTV4FREE não o reproduz.</string>
+    <string name="sporttv_info">Canal pago (DRM): com uma subscrição SPORT TV, direta ou pela MEO, NOS, Vodafone ou NOWO, o OK abre a app oficial SPORT TV (no início: o canal está em «Emissão em Direto»). O IPTV4FREE não o reproduz.</string>
     <string name="vantage_home">a partir de Portugal</string>
     <string name="vantage_ci">a partir do GitHub</string>
     <string name="checked_ok">Reprodução verificada a %1$s (%2$s)</string>

@@ -30,10 +30,20 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
+import androidx.media3.common.util.Util
+import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
+import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.ui.PlayerView
+import java.io.IOException
 import java.net.UnknownHostException
 import java.util.Locale
 
@@ -55,6 +65,8 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     var channel: Channel? = null
         private set
     private var player: ExoPlayer? = null
+    private var hls: HlsMediaSource.Factory? = null
+    private var others: MediaSource.Factory? = null
     private var urls: List<String> = emptyList()
     private var recovery = Recovery(1)
     private var mime: String? = null // forced to HLS when the URL does not tell the format
@@ -140,8 +152,15 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true) // many lists still point to http:// that redirects to https://
             .setConnectTimeoutMs(10_000).setReadTimeoutMs(15_000)
-        val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(a, http))
+        val data = DefaultDataSource.Factory(a, http)
+        // Broadcast feeds often carry no IDR frame, only I frames with a recovery point (M6, TMC, Gulli on their relay,
+        // 2026-12-14: one IDR-less 1080i stream each). Media3 only starts video on an IDR by default: black screen, then
+        // a time-out. FFmpeg and VLC start on the recovery point; so does this flag, for HLS and for direct MPEG-TS.
+        val ts = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES
+        hls = HlsMediaSource.Factory(data).setExtractorFactory(DefaultHlsExtractorFactory(ts, true)).setLoadErrorHandlingPolicy(loadErrors)
+        val sources = DefaultMediaSourceFactory(data, DefaultExtractorsFactory().setTsExtractorFlags(ts))
             .setLoadErrorHandlingPolicy(loadErrors)
+        others = sources
         val p = ExoPlayer.Builder(a, DefaultRenderersFactory(a).setEnableDecoderFallback(true))
             .setMediaSourceFactory(sources)
             .setStuckBufferingDetectionTimeoutMs(15_000) // the default is 10 minutes; past 15 s a retry at the live edge beats waiting
@@ -151,6 +170,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             .setPreferredAudioLanguages(*langs.distinct().toTypedArray())
             .build()
         p.addListener(listener)
+        p.addAnalyticsListener(loads)
         view.player = p
         player = p
         load()
@@ -163,11 +183,14 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         val url = urls[recovery.source]
         started = false
         notice = null
+        loadsLogged = 0
         quality(0)
         Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${Uri.parse(url).host}") // the host only: a personal list may carry credentials
         val item = MediaItem.Builder().setUri(url).setMimeType(mime).build()
         val resume = Store.position(url)
-        if (resume > 0) p.setMediaItem(item, resume) else p.setMediaItem(item)
+        val hlsItem = Util.inferContentTypeForUriAndMimeType(Uri.parse(url), mime) == C.CONTENT_TYPE_HLS
+        val source = (if (hlsItem) hls else others)?.createMediaSource(item) ?: return
+        if (resume > 0) p.setMediaSource(source, resume) else p.setMediaSource(source)
         prepare()
     }
 
@@ -209,6 +232,34 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         p.release()
         player = null
         view.player = null
+    }
+
+    private var loadsLogged = 0 // media loads logged for the current source: its first three show the start-up throughput
+
+    /**
+     * What Media3 retries silently: every load error (playlist, segment, key), and the speed of the first segments of a
+     * source. At W level: the TV's 64 KiB log is flooded at D/I by its picture service. Hosts only, never the URL.
+     */
+    private val loads = object : AnalyticsListener {
+        override fun onLoadError(t: AnalyticsListener.EventTime, info: LoadEventInfo, data: MediaLoadData, error: IOException, wasCanceled: Boolean) {
+            val code = (error as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+            Log.w(TAG, "${channel?.title}: load error ${dataType(data.dataType)} ${info.uri.host} ${code?.let { "HTTP $it" } ?: error.javaClass.simpleName} ${error.message.orEmpty().take(60)}")
+        }
+
+        override fun onLoadCompleted(t: AnalyticsListener.EventTime, info: LoadEventInfo, data: MediaLoadData) {
+            if (data.dataType != C.DATA_TYPE_MEDIA || loadsLogged >= 3) return
+            loadsLogged++
+            val kbps = if (info.loadDurationMs > 0) info.bytesLoaded * 8 / info.loadDurationMs else 0
+            Log.w(TAG, "${channel?.title}: segment ${info.uri.host} ${info.bytesLoaded / 1024} KiB in ${info.loadDurationMs} ms ($kbps kb/s), media ${(data.mediaEndTimeMs - data.mediaStartTimeMs).coerceAtLeast(0)} ms")
+        }
+    }
+
+    private fun dataType(t: Int) = when (t) {
+        C.DATA_TYPE_MANIFEST -> "playlist"
+        C.DATA_TYPE_MEDIA -> "segment"
+        C.DATA_TYPE_MEDIA_INITIALIZATION -> "init"
+        C.DATA_TYPE_DRM -> "drm"
+        else -> "data $t"
     }
 
     private val listener = object : Player.Listener {
