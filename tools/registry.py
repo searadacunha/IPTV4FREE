@@ -114,7 +114,7 @@ def build(seed, channels, feeds, catalog, listed, today):
                     access.append("SOURCE_NOT_AUTHORIZED")
                 if not mine and not access:
                     access = ["NO_SOURCE"]
-                out.append({
+                out.append({k: v for k, v in {  # no JSON null: Android's optString() reads it as "null"
                     "id": ch["id"] + (f"@{fid}" if fid and len(by_feed) > 1 else ""),
                     "name": over.get("name", ch["name"]),
                     "alt": ch.get("alt_names", []),
@@ -133,7 +133,7 @@ def build(seed, channels, feeds, catalog, listed, today):
                     "access": access,
                     "status": "AVAILABLE" if mine else access[0],
                     "checked": catalog.get("checked") if mine else provider.get("checked", today),
-                })
+                }.items() if v is not None})
     return out
 
 

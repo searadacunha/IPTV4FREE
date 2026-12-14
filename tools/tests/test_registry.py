@@ -23,7 +23,8 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(bool(e["sources"]), not e["access"], e["id"])
             self.assertRegex(e["country"], r"^[A-Z]{2}$")
             self.assertNotEqual(e["country"], "UK")  # ISO 3166: GB
-        sport_tv = [e for e in entries if e["provider"] == "sporttv"]
+            self.assertNotIn(None, e.values(), e["id"])  # Android's optString() would read a JSON null as "null"
+        sport_tv = [e for e in entries if e.get("provider") == "sporttv"]
         self.assertEqual([e["name"] for e in sport_tv], [f"SPORT TV{i}" for i in range(1, 8)] + ["SPORT TV+"])
         self.assertTrue(all(e["page"].startswith("https://sporttv.pt/live/canal/") and e["app"] == "sporttv" for e in sport_tv))
 
