@@ -68,6 +68,61 @@ def test_unchanged_small_change_backup_rollback_and_pruning(env, tmp_path):
     assert len(deploy.backups(config)) == 2  # pruned to safety.backups
 
 
+def snapshot(path):
+    return deploy.Plan(files={}, current={"fr": path}, changes={"fr": deploy.changeset([], [])})
+
+
+def test_backup_rotation_protects_unrelated_directories(tmp_path, make_config):
+    config = load_config(make_config(LINEUP, safety={"backups": "1"}))
+    root = config.state_dir / "backups"
+    unrelated = root / "000-manual"
+    unrelated.mkdir(parents=True)
+    (unrelated / "notes.txt").write_text("keep me")
+    mixed = root / "20010101-000000"
+    mixed.mkdir()
+    (mixed / "fr.m3u").write_text("personal")
+    (mixed / "other.txt").write_text("keep me")
+    saved = deploy._backup(config, snapshot(playlist(tmp_path / "source", ["A"])))
+    assert (unrelated / "notes.txt").read_text() == "keep me"
+    assert (mixed / "other.txt").read_text() == "keep me"
+    assert deploy.backups(config) == [saved]
+
+
+def test_backup_rotation_keeps_newest_after_same_second_pruning(tmp_path, make_config, monkeypatch):
+    config = load_config(make_config(LINEUP, safety={"backups": "2"}))
+    monkeypatch.setattr(deploy.time, "strftime", lambda *args: "20260101-000000")
+    for i in range(12):
+        source = playlist(tmp_path / "source", [str(i)])
+        saved = deploy._backup(config, snapshot(source))
+        assert deploy.backups(config)[-1] == saved
+        assert (saved / "fr.m3u").read_bytes() == source.read_bytes()
+    assert [b.name for b in deploy.backups(config)] == ["20260101-000000-11", "20260101-000000-12"]
+
+
+def test_incomplete_backup_never_becomes_a_rollback_target(tmp_path, make_config):
+    config = load_config(make_config(LINEUP))
+    plan = snapshot(playlist(tmp_path / "source", ["A"]))
+    last_good = deploy._backup(config, plan)
+    plan.current["pt"] = tmp_path / "unavailable"
+    plan.changes["pt"] = deploy.changeset([], [])
+    with pytest.raises(FileNotFoundError):
+        deploy._backup(config, plan)
+    assert deploy.backups(config) == [last_good]
+
+
+def test_backup_selection_ignores_symlinks(tmp_path, make_config):
+    config = load_config(make_config(LINEUP))
+    root = config.state_dir / "backups"
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    source = playlist(outside / "fr.m3u", ["A"])
+    folder = root / "20260101-000000"
+    folder.mkdir(parents=True)
+    (folder / "fr.m3u").symlink_to(source)
+    (root / "20260101-000001").symlink_to(outside, target_is_directory=True)
+    assert deploy.backups(config) == []
+
+
 def test_large_change_and_shrink_are_refused(env, tmp_path):
     config, adb, root, out, lines, k = env
     v1 = playlist(tmp_path / "v1.m3u", list("ABCDEFGH"))
