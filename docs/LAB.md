@@ -30,9 +30,11 @@ Only the lab flavor reads `lab/assets` (`sourceSets["lab"]`); the public flavor 
 
 - `checkPublicAssets` (Gradle, before every build): no `.m3u`/`.m3u8` and no `assets/tv/` in the repository's
   source sets, and the lab folder outside the repository.
-- `tools/check_apk.py APK` (in `tools/tv.sh build` and in CI, on the public APK): fails when the APK holds a list, a key
-  file, a private-network address, or any host used only by the lab lists (classes.dex included). It prints entry
-  names and counts, never a URL. Run on the lab APK it lists the lab lists: that is the expected difference.
+- `tools/check_apk.py APK` (in `tools/tv.sh build` and CI) checks every ZIP entry for list or key files and private IPv4
+  addresses. When local lab lists are available it also checks for their plain-text DNS names and IPv4 addresses,
+  including in `classes.dex`. Public hosts come from the source checkout's `hub/src/main/assets/catalog.json` and
+  `tools/official.m3u`. Review changes to both files before building. Run the check locally with `--lab DIR` before
+  publishing, since CI without those private lists cannot compare hosts. The report gives entry names and counts.
 - `.gitignore` still ignores `hub/src/main/assets/tv/` (the pre-3.0 location), as a last guard only.
 
 ## Lab tools

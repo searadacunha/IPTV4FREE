@@ -266,6 +266,11 @@ restarts it even during playback, `--restart never` leaves it alone.
 
 To undo the last deployment: `iptv4free rollback` (`--list` shows the backups).
 
+Each playlist backup becomes available after all copies finish. If two deployments share a timestamp,
+rollback uses the highest numeric suffix. Keep personal files outside `backups/`. Rotation and rollback
+recognize timestamped directories containing only regular `<lineup-id>.m3u` files. They ignore empty,
+mixed and symlinked snapshots. A directory matching the format is eligible for automatic pruning.
+
 ### 4. Optional: MegaNexus interface
 
 [MegaNexus](https://github.com/MegaNexusMediaPlayer/MegaNexus) is a third-party Kodi
