@@ -1,11 +1,14 @@
-# Stream check, github-actions, 2026-12-14 10:27 UTC
+# Stream check, github-actions, 2026-12-16 00:29 UTC
 
-928 URLs, 904 working. Channels: 907, 885 working once the app's fallbacks are counted.
+928 URLs, 903 working. Channels: 907, 882 working once the app's fallbacks are counted.
 
 | List | Channels | Working | Not checked (this computer's network) |
 |---|---:|---:|---:|
-| catalog | 907 | 885 | 0 |
+| catalog | 907 | 882 | 0 |
 
-Failures by cause (URLs): HTTP403 13, TIMEOUT 3, HTTP502 2, HTTP404 2, VARIANT0 1, YOUTUBE 1, HTTP218 1, HTTP500 1
+Failures by cause (URLs): HTTP403 19, TIMEOUT 2, YOUTUBE 1, HTTP218 1, HTTP500 1, HTTP404 1
+
+Since the last run: 6 stopped working: CNN Portugal, TVI, TVI Ficção, TVI Internacional, TVI Reality, V+ TVI
+5 work again: Canção Nova, Kuriakos TV, Rádio Sines, TVM, TVM Internacional
 
 
