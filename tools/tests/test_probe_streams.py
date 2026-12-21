@@ -1,7 +1,12 @@
 import gzip
 import http.server
+import json
+import sys
+import tempfile
 import threading
+import types
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from tools import probe_streams
@@ -410,3 +415,22 @@ class EndedPlaylistTest(unittest.TestCase):
         ended = "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:299335677\n#EXTINF:6,\nsegment.ts\n#EXT-X-ENDLIST\n"
         with fake({"/live.m3u8": (200, "application/vnd.apple.mpegurl", ended), "segment.ts": (200, "video/mp2t", TS)}):
             self.assertEqual("ENDED", probe_streams.probe("http://x/live.m3u8")["status"])
+
+
+class NewcomerTest(unittest.TestCase):
+    def test_a_newcomer_that_answers_and_does_not_play_stays_out(self):
+        # TJK TV on 2026-12-21: a segment answers, then the playlist never moves. A channel already listed keeps its place:
+        # the app greys it out, and an evening off the air does not remove it.
+        cand = [{"name": n, "source": "M3UPT", "id": f"{n}.pt", "url": f"https://{n.lower()}.example/x.m3u8", "logo": "", "group": "TV", "headers": False, "drm": False,
+                 "lang": "por", "authorised": True, "rights": "official list"} for n in ("Known", "Plays", "Stopped")]
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "probe.json").write_text(json.dumps({c["url"]: {"status": "OK", "detail": "HLS TS", "t": 1, "ok": 1} for c in cand}))
+            (d / "old.json").write_text(json.dumps({"checked": "2026-12-20", "rows": [{"cat": "live", "row": "pt", "items": [{"n": "Known", "id": "Known.pt", "u": cand[0]["url"]}]}]}))
+            (d / "history.json").write_text(json.dumps({c["url"]: {"r": "0", "played": {"status": s}} for c, s in zip(cand, ("ENDED", "PLAYS", "ENDED"))}))
+            engine = types.SimpleNamespace(discover_all=lambda refresh: ({"M3UPT": cand, "iptv-org": []}, cand))
+            argv = ["probe_streams.py", "--reuse", "--out", str(d / "out"), "--previous", str(d / "old.json"), "--history", str(d / "history.json")]
+            with patch.object(probe_streams, "CACHE", d), patch.dict(sys.modules, sources=engine), patch.object(sys, "argv", argv):
+                probe_streams.main()
+            rows = json.loads((d / "out/catalog.json").read_text("utf-8"))["rows"]
+        self.assertEqual(["Known", "Plays"], sorted(i["n"] for r in rows for i in r["items"]))

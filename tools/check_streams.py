@@ -3,9 +3,12 @@
 
 Fast check of every URL (catalog, its alternates, the IPTV4FREE lists when given): playlist, best variant and the first
 bytes of a segment, as tools/probe_streams.py does for the catalog. Deep check of the priority channels (Portugal,
-France, sport) that pass it: FFmpeg reads and decodes the stream for --seconds, which gives the time to the first
-picture, the stalls a player with Media3's default buffers would show, segment and decoding errors, the codecs against
-the TV's decoders and whether a live playlist keeps moving. An HTTP 200 alone never counts as working.
+France, sport, kids, documentaries) that pass it: FFmpeg reads and decodes the stream for --seconds (120 by default),
+which gives the time to the first picture, the stalls a player with Media3's default buffers would show, segment and
+decoding errors, picture size, measured bit rate, answer time and delay behind live, the codecs against the TV's
+decoders, whether a live playlist keeps moving, and a frozen or black picture (a "not available" card is not the
+channel). --frames keeps two pictures of each stream, to see that it is the channel it claims to be. An HTTP 200
+alone never counts as working.
 
     python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv        # every channel, deep check of the priority ones
     python3 tools/check_streams.py --lists ~/.local/state/iptv4free/lab/assets/tv --only sport --seconds 120
@@ -30,7 +33,7 @@ SPORT = re.compile(r"(?i)sport|desport|futebol|football|soccer|eleven|dazn|bein|
 TV_CODECS = {"h264", "hevc", "mpeg2video", "mpeg4", "h263", "av1", "vp8", "vp9", "vvc",
              "aac", "mp3", "mp2", "ac3", "eac3", "ac4", "dts", "opus", "vorbis", "flac", "pcm_s16le"}
 NOT_ON_TV = re.compile(r"(?i)high 10|high 4:2:2|high 4:4:4|4:2:2|4:4:4")
-WORKING = {"OK", "PLAYS", "UNSTABLE", "DECODES"}  # plays, possibly with stalls (DECODES: DASH, one segment); NO_SOUND, CODEC, ENDED and failures do not
+WORKING = {"OK", "PLAYS", "UNSTABLE", "DECODES"}  # plays, possibly with stalls (DECODES: DASH, one segment); NO_SOUND, CODEC, ENDED, SLATE and failures do not
 HARD = {"HTTP404", "HTTP410", "DNS", "EMPTY", "WEBPAGE", "DRM", "NOT_MEDIA", "CODEC"}  # true from any network
 KEEP = 30  # results kept per URL
 LOCAL = "LOCAL"  # this computer's network failed during the check: says nothing about the stream, kept out of every count
@@ -53,10 +56,10 @@ def inventory(lists=None, catalog_only=False, catalog=ps.ROOT / "hub/src/main/as
     out = []
     for r in json.loads(Path(catalog).read_text())["rows"]:
         for i in r["items"]:
-            prio = r["cat"] == "sport" or r["row"] in ("pt", "fra", "por") or i.get("c") in ("pt", "fr")
+            prio = r["cat"] in ("sport", "docs") or r["row"] in ("pt", "fra", "por", "kids") or i.get("c") in ("pt", "fr")
             for n, u in enumerate([i["u"]] + i.get("a", [])):
                 out.append({"name": i["n"], "url": u, "id": i.get("id", ""), "list": "catalog" if n == 0 else "alternate",
-                            "row": f'{r["cat"]}/{r["row"]}', "prio": prio})
+                            "row": f'{r["cat"]}/{r["row"]}', "prio": prio, "geo": i.get("geo", False)})
     for f in () if catalog_only or not lists else ("portugal", "france", "monde"):
         p = Path(lists) / f"{f}.m3u"
         if p.is_file():
@@ -81,6 +84,22 @@ def cause(status, detail):
     return ("DNS" if "gaierror" in d else "TLS" if "ssl" in d or "certificate" in d else "REFUSED" if "refused" in d
             else "TIMEOUT" if "timeout" in d else "PRIVATE" if "privateaddress" in d else "RESET" if "reset" in d else "CDN" if "disconnected" in d or "incomplete" in d
             else "UNREACHABLE")
+
+
+def family(status):
+    """What a result says, four things never to be mixed up: it plays, the stream is at fault (technical), access is
+    refused (rights or territory), it is protected (drm), or the way to it failed (network: its server; local: this line)."""
+    if status in WORKING:
+        return "plays"
+    if status == "DRM":
+        return "drm"
+    if status == LOCAL:
+        return "local"
+    if status in ("HTTP401", "HTTP403", "HTTP451", "PRIVATE", "NOT_AUTHORISED", "SEGMENT401"):
+        return "access"
+    if status in ("DNS", "TLS", "REFUSED", "TIMEOUT", "RESET", "CDN", "UNREACHABLE", "HTTP429", "VARIANT0", "SEGMENT0") or re.fullmatch(r"(HTTP|VARIANT|SEGMENT)5..", status):
+        return "network"
+    return "technical"
 
 
 def _attrs(s):
@@ -108,12 +127,46 @@ def variant(url):
     return (best[1], best[2], True) if best else (final, None, True)
 
 
-def sequence(url):
-    """(media sequence, is VOD) of a media playlist, or (None, False)."""
+def behind_live(text, now=None):
+    """Seconds between the end of a media playlist and now, by its last #EXT-X-PROGRAM-DATE-TIME; None when it gives none
+    (or a clock that is hours off: some channels stamp their local time as UTC)."""
+    stamp, end = None, 0.0
+    for line in text.splitlines():
+        if line.startswith("#EXT-X-PROGRAM-DATE-TIME:"):
+            try:
+                stamp, end = datetime.datetime.fromisoformat(re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", line.split(":", 1)[1].strip().replace("Z", "+00:00"))), 0.0
+            except ValueError:
+                stamp = None
+        elif line.startswith("#EXTINF:") and (m := re.match(r"#EXTINF:([\d.]+)", line)):
+            end += float(m.group(1))
+    if stamp is None or stamp.tzinfo is None:
+        return None
+    delay = (now or time.time()) - stamp.timestamp() - end
+    return round(delay, 1) if -30 <= delay <= 900 else None
+
+
+def sequence(url, seen=None):
+    """(media sequence, is VOD) of a media playlist, or (None, False); [seen] receives the server's answer time and the
+    playlist's delay behind live."""
+    t0 = time.monotonic()
     code, _, _, body = ps.fetch(url)
     text = body.decode("utf-8", "replace") if code == 200 else ""
+    if seen is not None:
+        seen.update(answer_ms=round((time.monotonic() - t0) * 1000), delay=behind_live(text))
     m = re.search(r"#EXT-X-MEDIA-SEQUENCE:\s*(\d+)", text)
     return (int(m.group(1)) if m else None), "#EXT-X-ENDLIST" in text
+
+
+def spans(err, what, media):
+    """Seconds FFmpeg's freezedetect, blackdetect or silencedetect found, one still open at the end included."""
+    total, start = 0.0, None
+    for line in err:
+        for word, value in re.findall(rf"{what}_(start|duration): ?([\d.]+)", line):
+            if word == "start":
+                start = float(value)
+            else:
+                total, start = total + float(value), None
+    return round(min(total + (max(media - start, 0) if start is not None else 0), media), 1)
 
 
 def stalls(samples, start=1.0, resume=2.0):
@@ -138,11 +191,65 @@ def stalls(samples, start=1.0, resume=2.0):
     return count, round(stalled, 1)
 
 
+def segments(text):
+    """(first sequence number, target duration, [(seconds, address, comes after a discontinuity)]) of a media playlist."""
+    seq = re.search(r"#EXT-X-MEDIA-SEQUENCE:\s*(\d+)", text)
+    target = re.search(r"#EXT-X-TARGETDURATION:\s*(\d+)", text)
+    out, duration, broken = [], 0.0, False
+    for line in map(str.strip, text.splitlines()):
+        if m := re.match(r"#EXTINF:\s*([\d.]+)", line):
+            duration = float(m.group(1))
+        elif line == "#EXT-X-DISCONTINUITY":
+            broken = True
+        elif line and not line.startswith("#"):
+            out.append((duration, line, broken))
+            duration, broken = 0.0, False
+    return int(seq.group(1)) if seq else 0, int(target.group(1)) if target else 6, out
+
+
+def follow(video, seconds, get=None, clock=time.monotonic, sleep=time.sleep):
+    """Continuity without FFmpeg's clock: the playlist and its segments, fetched in order as Media3 does (three target
+    durations behind the live edge). Where a channel changes source (#EXT-X-DISCONTINUITY: Pluto TV's breaks) the
+    timestamps jump by hours; a player starts a new timeline there, FFmpeg waits or drops the pictures, and the measure
+    shows a stall nobody sees. Returns stalls, seconds stalled, seconds of media, breaks crossed, segments that failed."""
+    get = get or (lambda u, limit=ps.LIMIT: ps.fetch(u, limit))
+    t0, media, last, breaks, failed, samples = clock(), 0.0, None, 0, 0, [(0.0, 0.0)]
+    while media < seconds and clock() - t0 < seconds + 15:
+        code, final, _, body = get(video)
+        first, target, segs = segments(body.decode("utf-8", "replace")) if code == 200 else (0, 6, [])
+        if last is None and segs:
+            behind = 0.0
+            for i in range(len(segs) - 1, -1, -1):
+                behind += segs[i][0]
+                last = first + i - 1
+                if behind >= 3 * target:
+                    break
+        new = [(first + i, s) for i, s in enumerate(segs) if last is not None and first + i > last]
+        for n, (duration, uri, broken) in new:
+            code, _, _, body = get(urllib.parse.urljoin(final, uri), 64 << 20)
+            now = clock() - t0
+            samples.append((now, media))  # what was there just before: the buffer may have run dry while this one came
+            if code == 200 and body:
+                media += duration
+                breaks += broken
+            else:
+                failed += 1
+            samples.append((now, media))
+            last = n
+            if media >= seconds:
+                break
+        if not new:
+            sleep(target / 2)
+    samples.append((clock() - t0, media))
+    count, stalled = stalls(samples)
+    return {"stalls": count, "stalled": stalled, "media": round(media, 1), "breaks": breaks, "seg_errors": failed}
+
+
 def ffmpeg_failure(err):
     """Why FFmpeg could not start a stream, from its log."""
-    t = "\n".join(err).lower()
+    t = re.sub(r"https?://\S+", "", "\n".join(err).lower())  # an address may hold any word ("x-plex-drm=")
     for pattern, kind in ((r"server returned 403|http error 403|server returned 401", "HTTP403"), (r"server returned 404|http error 404", "HTTP404"),
-                          (r"server returned 410", "HTTP410"), (r"server returned 5\d\d|http error 5\d\d", "HTTP5XX"),
+                          (r"server returned 410", "HTTP410"), (r"server returned 400", "HTTP400"), (r"server returned 429", "HTTP429"), (r"server returned 5\d\d|http error 5\d\d", "HTTP5XX"),
                           (r"failed to resolve|nodename nor servname|name or service not known", "DNS"),
                           (r"ssl|tls|certificate", "TLS"), (r"connection refused", "REFUSED"), (r"timed out", "TIMEOUT"),
                           (r"drm|encrypted|cenc", "DRM"), (r"invalid data found|could not find codec parameters", "NOT_MEDIA")):
@@ -186,7 +293,7 @@ def level(fast, deep=None):
     d = (deep or {}).get("status")
     if d == "PLAYS":
         return "L6"
-    if d in ("UNSTABLE", "NO_SOUND", "DECODES", "ENDED") or d == "CODEC" and (deep or {}).get("frames"):
+    if d in ("UNSTABLE", "NO_SOUND", "DECODES", "ENDED", "SLATE") or d == "CODEC" and (deep or {}).get("frames"):
         return "L5"
     if fast == "OK":
         return "L4"
@@ -205,6 +312,40 @@ def has_dash_demuxer():
     except (OSError, subprocess.TimeoutExpired):
         return False
     return bool(re.search(r"^\s*D\S*\s+dash\s", out, re.M))
+
+
+FFMPEG_URL = 4000  # FFmpeg cuts an address at 4 096 characters; some of Plex's are longer, and its server then answers 400
+
+
+def by_segments(url, video, audio, seconds, pictures=None):
+    """deep_once() for an HLS address FFmpeg cannot open: the segments are fetched here as a player does, for the continuity,
+    and FFmpeg decodes the first three from a file, for the picture, the sound and the codecs."""
+    t0 = time.monotonic()
+    _, final, _, body = ps.fetch(video)
+    _, _, segs = segments(body.decode("utf-8", "replace"))
+    data = b"".join(ps.fetch(urllib.parse.urljoin(final, uri), 64 << 20)[3] for _, uri, _ in segs[-3:])
+    first = round(time.monotonic() - t0, 1)
+    if not data:
+        return {"status": "EMPTY", "detail": "no media segment"}
+    with tempfile.NamedTemporaryFile(suffix=".ts") as f:
+        f.write(data)
+        f.flush()
+        p = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", f.name, "-map", "0:v:0?", "-map", "0:a:0?", "-f", "null", "-"],
+                           capture_output=True, text=True, errors="replace", timeout=120)
+        if pictures:
+            subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", "-i", f.name, "-an", "-vf", "fps=1/4,scale=480:-2", "-frames:v", "2",
+                            "-y", f"{pictures}/{url_key(url)}_%d.jpg"], timeout=60)
+    err = p.stderr.splitlines()
+    used = streams(err)
+    frames = int((re.findall(r"frame=\s*(\d+)", p.stderr) or ["0"])[-1])
+    if not used or not frames:
+        return {"status": ffmpeg_failure(err), "detail": "segments that do not decode"}
+    r = {"ttff": first, "frames": frames, "size": next((s["size"] for s in used if s["type"] == "video"), ""),
+         "codecs": [f'{s["codec"]} {s["profile"]} {s["size"]}'.strip() for s in used], **follow(video, seconds)}
+    bad = [s for s in used if s["codec"] not in TV_CODECS or NOT_ON_TV.search(s["profile"])]
+    sound = audio or any(s["type"] == "audio" for s in used)
+    moving = r["media"] >= seconds - 3
+    return {**r, "status": "CODEC" if bad else "NO_SOUND" if not sound else "PLAYS" if moving and not r["stalls"] and not r["seg_errors"] else "UNSTABLE" if moving else "ENDED"}
 
 
 def dash_decode(url, run=subprocess.run):
@@ -244,35 +385,44 @@ def dash_decode(url, run=subprocess.run):
     return {**r, "status": "CODEC" if bad else "DECODES"}
 
 
-def deep(url, seconds=60, run=subprocess.Popen, wait=10):
+def deep(url, seconds=60, run=subprocess.Popen, wait=10, frames=None):
     """deep_once, again after a pause when this computer's own network failed; LOCAL when it still does."""
     for attempt in range(3):
-        r = deep_once(url, seconds, run)
+        r = deep_once(url, seconds, run, frames)
         if r["status"] not in ("DNS", "TIMEOUT", "REFUSED", "NO_PICTURE") or local_network_ok():
             return r
         time.sleep(wait * (attempt + 1))
     return {**r, "status": LOCAL}
 
 
-def deep_once(url, seconds=60, run=subprocess.Popen):
-    """Reads and decodes `seconds` of the stream like a player would; returns the measures and a status."""
+def deep_once(url, seconds=60, run=subprocess.Popen, pictures=None):
+    """Reads and decodes `seconds` of the stream like a player would; returns the measures and a status. [pictures]: a
+    folder that gets two frames, <url_key>_1.jpg and _2.jpg."""
     if not ps.public_url(url):  # FFmpeg connects by itself: no LAN or loopback address unless --allow-private
         return {"status": "PRIVATE", "detail": "non-public address (lab only: --allow-private)"}
     video, audio, hls = variant(url)
-    seq0, vod = sequence(video)
-    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-progress", "pipe:1", "-stats_period", "0.5", "-loglevel", "info"]
+    if hls and len(video) > FFMPEG_URL:
+        return by_segments(url, video, audio, seconds, pictures)
+    seen = {}
+    seq0, vod = sequence(video, seen)
+    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-progress", "pipe:1", "-stats_period", "0.5", "-loglevel", "verbose"]  # verbose: bytes read
     # FFmpeg 7.1+ refuses HLS segments whose extension it does not list (.fmp4, none...); Media3 does not look at it
     picky = ["-extension_picky", "0"] if hls else []
     for u in [video] + ([audio] if audio else []):
         cmd += picky + ["-user_agent", ps.UA, "-rw_timeout", "15000000", "-i", u]
-    cmd += ["-t", str(seconds), "-map", "0:v:0?", "-map", "1:a:0?" if audio else "0:a:0?", "-f", "null", "-"]
+    cmd += ["-t", str(seconds), "-map", "0:v:0?", "-map", "1:a:0?" if audio else "0:a:0?",
+            "-vf", "scale=320:-2,freezedetect=n=-50dB:d=5,blackdetect=d=5:pix_th=0.05", "-af", "silencedetect=n=-70dB:d=5", "-f", "null", "-"]
     t0 = time.monotonic()
     p = run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace")
     err = []
-    reader = threading.Thread(target=lambda: [err.append(l.rstrip()) for l in p.stderr if len(err) < 5000], daemon=True)
+    # the start names the streams, the end their size: the HLS chatter in between is dropped
+    reader = threading.Thread(target=lambda: [err.append(l.rstrip()) for l in p.stderr if not re.search(r"Opening '|HLS request|Skip \(", l) and len(err) < 20000], daemon=True)
     reader.start()
-    timer = threading.Timer(seconds + 60, p.kill)  # a stream that stops sending must not hold the check
+    late = threading.Event()  # a stream that stops sending must not hold the check: FFmpeg is asked to stop, and still
+    timer = threading.Timer(seconds + 60, lambda: (late.set(), p.terminate()))  # writes its summary (killed, every slow stream looked mute)
+    last_resort = threading.Timer(seconds + 75, p.kill)
     timer.start()
+    last_resort.start()
     samples, frames, block = [], [], {}
     for line in p.stdout:
         k, _, v = line.strip().partition("=")
@@ -282,8 +432,9 @@ def deep_once(url, seconds=60, run=subprocess.Popen):
             samples.append((time.monotonic() - t0, int(us) / 1e6 if us.lstrip("-").isdigit() and int(us) > 0 else 0.0))
             frames.append(int(block.get("frame", "0")) if block.get("frame", "0").isdigit() else 0)
             block = {}
-    rc = p.wait()
+    cut = p.wait() < 0 or late.is_set()
     timer.cancel()
+    last_resort.cancel()
     reader.join(5)
     used = streams(err)
     has_video = any(s["type"] == "video" for s in used)
@@ -298,9 +449,13 @@ def deep_once(url, seconds=60, run=subprocess.Popen):
     r = {"ttff": round(first, 1) if first is not None else None, "media": round(media, 1), "stalls": count, "stalled": stalled,
          "seg_errors": sum(bool(SEG_ERR.search(l)) for l in after), "dec_errors": sum(bool(DEC_ERR.search(l)) for l in after),
          "frames": frames[-1] if frames else 0, "fps": fps, "codecs": [f'{s["codec"]} {s["profile"]} {s["size"]}'.strip() for s in used],
-         "audio_rendition": bool(audio), "variant": video != url}
+         "size": next((s["size"] for s in used if s["type"] == "video"), ""), "audio_rendition": bool(audio), "variant": video != url, **seen}
+    read = sum(int(b) for b in re.findall(r"Input stream #\d+:\d+ \((?:video|audio)\): \d+ packets read \((\d+) bytes\)", "\n".join(err[-40:])))
+    if read and media:
+        r["kbps"] = round(read * 8 / 1000 / media)
+    r.update(frozen=spans(err, "freeze", media), black=spans(err, "black", media), silent=spans(err, "silence", media))
     if first is None:
-        r["status"] = "TIMEOUT" if rc < 0 and not err else ffmpeg_failure(err)
+        r["status"] = "TIMEOUT" if cut and not err else ffmpeg_failure(err)
         r["detail"] = " | ".join(l.strip() for l in err if re.search(r"(?i)error|failed|refused|denied|returned", l))[-300:]
         return r
     seq1, _ = sequence(video)
@@ -312,18 +467,49 @@ def deep_once(url, seconds=60, run=subprocess.Popen):
     r["missing"] = round(1 - r["frames"] / expected, 3) if expected > 0 else None
     if bad:
         r["status"] = "CODEC"
-    elif vod or media < seconds - 3:
-        r["status"] = "ENDED"  # an ended playlist (#EXT-X-ENDLIST) on a live channel, or one that stopped moving
+    elif vod or media < seconds - 3 and not (cut and r["renewed"]):
+        # an ended playlist (#EXT-X-ENDLIST) on a live channel, or one that stopped moving; killed by the timer while its
+        # playlist still moved, it came slower than real time (Pluto TV, 20/12: 51 channels): it stalls, it has not ended
+        r["status"] = "ENDED"
     elif not sound:
         r["status"] = "NO_SOUND"
     elif not picture and has_video:
         r["status"] = "NO_PICTURE"
+    elif has_video and media >= 20 and max(r["frozen"], r["black"]) > 0.9 * media and r["silent"] > 0.9 * media:
+        r["status"] = "SLATE"  # a still or black picture without sound all along: a card, not the channel
     # "missing" stays informative only: an interlaced stream is announced at 50 fps and decoded at 25 frames a second
-    elif count or r["seg_errors"] or r["renewed"] is False:
+    elif count or r["seg_errors"] or r["renewed"] is False or media < seconds - 3:
         r["status"] = "UNSTABLE"
     else:
         r["status"] = "PLAYS"
+    # a run of its own: as a second output of the measure, FFmpeg reports the slower output's time and every stream "stalls"
+    if pictures and has_video and r["status"] in WORKING | {"NO_SOUND", "SLATE"}:
+        grab = ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error"] + picky + ["-user_agent", ps.UA, "-rw_timeout", "15000000", "-i", video,
+                "-an", "-vf", "fps=1/4,scale=480:-2", "-frames:v", "2", "-y", f"{pictures}/{url_key(url)}_%d.jpg"]
+        q = run(grab, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            q.wait(40)
+        except subprocess.TimeoutExpired:
+            q.kill()
     return r
+
+
+def recheck(url, r, seconds):
+    """A stream that stalled or stopped, judged again once the others are done: a stall counts when it comes back on a quiet
+    line (36 readers at once filled the Mac's Wi-Fi on 2026-12-20: 59 of 68 "unstable" streams were Pluto TV's, none of the
+    first ones stalled on the TV) and without FFmpeg's clock, which jumps where a channel changes source (follow())."""
+    video, audio, hls = variant(url)
+    if not hls:
+        return deep(url, seconds)
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        runs = list(pool.map(lambda u: follow(u, seconds), [u for u in (video, audio) if u]))
+    f = max(runs, key=lambda x: (x["stalled"], -x["media"]))
+    first = {k: r.get(k) for k in ("status", "stalls", "stalled", "media")}
+    if f["media"] < 10:  # nothing came this time: what the first pass saw stands
+        return {**r, "again": f}
+    moving = f["media"] >= seconds - 3
+    status = "PLAYS" if moving and not f["stalls"] and not f["seg_errors"] else "UNSTABLE" if moving or f["media"] > seconds / 2 else "ENDED"
+    return {**r, **f, "status": status, "first": first}
 
 
 def per_host(host):
@@ -331,28 +517,31 @@ def per_host(host):
     wrong), the FAST platforms' redirectors (Pluto TV's jmp2.uk...) front large CDNs, anything else gets two."""
     if ps.bare_ip(f"http://{host}/"):
         return 1
+    if host in ("jmp2.uk", "www.rakuten.tv"):  # a session per channel, on many CDNs
+        return 4
+    if host == "epg.provider.plex.tv":  # it serves every playlist itself and answers 429, then 400, to a burst
+        return 3
     return 4 if ps.FAST_HOSTS.search(host or "") else 2
 
 
-def interleave(urls):
-    """Round robin over hosts, keeping the priority order within each: threads do not all wait on the same server."""
-    by = collections.OrderedDict()
-    for u in urls:
-        by.setdefault(urllib.parse.urlsplit(u).hostname, []).append(u)
-    out = []
-    while by:
-        for h in list(by):
-            out.append(by[h].pop(0))
-            if not by[h]:
-                del by[h]
-    return out
+interleave = ps.interleave
 
 
-def run_deep(urls, seconds, workers=8, dash=frozenset()):
+def run_deep(urls, seconds, workers=8, dash=frozenset(), frames=None):
     """At most per_host() readers per host, hosts interleaved."""
     gates = {}
     lock = threading.Lock()
     done = [0]
+    turn = [0.0]
+
+    def stagger(host):
+        """Plex's readers start five seconds apart: each opens four playlists at once."""
+        if host != "epg.provider.plex.tv":
+            return
+        with lock:
+            turn[0] = max(time.monotonic(), turn[0]) + 5
+            wait = turn[0] - 5 - time.monotonic()
+        time.sleep(max(0.0, wait))
 
     def gate(host):
         with lock:
@@ -360,15 +549,29 @@ def run_deep(urls, seconds, workers=8, dash=frozenset()):
 
     def one(u):
         with gate(urllib.parse.urlsplit(u).hostname):
+            stagger(urllib.parse.urlsplit(u).hostname)
             try:
-                r = dash_decode(u) if u in dash and not has_dash_demuxer() else deep(u, seconds)
+                r = dash_decode(u) if u in dash and not has_dash_demuxer() else deep(u, seconds, frames=frames)
             except Exception as e:  # one broken stream must not stop the others
                 r = {"status": "ERROR", "detail": f"{type(e).__name__}: {e}"[:200]}
         done[0] += 1
         print(f"  deep {done[0]}/{len(urls)} {r['status']:<10} {u[:90]}", file=sys.stderr, flush=True)
         return u, r
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        return dict(pool.map(one, interleave(urls)))
+        results = dict(pool.map(one, interleave(urls)))
+    again = [u for u in urls if results[u]["status"] in ("UNSTABLE", "ENDED") and results[u].get("ttff") is not None and u not in dash]
+
+    def second(u):
+        with gate(urllib.parse.urlsplit(u).hostname):
+            try:
+                r = recheck(u, results[u], seconds)
+            except Exception as e:
+                return u, {**results[u], "again": f"{type(e).__name__}: {e}"[:200]}
+        print(f"  again {results[u]['status']:<9} -> {r['status']:<9} {u[:80]}", file=sys.stderr, flush=True)
+        return u, r
+    with concurrent.futures.ThreadPoolExecutor(min(workers, 4)) as pool:
+        results.update(pool.map(second, interleave(again)))
+    return results
 
 
 def channel_status(entries, fast, deep_results, stop_at=frozenset()):
@@ -405,6 +608,8 @@ def update_history(old, results, now):
         elif not ok and (not outages or outages[-1][1] is not None):
             outages.append([now, None, r["status"]])
         e.update(outages=outages[-10:], status=r["status"], checked=now, score=round(e["r"].count("1") / len(e["r"]), 2))
+        if r.get("ttff") is not None:  # the last measures of a real playback, kept when a later run only probes
+            e["played"] = {k: r[k] for k in ("ttff", "stalls", "stalled", "size", "kbps", "delay", "answer_ms") if r.get(k) is not None} | {"at": now, "seconds": r.get("media"), "status": r["status"]}
         h[url] = e
     return h
 
@@ -417,11 +622,18 @@ def suspect(prev, cur, floor=0.7):
     return before >= 20 and sum(cur[u]["status"] in WORKING for u in common) < floor * before
 
 
-def health_file(results, vantage, now_ms):
-    """What the app reads. From another country (CI), only what holds from anywhere: works, or a hard failure."""
+def health_file(results, vantage, now_ms, history=None):
+    """What the app reads. From another country (CI), only what holds from anywhere: works, or a hard failure. A stream
+    that only answered in this run (OK) keeps the status of its last real playback of the week: a maintenance pass plays
+    90 streams, and the app calls a stream stable only when a file it reads says PLAYS."""
     keep = (lambda s: s != LOCAL) if vantage.startswith("home") else (lambda s: s in WORKING or s in HARD)
+    week = now_ms // 1000 - 7 * 86400
+
+    def status(u, r):
+        p = (history or {}).get(u, {}).get("played") or {}
+        return p["status"] if r["status"] == "OK" and p.get("status") in WORKING and p.get("at", 0) >= week else r["status"]
     return {"v": 1, "vantage": vantage, "checked": now_ms,
-            "s": {url_key(u): r["status"] for u, r in sorted(results.items()) if keep(r["status"])}}
+            "s": {url_key(u): status(u, r) for u, r in sorted(results.items()) if keep(r["status"])}}
 
 
 def report(entries, results, chans, vantage, started, seconds, prev=None):
@@ -435,8 +647,13 @@ def report(entries, results, chans, vantage, started, seconds, prev=None):
         by_list[lst]["working" if s in WORKING else "local" if s == LOCAL else "not"] += 1
     lines += ["| List | Channels | Working | Not checked (this computer's network) |", "|---|---:|---:|---:|"] + [
         f"| {l} | {sum(c.values())} | {c['working']} | {c['local']} |" for l, c in sorted(by_list.items())] + [""]
-    causes = collections.Counter(r["status"] for r in results.values() if r["status"] not in WORKING)
-    lines += ["Failures by cause (URLs): " + ", ".join(f"{k} {v}" for k, v in causes.most_common()), ""]
+    causes = collections.defaultdict(collections.Counter)
+    for r in results.values():
+        causes[family(r["status"])][r["status"]] += 1
+    lines += ["| What failed (URLs) | Number | Detail |", "|---|---:|---|"] + [
+        f"| {title} | {sum(causes[k].values())} | {', '.join(f'{s} {v}' for s, v in causes[k].most_common())} |" for k, title in
+        (("technical", "The stream itself"), ("access", "Access refused: rights or territory"), ("drm", "Protected (DRM)"),
+         ("network", "Its server or the way to it"), ("local", "This computer's own network: says nothing")) if causes[k]] + [""]
     if deep_r:
         st = collections.Counter(r["status"] for r in deep_r.values())
         t = sorted(r["ttff"] for r in deep_r.values() if r.get("ttff") is not None)
@@ -444,6 +661,12 @@ def report(entries, results, chans, vantage, started, seconds, prev=None):
                   f"Time to first picture (FFmpeg, from the request): median {t[len(t) // 2] if t else '-'} s, "
                   f"90th percentile {t[int(len(t) * 0.9)] if t else '-'} s, over {len(t)} streams.",
                   f"Stalls: {sum(r.get('stalls', 0) for r in deep_r.values())} in {sum(1 for r in deep_r.values() if r.get('stalls'))} streams.", ""]
+        for title, key, unit in (("Bit rate", "kbps", "kb/s"), ("Answer time of the playlist", "answer_ms", "ms"), ("Delay behind live, when the stream tells it", "delay", "s")):
+            v = sorted(r[key] for r in deep_r.values() if r.get(key) is not None)
+            if v:
+                lines.append(f"{title}: median {v[len(v) // 2]} {unit}, 90th percentile {v[int(len(v) * 0.9)]} {unit}, over {len(v)} streams.")
+        sizes = collections.Counter(int(r["size"].split("x")[1]) for r in deep_r.values() if r.get("size"))
+        lines += ["Picture height: " + ", ".join(f"{h} lines {n}" for h, n in sorted(sizes.items(), reverse=True)) + ".", ""]
     if prev:  # what changed since the last run: the anomalies worth a look
         names = {e["url"]: e["name"] for e in entries}
         down = sorted(names.get(u, u) for u, r in results.items() if r["status"] not in WORKING and r["status"] != LOCAL and prev.get(u, {}).get("status") in WORKING)
@@ -456,27 +679,35 @@ def report(entries, results, chans, vantage, started, seconds, prev=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--lists", help="folder with portugal.m3u, france.m3u, monde.m3u (the TV lists, kept out of git)")
+    ap.add_argument("--catalog", type=Path, default=ps.ROOT / "hub/src/main/assets/catalog.json", help="another catalog than the repository's")
     ap.add_argument("--catalog-only", action="store_true")
     ap.add_argument("--prio-only", action="store_true", help="only the priority channels (Portugal, France, sport)")
     ap.add_argument("--no-deep", action="store_true", help="fast check only")
     ap.add_argument("--only", choices=("pt", "fr", "sport"), help="deep-check only this priority group")
-    ap.add_argument("--seconds", type=int, default=60, help="decoding time per deep check (60 to 120)")
+    ap.add_argument("--seconds", type=int, default=120, help="decoding time per deep check")
+    ap.add_argument("--readers", type=int, default=8, help="streams decoded at once: stay well under the line (a 1080p channel takes 3 to 8 Mb/s)")
+    ap.add_argument("--frames", type=Path, help="keep two pictures of each stream there (never published: they belong to the channels)")
     ap.add_argument("--max-deep", type=int, default=0, help="deep-check at most this many streams (0 = all)")
     ap.add_argument("--workers", type=int, default=32, help="fast-check threads (2 per host at most)")
     ap.add_argument("--vantage", default="home-pt", help="where this runs: home-pt (the TV's line) or github-actions")
     ap.add_argument("--out", default=str(OUT))
-    ap.add_argument("--fast-from", help="reuse the results of an earlier --no-deep run (<vantage>.json) instead of probing again")
+    ap.add_argument("--fast-from", help="reuse the results of an earlier --no-deep run (<vantage>.json) or of tools/probe_streams.py (probe.json) instead of probing again")
+    ap.add_argument("--due", type=float, default=0, help="deep-check only what was not played for that many hours, the least reliable and the longest unplayed first")
     ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     a = ap.parse_args(argv)
     ps.ALLOW_PRIVATE = a.allow_private
     started = datetime.datetime.now(datetime.timezone.utc)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    entries = [e for e in inventory(a.lists, a.catalog_only) if e["prio"] or not a.prio_only]
+    entries = [e for e in inventory(a.lists, a.catalog_only, a.catalog) if e["prio"] or not a.prio_only]
+    if not a.vantage.startswith("home"):  # Plex and Rakuten TV answer for the visitor's country: from abroad, theirs says nothing here
+        entries = [e for e in entries if not ps.PLEX_LINK.match(e["url"]) and not ps.RAKUTEN_LINK.match(e["url"])]
     urls = list(dict.fromkeys(e["url"] for e in entries))
     print(f"{len(entries)} entries, {len(urls)} URLs: fast check", file=sys.stderr, flush=True)
-    old = json.loads(Path(a.fast_from).read_text())["results"] if a.fast_from else {}
-    fresh = ps.probe_all([u for u in urls if u not in old], a.workers) if len(old) < len(urls) else {}
+    old = json.loads(Path(a.fast_from).read_text()) if a.fast_from else {}
+    old = {u: {**r, "status": cause(r["status"], r.get("detail", ""))} for u, r in old.get("results", old).items()}
+    missing = [u for u in urls if u not in old]  # an older, larger run may still lack this catalog's new addresses
+    fresh = ps.probe_all(missing, a.workers) if missing else {}
     results = {u: {k: v for k, v in r.items() if k in ("status", "detail", "quality")} for u, r in old.items() if u in urls}
     results.update({u: {**r, "status": cause(r["status"], r.get("detail", ""))} for u, r in fresh.items()})
     for r in results.values():
@@ -484,10 +715,17 @@ def main(argv=None):
     if not a.no_deep:
         pick = sorted((e for e in entries if e["prio"] and results[e["url"]]["status"] == "OK"
                        and (a.only is None or ["pt", "fr", "sport"][rank(e)] == a.only)), key=rank)
-        pick = list(dict.fromkeys(e["url"] for e in pick))[: a.max_deep or None]
+        pick = list(dict.fromkeys(e["url"] for e in pick))
+        if a.due:
+            seen = json.loads((out / f"history-{a.vantage}.json").read_text()) if (out / f"history-{a.vantage}.json").is_file() else {}
+            last = {u: seen.get(u, {}).get("played", {}).get("at", 0) for u in pick}
+            pick = sorted((u for u in pick if started.timestamp() - last[u] > a.due * 3600), key=lambda u: (ps.reliability(seen.get(u)), last[u]))
+        pick = pick[: a.max_deep or None]
         print(f"deep check of {len(pick)} streams, {a.seconds} s each", file=sys.stderr, flush=True)
         dash = {u for u in pick if results[u].get("detail", "").startswith("DASH")}
-        for u, r in run_deep(pick, a.seconds, dash=dash).items():
+        if a.frames:
+            a.frames.mkdir(parents=True, exist_ok=True)
+        for u, r in run_deep(pick, a.seconds, a.readers, dash, a.frames).items():
             results[u] = {**results[u], **r, "level": level(results[u]["status"], r)}
     now = int(started.timestamp())
     chans = channel_status(entries, results, results)
@@ -504,8 +742,9 @@ def main(argv=None):
         return 3
     cur_path.write_text(json.dumps(payload, ensure_ascii=False))
     old = json.loads(hist_path.read_text()) if hist_path.is_file() else {}
-    hist_path.write_text(json.dumps(update_history(old, results, now), ensure_ascii=False))
-    (out / f"health-{a.vantage}.json").write_text(json.dumps(health_file(results, a.vantage, now * 1000), separators=(",", ":")))
+    hist = update_history(old, results, now)
+    hist_path.write_text(json.dumps(hist, ensure_ascii=False))
+    (out / f"health-{a.vantage}.json").write_text(json.dumps(health_file(results, a.vantage, now * 1000, hist), separators=(",", ":")))
     (out / f"report-{a.vantage}.md").write_text(text)
     return 0
 

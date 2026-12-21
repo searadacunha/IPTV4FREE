@@ -40,3 +40,23 @@ https://w1.manasat.com/tvmana-1/smil:tvmana-1.smil/playlist.m3u8
 https://w1.manasat.com/tvmana-2/smil:tvmana-2.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVManaBrasil.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVManaBrasil.pt.png" group-title="Portugal",TV Maná Brasil
 https://w1.manasat.com/tvmana-brasil/smil:tvmana-brasil.smil/playlist.m3u8
+#
+# RTP 2 (checked 2026-12-20): RTP's public HLS repeater, in clear, next to RTP 1's (rtp1HD.smil); the lists only give its DASH
+# version with a DRM key, or a dead rtp2HD address.
+#EXTINF:-1 tvg-id="RTP2.pt" tvg-logo="https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtp2_2026.png" group-title="Portugal",RTP 2
+https://streaming-live.rtp.pt/liverepeater/rtp2.smil/playlist.m3u8
+#
+# Gulli (checked 2026-12-20): M6 group's own CDN (6cloud.fr, Bedrock), no token, login or DRM, 576p with audio description
+# and subtitles. M6 and W9 on the same CDN refuse Portugal (403); Gulli does not.
+#EXTINF:-1 tvg-id="Gulli.fr" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Gulli.fr.png" group-title="France",Gulli
+https://origin-m6web.live.6cloud.fr/out/v1/6play/6play-gulli/cmaf_q2hyb21h/hls-short-sd.m3u8
+#
+# Le Figaro TV Île-de-France (checked 2026-12-20): a second address, on Le Figaro's own domain, behind the Freecaster one of
+# iptv-org: a fallback.
+#EXTINF:-1 tvg-id="LeFigaroTVIledeFrance.fr" tvg-logo="https://i.imgur.com/a8RuRUQ.png" group-title="France",Le Figaro TV Île-de-France
+https://static.lefigaro.fr/secom/tnt.m3u8
+#
+# BX1 (checked 2026-12-21): the Brussels channel's own Wowza server, in clear: its logo on the picture, and the same programme at
+# the same minute as RTBF's copy of the channel, which answers 404 on some evenings.
+#EXTINF:-1 tvg-id="BX1.be" tvg-logo="https://i.imgur.com/0OkSa6c.png" group-title="Belgium",BX1
+https://59959724487e3.streamlock.net/stream/live/playlist.m3u8

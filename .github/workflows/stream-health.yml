@@ -1,8 +1,8 @@
 name: Stream health (catalog, checked from GitHub)
 
-# Every day: the catalog's streams checked from a GitHub runner (playlist, variant, first bytes of a segment; no video
+# Every six hours: the catalog's streams checked from a GitHub runner (playlist, variant, first bytes of a segment; no video
 # decoding, light on the servers: 16 threads, 2 requests per host at a time). The result goes to the branch `health`,
-# where IPTV4FREE reads health.json every 12 hours. A run where far fewer streams work than the day before (a runner's
+# where IPTV4FREE reads health.json every six hours. A run where far fewer streams work than in the one before (a runner's
 # network problem more often than a mass outage) is not published: the last good file stays, and the job says so.
 # Results from GitHub (abroad) only publish "works" and failures that hold from anywhere (404, DNS, DRM...): a refusal
 # or a time-out here may be geo-blocking. The check from the home line (the TV's view) is tools/check_streams.py run
@@ -10,7 +10,7 @@ name: Stream health (catalog, checked from GitHub)
 
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 4,10,16,22 * * *"
   workflow_dispatch:
 
 permissions:

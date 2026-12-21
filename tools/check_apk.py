@@ -3,7 +3,8 @@
 
     python3 tools/check_apk.py APK [--lab DIR]
 
-Leaks: an entry under assets/tv/ or any .m3u/.m3u8 file; a key or signing file; a private-network address (10.x,
+Leaks: a readable build (android:debuggable, tools/tv.sh backup: anyone with ADB could read the app's data); an entry
+under assets/tv/ or any .m3u/.m3u8 file; a key or signing file; a private-network address (10.x,
 192.168.x, 172.16-31.x) in any entry; a host that only the lab lists use (lab lists in DIR/assets/tv, default the
 lab folder of docs/LAB.md when it exists) found anywhere in the APK, classes.dex included. Hosts of the public
 catalog and of tools/official.m3u are public by design and not counted.
@@ -21,6 +22,9 @@ HOST = re.compile(rb"(?<![a-z0-9.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?![a-z0-9-])")
 URL_HOST = re.compile(r"https?://([^/:?#\s\"]+)", re.I)
 LAN = re.compile(rb"(?<![0-9.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![0-9])")
 SECRET_FILES = re.compile(r"(\.p12|\.jks|\.keystore|signing\.properties|\.env)$", re.I)
+DEBUGGABLE = b"\x0f\x00\x01\x01"  # android:debuggable in the binary manifest's list of attributes: a release has none
+# looked at by hand, public: tvg-ids of the registry that read like hosts, and an official site a YouTube proof names
+REVIEWED = {"sic.pt", "sicnoticias.pt", "www.cnews.fr"}  # 2026-12-21
 
 
 def hosts_in_text(text):
@@ -35,7 +39,7 @@ def lab_only_hosts(lab, catalog_text):
     official = ROOT / "tools/official.m3u"
     if official.is_file():
         public |= hosts_in_text(official.read_text(encoding="utf-8"))
-    return {h for h in lab_hosts - public if not re.fullmatch(r"[\d.]+", h)}  # bare IPs are caught by LAN or by text
+    return {h for h in lab_hosts - public - REVIEWED if not re.fullmatch(r"[\d.]+", h)}  # bare IPs are caught by LAN or by text
 
 
 def scan(apk, lab_hosts):
@@ -48,6 +52,8 @@ def scan(apk, lab_hosts):
             if SECRET_FILES.search(name):
                 found.append((name, "key or secret file"))
             data = z.read(name)
+            if name == "AndroidManifest.xml" and DEBUGGABLE in data:
+                found.append((name, "readable (debuggable) build"))
             if LAN.search(data):
                 found.append((name, "private network address"))
             if lab_hosts:
