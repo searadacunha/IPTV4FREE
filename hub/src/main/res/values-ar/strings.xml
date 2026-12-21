@@ -117,8 +117,8 @@
     <string name="un_tvi_v">قنوات تم التحقق منها وTVI Player</string>
     <string name="un_fr">TF1 وM6 وFrance 2 مباشر</string>
     <string name="un_fr_v">Molotov Extra: قنوات فرنسية للمقيمين الفرنسيين المؤهلين خلال إقامة مؤقتة في الاتحاد الأوروبي. MEO Pack France TV: ‏France 2 و3 و5 (مدفوع).</string>
-    <string name="un_paid">Sport TV وDAZN وEleven</string>
-    <string name="un_paid_v">اشتراك مدفوع</string>
+    <string name="un_paid">Sport TV وDAZN وEurosport وCMTV</string>
+    <string name="un_paid_v">اشتراك: تطبيقاتها أو NOS TV أو MEO أو Vodafone TV</string>
     <string name="search_youtube">«%s» على يوتيوب</string>
     <string name="search_apps">تطبيقات ومواقع</string>
     <string name="rail_tv">التلفزيون</string>
@@ -289,10 +289,12 @@
     <string name="kind_ended">أوقفت القناة البث</string>
     <string name="vantage_home">من البرتغال</string>
     <string name="vantage_ci">من GitHub</string>
+    <string name="st_plays">تعمل</string>
+    <string name="st_unstable">غير مستقرة: تقطّع في آخر فحص</string>
     <string name="checked_ok">تم التحقق من التشغيل في %1$s (%2$s)</string>
     <string name="checked_fail">فشل التحقق في %1$s (%2$s): %3$s</string>
     <string name="my_list">قائمتي</string>
-    <string name="my_list_set">قائمتي الشخصية (M3U)</string>
+    <string name="my_list_set">قائمتي الشخصية (M3U أو JSON)</string>
     <string name="my_list_none">لا شيء</string>
     <string name="my_list_help">عنوان قائمة M3U يحق لك استخدامها (مشغل، اشتراك). تبقى على هذا التلفاز، لا تُرسل إلى أي مكان، وتظهر في البث ← قوائم IPTV عامة ← قائمتي.</string>
     <string name="my_list_bad">عنوان غير صالح: يجب أن يبدأ بـ http:// أو https://</string>
@@ -323,4 +325,31 @@
     <string name="diag_timing">أول صورة %1$s · انقطاعات %2$d (%3$s) · المخزن المؤقت %4$s</string>
     <string name="diag_errors">صور مفقودة %1$d · آخر خطأ: %2$s</string>
     <string name="diag_source">المصدر %1$d/%2$d</string>
+    <string name="access_geo">البث الرسمي مخصص لبلد آخر</string>
+    <string name="access_operators">تطبيقات المشغلين</string>
+    <string name="app_operator">بث مباشر ضمن باقة التلفاز البرتغالية</string>
+    <string name="row_live_int">قنوات عامة، لغات أخرى</string>
+    <string name="yt_official">القنوات الرسمية مباشرة الآن</string>
+    <string name="sp_pay">قنوات مدفوعة أخرى</string>
+    <string name="sp_youtube">بث يوتيوب الرسمي المباشر</string>
+    <string name="checked_answers">استجابت في %1$s (%2$s)، لم يتم التحقق من التشغيل</string>
+    <!-- Sport en direct (Sport.kt) -->
+    <string name="rail_sport_live">رياضة مباشرة</string>
+    <string name="sl_now">مباشر وقريبًا</string>
+    <string name="sl_star">رونالدو · النصر · البرتغال</string>
+    <string name="sl_next">الأيام السبعة القادمة</string>
+    <string name="sl_fights">الملاكمة وMMA وUFC</string>
+    <string name="sl_free_here">مجاني في البرتغال</string>
+    <string name="sl_account">مجاني مع حساب</string>
+    <string name="sl_operator">ضمن باقات NOS وMEO وVodafone</string>
+    <string name="sl_ppv">الدفع مقابل المشاهدة</string>
+    <string name="sl_announced">معلَن عنه</string>
+    <string name="sl_tbd">الوقت غير مؤكد بعد</string>
+    <string name="sl_none">لا يوجد مصدر معروف في البرتغال</string>
+    <string name="sl_free">مجاني</string>
+    <string name="sl_sub">اشتراك، التطبيق مثبَّت</string>
+    <string name="sl_sub_other">اشتراك، التطبيق غير مثبَّت</string>
+    <string name="sl_usual">الناقل المعتاد، بانتظار التأكيد</string>
+    <string name="sl_also">في بلدان أخرى: %1$s</string>
+    <string name="sl_live">مباشر</string>
 </resources>

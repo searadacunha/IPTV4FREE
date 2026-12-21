@@ -28,6 +28,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -88,6 +89,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private var bufferingSince = -1L
     private var decoder = ""
     private var lastKind: Kind? = null
+    private var lastDetail = ""
     private var external: Pair<String, String>? = null // VLC or mpv, offered after a codec failure
     private var provider: App? = null // official app handoff, not an IPTV URL
     private val handler = Handler(Looper.getMainLooper())
@@ -134,6 +136,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         rebufferMs = 0
         bufferingSince = -1
         lastKind = null
+        lastDetail = ""
         restart()
     }
 
@@ -169,7 +172,9 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true) // many lists still point to http:// that redirects to https://
             .setConnectTimeoutMs(10_000).setReadTimeoutMs(15_000)
-        val data = DefaultDataSource.Factory(a, http)
+        val data = ResolvingDataSource.Factory(DefaultDataSource.Factory(a, http)) { spec -> // on the loading thread
+            Platforms.open(spec.uri.toString())?.let { spec.withUri(Uri.parse(it)) } ?: spec
+        }
         // Broadcast feeds often carry no IDR frame, only I frames with a recovery point (M6, TMC, Gulli on their relay,
         // 2026-12-14: one IDR-less 1080i stream each). Media3 only starts video on an IDR by default: black screen, then
         // a time-out. FFmpeg and VLC start on the recovery point; so does this flag, for HLS and for direct MPEG-TS.
@@ -204,9 +209,10 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         loadsLogged = 0
         quality(0)
         Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${Uri.parse(url).host}") // the host only: a personal list may carry credentials
-        val item = MediaItem.Builder().setUri(url).setMimeType(mime).build()
+        val type = mime ?: MimeTypes.APPLICATION_M3U8.takeIf { Platforms.handles(url) } // a platform's address is a page's: its stream is HLS
+        val item = MediaItem.Builder().setUri(url).setMimeType(type).build()
         val resume = Store.position(url)
-        val hlsItem = Util.inferContentTypeForUriAndMimeType(Uri.parse(url), mime) == C.CONTENT_TYPE_HLS
+        val hlsItem = Util.inferContentTypeForUriAndMimeType(Uri.parse(url), type) == C.CONTENT_TYPE_HLS
         val source = (if (hlsItem) hls else others)?.createMediaSource(item) ?: return
         if (resume > 0) p.setMediaSource(source, resume) else p.setMediaSource(source)
         prepare()
@@ -350,6 +356,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private fun fail(kind: Kind, detail: String) {
         val p = player ?: return
         lastKind = kind
+        lastDetail = detail
         val url = urls[recovery.source]
         Log.i(TAG, "${channel?.title}: source ${recovery.source + 1}/${urls.size} ${Uri.parse(url).host} failed: $kind $detail")
         when (val step = recovery.fail(kind, p.isCurrentMediaItemLive, SystemClock.elapsedRealtime(), started)) {
@@ -399,6 +406,17 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             else -> a.getString(R.string.ok_retry)
         }
         show(lines.joinToString("\n"))
+    }
+
+    /** What this playback measured so far, for the checks of debug builds (ProbeActivity). */
+    internal fun measures(): org.json.JSONObject {
+        val p = player
+        val v = p?.videoFormat
+        val stalled = rebufferMs + if (bufferingSince >= 0) SystemClock.elapsedRealtime() - bufferingSince else 0
+        return org.json.JSONObject().put("ttff_ms", ttffMs).put("stalls", rebuffers).put("stalled_ms", stalled).put("decoder", decoder)
+            .put("size", v?.let { "${it.width}x${it.height}" }).put("video", v?.codecs ?: v?.sampleMimeType).put("kbps", v?.bitrate?.takeIf { it > 0 }?.div(1000))
+            .put("audio", p?.audioFormat?.sampleMimeType).put("audio_buffers", p?.audioDecoderCounters?.renderedOutputBufferCount).put("frames", p?.videoDecoderCounters?.renderedOutputBufferCount).put("dropped", p?.videoDecoderCounters?.droppedBufferCount)
+            .put("live_offset_s", p?.currentLiveOffset?.takeIf { it != C.TIME_UNSET }?.div(1000.0)).put("error", lastKind?.name).put("detail", lastDetail)
     }
 
     /** Settings → display: protocol, picture, decoder, first picture, interruptions, buffer, dropped frames, last error. */

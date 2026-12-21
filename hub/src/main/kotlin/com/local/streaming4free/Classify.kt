@@ -209,17 +209,20 @@ private fun cut(key: String, vararg w: String) = Cut(key, words(*w))
 
 val SPORT_CUTS = listOf(
     cut("football", "football", "futebol", "futbol", "soccer", "foot\\b", "goal", "liga", "premier league", "bundesliga", "serie a", "calcio",
-        "fifa", "uefa", "benfica", "sporting", "fc porto", "porto tv", "fc\\b", "real madrid", "barca", "psg", "golazo", "copa"),
+        "fifa", "uefa", "benfica", "sporting", "fc porto", "porto tv", "fc\\b", "real madrid", "barca", "psg", "golazo", "copa",
+        "man city", "inter 24", "inter tv", "mutv"),
     cut("combat", "box(e|ing)?\\b", "fight", "combat", "mma", "ufc", "kickbox", "glory", "ringside", "wrestling", "lutte", "catch",
-        "wwe", "judo", "karate", "bellator", "pfl"),
+        "wwe", "judo", "karate", "bellator", "pfl", "tna\\b", "sft\\b", "lucha", "muay", "xfc", "fite"),
     cut("basket", "basket", "nba", "euroleague", "wnba"),
-    cut("motor", "moto", "motor", "racing", "rally", "f1", "formula", "nascar", "turbo", "speed", "motogp", "drift", "auto"),
+    cut("motor", "moto", "motor", "racing", "rally", "f1", "formula", "nascar", "turbo", "speed", "motogp", "drift", "auto",
+        "racer", "nhra", "powernation", "monster jam"),
     cut("tennis", "tennis", "atp", "wta", "roland"),
     cut("golf", "golf"),
     cut("cycling", "cycl", "bike", "velo\\b", "ciclismo", "tour de"),
     cut("rugby", "rugby"),
     cut("horse", "equidia", "horse", "cheval", "equestr", "hipic", "turf", "trot"),
-    cut("extreme", "extreme", "surf", "ski\\b", "snow", "outdoor", "adventure", "red bull", "fuel tv", "skate", "climb"),
+    cut("extreme", "extreme", "surf", "ski\\b", "snow", "outdoor", "adventure", "red bull", "fuel tv", "skate", "climb",
+        "powder", "slopes", "freesports"),
 )
 
 val DOC_CUTS = listOf(

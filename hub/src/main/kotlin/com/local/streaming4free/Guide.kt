@@ -37,11 +37,21 @@ object Guide {
         Source("nl", "${EPGSHARE}NL1.xml.gz", "nl"),
     )
 
+    private const val PERSONAL = "personal"
+
+    /** The guide the user's own list names in its header: for its channels, whatever their country (""). */
+    private fun personal() = Store.personalGuide.takeIf { it.isNotEmpty() }?.let { Source(PERSONAL, it, "", true) }
+
+    fun forgetPersonal(c: Context) {
+        file(c, Source(PERSONAL, "", "")).delete()
+        set(parsed - PERSONAL)
+    }
+
     /** The guides to keep: France and Portugal, and the countries of the favourites and of the history. */
     internal fun wanted(countries: Set<String>) = SOURCES.filter { it.always || it.country in countries }
 
     private fun wanted(): List<Source> = wanted((Store.favorites() + Store.history()).filterIsInstance<Channel>()
-        .mapTo(HashSet()) { ch -> Catalog.countries[ch.url].orEmpty().ifEmpty { countryOf(ch.id) } })
+        .mapTo(HashSet()) { ch -> Catalog.countries[ch.url].orEmpty().ifEmpty { countryOf(ch.id) } }) + listOfNotNull(personal())
 
     /** Guide channel ids by lowercased id, display name and loose name; a name two channels share maps to none. */
     class Index {
@@ -90,7 +100,7 @@ object Guide {
     /** Reads the copies kept on the TV. Blocking. */
     fun load(c: Context) {
         val out = HashMap<String, Parsed>()
-        for (s in SOURCES) try {
+        for (s in SOURCES + listOfNotNull(personal())) try {
             val f = file(c, s)
             if (f.exists()) out[s.name] = f.bufferedReader().use { readCache(it.lineSequence()) }
         } catch (e: Exception) {
@@ -137,10 +147,19 @@ object Guide {
             if (since > 0) http.ifModifiedSince = since
             if (http.responseCode == 304) return null
             if (http.responseCode != 200) throw IOException("HTTP ${http.responseCode}")
-            return http.inputStream.use { raw -> Capped(GZIPInputStream(raw.buffered()), MAX_XML).use { parse(Xml.newPullParser(), it, now - PAST, now + AHEAD) } }
+            return http.inputStream.use { raw -> Capped(inflated(raw), MAX_XML).use { parse(Xml.newPullParser(), it, now - PAST, now + AHEAD) } }
         } finally {
             http.disconnect()
         }
+    }
+
+    /** Gzip or plain XML, by its first two bytes: a personal list may name either. */
+    internal fun inflated(raw: InputStream): InputStream {
+        val b = raw.buffered()
+        b.mark(2)
+        val gzip = b.read() == 0x1f && b.read() == 0x8b
+        b.reset()
+        return if (gzip) GZIPInputStream(b) else b
     }
 
     /** Streamed inflation that stops past [max] bytes. */
@@ -169,8 +188,7 @@ object Guide {
     fun match(ch: Channel, country: String): String? = match(ch, country, parsed)
 
     internal fun match(ch: Channel, country: String, guides: Map<String, Parsed>): String? {
-        for (s in SOURCES) {
-            if (country.isNotEmpty() && country != s.country) continue
+        for (s in SOURCES.filter { country.isEmpty() || country == it.country } + Source(PERSONAL, "", "")) {
             val ix = guides[s.name]?.index ?: continue
             val key = matchKey(ch.title)
             for (cid in listOfNotNull(ALIASES[key], ch.id, ch.id.substringBefore('@'))) ix.ids[cid.trim().lowercase()]?.let { return it }

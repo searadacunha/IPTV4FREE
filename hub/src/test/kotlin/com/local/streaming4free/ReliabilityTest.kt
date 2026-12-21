@@ -178,7 +178,22 @@ class CandidatesTest {
     @Test fun identityIsTheTvgIdWithoutFeed() {
         assertEquals("rtp1.pt", channelKey("RTP1.pt@HD"))
         assertEquals("rtp1.pt", channelKey("rtp1.pt"))
+        assertEquals("rtp2.pt", channelKey("RTP.2.HD.pt")) // the way a TV guide writes it
+        assertEquals("sicaltadefinicao.pt", channelKey("SIC.Alta.Definição.pt"))
+        assertEquals("horse.tdt", channelKey("horse.tdt")) // an id of our own: no country
         assertEquals("", channelKey(""))
+    }
+
+    @Test fun aChannelNeverFallsBackOnAnotherLanguage() {
+        assertEquals("france24.fr@arabic", channelIdentity("France24.fr@Arabic"))
+        assertEquals("rtp1.pt", channelIdentity("RTP1.pt@HD"))
+        assertEquals("moviesphere.us", channelIdentity("MovieSphere.us@US"))
+        assertEquals("plutotvsport.se", channelIdentity("PlutoTVSport.se@NO")) // Pluto TV lists its Swedish channel again for each neighbour
+        assertEquals("", channelIdentity(""))
+        val french = Channel("France 24", "https://a.example/fr.m3u8", id = "France24.fr@French")
+        val catalog = listOf(Channel("France 24 Arabic", "https://a.example/ar.m3u8", id = "France24.fr@Arabic"),
+            Channel("France 24", "https://b.example/fr.m3u8", id = "France24.fr@French"))
+        assertEquals(listOf(french.url, "https://b.example/fr.m3u8"), candidates(french, catalog, emptyList()))
     }
 
     @Test fun bareIpAlternatesAreExcluded() {

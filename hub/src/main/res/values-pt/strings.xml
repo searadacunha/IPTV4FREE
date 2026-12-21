@@ -117,8 +117,8 @@
     <string name="un_tvi_v">canais verificados e TVI Player</string>
     <string name="un_fr">TF1, M6, France 2 em direto</string>
     <string name="un_fr_v">Molotov Extra: canais franceses para residentes franceses elegíveis em viagem temporária na UE. MEO Pack France TV: France 2, 3, 5 (pago).</string>
-    <string name="un_paid">Sport TV, DAZN, Eleven</string>
-    <string name="un_paid_v">assinatura paga</string>
+    <string name="un_paid">Sport TV, DAZN, Eurosport, CMTV</string>
+    <string name="un_paid_v">assinatura: as apps próprias, ou NOS TV, MEO, Vodafone TV</string>
     <string name="search_youtube">«%s» no YouTube</string>
     <string name="search_apps">Apps e sites</string>
     <string name="rail_tv">TELEVISÃO</string>
@@ -289,10 +289,12 @@
     <string name="kind_ended">emissão parada pelo canal</string>
     <string name="vantage_home">a partir de Portugal</string>
     <string name="vantage_ci">a partir do GitHub</string>
+    <string name="st_plays">Funciona</string>
+    <string name="st_unstable">Instável: cortes na última verificação</string>
     <string name="checked_ok">Reprodução verificada a %1$s (%2$s)</string>
     <string name="checked_fail">Falhou na verificação de %1$s (%2$s): %3$s</string>
     <string name="my_list">A minha lista</string>
-    <string name="my_list_set">A minha lista pessoal (M3U)</string>
+    <string name="my_list_set">A minha lista pessoal (M3U ou JSON)</string>
     <string name="my_list_none">nenhuma</string>
     <string name="my_list_help">Endereço de uma lista M3U a que tem direito (operador, subscrição). Fica nesta TV, não é enviada a lado nenhum e aparece em STREAMING → Listas IPTV públicas → A minha lista.</string>
     <string name="my_list_bad">Endereço inválido: deve começar por http:// ou https://</string>
@@ -323,4 +325,31 @@
     <string name="diag_timing">Primeira imagem %1$s · cortes %2$d (%3$s) · buffer %4$s</string>
     <string name="diag_errors">Imagens perdidas %1$d · último erro: %2$s</string>
     <string name="diag_source">Fonte %1$d/%2$d</string>
+    <string name="access_geo">Direto oficial reservado a outro país</string>
+    <string name="access_operators">Apps dos operadores</string>
+    <string name="app_operator">TV em direto do seu pacote de televisão</string>
+    <string name="row_live_int">Generalistas, outras línguas</string>
+    <string name="yt_official">Canais oficiais em direto</string>
+    <string name="sp_pay">Outros canais pagos</string>
+    <string name="sp_youtube">Diretos oficiais no YouTube</string>
+    <string name="checked_answers">Respondeu a %1$s (%2$s), reprodução não verificada</string>
+    <!-- Sport en direct (Sport.kt) -->
+    <string name="rail_sport_live">DESPORTO AO VIVO</string>
+    <string name="sl_now">Em direto e a seguir</string>
+    <string name="sl_star">Ronaldo · Al-Nassr · Portugal</string>
+    <string name="sl_next">Próximos 7 dias</string>
+    <string name="sl_fights">Boxe, MMA, UFC</string>
+    <string name="sl_free_here">Grátis em Portugal</string>
+    <string name="sl_account">grátis com uma conta</string>
+    <string name="sl_operator">incluído na NOS, MEO e Vodafone</string>
+    <string name="sl_ppv">pagamento por evento</string>
+    <string name="sl_announced">anunciado</string>
+    <string name="sl_tbd">Hora a confirmar</string>
+    <string name="sl_none">Nenhuma fonte conhecida em Portugal</string>
+    <string name="sl_free">grátis</string>
+    <string name="sl_sub">assinatura, app instalada</string>
+    <string name="sl_sub_other">assinatura, app não instalada</string>
+    <string name="sl_usual">canal habitual, a confirmar</string>
+    <string name="sl_also">Noutros países: %1$s</string>
+    <string name="sl_live">AO VIVO</string>
 </resources>

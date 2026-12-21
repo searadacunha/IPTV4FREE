@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug builds only: the screen tools/media3_check.py starts to play a list of addresses with the app's own player -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- no tile on the home screen: this build is only ever started by the tool -->
+        <activity android:name="com.local.streaming4free.MainActivity" tools:node="remove" />
+        <activity
+            android:name="com.local.streaming4free.ProbeActivity"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+    </application>
+</manifest>

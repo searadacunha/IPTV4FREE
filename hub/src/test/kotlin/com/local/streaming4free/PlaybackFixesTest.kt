@@ -43,6 +43,16 @@ class PlaybackFixesTest {
     }
 }
 
+class StateTest {
+    @Test fun aChannelIsAsGoodAsWhatThePlayerWillPlay() {
+        assertEquals(State.PLAYS, State.best(State.PLAYS) { error("never asked while its own address plays") })
+        assertEquals(State.PLAYS, State.best(State.DOWN) { listOf(State.UNKNOWN, State.PLAYS) }) // RTP 2 of an old list, 2026-12-21
+        assertEquals(State.UNSTABLE, State.best(State.DOWN) { listOf(State.DOWN, State.UNSTABLE) })
+        assertEquals(State.UNKNOWN, State.best(State.DOWN) { listOf(State.UNKNOWN) }) // tried, never measured: no verdict
+        assertEquals(State.DOWN, State.best(State.DOWN) { emptyList() })
+    }
+}
+
 class CheckedTest {
     private val day = Health.DAY
 
@@ -66,6 +76,17 @@ class CheckedTest {
         assertEquals("github-actions", Checked.latest(listOf(old, ci), "a", 3 * day)?.vantage)
         assertEquals("home-pt", Checked.latest(listOf(old, ci), "b", 3 * day)?.vantage)
         assertNull(Checked.latest(listOf(old, ci), "z", 3 * day))
+    }
+
+    @Test fun theLastRealPlaybackSaysPlaysOrUnstable() {
+        val played = Checked("home-pt", 1 * day, mapOf(urlKey("a") to "PLAYS", urlKey("b") to "UNSTABLE", urlKey("c") to "PLAYS"))
+        val again = Checked("home-pt", 2 * day, mapOf(urlKey("a") to "UNSTABLE", urlKey("b") to "OK"))
+        val l = listOf(played, again)
+        assertEquals("UNSTABLE", Checked.played(l, "a", 3 * day)) // the newer playback
+        assertEquals("a later probe only answered: the playback stands", "UNSTABLE", Checked.played(l, "b", 3 * day))
+        assertEquals("PLAYS", Checked.played(l, "c", 3 * day))
+        assertNull("nobody played it", Checked.played(l, "z", 3 * day))
+        assertNull("a week later", Checked.played(l, "a", 10 * day))
     }
 
     @Test fun aUrlTheTvNeverOpenedIsOrderedByTheLastCheck() {

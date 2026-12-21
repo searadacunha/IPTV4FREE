@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.util.Log
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -23,9 +24,40 @@ fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 
 fun channel(o: JSONObject) = Channel(o.getString("n"), o.getString("u"), o.optString("l"), o.optString("g"), o.optString("s"), o.optString("id"), o.optString("q"),
     o.optJSONArray("a")?.strings().orEmpty(), o.optBoolean("geo"), o.optBoolean("h"),
-    o.optJSONArray("ac")?.strings().orEmpty().mapNotNull { a -> Access.entries.firstOrNull { it.name == a } }, o.optString("oa").ifEmpty { null })
+    o.optJSONArray("ac")?.strings().orEmpty().mapNotNull { a -> Access.entries.firstOrNull { it.name == a } }, o.optString("oa").ifEmpty { null }, o.optBoolean("op"))
 
 fun JSONArray.strings() = (0 until length()).map(::getString)
+
+/** Text of an http(s) page, or only its first [head] bytes; [post]: a JSON body sent instead of a plain GET. Blocking; an HTTP error or a body over 8 MB throws. */
+@Throws(IOException::class)
+fun httpText(url: String, head: Int = 0, post: String? = null, headers: Map<String, String> = emptyMap()): String {
+    val http = URL(url).openConnection() as HttpURLConnection
+    try {
+        http.connectTimeout = 10_000
+        http.readTimeout = 20_000
+        for ((name, value) in headers) http.setRequestProperty(name, value)
+        if (post != null) {
+            http.doOutput = true
+            http.setRequestProperty("Content-Type", "application/json")
+            http.outputStream.use { it.write(post.toByteArray()) }
+        }
+        if (http.responseCode !in 200..201) throw IOException("HTTP ${http.responseCode}")
+        val max = if (head > 0) head else 8 shl 20
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(16_384)
+        http.inputStream.use { i ->
+            while (out.size() < max) {
+                val n = i.read(buffer, 0, minOf(buffer.size, max - out.size()))
+                if (n < 0) break
+                out.write(buffer, 0, n)
+            }
+        }
+        if (head == 0 && out.size() >= max) throw IOException("over $max bytes")
+        return out.toString("UTF-8")
+    } finally {
+        http.disconnect()
+    }
+}
 
 /** Favorites, history, resume positions and settings: kept on the TV, nothing leaves it. */
 object Store {
@@ -109,6 +141,26 @@ object Store {
         onChange?.invoke()
     }
 
+    /** Favourites and history after the catalog changed ([moved]), saved only when something moved. */
+    fun follow(before: Set<String>, now: Set<String>, byId: Map<String, Channel>) {
+        for (name in listOf("favorites", "history")) {
+            val old = list(name)
+            val new = moved(old, before, now, byId)
+            if (new != old) save(name, new)
+        }
+    }
+
+    /** Set while a downloaded catalog is being read for the first time: still set at the next start, that catalog crashed the app. */
+    var catalogTrial: Long
+        get() = prefs.getLong("catalogTrial", 0)
+        @android.annotation.SuppressLint("ApplySharedPref") // written before the risk, not some time after
+        set(v) { prefs.edit().putLong("catalogTrial", v).commit() }
+
+    /** The guide the user's own list names in its header (url-tvg), or "". */
+    var personalGuide: String
+        get() = prefs.getString("personalGuide", "")!!
+        set(v) = prefs.edit().putString("personalGuide", v).apply()
+
     /** Resume position of a film or replay; live streams have none. */
     fun position(url: String) = positions.getLong(url, 0)
     fun setPosition(url: String, ms: Long) = positions.edit().apply { if (ms > 0) putLong(url, ms) else remove(url) }.apply()
@@ -137,16 +189,35 @@ object Store {
         for (i in items) when (i) {
             is App -> a.put(JSONObject().put("app", i.id))
             is Channel -> a.put(JSONObject().put("n", i.title).put("u", i.url).put("l", i.logo).put("g", i.group).put("s", i.source).put("id", i.id).put("q", i.quality)
-                .put("a", JSONArray(i.alts)).put("geo", i.geo).put("h", i.headers).put("ac", JSONArray(i.access.map { it.name })).put("oa", i.app))
+                .put("a", JSONArray(i.alts)).put("geo", i.geo).put("h", i.headers).put("ac", JSONArray(i.access.map { it.name })).put("oa", i.app).put("op", i.operators))
             else -> {}
         }
         prefs.edit().putString(name, a.toString()).apply()
     }
 }
 
-/** The channels checked from the TV's own network by tools/probe_streams.py, shipped inside the app. */
+/**
+ * The catalog may give a channel a better source. A channel saved with an address that was in the catalog [before] and is
+ * not any more ([now]) takes the one its tvg-id has in [byId], under the name and logo it was saved with. A channel of
+ * the user's own list or of a public list never changes, whatever its tvg-id.
+ */
+internal fun moved(saved: List<Item>, before: Set<String>, now: Set<String>, byId: Map<String, Channel>): List<Item> = saved.map { i ->
+    (i as? Channel)?.takeIf { it.url in before && it.url !in now && it.id.isNotEmpty() }
+        ?.let { was -> byId[was.id.lowercase(Locale.ROOT)]?.copy(title = was.title, logo = was.logo) } ?: i
+}.distinctBy { it.key }
+
+/**
+ * The channels checked from the TV's own network by tools/probe_streams.py: shipped inside the app, and refreshed every
+ * six hours from the project's `health` branch (tools/maintain.py publish). A downloaded catalog is only taken when it is
+ * newer and has not lost more than 40 % of the shipped one's channels; the one before it stays on the TV and comes back
+ * by itself when the new one cannot be read. A refresh shows at the next start.
+ */
 object Catalog {
     class Row(val cat: String, val row: String, val items: List<Channel>)
+
+    private const val REMOTE = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/catalog.json"
+    private const val CURRENT = "catalog.json"
+    private const val PREVIOUS = "catalog.previous.json"
 
     var checked = ""
         private set
@@ -155,10 +226,63 @@ object Catalog {
     var countries: Map<String, String> = emptyMap()
         private set
 
+    internal fun size(o: JSONObject) = o.getJSONArray("rows").objects().sumOf { it.getJSONArray("items").length() }
+
+    /** [text] as a catalog that may replace [shipped], or null: unreadable, older, or far smaller (a failed run is not a catalog). */
+    internal fun accept(text: String, shipped: JSONObject): JSONObject? = try {
+        JSONObject(text).takeIf { o ->
+            o.getLong("at") > shipped.optLong("at") && size(o) * 10 >= size(shipped) * 6 && o.getJSONArray("rows").objects().all { r ->
+                r.getString("cat").isNotEmpty() && r.getString("row").isNotEmpty() && r.getJSONArray("items").objects().all { i ->
+                    i.getString("n").isNotEmpty() && i.getString("u").let { it.startsWith("http://") || it.startsWith("https://") }
+                }
+            }
+        }
+    } catch (e: JSONException) {
+        null
+    }
+
+    private fun shipped(c: Context) = JSONObject(c.assets.open(CURRENT).bufferedReader().use { it.readText() })
+
+    /** The downloaded catalog if it is usable, else the one before it, else the shipped one. */
+    private fun read(c: Context): JSONObject {
+        val shipped = shipped(c)
+        if (Store.catalogTrial > 0) { // the last start never finished with the newest one: it goes
+            Log.w(TAG, "catalog ${Store.catalogTrial} did not load last time: back to the one before")
+            File(c.filesDir, CURRENT).delete()
+        }
+        val o = listOf(CURRENT, PREVIOUS).firstNotNullOfOrNull { f -> File(c.filesDir, f).takeIf { it.isFile }?.let { accept(it.readText(), shipped) } }
+        Store.catalogTrial = o?.optLong("at") ?: 0
+        return o ?: shipped
+    }
+
+    /** The menu is built: the catalog in use is sound. */
+    fun settled() { if (Store.catalogTrial > 0) Store.catalogTrial = 0 }
+
+    /** Blocking. Downloads the published catalog when the copy is older than six hours; an unusable one is left out. */
+    fun refresh(c: Context, force: Boolean = false): Boolean {
+        val file = File(c.filesDir, CURRENT)
+        if (!force && !playlistCacheExpired(file.lastModified(), System.currentTimeMillis(), 6 * 3600_000L)) return false
+        return try {
+            val text = httpText(REMOTE)
+            if (file.isFile && file.readText() == text) { // the same one: the copy kept as `previous` must stay a different one
+                file.setLastModified(System.currentTimeMillis())
+                return false
+            }
+            accept(text, shipped(c)) ?: throw IOException("not a newer catalog")
+            val tmp = File(c.filesDir, "catalog.tmp")
+            tmp.writeText(text)
+            if (file.isFile) file.copyTo(File(c.filesDir, PREVIOUS), overwrite = true)
+            tmp.renameTo(file)
+        } catch (e: IOException) {
+            Log.i(TAG, "catalog: $e")
+            false
+        }
+    }
+
     @Synchronized
     fun rows(c: Context): List<Row> {
         if (rows.isEmpty()) {
-            val o = JSONObject(c.assets.open("catalog.json").bufferedReader().use { it.readText() })
+            val o = read(c)
             checked = o.getString("checked")
             val codes = HashMap<String, String>()
             rows = o.getJSONArray("rows").objects().map { r ->
@@ -172,14 +296,31 @@ object Catalog {
         return rows
     }
 
+    /** The favourites follow the channels whose source changed since the last start. Blocking. */
+    fun follow(c: Context) {
+        val file = File(c.filesDir, "catalog.urls")
+        val now = all(c).mapTo(LinkedHashSet()) { it.url }
+        val before = if (file.isFile) file.readLines().toSet() else emptySet()
+        if (before == now) return
+        Store.follow(before, now, all(c).filter { it.id.isNotEmpty() }.associateBy { it.id.lowercase(Locale.ROOT) })
+        file.writeText(now.joinToString("\n"))
+    }
+
     private var flat: List<Channel> = emptyList()
+    @Volatile private var byIdentity: Map<String, List<String>> = emptyMap()
 
     /** Every checked channel, for alternates and search; built once since cards ask for it on every bind. */
     @Synchronized
     fun all(c: Context): List<Channel> {
-        if (flat.isEmpty()) flat = rows(c).flatMap { it.items }
+        if (flat.isEmpty()) {
+            flat = rows(c).flatMap { it.items }
+            byIdentity = flat.filter { it.id.isNotEmpty() }.groupBy({ channelIdentity(it.id) }, { listOf(it.url) + it.alts }).mapValues { (_, l) -> l.flatten() }
+        }
         return flat
     }
+
+    /** The catalog's addresses of the programme a tvg-id names ([channelIdentity]), fallbacks included; empty before [all]. */
+    fun sources(id: String): List<String> = if (id.isEmpty()) emptyList() else byIdentity[channelIdentity(id)].orEmpty()
 }
 
 /**
@@ -206,14 +347,16 @@ object Registry {
             val id = e.getString("id").substringBefore('@')
             // the probe's country codes are iptv-org's (uk), the registry's ISO 3166 (GB)
             val ccs = e.getJSONArray("countries").strings().map { it.lowercase(Locale.ROOT).let { c -> if (c == "gb") "uk" else c } }
-            val own = all.filter { it.id.substringBefore('@') == id && Catalog.countries[it.url].let { k -> k.isNullOrEmpty() || k in ccs } }
+            val same = all.filter { it.id.substringBefore('@') == id }
+            val own = same.filter { Catalog.countries[it.url].let { k -> k.isNullOrEmpty() || k in ccs } }
+                .ifEmpty { if (e.optString("status") == "AVAILABLE") same else emptyList() } // the registry matched it on its only variant
             own.ifEmpty {
                 val name = e.getString("name")
                 val title = if (names.getValue(name) > 1) "$name · ${countryName(e.getString("country"))}" else name
                 val access = e.getJSONArray("access").strings().mapNotNull { a -> Access.entries.firstOrNull { it.name == a } }
                 listOf(Channel(title, e.optString("page").ifEmpty { "registry:" + e.getString("id") }, group = group.uppercase(Locale.ROOT),
                     source = e.optString("provider").uppercase(Locale.ROOT), id = e.optString("epg"),
-                    access = access.ifEmpty { listOf(Access.NO_SOURCE) }, app = e.optString("app").ifEmpty { null }))
+                    access = access.ifEmpty { listOf(Access.NO_SOURCE) }, app = e.optString("app").ifEmpty { null }, operators = e.optBoolean("operators")))
             }
         }
     }
@@ -229,52 +372,49 @@ internal fun playlistCacheExpired(modified: Long, now: Long, maxAge: Long = 12 *
 internal fun keepOldPlaylist(fresh: Int, old: Int, force: Boolean = false) = fresh == 0 || !force && fresh * 2 < old
 
 /**
- * The last stream checks made outside the TV by tools/check_streams.py: the one built into the APK (tv/health.json, from
- * the home line, with the TV lists) and the one GitHub Actions publishes every day for the catalog (branch `health`).
- * A download that does not parse keeps the last good copy.
+ * The last stream checks made outside the TV by tools/check_streams.py: those built into the APK (tv/health.json for the
+ * TV lists, health-home.json for the catalog, both from the home line) and those published on the branch `health`:
+ * GitHub's own every six hours, and the home line's real playback when the maintenance publishes it. A download that
+ * does not parse keeps the last good copy.
  */
 object Checks {
-    private const val URL_CI = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/health.json"
+    private const val REMOTE = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/"
+    private const val HOME = "health-home.json"
+    private val FILES = listOf("health.json", HOME)
     @Volatile private var all: List<Checked> = emptyList()
 
     fun init(c: Context) = IO.execute {
         val app = c.applicationContext
         read(app)
-        refresh(app)
+        FILES.forEach { refresh(app, it) }
+        Catalog.refresh(app)
     }
 
     fun latest(url: String): Checked? = Checked.latest(all, url, System.currentTimeMillis())
     fun works(url: String): Boolean? = latest(url)?.works(url, System.currentTimeMillis())
-    /** Played a full minute without a stall in the last check (tools/check_streams.py PLAYS, level L6). */
-    fun stable(url: String): Boolean = latest(url)?.let { it.works(url, System.currentTimeMillis()) == true && it.status(url) == "PLAYS" } ?: false
+    /** "PLAYS" or "UNSTABLE": what the week's last real playback of this address said (two minutes, tools/check_streams.py), or null. */
+    fun played(url: String): String? = Checked.played(all, url, System.currentTimeMillis())
 
-    private fun file(c: Context) = File(c.filesDir, "health.json")
+    /** It works in the last check, and one of the week's checks played it for a minute or more without a stall (PLAYS, level L6). */
+    fun stable(url: String): Boolean = System.currentTimeMillis().let { now -> works(url) == true && all.any { it.works(url, now) == true && it.status(url) == "PLAYS" } }
 
     private fun read(c: Context) {
-        val bundled = try { c.assets.open("tv/health.json").bufferedReader().use { parse(it.readText()) } } catch (e: IOException) { null }
-        val ci = file(c).takeIf { it.isFile }?.let { parse(it.readText()) }
-        all = listOfNotNull(bundled, ci)
+        val bundled = listOf("tv/health.json", HOME).mapNotNull { try { c.assets.open(it).bufferedReader().use { r -> parse(r.readText()) } } catch (e: IOException) { null } }
+        all = bundled + FILES.mapNotNull { f -> File(c.filesDir, f).takeIf { it.isFile }?.let { parse(it.readText()) } }
     }
 
-    private fun refresh(c: Context) {
-        if (!playlistCacheExpired(file(c).lastModified(), System.currentTimeMillis())) return
+    private fun refresh(c: Context, name: String) {
+        val file = File(c.filesDir, name)
+        if (!playlistCacheExpired(file.lastModified(), System.currentTimeMillis(), 6 * 3600_000L)) return
         try {
-            val http = URL(URL_CI).openConnection() as HttpURLConnection
-            val text = try {
-                http.connectTimeout = 10_000
-                http.readTimeout = 20_000
-                if (http.responseCode != 200) throw IOException("HTTP ${http.responseCode}")
-                http.inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
-            } finally {
-                http.disconnect()
-            }
-            if (text.length > 4_000_000 || parse(text) == null) throw IOException("not a health file")
+            val text = httpText(REMOTE + name)
+            if (parse(text) == null) throw IOException("not a health file")
             val tmp = File(c.filesDir, "health.tmp")
             tmp.writeText(text)
-            if (!tmp.renameTo(file(c))) throw IOException("cannot store the health file")
+            if (!tmp.renameTo(file)) throw IOException("cannot store the health file")
             read(c)
         } catch (e: Exception) {
-            Log.w(TAG, "health: $e")
+            Log.w(TAG, "$name: $e")
         }
     }
 
@@ -287,6 +427,30 @@ object Checks {
         if (o.getInt("v") != 1 || status.isEmpty()) null else Checked(o.getString("vantage"), o.getLong("checked"), status)
     } catch (e: Exception) {
         null
+    }
+}
+
+/** What is known of a channel: the colour of its dot in the lists, and the words of its details. */
+enum class State(val color: Int, val label: Int) {
+    PLAYS(0xFF43A047.toInt(), R.string.st_plays), UNSTABLE(0xFFFFA000.toInt(), R.string.st_unstable), DOWN(0xFFE53935.toInt(), R.string.dead),
+    PAID(0xFF42A5F5.toInt(), R.string.access_subscription), UNKNOWN(0, 0);
+
+    companion object {
+        private val BEST = listOf(PLAYS, UNSTABLE, UNKNOWN, DOWN)
+
+        /** What the player will show: the channel's own address, or when that one is dead, the best of those it tries next. */
+        fun of(ch: Channel): State = if (ch.blocked.isNotEmpty()) (if (Access.SUBSCRIPTION_REQUIRED in ch.blocked) PAID else DOWN)
+            else best(of(ch.url)) { (ch.alts + Catalog.sources(ch.id)).filter { it != ch.url }.distinct().map(::of) }
+
+        internal fun best(own: State, others: () -> List<State>): State =
+            if (own != DOWN) own else others().minByOrNull(BEST::indexOf) ?: DOWN
+
+        private fun of(url: String): State = when {
+            Store.isDead(url) -> DOWN
+            Checks.played(url) == "UNSTABLE" -> UNSTABLE // the TV may have shown its first picture all the same
+            Store.health(url)?.succeeded(System.currentTimeMillis()) == true || Checks.stable(url) -> PLAYS
+            else -> UNKNOWN // it only answered, or nobody checked it
+        }
     }
 }
 
@@ -315,6 +479,8 @@ object Playlists {
     /** A new or removed personal list: its old copy goes, so nothing of a former subscription stays on the TV. */
     fun forgetPersonal(c: Context) {
         file(c, Source(PERSONAL, "")).delete()
+        Store.personalGuide = ""
+        Guide.forgetPersonal(c)
         memory.remove(PERSONAL)
         folders.remove(PERSONAL)
         failedAt.remove(PERSONAL)
@@ -358,9 +524,9 @@ object Playlists {
                 http.disconnect()
             }
             // a captive portal, an error page or a cut download must not replace a good list
-            if (tmp.useLines { it.firstOrNull()?.trimStart('\uFEFF')?.startsWith("#EXTM3U") } != true) throw IOException("not a playlist")
-            val parsed = tmp.useLines { parseM3u(it, s.name) }
-            val old = memory[s.name] ?: if (file.exists()) file.useLines { parseM3u(it, s.name) }.also { memory[s.name] = it } else emptyList()
+            val parsed = parseList(tmp, s.name)
+            if (s.name == PERSONAL) Store.personalGuide = tmp.useLines { guideUrl(it.firstOrNull().orEmpty()) }
+            val old = memory[s.name] ?: if (file.exists()) parseList(file, s.name).also { memory[s.name] = it } else emptyList()
             if (keepOldPlaylist(parsed.size, old.size, refresh || now - file.lastModified() > 3 * 24 * 3600_000L)) throw IOException("${parsed.size} channels instead of ${old.size}")
             if (!tmp.renameTo(file)) throw IOException("cannot store the playlist")
             fresh = parsed
@@ -372,8 +538,68 @@ object Playlists {
             if (refresh || !file.exists()) throw e
         } else if (!file.exists()) throw IOException("${s.name}: download failed less than 10 minutes ago")
         if (fresh != null) folders.remove(s.name)
-        return (fresh ?: memory[s.name] ?: file.useLines { parseM3u(it, s.name) }).also { memory[s.name] = it }
+        return (fresh ?: memory[s.name] ?: parseList(file, s.name)).also { memory[s.name] = it }
     }
+}
+
+/** An M3U or a JSON list, told apart by its first character; anything else (a portal, an error page) is refused. */
+@Throws(IOException::class)
+internal fun parseList(file: File, source: String): List<Channel> {
+    val head = file.reader().use { r -> CharArray(64).let { String(it, 0, maxOf(0, r.read(it))) } }.trimStart('\uFEFF', ' ', '\r', '\n', '\t')
+    return when {
+        head.startsWith("#EXTM3U") -> file.useLines { parseM3u(it, source) }
+        (head.startsWith("{") || head.startsWith("[")) && file.length() < 16 shl 20 -> parseJson(file.readText(), source)
+        else -> throw IOException("not a playlist")
+    }
+}
+
+/** The guide an M3U header names (url-tvg, x-tvg-url), the first one this app reads (XML, gzip or not), or "". */
+internal fun guideUrl(header: String): String = Regex("""(?:url-tvg|x-tvg-url)="([^"]*)"""").find(header)?.groupValues?.get(1).orEmpty()
+    .split(',').map { it.trim() }.firstOrNull { it.startsWith("http") && !it.substringBefore('?').endsWith(".xz") }.orEmpty()
+
+private fun JSONObject.first(vararg keys: String) = keys.firstNotNullOfOrNull { k -> opt(k)?.takeIf { it is String || it is Number }?.toString()?.ifEmpty { null } }.orEmpty()
+
+/**
+ * Entries of a JSON list, as [parseM3u] gives them (same rules as parse_json in tools/probe_streams.py): TDTChannels
+ * (countries > ambits > channels > options), the iptv-org API (channel, title, url), or any objects with a name and an
+ * address. Left out: entries that are not http(s) and those that need a DRM key.
+ */
+@Throws(IOException::class)
+internal fun parseJson(text: String, source: String): List<Channel> {
+    val out = ArrayList<Channel>()
+    val address = arrayOf("url", "stream", "stream_url", "link", "src")
+
+    fun add(o: JSONObject, group: String, up: JSONObject?) {
+        val url = playable(o.first(*address)) ?: return
+        if (o.first("drm", "license_key").isNotEmpty()) return
+        val feed = o.first("feed").let { if (it.isNotEmpty() && o.has("channel")) "@$it" else "" }
+        out += Channel(o.first("name", "title").ifEmpty { up?.first("name", "title").orEmpty() }, url, o.first("logo", "tvg_logo", "icon").ifEmpty { up?.first("logo").orEmpty() },
+            o.first("group", "category", "genre").ifEmpty { group }, source, o.first("tvg_id", "tvg-id", "epg_id", "channel").ifEmpty { up?.first("epg_id", "id").orEmpty() } + feed,
+            headers = o.first("user_agent", "referrer").isNotEmpty())
+    }
+
+    fun walk(x: Any?, group: String) {
+        when (x) {
+            is JSONArray -> for (i in 0 until x.length()) walk(x.opt(i), group)
+            is JSONObject -> {
+                val options = x.optJSONArray("options")
+                when {
+                    options != null -> for (i in 0 until options.length()) options.optJSONObject(i)?.let { add(it, group, x) } // one channel, several addresses
+                    x.first(*address).isNotEmpty() -> add(x, group, null)
+                    else -> {
+                        val name = x.first("name", "group", "category").ifEmpty { group }
+                        for (k in x.keys()) x.opt(k).let { if (it is JSONArray || it is JSONObject) walk(it, name) }
+                    }
+                }
+            }
+        }
+    }
+    try {
+        walk(org.json.JSONTokener(text.trimStart('\uFEFF')).nextValue(), "")
+    } catch (e: JSONException) {
+        throw IOException("not a JSON list: ${e.message}")
+    }
+    return out
 }
 
 private val ATTR = Regex("""([\w-]+)="([^"]*)"""")

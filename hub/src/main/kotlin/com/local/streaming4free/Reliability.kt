@@ -3,6 +3,7 @@ package com.local.streaming4free
 import androidx.media3.common.PlaybackException
 import java.security.MessageDigest
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /** Why a source failed. Pure Kotlin, so the player's decisions are unit-tested without a TV. */
 enum class Kind {
@@ -58,8 +59,34 @@ fun classify(
     }
 }
 
-/** The channel's identity across lists: tvg-id without its "@feed" part. Empty means unknown; names are never matched. */
-fun channelKey(tvgId: String) = tvgId.substringBefore('@').trim().lowercase(Locale.ROOT)
+private val GUIDE_QUALITY = Regex("\\.(u?hd|fhd|sd|4k)$")
+// drawing a row compares a channel with every channel of the catalog: each id is worked out once
+private val KEYS = ConcurrentHashMap<String, String>()
+private val IDENTITIES = ConcurrentHashMap<String, String>()
+
+/**
+ * The channel's identity across lists: tvg-id without its "@feed" part, nor what the guides add to theirs: "RTP.2.HD.pt" is
+ * "RTP2.pt", "SIC.Alta.Definição.pt" is "SICAltaDefinicao.pt". Empty means unknown; names are never matched.
+ */
+fun channelKey(tvgId: String): String = KEYS.getOrPut(tvgId) {
+    val id = fold(tvgId.substringBefore('@').trim())
+    val country = id.substringAfterLast('.', "")
+    if (country.length == 2 && id.length > 3) id.dropLast(3).replace(GUIDE_QUALITY, "").replace(".", "") + "." + country else id
+}
+
+private val QUALITY_FEED = setOf("", "sd", "hd", "fhd", "uhd", "4k")
+private val NORDIC = setOf("se", "dk", "no", "fi")
+
+/**
+ * The programme behind a tvg-id: its quality feeds and its own country's feed are the same, another feed is not:
+ * "France24.fr@Arabic" never stands in for "France24.fr@French". Same rule as identity() in tools/probe_streams.py.
+ */
+fun channelIdentity(tvgId: String): String = IDENTITIES.getOrPut(tvgId) {
+    val base = channelKey(tvgId)
+    val feed = tvgId.substringAfter('@', "").trim().lowercase(Locale.ROOT)
+    val own = base.substringAfterLast('.', "")
+    if (feed in QUALITY_FEED || feed == own || own == "se" && feed in NORDIC) base else "$base@$feed"
+}
 
 private val IPV4 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
 
@@ -78,10 +105,10 @@ fun isBareIp(url: String): Boolean {
  */
 fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, health: (String) -> Health? = { null }, now: Long = 0,
                checked: (String) -> Boolean? = { null }, stable: (String) -> Boolean = { false }): List<String> {
-    val key = channelKey(chosen.id)
+    val key = channelIdentity(chosen.id)
     val same = if (key.isEmpty()) emptyList() else
-        catalog.filter { channelKey(it.id) == key }.flatMap { listOf(it.url) + it.alts } +
-            runtime.filter { it.source == "M3UPT" && channelKey(it.id) == key }.map { it.url }
+        catalog.filter { channelIdentity(it.id) == key }.flatMap { listOf(it.url) + it.alts } +
+            runtime.filter { it.source == "M3UPT" && channelIdentity(it.id) == key }.map { it.url }
     // the TV's own history first; else the last check, a minute without a stall (PLAYS) before a mere start (OK, DECODES)
     fun rank(u: String) = health(u)?.score(now) ?: when (checked(u)) { true -> if (stable(u)) 3 else 2; false -> -1; null -> 1 }
     fun works(u: String) = health(u)?.succeeded(now) ?: (checked(u) == true)
@@ -103,6 +130,10 @@ class Checked(val vantage: String, val at: Long, private val status: Map<String,
     companion object {
         const val MAX_AGE = 7 * Health.DAY
         val WORKING = setOf("OK", "PLAYS", "UNSTABLE", "DECODES") // DECODES: a DASH stream decoded from its segments
+
+        /** The status of the last real playback of [url] among [checks] of the week: PLAYS or UNSTABLE, null when none played it. */
+        fun played(checks: List<Checked>, url: String, now: Long): String? =
+            checks.filter { it.works(url, now) == true && it.status(url) in setOf("PLAYS", "UNSTABLE") }.maxByOrNull { it.at }?.status(url)
 
         /** The newest of [checks] that has a usable answer for [url]. */
         fun latest(checks: List<Checked>, url: String, now: Long): Checked? = checks.filter { it.works(url, now) != null }.maxByOrNull { it.at }

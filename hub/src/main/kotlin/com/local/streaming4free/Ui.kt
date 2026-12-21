@@ -25,6 +25,17 @@ private val CLOCK = SimpleDateFormat("HH:mm", Locale.ROOT)
 fun hm(t: Long): String = synchronized(CLOCK) { CLOCK.format(Date(t)) }
 fun range(p: Guide.Prog) = hm(p.start) + " – " + hm(p.stop)
 
+/** "" for today, else the day in the menu's language: "mer. 23/12". */
+@Suppress("DEPRECATION") // configuration.locales needs API 24
+fun day(c: Context, t: Long): String = if (android.text.format.DateUtils.isToday(t)) "" else SimpleDateFormat("EEE dd/MM", c.resources.configuration.locale).format(Date(t))
+
+/** When a programme is on: its hours, with the day unless it is today; the day alone while its hour is not set, "live" when it is on since an unknown hour. */
+fun whenOn(c: Context, p: Programme): String = when {
+    p.timed -> listOf(day(c, p.prog.start), range(p.prog)).filter { it.isNotEmpty() }.joinToString(" · ")
+    p.prog.start <= System.currentTimeMillis() -> c.getString(R.string.sl_live)
+    else -> day(c, p.prog.start)
+}
+
 /** The rows of one column: the rail, the groups, the content or a channel's programme. */
 class Rows(private val layout: Int, private val bind: (View, Item, Int) -> Unit, private val onFocus: (Int) -> Unit,
            private val onClick: (Int) -> Unit, private val onLong: (Int) -> Unit) : RecyclerView.Adapter<Rows.Holder>() {

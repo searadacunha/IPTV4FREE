@@ -11,7 +11,7 @@ private val QUALITY = Regex("(\\d{3,4})p")
 val ROW_TITLES = mapOf(
     "live/pt" to R.string.row_live_pt, "live/fra" to R.string.row_live_fra, "live/por" to R.string.row_live_por,
     "live/kids" to R.string.row_live_kids, "live/music" to R.string.row_live_music, "live/news" to R.string.row_live_news,
-    "live/other" to R.string.row_live_other, "live/kids_int" to R.string.row_live_kids_int,
+    "live/other" to R.string.row_live_other, "live/kids_int" to R.string.row_live_kids_int, "live/int" to R.string.row_live_int,
     "sport/por" to R.string.row_sport_por, "sport/fra" to R.string.row_sport_fra, "sport/int" to R.string.row_sport_int,
     "docs/por" to R.string.row_docs_por, "docs/fra" to R.string.row_docs_fra, "docs/int" to R.string.row_docs_int,
     "movies/por" to R.string.row_movies_por, "movies/fra" to R.string.row_movies_fra, "movies/int" to R.string.row_movies_int,
@@ -46,7 +46,8 @@ class Menu(private val c: Context, private val lib: List<Info>) {
     private val pm = c.packageManager
     private fun t(id: Int) = c.getString(id)
 
-    private val dead: Set<String> = if (Store.hideDead) lib.mapNotNullTo(HashSet()) { i -> i.ch.url.takeIf(Store::isDead) } else emptySet()
+    // a channel whose own address is dead but whose next source plays is not hidden
+    private val dead: Set<String> = if (Store.hideDead) lib.mapNotNullTo(HashSet()) { i -> i.ch.url.takeIf { Store.isDead(it) && State.of(i.ch) == State.DOWN } } else emptySet()
     private fun chans(p: (Info) -> Boolean): List<Item> = lib.filter { p(it) && it.ch.url !in dead }.map { it.ch }
 
     @Suppress("DEPRECATION") // configuration.locales needs API 24
@@ -76,12 +77,19 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             leaf("$prefix/other", t(R.string.cut_other), label2, pool.filter { by.getValue(it).isEmpty() }.map { it.ch })
     }
 
+    /** [shown], then the registry's channels of [group] that are not in it, with why they do not play here and their official app. */
+    private fun withRegistry(shown: List<Item>, group: String): List<Item> {
+        val known = shown.mapNotNullTo(HashSet()) { (it as? Channel)?.let { ch -> channelKey(ch.id).ifEmpty { null } } }
+        val titles = shown.mapTo(HashSet()) { matchKey(it.title) }
+        return shown + Registry.channels(c, group).filter { channelKey(it.id) !in known && matchKey(it.title) !in titles && it.url !in dead }
+    }
+
     private val fr = { i: Info -> i.list == "france" || i.country == "fr" }
     private val pt = { i: Info -> i.list == "portugal" || i.country == "pt" }
     private val intl = { i: Info -> i.list != "france" && i.list != "portugal" && i.country != "fr" && i.country != "pt" }
     private val themes = listOf(Genre.MOVIES, Genre.SERIES, Genre.KIDS, Genre.SPORT, Genre.DOCS, Genre.MUSIC, Genre.RELIGION, Genre.OTHER)
 
-    val rail: List<Section> = listOf(tv(), streaming(), movies(), series(), sport(), docs(),
+    val rail: List<Section> = listOf(tv(), sportLive(), streaming(), movies(), series(), sport(), docs(),
         favorites(), resume(), Section("search", t(R.string.rail_search)) { emptyList() }, guide(), all(), settings())
 
     private fun tv(): Section {
@@ -89,7 +97,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         val frLabel = t(R.string.tv_france)
         val ptLabel = t(R.string.tv_portugal)
         val france = node("tv/fr", frLabel, tvLabel, listOf(
-            leaf("tv/fr/tnt", t(R.string.tv_tnt), frLabel, lib.filter { fr(it) && tntRank(it.ch.id) >= 0 }.sortedBy { tntRank(it.ch.id) }.map { it.ch }),
+            leaf("tv/fr/tnt", t(R.string.tv_tnt), frLabel, withRegistry(lib.filter { fr(it) && tntRank(it.ch.id) >= 0 }.sortedBy { tntRank(it.ch.id) }.map { it.ch }, "france")),
             leaf("tv/fr/fav", t(R.string.tv_fav_list), frLabel, chans { "France · Favoris" in it.groups }),
             leaf("tv/fr/news", t(R.string.g_news), frLabel, chans { fr(it) && it.has(Genre.NEWS) && !isFrenchRegional(it.ch.title) }),
             leaf("tv/fr/regional", t(R.string.tv_regional), frLabel, chans { fr(it) && it.country in setOf("fr", "") && isFrenchRegional(it.ch.title) }),
@@ -100,7 +108,8 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         ))
         val portugal = node("tv/pt", ptLabel, tvLabel, listOf(
             leaf("tv/pt/fav", t(R.string.tv_fav_list), ptLabel, chans { "Portugal · Favoris" in it.groups }),
-            leaf("tv/pt/national", t(R.string.tv_national), ptLabel, chans { pt(it) && it.country in setOf("pt", "") && isPortugueseNational(it.ch.title) }),
+            leaf("tv/pt/national", t(R.string.tv_national), ptLabel,
+                withRegistry(chans { pt(it) && it.country in setOf("pt", "") && isPortugueseNational(it.ch.title) }, "portugal")),
             leaf("tv/pt/news", t(R.string.g_news), ptLabel, chans { pt(it) && (isPortugueseNews(it.ch.title) || it.has(Genre.NEWS)) }),
             leaf("tv/pt/regional", t(R.string.tv_pt_regional), ptLabel, chans { pt(it) && (isPortugueseRegional(it.ch.title) || !isPortugueseNational(it.ch.title)) }),
             node("tv/pt/themes", t(R.string.tv_themes), ptLabel, genres("tv/pt/g", ptLabel, themes, pt)),
@@ -183,6 +192,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             leaf("st/sites", t(R.string.st_sites), label, APPS.filter { it.site != null }),
             Section("st/youtube", yt, label) {
                 listOfNotNull(
+                    live("st/youtube/official", t(R.string.yt_official), yt, true) { YouTubeLives.now(c, "sport", "news", "docs", "kids") },
                     Section("st/youtube/live", t(R.string.row_youtube_live), yt, slow = true) {
                         val freeTv = Playlists.SOURCES.first { it.name == "Free-TV" } // the only list with official YouTube live channels
                         Playlists.load(c, freeTv).filter { it.isYouTube && it.group in YOUTUBE_GROUPS }.distinctBy { it.url }
@@ -238,7 +248,24 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         // pay channels first, each provider its own category: listed with their statuses, kept apart from what plays
         val sportTv = Section("sport/sporttv", "SPORT TV", t(R.string.rail_sport)) { Registry.channels(c, "sporttv") }
         val dazn = Section("sport/dazn", "DAZN", t(R.string.rail_sport)) { Registry.channels(c, "dazn") }
-        return Section(s.key, s.title) { listOf(sportTv, dazn) + s.load() }
+        val pay = t(R.string.sp_pay)
+        val others = Section("sport/pay", pay, t(R.string.rail_sport)) {
+            PAY_SPORT.map { (group, name) -> Section("sport/pay/$group", name, pay) { Registry.channels(c, group) } }
+        }
+        val lives = live("sport/youtube", t(R.string.sp_youtube), t(R.string.rail_sport), true) { YouTubeLives.now(c, "sport") }
+        return Section(s.key, s.title) { listOf(sportTv, dazn, others, lives) + s.load() }
+    }
+    /** The matches and cards of the week with their sources (Sport.kt): OK opens the best one. */
+    private fun sportLive(): Section {
+        val label = t(R.string.rail_sport_live)
+        val kids = listOf(
+            live("sl/now", t(R.string.sl_now), label, true) { Sport.now(c, lib) },
+            live("sl/star", t(R.string.sl_star), label, true) { Sport.star(c, lib) },
+            live("sl/fights", t(R.string.sl_fights), label, true) { Sport.fights(c, lib) },
+            live("sl/free", t(R.string.sl_free_here), label, true) { Sport.free(c, lib) },
+            live("sl/next", t(R.string.sl_next), label, true) { Sport.next(c, lib) },
+        )
+        return Section("sportlive", label) { kids }
     }
     private fun docs() = kind("docs", R.string.rail_docs, Genre.DOCS, arrayOf(Cat.DOCS), R.string.by_theme, DOC_CUTS, R.string.all_doc_channels, R.string.doc_int)
 
@@ -314,7 +341,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             val head = g.substringBefore(" · ", "")
             leaf("all/groups/$g", g.substringAfter(" · "), head.ifEmpty { t(R.string.all_groups) }, chans { g in it.groups })
         }
-        val catalog = Catalog.rows(c).map { r -> leaf("all/catalog/${r.cat}/${r.row}", t(ROW_TITLES.getValue("${r.cat}/${r.row}")), t(R.string.all_catalog), r.items) }
+        val catalog = Catalog.rows(c).map { r -> leaf("all/catalog/${r.cat}/${r.row}", ROW_TITLES["${r.cat}/${r.row}"]?.let(::t) ?: "${r.cat} ${r.row}", t(R.string.all_catalog), r.items) }
         val kids = listOfNotNull(
             leaf("all/all", t(R.string.all_all), label, lib.map { it.ch }),
             leaf("all/fr", t(R.string.list_fr), lists, chans { it.list == "france" }),
@@ -398,6 +425,9 @@ class Menu(private val c: Context, private val lib: List<Info>) {
     }
 
     private companion object {
+        /** Registry groups of the other pay sport channels, and their brand. */
+        val PAY_SPORT = listOf("bein" to "beIN SPORTS", "canalplus" to "CANAL+ SPORT", "eurosport" to "EUROSPORT", "rmcsport" to "RMC SPORT",
+            "espn" to "ESPN", "skysports" to "SKY SPORTS", "tntsports" to "TNT SPORTS")
         val YOUTUBE_GROUPS = setOf("France", "Portugal", "Brazil", "Belgium", "Switzerland", "Luxembourg", "Monaco", "News")
     }
 }

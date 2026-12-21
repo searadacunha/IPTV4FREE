@@ -117,8 +117,8 @@
     <string name="un_tvi_v">canali verificati e TVI Player</string>
     <string name="un_fr">TF1, M6, France 2 in diretta</string>
     <string name="un_fr_v">Molotov Extra: canali francesi per i residenti francesi idonei in soggiorno temporaneo nell\'UE. MEO Pack France TV: France 2, 3, 5 (a pagamento).</string>
-    <string name="un_paid">Sport TV, DAZN, Eleven</string>
-    <string name="un_paid_v">abbonamento a pagamento</string>
+    <string name="un_paid">Sport TV, DAZN, Eurosport, CMTV</string>
+    <string name="un_paid_v">abbonamento: le loro app, o NOS TV, MEO, Vodafone TV</string>
     <string name="search_youtube">«%s» su YouTube</string>
     <string name="search_apps">App e siti</string>
     <string name="rail_tv">TELEVISIONE</string>
@@ -289,10 +289,12 @@
     <string name="kind_ended">flusso interrotto dal canale</string>
     <string name="vantage_home">dal Portogallo</string>
     <string name="vantage_ci">da GitHub</string>
+    <string name="st_plays">Funziona</string>
+    <string name="st_unstable">Instabile: interruzioni all\'ultima verifica</string>
     <string name="checked_ok">Riproduzione verificata il %1$s (%2$s)</string>
     <string name="checked_fail">Verifica del %1$s non riuscita (%2$s): %3$s</string>
     <string name="my_list">La mia lista</string>
-    <string name="my_list_set">La mia lista personale (M3U)</string>
+    <string name="my_list_set">La mia lista personale (M3U o JSON)</string>
     <string name="my_list_none">nessuna</string>
     <string name="my_list_help">Indirizzo di una lista M3U a cui hai diritto (operatore, abbonamento). Resta su questa TV, non viene inviata da nessuna parte e compare in STREAMING → Liste IPTV pubbliche → La mia lista.</string>
     <string name="my_list_bad">Indirizzo non valido: deve iniziare con http:// o https://</string>
@@ -323,4 +325,31 @@
     <string name="diag_timing">Prima immagine %1$s · interruzioni %2$d (%3$s) · buffer %4$s</string>
     <string name="diag_errors">Fotogrammi persi %1$d · ultimo errore: %2$s</string>
     <string name="diag_source">Fonte %1$d/%2$d</string>
+    <string name="access_geo">Diretta ufficiale riservata a un altro paese</string>
+    <string name="access_operators">App degli operatori</string>
+    <string name="app_operator">TV in diretta del tuo pacchetto TV portoghese</string>
+    <string name="row_live_int">Generalisti, altre lingue</string>
+    <string name="yt_official">Canali ufficiali in diretta</string>
+    <string name="sp_pay">Altri canali a pagamento</string>
+    <string name="sp_youtube">Dirette ufficiali su YouTube</string>
+    <string name="checked_answers">Ha risposto il %1$s (%2$s), riproduzione non verificata</string>
+    <!-- Sport en direct (Sport.kt) -->
+    <string name="rail_sport_live">SPORT IN DIRETTA</string>
+    <string name="sl_now">In diretta e a breve</string>
+    <string name="sl_star">Ronaldo · Al-Nassr · Portogallo</string>
+    <string name="sl_next">Prossimi 7 giorni</string>
+    <string name="sl_fights">Boxe, MMA, UFC</string>
+    <string name="sl_free_here">Gratis in Portogallo</string>
+    <string name="sl_account">gratis con un account</string>
+    <string name="sl_operator">incluso con NOS, MEO e Vodafone</string>
+    <string name="sl_ppv">pay-per-view</string>
+    <string name="sl_announced">annunciato</string>
+    <string name="sl_tbd">Orario da confermare</string>
+    <string name="sl_none">Nessuna fonte nota in Portogallo</string>
+    <string name="sl_free">gratis</string>
+    <string name="sl_sub">abbonamento, app installata</string>
+    <string name="sl_sub_other">abbonamento, app non installata</string>
+    <string name="sl_usual">canale abituale, da confermare</string>
+    <string name="sl_also">Altrove: %1$s</string>
+    <string name="sl_live">IN DIRETTA</string>
 </resources>

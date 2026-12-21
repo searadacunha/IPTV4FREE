@@ -66,6 +66,7 @@ object Library {
                 e.groups += "row:${row.cat}/${row.row}"
             }
         }
+        Catalog.follow(c)
         return byUrl.values.mapIndexed { i, e -> Info(e.ch, i + 1, e.list, e.groups, codes[e.ch.url].orEmpty()) }
             .also { Log.i(TAG, "library: ${it.size} channels") }
     }

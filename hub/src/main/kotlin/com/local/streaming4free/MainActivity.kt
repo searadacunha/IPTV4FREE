@@ -206,6 +206,7 @@ class MainActivity : Activity() {
             return
         }
         menu = m
+        Catalog.settled()
         rail = m.rail
         railRows.set(rail, -1)
         favKeys = Store.favorites().mapTo(HashSet()) { it.key }
@@ -412,7 +413,11 @@ class MainActivity : Activity() {
         v.findViewById<TextView>(R.id.name).text = i.title
         v.findViewById<TextView>(R.id.badge).text = if (i.key in favKeys) getString(R.string.fav_badge) else ""
         v.findViewById<View>(R.id.marker).visibility = if (i is Channel && mode != Mode.NONE && i.url == playback.channel?.url) View.VISIBLE else View.GONE
-        v.alpha = if (i is Channel && Store.isDead(i.url)) 0.45f else 1f
+        val state = if (i is Channel) State.of(i) else State.UNKNOWN
+        v.alpha = if (state == State.DOWN) 0.45f else 1f
+        val dot = v.findViewById<View>(R.id.state)
+        dot.visibility = if (state == State.UNKNOWN) View.INVISIBLE else View.VISIBLE
+        dot.backgroundTintList = android.content.res.ColorStateList.valueOf(state.color)
         val now = System.currentTimeMillis()
         when (i) {
             is Channel -> {
@@ -423,9 +428,10 @@ class MainActivity : Activity() {
                 bar.show(cur?.progress(now))
             }
             is Programme -> {
-                num.text = hm(i.prog.start)
+                num.text = if (i.timed) hm(i.prog.start) else ""
                 logo.logo(i.channel.logo)
-                sub.text = i.channel.title + " · " + range(i.prog)
+                val day = day(this, i.prog.start) // another day than today: it matters more than the hour of the end
+                sub.text = if (day.isEmpty()) i.where + " · " + whenOn(this, i) else day + " · " + i.where
                 bar.show(if (i.prog.on(now)) i.prog.progress(now) else null)
             }
             is App -> {
@@ -459,7 +465,7 @@ class MainActivity : Activity() {
 
     /** A channel's row without a guide: what the lists say about it. */
     private fun rowFacts(ch: Channel): String {
-        if (Store.isDead(ch.url)) return getString(R.string.dead)
+        if (State.of(ch) == State.DOWN) return getString(R.string.dead)
         if (ch.isYouTube) return getString(R.string.on_youtube)
         val sources = candidates(ch, Catalog.all(this), Playlists.loaded(Playlists.SOURCES.first { it.name == "M3UPT" })).size
         return listOf(if (ch.geo) getString(R.string.hint_geo) else "", if (ch.headers) getString(R.string.hint_headers) else "",
@@ -482,7 +488,7 @@ class MainActivity : Activity() {
         when (i) {
             is Channel -> channelDetails(i)
             is Programme -> {
-                dSub.text = i.channel.title + " · " + range(i.prog)
+                dSub.text = i.where + " · " + whenOn(this, i)
                 dBody.show(listOf(i.prog.category, i.prog.desc).filter { it.isNotEmpty() }.joinToString("\n"))
             }
             is App -> {
@@ -524,7 +530,7 @@ class MainActivity : Activity() {
             return
         }
         val lines = ArrayList<String>()
-        if (Store.isDead(ch.url)) lines += getString(R.string.dead)
+        State.of(ch).takeIf { it != State.UNKNOWN && ch.blocked.isEmpty() }?.let { lines += getString(it.label) } // blocked ones say why below
         if (ch.isYouTube) lines += getString(R.string.on_youtube)
         if (ch.geo) lines += getString(R.string.hint_geo)
         if (ch.headers) lines += getString(R.string.headers_needed)
@@ -537,7 +543,11 @@ class MainActivity : Activity() {
         Checks.latest(ch.url)?.let { c ->
             val where = getString(if (c.vantage.startsWith("home")) R.string.vantage_home else R.string.vantage_ci)
             val day = android.text.format.DateFormat.format("dd/MM", c.at)
-            lines += if (c.works(ch.url, now) == true) getString(R.string.checked_ok, day, where) else getString(R.string.checked_fail, day, where, c.status(ch.url).orEmpty())
+            lines += when { // "answers" is not "plays": a segment was read, no picture was decoded
+                c.works(ch.url, now) != true -> getString(R.string.checked_fail, day, where, c.status(ch.url).orEmpty())
+                c.status(ch.url) == "OK" && !Checks.stable(ch.url) -> getString(R.string.checked_answers, day, where)
+                else -> getString(R.string.checked_ok, day, where)
+            }
         }
         rightsService(ch.id, ch.title)?.let { lines += getString(R.string.rights_short, it) }
         lines += getString(if (Guide.loaded()) R.string.guide_none else R.string.guide_loading)
@@ -573,11 +583,31 @@ class MainActivity : Activity() {
     private fun activate(i: Item, p: Int) {
         when (i) {
             is Channel -> play(i, col3?.items.orEmpty().filterIsInstance<Channel>())
-            is Programme -> play(i.channel, listOf(i.channel))
+            is Programme -> {
+                val soon = System.currentTimeMillis() > i.prog.start - 30 * 60_000L
+                if (i.sources.size > 1 || i.sources.isNotEmpty() && !soon) chooseSource(i) else watch(i.channel)
+            }
             is App -> openApp(this, i)
             is Section, is Folder -> enter(i, p)
             is Setting -> setting(i)
         }
+    }
+
+    /** A sport event's channel: played here, or in the official or operator app that shows it when this TV has it. */
+    private fun watch(ch: Channel) {
+        val app = ch.officialApp?.let { id -> APPS.firstOrNull { it.id == id } }?.takeIf { ch.blocked.isNotEmpty() && it.ready(packageManager) }
+        when {
+            app != null -> openOfficial(this, app, ch)
+            ch.blocked.isNotEmpty() && ch.operators && OPERATORS.any { id -> APPS.first { it.id == id }.ready(packageManager) } -> chooseOperator()
+            else -> play(ch, listOf(ch))
+        }
+    }
+
+    /** Where to watch an event: its sources with their terms, the best first; one that is days away only opens on purpose. */
+    private fun chooseSource(p: Programme) {
+        AlertDialog.Builder(this).setTitle(p.prog.title + "\n" + whenOn(this, p))
+            .setItems(p.sources.map { (ch, terms) -> ch.title + "\n" + terms }.toTypedArray()) { _, i -> watch(p.sources[i].first) }
+            .setNegativeButton(android.R.string.cancel, null).show()
     }
 
     private fun play(ch: Channel, list: List<Channel>) {
@@ -744,6 +774,7 @@ class MainActivity : Activity() {
             s.id == "refresh" -> {
                 Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
                 IO.execute {
+                    Catalog.refresh(app, force = true) // shows at the next start
                     val lists = Playlists.all()
                     val ok = lists.count { src -> try { Playlists.folders(app, src, true); true } catch (e: Exception) { Log.w(TAG, "refresh ${src.name}: $e"); false } }
                     ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, lists.size), Toast.LENGTH_LONG).show() }
@@ -794,7 +825,17 @@ class MainActivity : Activity() {
         val b = AlertDialog.Builder(this).setTitle(ch.title).setMessage(why + "\n\n" + getString(R.string.access_no_stream))
             .setNegativeButton(android.R.string.cancel, null)
         if (app != null) b.setPositiveButton(getString(R.string.access_open_app, app.title)) { _, _ -> openOfficial(this, app, ch) }
+        if (ch.operators) b.setNeutralButton(R.string.access_operators) { _, _ -> chooseOperator() }
         b.show()
+    }
+
+    /** The installed operator app, else the three to choose from: OK opens it, or its Play Store page. */
+    private fun chooseOperator() {
+        val apps = OPERATORS.map { id -> APPS.first { it.id == id } }
+        val mine = apps.filter { it.installedPackage(packageManager) != null }
+        if (mine.size == 1) return openApp(this, mine[0])
+        val choice = mine.ifEmpty { apps }
+        AlertDialog.Builder(this).setTitle(R.string.access_operators).setItems(choice.map { it.title }.toTypedArray()) { _, i -> openApp(this, choice[i]) }.show()
     }
 
     /** A channel's logo; one only its official app shows gets that app's banner (the broadcaster's own artwork). */

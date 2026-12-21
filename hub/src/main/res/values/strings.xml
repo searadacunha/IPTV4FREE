@@ -131,8 +131,8 @@
     <string name="un_tvi_v">checked channels and TVI Player</string>
     <string name="un_fr">TF1, M6, France 2 live</string>
     <string name="un_fr_v">Molotov Extra: French channels for eligible French residents on a temporary stay in the EU. MEO Pack France TV: France 2, 3, 5 (paid).</string>
-    <string name="un_paid">Sport TV, DAZN, Eleven</string>
-    <string name="un_paid_v">paid subscription</string>
+    <string name="un_paid">Sport TV, DAZN, Eurosport, CMTV</string>
+    <string name="un_paid_v">subscription: their own apps, or NOS TV, MEO, Vodafone TV</string>
     <string name="search_youtube">“%s” on YouTube</string>
     <string name="search_apps">Apps and sites</string>
     <string name="rail_tv">TELEVISION</string>
@@ -303,10 +303,12 @@
     <string name="kind_ended">stream stopped by the channel</string>
     <string name="vantage_home">from Portugal</string>
     <string name="vantage_ci">from GitHub</string>
+    <string name="st_plays">Works</string>
+    <string name="st_unstable">Unstable: it stalled in the last check</string>
     <string name="checked_ok">Playback checked on %1$s (%2$s)</string>
     <string name="checked_fail">Failed the check of %1$s (%2$s): %3$s</string>
     <string name="my_list">My list</string>
-    <string name="my_list_set">My personal list (M3U)</string>
+    <string name="my_list_set">My personal list (M3U or JSON)</string>
     <string name="my_list_none">none</string>
     <string name="my_list_help">Address of an M3U list you are entitled to (operator, subscription). It stays on this TV, is sent nowhere, and appears in STREAMING → Public IPTV lists → My list.</string>
     <string name="my_list_bad">Invalid address: it must start with http:// or https://</string>
@@ -337,4 +339,31 @@
     <string name="diag_timing">First picture %1$s · interruptions %2$d (%3$s) · buffer %4$s</string>
     <string name="diag_errors">Dropped frames %1$d · last error: %2$s</string>
     <string name="diag_source">Source %1$d/%2$d</string>
+    <string name="access_geo">Official live limited to another country</string>
+    <string name="access_operators">Operator apps</string>
+    <string name="app_operator">live TV of your Portuguese TV package</string>
+    <string name="row_live_int">General channels, other languages</string>
+    <string name="yt_official">Official channels live now</string>
+    <string name="sp_pay">Other pay channels</string>
+    <string name="sp_youtube">Official YouTube lives</string>
+    <string name="checked_answers">Answered on %1$s (%2$s), playback not checked</string>
+    <!-- Sport en direct (Sport.kt) -->
+    <string name="rail_sport_live">LIVE SPORT</string>
+    <string name="sl_now">Live and starting soon</string>
+    <string name="sl_star">Ronaldo · Al-Nassr · Portugal</string>
+    <string name="sl_next">Next 7 days</string>
+    <string name="sl_fights">Boxing, MMA, UFC</string>
+    <string name="sl_free_here">Free in Portugal</string>
+    <string name="sl_account">free with an account</string>
+    <string name="sl_operator">included with NOS, MEO and Vodafone TV</string>
+    <string name="sl_ppv">pay-per-view</string>
+    <string name="sl_announced">announced</string>
+    <string name="sl_tbd">Time to be confirmed</string>
+    <string name="sl_none">No known source in Portugal</string>
+    <string name="sl_free">free</string>
+    <string name="sl_sub">subscription, app installed</string>
+    <string name="sl_sub_other">subscription, app not installed</string>
+    <string name="sl_usual">usual broadcaster, to be confirmed</string>
+    <string name="sl_also">Elsewhere: %1$s</string>
+    <string name="sl_live">LIVE</string>
 </resources>

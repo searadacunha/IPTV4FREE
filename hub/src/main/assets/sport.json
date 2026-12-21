@@ -1,0 +1,250 @@
+{
+ "feeds": [
+  {
+   "k": "soccer/ksa.1",
+   "teams": [
+    "817"
+   ]
+  },
+  {
+   "k": "soccer/uefa.champions"
+  },
+  {
+   "k": "soccer/afc.champions"
+  },
+  {
+   "k": "soccer/eng.1"
+  },
+  {
+   "k": "soccer/por.1"
+  },
+  {
+   "k": "soccer/fra.1"
+  },
+  {
+   "k": "soccer/esp.1"
+  },
+  {
+   "k": "soccer/ita.1"
+  },
+  {
+   "k": "mma/ufc"
+  },
+  {
+   "k": "soccer/uefa.europa"
+  },
+  {
+   "k": "soccer/uefa.europa.conf"
+  }
+ ],
+ "teams": [
+  {
+   "id": "817",
+   "sport": "soccer",
+   "n": "Al Nassr"
+  },
+  {
+   "id": "482",
+   "sport": "soccer",
+   "n": "Portugal"
+  }
+ ],
+ "pt": {
+  "soccer/afc.champions": [
+   "id:Canal11.pt",
+   "canal11"
+  ],
+  "soccer/eng.1": [
+   "dazn"
+  ],
+  "soccer/esp.1": [
+   "dazn"
+  ],
+  "soccer/fra.1": [
+   "sporttv"
+  ],
+  "soccer/ger.1": [
+   "dazn"
+  ],
+  "soccer/ita.1": [
+   "sporttv"
+  ],
+  "soccer/ksa.1": [
+   "sporttv"
+  ],
+  "soccer/ksa.kings.cup": [
+   "sporttv"
+  ],
+  "soccer/ksa.super.cup": [
+   "sporttv"
+  ],
+  "soccer/por.1": [
+   "sporttv"
+  ],
+  "soccer/uefa.champions": [
+   "sporttv",
+   "dazn"
+  ],
+  "soccer/uefa.europa": [
+   "sporttv",
+   "dazn"
+  ],
+  "soccer/uefa.europa.conf": [
+   "sporttv",
+   "dazn"
+  ],
+  "soccer/uefa.nations": [
+   "id:RTP1.pt",
+   "sporttv"
+  ]
+ },
+ "aliases": {
+  "internazionale": [
+   "inter"
+  ],
+  "paris saint germain": [
+   "psg",
+   "paris sg"
+  ],
+  "manchester united": [
+   "man united",
+   "man utd"
+  ],
+  "manchester city": [
+   "man city"
+  ],
+  "bayern munich": [
+   "bayern"
+  ],
+  "borussia dortmund": [
+   "dortmund"
+  ],
+  "atletico madrid": [
+   "atletico de madrid",
+   "atl madrid"
+  ],
+  "tottenham hotspur": [
+   "tottenham",
+   "spurs"
+  ],
+  "wolverhampton wanderers": [
+   "wolves"
+  ],
+  "al nassr": [
+   "nassr",
+   "al-nassr",
+   "an nassr"
+  ],
+  "sporting cp": [
+   "sporting"
+  ],
+  "fc porto": [
+   "porto"
+  ],
+  "sl benfica": [
+   "benfica"
+  ],
+  "athletic club": [
+   "athletic"
+  ]
+ },
+ "checked": "2026-12-21",
+ "seen": {
+  "soccer/eng.1": [
+   {
+    "c": "br",
+    "n": "ESPN",
+    "k": 2,
+    "how": ""
+   },
+   {
+    "c": "pt",
+    "n": "DAZN 1",
+    "k": 1,
+    "how": "app:dazn"
+   },
+   {
+    "c": "fr",
+    "n": "CANAL+FOOT",
+    "k": 1,
+    "how": "app:canalplus"
+   },
+   {
+    "c": "fr",
+    "n": "CANAL+LIVE 1",
+    "k": 1,
+    "how": ""
+   },
+   {
+    "c": "uk",
+    "n": "talkSPORT",
+    "k": 1,
+    "how": "free"
+   },
+   {
+    "c": "uk",
+    "n": "SkySp PL HD",
+    "k": 1,
+    "how": ""
+   },
+   {
+    "c": "uk",
+    "n": "SkySpMainEvHD",
+    "k": 1,
+    "how": ""
+   },
+   {
+    "c": "it",
+    "n": "Sky Sport Uno",
+    "k": 1,
+    "how": ""
+   },
+   {
+    "c": "it",
+    "n": "Sky Sport 4K",
+    "k": 1,
+    "how": ""
+   },
+   {
+    "c": "it",
+    "n": "Sky Sport Calcio",
+    "k": 1,
+    "how": ""
+   }
+  ],
+  "soccer/esp.1": [
+   {
+    "c": "it",
+    "n": "DAZN 1",
+    "k": 1,
+    "how": "app:dazn"
+   }
+  ],
+  "soccer/por.1": [
+   {
+    "c": "br",
+    "n": "ESPN 4",
+    "k": 3,
+    "how": ""
+   },
+   {
+    "c": "pt",
+    "n": "SPORT TV2 HD",
+    "k": 2,
+    "how": "app:sporttv"
+   },
+   {
+    "c": "pt",
+    "n": "SPORT TV1 HD",
+    "k": 2,
+    "how": "app:sporttv"
+   },
+   {
+    "c": "br",
+    "n": "ESPN",
+    "k": 2,
+    "how": ""
+   }
+  ]
+ }
+}

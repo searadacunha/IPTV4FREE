@@ -1,0 +1,80 @@
+package com.local.streaming4free
+
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.IOException
+import java.util.UUID
+
+/**
+ * The free platforms whose channels are opened through a session: Pluto TV, Plex and Rakuten TV. The catalog names a
+ * channel by a lasting address, which stays its identity (favourites, checks); the playable one is asked from the
+ * platform's own server when the channel opens, as its site does in a browser: no account, the TV's true location, the
+ * platform's own ads. Same calls in tools/probe_streams.py (platform_url), so the checks test what the TV plays.
+ */
+object Platforms {
+    fun handles(url: String) = Pluto.channel(url) != null || Plex.handles(url) || Rakuten.channel(url) != null
+
+    /** The playable address of a platform's channel, or null for any other address. Blocking: on the player's loading thread. */
+    @Throws(IOException::class)
+    fun open(url: String): String? = try {
+        Pluto.channel(url)?.let(Pluto::open) ?: if (Plex.handles(url)) Plex.open(url) else Rakuten.channel(url)?.let { (id, lang) -> Rakuten.open(id, lang) }
+    } catch (e: JSONException) {
+        throw IOException("platform session: $e")
+    }
+}
+
+/** The lists link Pluto TV's channels through a third party's redirector (jmp2.uk), which opens the session from its own country. */
+object Pluto {
+    private val LINK = Regex("^https?://jmp2\\.uk/plu-([0-9a-f]{24})")
+
+    /** Pluto's id of the channel a list's link points to, or null for any other address. */
+    fun channel(url: String): String? = LINK.find(url)?.groupValues?.get(1)
+
+    internal fun boot(client: String) = "https://boot.pluto.tv/v4/start?appName=web&appVersion=9.1.2&deviceVersion=1.0&deviceModel=web" +
+        "&deviceMake=unknown&deviceType=web&clientID=$client&clientModelNumber=1.0.0&serverSideAds=false"
+
+    internal fun master(channel: String, session: JSONObject) = session.getJSONObject("servers").getString("stitcher") +
+        "/v2/stitch/hls/channel/$channel/master.m3u8?" + session.getString("stitcherParams") +
+        "&jwt=" + session.getString("sessionToken") + "&masterJWTPassthrough=true"
+
+    /** One session per playback: the server answers an empty playlist to a shared one. */
+    fun open(channel: String): String = master(channel, JSONObject(httpText(boot(UUID.randomUUID().toString()))))
+}
+
+/** Plex's live channels, in the line-up its server gives this country. */
+object Plex {
+    private val LINK = Regex("^https://epg\\.provider\\.plex\\.tv/library/parts/[0-9a-f-]+\\.m3u8$")
+    private const val MAX_AGE = 6 * 3600_000L
+    private var token: Pair<Long, String>? = null
+
+    fun handles(url: String) = LINK.matches(url)
+
+    /** The token Plex gives a visitor without an account; kept in memory only. */
+    @Synchronized
+    private fun visitor(): String {
+        val now = System.currentTimeMillis()
+        token?.takeIf { now - it.first in 0 until MAX_AGE }?.let { return it.second }
+        val o = JSONObject(httpText("https://clients.plex.tv/api/v2/users/anonymous", post = "", headers = mapOf("Accept" to "application/json",
+            "X-Plex-Client-Identifier" to UUID.randomUUID().toString(), "X-Plex-Product" to "Plex Web", "X-Plex-Version" to "4.145.1")))
+        return o.getString("authToken").also { token = now to it }
+    }
+
+    fun open(url: String) = url + "?X-Plex-Token=" + visitor()
+}
+
+/** Rakuten TV's live channels of Portugal: the address is the channel's page, with the language of its sound. */
+object Rakuten {
+    private val LINK = Regex("^https://www\\.rakuten\\.tv/pt/live_channels/([\\w-]+)#(\\w{3})$")
+    internal const val API = "https://gizmo.rakuten.tv/v3/avod/streamings?classification_id=64&device_identifier=web&device_stream_audio_quality=2.0" +
+        "&device_stream_hdr_type=NONE&device_stream_video_quality=FHD&disable_dash_legacy_packages=false&locale=pt&market_code=pt"
+
+    /** Rakuten's id of the channel and its language, or null for any other address. */
+    fun channel(url: String): Pair<String, String>? = LINK.find(url)?.destructured?.let { (id, lang) -> id to lang }
+
+    internal fun request(id: String, lang: String): String = JSONObject().put("audio_language", lang).put("audio_quality", "2.0").put("classification_id", 64)
+        .put("content_id", id).put("content_type", "live_channels").put("device_serial", "not implemented").put("player", "web:HLS-NONE:NONE")
+        .put("strict_video_quality", false).put("subtitle_language", "MIS").put("video_type", "stream").toString()
+
+    fun open(id: String, lang: String): String = JSONObject(httpText(API, post = request(id, lang), headers = mapOf("Accept" to "application/json")))
+        .getJSONObject("data").getJSONArray("stream_infos").getJSONObject(0).getString("url")
+}
