@@ -78,8 +78,8 @@ See the **[Kodi interface & installation guide](iptv-tv-preview/docs/IPTV4FREE-T
 Run the playlist-management CLI on your computer. Configure your own sources before scanning or deploying.
 
 ```bash
-git clone https://github.com/searadacunha/IPTVnSTREAMING4FREE.git
-cd IPTVnSTREAMING4FREE/iptv
+git clone https://github.com/searadacunha/IPTV4FREE.git
+cd IPTV4FREE/iptv
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -119,7 +119,7 @@ Review the dry-run output before a real deployment. The toolkit supports safegua
 | **WATCHED** | Lightweight Android TV fullscreen WebView launcher for watched.cx, with remote playback-key support where available. | [Root launcher](./) |
 | **CINEFUSE TV** | Fullscreen cinefuse.cc launcher with remote-friendly navigation, an optional cursor and restricted external-site navigation. | [`cinefuse/`](cinefuse/) |
 
-**Inside the hub:** a public-channel catalogue, country/category playlist browsing, unified search, favourites and on-device history. Its Media3 player supports HLS, DASH, MPEG-TS and MP4, audio/subtitle selection, adaptive quality and reconnect-on-error behaviour. The catalogue's Portugal-network snapshot of 2026-12-13 contains **907 checked free channels**; stream availability changes and is not guaranteed. See [source-testing results](docs/SOURCES.md). Since 2.1, `tools/check_streams.py` decodes the Portuguese, French and sport channels for 60 s from the home line, a GitHub Actions job checks the catalogue every day, and SPORT TV's channels open the official SPORT TV app (subscription required) ([details](docs/PLAYBACK-RELIABILITY.md#follow-up-2026-12-13-iptv4free-21)).
+**Inside the hub:** a public-channel catalogue, country/category playlist browsing, unified search, favourites and on-device history. Its Media3 player supports HLS, DASH, MPEG-TS and MP4, audio/subtitle selection, adaptive quality and reconnect-on-error behaviour. The catalogue's Portugal-network snapshot of 2026-12-21 contains **2 078 free channels** that answered from that line; 848 streams, the priority channels' and the new ones', were played for 60 to 120 s each (814 without a stall); stream availability changes and is not guaranteed. See [source-testing results](docs/SOURCES.md). **Sport en direct** lists the week's events (Al-Nassr and Cristiano Ronaldo, Champions Leagues, Premier League, Liga Portugal, Ligue 1, LaLiga, Serie A, boxing, UFC) with where to watch each from Portugal, free sources first, and says which broadcast is announced and which is only likely ([who shows what](docs/SPORT-GRIDS.md)). `tools/check_streams.py` decodes the Portuguese, French and sport channels from the home line, a GitHub Actions job checks the catalogue every six hours, and SPORT TV's channels open the official SPORT TV app (subscription required) ([details](docs/PLAYBACK-RELIABILITY.md#follow-up-2026-12-13-iptv4free-21)).
 
 The hub also links to official free services such as ARTE, RTP Play, Plex, Rakuten TV and others, opening installed apps or their store listings where appropriate. Some services are restricted by country or require their own apps.
 

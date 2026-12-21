@@ -310,3 +310,49 @@ playback, language switch, DASH, personal list. For the 2-hour run: start a chan
 `python3 tools/tv_endurance.py --tv TV_IP:5555 --minutes 120` (memory trend, CPU, decoder, errors; it never presses
 a key).
 
+## Follow-up, 2026-12-21: what "unstable" was worth, and the TV's own answer
+
+The validation of 2026-12-20 (621 streams, 120 s each, 36 at once) called 68 streams unstable, 59 of them Pluto TV's, and 10
+ended. Three causes were in the check itself, none in the streams:
+
+1. **The line was full.** 36 readers took the Mac's Wi-Fi to its limit (about 125 Mb/s): with 4 Pluto sessions a segment
+   comes in 0.4 s, with 12 in 1.2 s, with 32 slower than it plays. Every stream then "stalls".
+2. **FFmpeg's clock jumps** where a channel changes source (`#EXT-X-DISCONTINUITY`, Pluto TV's breaks): it saw a jump of
+   95 226 s on one channel, then waited. A player starts a new timeline there and shows nothing.
+3. **Killed at the time-out, FFmpeg wrote no summary**, and a slow stream was called mute (`NO_SOUND`: Geekdot has sound).
+
+`tools/check_streams.py` now looks again, once the others are done and four at a time, at what stalled or stopped, from the
+playlist and its segments alone (`follow()`, `recheck()`): a stall counts when it comes back. FFmpeg is asked to stop
+rather than killed. An address over 4 000 characters (some of Plex's), which FFmpeg cuts, is followed the same way.
+
+| Looked at again on 2026-12-21, from the home line | Streams | Play 60 to 120 s without a stall | Stall | Stopped, still, 404 or mute |
+|---|---:|---:|---:|---:|
+| Unstable, stopped, mute or 404 the day before | 80 | 58 | 16 | 6 |
+| New sport channels (Plex, Rakuten TV, iptv-org) | 74 | 69 | 4 | 1 |
+| Other new channels of Plex and Rakuten TV | 151 | 151 | 0 | 0 |
+
+Two of the last line were refused at first (Plex's HTTP 429, a limit on this check's pace) and one looked mute: each played
+120 s on the next try. What still fails is mostly far away or local: BX1 and Télésambre on RTBF's server, TVM (Mozambique), TVE RS, Antenne
+Réunion, Le Nouveau Manager TV. BX1 now comes from its own server and Le Figaro TV from its own site, which play; the
+sites of Télésambre, ACTV and Boukè open another server too, but with a token of the page: not used.
+
+**On the TV** (TCL, Android 12, hardware decoder `OMX.realtek.video.decoder`), with the app's own player and the picture
+read back from the video layer (`tools/media3_check.py run --tv`, 60 to 120 s each):
+
+| Streams | Result |
+|---|---|
+| Pluto TV called unstable, first three (MLB, Bellator, CBS Sports HQ), 120 s | 3 of 3 without a stall, 1 frame dropped in 3 600 |
+| Other unstable, ended, still or mute streams, and the 17 DASH ones | see the table below |
+
+| On the TV | Streams |
+|---|---|
+| Play without a stall | Cavi TV, CNN Brasil, Antenne Réunion and Bouke (first picture after 21 and 30 s), MTV Rocks, Geekdot (with sound), Ecovision, TVE RS, Canal FDR, BAM-TV, 13 of the 17 DASH streams (RTP África and Madeira, Porto Canal, ORF Sport+, Kuriakos, TV Maná...) |
+| Stall for good | BX1, Télésambre, Le Nouveau Manager TV, TVM and TVM Internacional, Africanews' DASH fallback |
+| Dead or still | ACTV and Reino Infantil (404), STZ TV (a picture that never moves) |
+
+This TV decodes three 720p streams at once and two in 1080p, never four: with more, `ERROR_CODE_DECODING_FAILED` says
+nothing about the stream. Four software decoders at once also drown the emulator (over 100 short stalls a channel): it
+proves that a channel opens and moves, not that it is smooth.
+
+The check starts only on the TV's screen saver with the HDMI device in standby, stops at the first key of a real remote
+(it did, on 2026-12-21 at 15:05), then removes its app and brings the screen saver back.

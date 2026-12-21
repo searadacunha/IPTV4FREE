@@ -1,4 +1,4 @@
-# IPTV4FREE 2.0 — one Android TV app
+# IPTV4FREE: one Android TV app
 
 IPTV4FREE is now a single native Android TV app. It keeps the look of the IPTV4FREE Kodi interface
 (official logo, electric blue on black, Noto Sans, rail → groups → channels → now/next with a live preview)
@@ -9,8 +9,37 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 |---|---|
 | Project | [`hub/`](../hub/) (Gradle, Kotlin, Media3) — one APK, one entry point (`MainActivity`) |
 | Package | `com.local.streaming4free`, kept on purpose: the update installs over the hub and keeps its favorites, history, resume positions and settings |
-| Version | 2.0 (versionCode 3), signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
+| Version | 3.2 (versionCode 7); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
+
+## What 3.2 adds (2026-12-21)
+
+- **SPORT EN DIRECT** (second in the menu): *Live and starting soon*, *Ronaldo · Al-Nassr · Portugal* (whatever the
+  month), *Boxing, MMA, UFC*, *Free in Portugal*, *Next 7 days*. A row shows the hour in the TV's time zone, the event and
+  its best source; the details list the sources with their terms and the broadcasters of other countries. **Announced**: a
+  schedule names the event (SPORT TV's guide page, DAZN Portugal's schedule, a broadcaster's YouTube account, a TV guide on
+  air 15 minutes after kick-off). **Usual broadcaster, to be confirmed**: nobody announces it yet, only the rights are
+  known; the row shows its name with a question mark ("SPORT TV ?"). SPORT TV gives the start of its programme, a few minutes before kick-off. An event without an hour shows its day.
+- OK on an event that is on, or starts within half an hour, opens its only source; with several, or days before, a list
+  asks which: a channel of the app, the YouTube app, SPORT TV's or DAZN's app (the operators' apps when it is not
+  installed), else why it does not play. The usual broadcasters are in `assets/sport.json` (`tools/sport_grids.py`,
+  `docs/SPORT-GRIDS.md`).
+- **The dot next to a channel**: green, it plays; orange, it stalled in the last check; red, unavailable; blue,
+  subscription. None: nobody played it yet. The details say the same in words.
+- **Rakuten TV Portugal and Plex**: their free live channels, in their theme's rows, or as fallbacks.
+- **SPORT → Other pay channels**: beIN SPORTS, CANAL+ Sport, Eurosport, RMC Sport, ESPN, Sky Sports, TNT Sports, next to
+  SPORT TV and DAZN. OK says why a channel does not play here and offers its official app; for a channel of the
+  Portuguese operators, also their Android TV apps (NOS TV, MEO, Vodafone TV), where a subscriber watches it live.
+- **SPORT → Official YouTube lives** and **STREAMING → YouTube → Official channels live now**: the accounts of
+  broadcasters, leagues and clubs (Canal 11, SPORT TV, L'Équipe, FIFA...) that are live at that moment, opened in the
+  YouTube app.
+- **TÉLÉVISION → Portugal → National** and **France → TNT** also list the national channels without a source here (SIC,
+  CMTV, TF1, France 2...) with the reason, so a missing channel is never a silent one.
+- The catalog and its checks are downloaded at most every six hours; a refresh shows at the next start. Favourites and
+  history keep their place when a channel's source changes.
+- **Settings → Data → My personal list** takes M3U or JSON, and uses the guide the list names.
+- A channel's details say "playback checked" only when its picture was decoded, "answered" otherwise.
+- Backup, restore and rollback of the TV's data from a computer: `docs/SIGNING.md`.
 
 ## What 3.0 adds (2026-12-14)
 
@@ -29,6 +58,7 @@ Home → category → sub-category → content → playback, with the remote onl
 | Rail | Sub-categories (column 2) and what they hold (column 3) |
 |---|---|
 | **TÉLÉVISION** | **France**: TNT (channel-number order), list favorites, information, regional, themes (films, series, kids, sport, docs, music, religion, other), free FAST channels, francophone channels, full France list · **Portugal**: list favorites, national, information, regional and themed, themes, full Portugal list · **En portugais**: Brazil, lusophone Africa, Macao, other · **Gratuite et FAST**: one row per platform (Pluto TV, Samsung TV Plus, Rakuten TV, Plex…, other FAST), each by genre · **Internationale**: international news, English-language, European, by country, by language, music, kids, culture, religion and institutions, general, films and series, sport, full World list · **Autres chaînes**: what nothing classifies |
+| **SPORT EN DIRECT** | Live and starting soon · Ronaldo, Al-Nassr, Portugal · Boxing, MMA, UFC · Free in Portugal · Next 7 days: each event with its sources, free first |
 | **STREAMING** | Built-in sites (CINEFUSE, WATCHED) · YouTube (YouTube lives of Free-TV, YouTube channels of the lists, YouTube apps) · Applications (films and series, live TV, sport, docs, YouTube, IPTV players, free apps to install) · Public IPTV lists (M3UPT, Free-TV, iptv-org, by group) |
 | **FILMS / SÉRIES** | Sites and apps, in French, in Portuguese, other languages, by genre, all film (series) channels |
 | **SPORT** | In French, in Portuguese, international, by discipline (football, combat sports, basketball, motor sports, tennis, golf, cycling, rugby, horse racing, extreme), sport programmes of the guide, apps, all sport channels |
@@ -104,16 +134,16 @@ programmes, Portugal 174 / 8 180.
 
 ## Rollback
 
-- Android refuses a downgrade of a release app. To go back to the hub 1.1: check out `main`, set
-  `versionCode = 4` in `hub/build.gradle.kts`, build and `adb install -r` (data kept: same preferences format).
+- Android refuses a downgrade of a release app. `tools/tv.sh rollback TV_IP OLD.apk` copies the data, then goes back to an
+  older version with the data kept (`docs/SIGNING.md`; tried on an emulator, 3.2 to 3.1 and back).
   The 1.1 APK and the other former APKs are kept on the build Mac in
   `~/.local/state/iptv4free-tcl-legacy/backups/20261123-avant-iptv4free-2.0/`.
 - Former tiles: `adb shell pm enable <package>` brings each back with its data.
 
 ## Tests
 
-- `hub`: 55 JVM unit tests (`./gradlew testPublicDebugUnitTest`): the 42 of the hub (M3U, reliability, refresh policy)
-  plus classification, XMLTV reading and guide matching (`MenuRulesTest`, `GuideTest`, Kodi YouTube links).
+- `hub`: JVM unit tests (`./gradlew testPublicDebugUnitTest`, 95 in 3.2): M3U and JSON lists, reliability, refresh policy,
+  classification, XMLTV reading and guide matching, sessions of the platforms, sport events and their sources.
 - On the TCL TV (Android 12) on 23 Nov 2026, sound off: start and data kept, rail → TV → France → TNT, now/next,
   → programme, TF1 (1.1 s to the first picture, hardware decoder) and France 2 full screen, up/down zapping,
   Back to the preview, favorite (MENU), search, guide sections, CINEFUSE and WATCHED opening. Someone switched

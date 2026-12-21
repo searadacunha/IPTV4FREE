@@ -22,6 +22,8 @@ Everything private lives outside the repository, by default in `~/.local/state/i
 lab/
   assets/tv/france.m3u, portugal.m3u, monde.m3u   lists packed into the lab APK (hub/import_tv_lists.sh copies them)
   assets/tv/health.json                           stream checks of those lists (tools/check_streams.py)
+  assets/catalog.json, registry.json, health-home.json   the maintained catalog and its checks, put there by
+                                                  tools/maintain.py: the lab APK takes them instead of the repository's
 ```
 
 Only the lab flavor reads `lab/assets` (`sourceSets["lab"]`); the public flavor has no path to it.

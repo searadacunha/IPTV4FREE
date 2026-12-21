@@ -1,5 +1,48 @@
 # Changelog
 
+## 3.2 (versionCode 7), 2026-12-21
+
+- **SPORT EN DIRECT**, a rubric of its own (second in the menu), in five lists: *Live and starting soon*, *Ronaldo ·
+  Al-Nassr · Portugal*, *Boxing, MMA, UFC*, *Free in Portugal*, *Next 7 days*. The events come from ESPN's public site
+  API (no key) and from what the broadcasters announce themselves: SPORT TV's guide page, DAZN Portugal's schedule and the
+  official YouTube accounts of 94 leagues, federations, clubs and broadcasters. They know what no fixture list has, such as
+  the Saudi Super Cup final of 23 December or a night of boxing (`Sport.kt`, `Grids.kt`, `YouTube.kt`).
+- **A source is confirmed or it says it is not**: "announced" when one of those schedules, or a programme of the guide on
+  air 15 minutes after kick-off, names the event; otherwise the competition's usual broadcaster, "to be confirmed". Each one
+  gives its terms: free, free with an account, subscription, pay-per-view, no source in Portugal. A YouTube live refused in
+  Portugal is left out, and a relay of a personal list is never offered as a free source. OK opens the only source of an
+  event that is on, or a list to choose from: the stream, the YouTube app, SPORT TV's or DAZN's app, or an operator's.
+- **Rakuten TV Portugal and Plex**: their free live channels (47 and 112 in the catalog), opened through a session on
+  their own server as their sites do, without an account (`Platforms.kt`). **Pluto TV** the same way: no third-party
+  redirector any more.
+- **The state of a channel at a glance**: a dot in the lists, green (plays), orange (stalled in the last check), red
+  (unavailable) or blue (subscription), and the same words in its details. "Answered" is no longer "playback checked".
+- **Catalog proven, larger and refreshed** (`docs/SOURCES.md`): 2 078 channels, 201 with a fallback. Every stream from
+  iptv-org needs a proof of origin (`tools/provenance.py`: official platform, own domain, own space at a provider, or shown
+  by the channel's official site). New source: TDTChannels (Apache-2.0). Sport in any language; news, kids, documentary and
+  general channels in seven.
+- **One programme, one entry**: the same channel under several ids is one channel with its fallbacks (Euronews in five
+  languages, Sky News, FashionTV, Pluto TV's Nordic copies...). A fallback never changes the language any more ("France 24
+  Arabic" for "France 24"), and the Portuguese version of FIFA+ is filed as Portuguese.
+- **False positives fixed**: ".com.br" no longer vouches for a name that contains "com", a name in a subdomain proves
+  nothing, dynamic DNS, operators' CDNs and a subscription service left open by mistake are refused, a video file, a
+  placeholder or a card between two events is not a live channel, and a newcomer that answers but does not play stays out.
+- **RTP 2** plays again, from RTP's public server; **BX1** gets its own server.
+- **Pay channels**: beIN SPORTS, CANAL+ Sport, Eurosport, RMC Sport, ESPN, Sky Sports and TNT Sports join SPORT TV and
+  DAZN, with the reason they do not play here, their official app, and the Android TV apps of the Portuguese operators
+  (NOS TV, MEO, Vodafone TV). National channels of Portugal and France without a source are listed the same way.
+- **Catalog and checks downloaded by the TV** every six hours from the branch `health`, with the last good copy kept
+  and restored by itself; favourites and history follow a channel whose source changed.
+- **Personal list**: M3U or JSON; the guide it names in its header (`url-tvg`) is used for its channels.
+- **Validation**: 120 s of decoding with bit rate, size, answer time, delay behind live, frozen or black picture and
+  silence, pictures to check the channel's identity, and a second look on a quiet line at what stalled, without FFmpeg's
+  clock, which jumps where a channel changes source: 58 of the 80 streams called unstable, stopped or mute on 2026-12-20 play. The app's own player runs
+  on an Android 12 emulator or on the TV itself (`tools/media3_check.py`), only when nobody uses it.
+- **Backup, restore, rollback** of the TV's favourites, history and settings (`tools/tv.sh backup | restore | rollback`,
+  `docs/SIGNING.md`); `tools/check_apk.py` refuses a readable build.
+- **Maintenance every six hours**: ranking by reliability, dead sources replaced, history, 28 catalogs kept, automatic
+  restoration. Nothing is published without `IPTV4FREE_PUBLISH=1`.
+
 ## 3.1 (versionCode 6), 2026-12-14
 
 - **Source Discovery Engine** (`tools/sources.py`, `docs/SOURCE-ENGINE.md`): one `SourceAdapter` per list (M3UPT,

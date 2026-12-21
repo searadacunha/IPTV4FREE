@@ -26,14 +26,18 @@ is rendered with the macOS system font Avenir Next Condensed; no font file is in
 | Gradle wrapper, Android Gradle plugin | Building the hub | Apache-2.0 |
 | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) 2.015, `hub/src/main/res/font/noto_sans.ttf` | The IPTV4FREE interface's font (as in Kodi's Estuary skin) | SIL Open Font License 1.1, Copyright 2022 The Noto Project Authors |
 | kXML2 | XML parser for the TV-guide unit tests only (Android ships its own); not in the APK | BSD-style (kXML2 license) |
+| JSON-java (`org.json`) | JSON reader for the unit tests only (Android ships its own); not in the APK | Public domain |
 | XMLTV guides `xmltvfr.fr` (TNT) and `epgshare01.online` (Portugal) | Downloaded by the TV for the TV guide; nothing copied into this repository | Terms of each site |
+| ESPN's public site API (`site.api.espn.com`) | Fixtures and live scores of Sport en direct, read by the TV and by `tools/sport_grids.py`; nothing copied into this repository | ESPN's terms of use |
+| `epgshare01.online` guides of Brazil, beIN, US sports, Saudi Arabia, UAE, France, Spain, UK and Italy | Read by `tools/sport_grids.py` only; `assets/sport.json` keeps the names of the channels that showed a match | Terms of the site |
 
 ## Channel lists
 
 | Source | Use | License |
 |--------|-----|---------|
 | [M3UPT](https://github.com/LITUATUI/M3UPT) | Entries copied into `hub/src/main/assets/catalog.json` after a check; downloaded by the TV in the IPTV section | MIT, Copyright (c) 2021 LITUATUI |
-| [iptv-org/iptv](https://github.com/iptv-org/iptv) | Same | Unlicense (public domain) |
+| [iptv-org/iptv](https://github.com/iptv-org/iptv), [database](https://github.com/iptv-org/database) | Same; channel names, countries and official sites for `registry.json` and the proofs of origin | Unlicense (public domain) |
+| [TDTChannels](https://github.com/LaQuay/TDTChannels) | Entries of `TELEVISION.md` copied into `catalog.json` after a check: names, addresses, logos' addresses | Apache-2.0, Copyright TDTChannels and its contributors; changed: filtered, renamed, merged by channel id |
 | [Free-TV/IPTV](https://github.com/Free-TV/IPTV) | Downloaded by the TV only (IPTV section, YouTube live row); nothing copied into this repository | No license stated |
 
 Channel logos are linked, not included: the TV loads them from the addresses given by the lists.
@@ -44,6 +48,18 @@ limitation the rights to use, copy, modify, merge, publish, distribute, sublicen
 permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and
 this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS",
 WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+## Code ideas with a notice
+
+`tools/probe_streams.py` (placeholder file names) and `tools/check_streams.py` (frozen-picture filter) follow
+[IPTVChecker](https://github.com/kristofferR/IPTVChecker), MIT, Copyright (c) kristofferR; the same MIT terms as above apply.
+What was studied and what was not taken: `docs/UPSTREAM-PROJECTS.md`.
+
+## Testing tools, downloaded by `tools/media3_check.py setup`, not redistributed
+
+| Component | Use | License |
+|-----------|-----|---------|
+| Android Emulator and the Android 12 AOSP ATD system image | Playing streams with the app's own player, without a TV | Android SDK License Agreement |
 
 ## Websites opened by the apps
 
