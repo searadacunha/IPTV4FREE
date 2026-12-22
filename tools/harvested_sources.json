@@ -42,6 +42,48 @@
   }
  },
  {
+  "name": "Fight TV",
+  "id": "fight.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/70e45fc8-1f6c-4492-ac26-9868f70f4e02/manifest.m3u8",
+  "site": "https://pluto.tv/en/live-tv/fight",
+  "logo": "https://i.imgur.com/bBv4p5K.png",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "seen",
+  "played": {
+   "at": 1797969565,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3045,
+   "ttff": 2.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal Educacao",
+  "id": "CanalEducacao.br",
+  "group": "Education",
+  "lang": "por",
+  "url": "https://canaleducacao-stream.ebc.com.br/index.m3u8",
+  "site": "https://canaleducacao.ebc.com.br/ao-vivo",
+  "logo": "https://i.imgur.com/OOB7nrS.png",
+  "upstream": "https://github.com/freecasthub/public-iptv/blob/main/education.m3u",
+  "recognised": "seen",
+  "played": {
+   "at": 1797968692,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1943,
+   "ttff": 6.6,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Canal Gov",
   "id": "CanalGov.br",
   "group": "Legislative",
@@ -59,6 +101,33 @@
    "size": "1280x720",
    "kbps": 1943,
    "ttff": 6.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV Mais Marica",
+  "id": "TVMaisMarica.br@SD",
+  "group": "General",
+  "lang": "por",
+  "url": "https://5cf4a2c2512a2.streamlock.net/tvmaismarica/tvmaismarica/playlist.m3u8",
+  "site": "https://www.tvmaismarica.com.br/",
+  "logo": "https://i.imgur.com/lgCRX7q.png",
+  "upstream": "https://github.com/streamline-iptv/iptv-playlists",
+  "proof": {
+   "id": "TVMaisMarica.br@SD",
+   "how": "stream",
+   "page": "https://player.logicahost.com.br/player.php?player=1666",
+   "date": "2026-12-22"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1797969688,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2208,
+   "ttff": 4.0,
    "stalls": 0
   }
  }
