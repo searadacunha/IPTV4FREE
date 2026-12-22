@@ -403,6 +403,83 @@ class AuditedPublic(SourceAdapter):
         return ""
 
 
+class Doubo(AuditedPublic):
+    """CC BY 4.0 public-channel directory; upstream health is discovery evidence, not Portugal playback."""
+    name = "Doubo"
+    scope = "Doubo Public Channel Directory (CC BY 4.0); Portuguese and sports only, strict origin gate"
+    base = "https://raw.githubusercontent.com/streamline-iptv/iptv-playlists/dist/"
+    parts = ("countries/pt.m3u", "countries/br.m3u", "countries/ao.m3u", "countries/mz.m3u",
+             "countries/mo.m3u", "countries/cv.m3u", "languages/por.m3u", "categories/sports.m3u")
+    # These are not intrinsically free merely because a link or a CDN exists. Known free spinoffs
+    # are handled by already-authorised platform adapters rather than guessed here.
+    ambiguous = re.compile(r"^(?:sport\s*tv(?:\b|\d)|nba tv|nfl network|ufc(?:\s|$)|tigo sports|espn|"
+                           r"fox sports|sky sports|tnt sports|dazn(?:\s|$)|bein sports|eurosport|"
+                           r"combate(?:\s|$)|premiere(?:\s|$)|sportv(?:\s|\d|$)|benfica tv|b\s*tv)(?![a-z])", re.I)
+
+    @staticmethod
+    def plain_manifest(c):
+        url = urllib.parse.urlsplit(c["url"])
+        return (url.scheme == "https" and bool(url.hostname) and not url.username and not url.password
+                and not url.query and not url.fragment and url.path.lower().endswith((".m3u8", ".mpd"))
+                and not c.get("headers") and not c.get("drm"))
+
+    def entries(self, refresh):
+        """One record per exact channel/URL. A failed optional playlist cannot stop other sources."""
+        merged = {}
+        for part in self.parts:
+            try:
+                raw = fetch_list("doubo-" + part.replace("/", "-").removesuffix(".m3u"),
+                                 self.base + part, refresh)
+            except RuntimeError as exc:
+                print(f"Doubo optional list unavailable: {part}: {exc}", file=sys.stderr)
+                continue
+            for c in ps.parse_m3u(raw, self.name):
+                key = (c["id"], c["url"])
+                old = merged.get(key, {})
+                merged[key] = {**c,
+                    "por_hint": part == "languages/por.m3u" or old.get("por_hint", False),
+                    "sport_hint": part == "categories/sports.m3u" or old.get("sport_hint", False),
+                    "geo": ps.label(c["name"])[1] or old.get("geo", False),
+                    "headers": c["headers"] or old.get("headers", False),
+                    "drm": c["drm"] or old.get("drm", False)}
+        return list(merged.values())
+
+    def discover(self, ctx, refresh=False):
+        entries, out = self.entries(refresh), []
+        for raw in entries:
+            c = dict(raw)
+            cid = ps.base_id(c["id"])
+            md = ctx.get("channel_meta", {}).get(cid)
+            if not md or md.get("closed") or md.get("is_nsfw") or not self.plain_manifest(c):
+                continue
+            if self.ambiguous.match(c["name"].strip()) or self.ambiguous.match((md.get("name") or "").strip()):
+                continue
+            if c.get("geo") and ps.country(c["id"]) != "pt":
+                continue  # never try a feed explicitly restricted to another territory
+            if not provenance.allowed(c) or not provenance.allowed({**c, "name": md.get("name") or c["name"]}):
+                continue
+            site = md.get("website") or ""
+            parsed = urllib.parse.urlsplit(site)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or provenance.SHARED.search(site):
+                continue
+            lang = ctx.get("lang_of", {}).get(c["url"]) or ("por" if c.get("por_hint") else "")
+            if not lang and ps.country(c["id"]) in ("pt", "br"):
+                lang = "por"
+            if c.get("sport_hint") or "sports" in (md.get("categories") or []):
+                c["group"] = "Sports"
+            if lang != "por" and c["group"] != "Sports":
+                continue
+            if c["group"] in ("Movies", "Series") or set((md.get("categories") or [])) & {"movies", "series", "xxx"}:
+                continue
+            c.update(site=site, lang=lang or "und", scope=self.scope)
+            c["rights"] = self.rights(c)
+            c["authorised"] = self.authorised(c)
+            # Keep only useful, relevant channel candidates; the provenance job can obtain
+            # exact evidence for them, but the normal media probe must always run afterward.
+            out.append(c)
+        return entries, out
+
+
 class LabLists(SourceAdapter):
     """The owner's personal lists (docs/LAB.md): counted and checked locally, never part of the public catalog."""
     name, public = "lab", False
@@ -418,7 +495,7 @@ class LabLists(SourceAdapter):
         return False  # never public, whatever it holds
 
 
-PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex(), AuditedPublic()]  # order = preference when a channel has several streams
+PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex(), AuditedPublic(), Doubo()]  # order = preference when a channel has several streams
 
 
 def language_index(refresh=False):
@@ -445,7 +522,8 @@ def context(refresh=False):
             by_name.setdefault(ps.plain_name(c["name"]), {}).setdefault(ps.base_id(c["id"]), c["id"])
     return {"lang_of": language_index(refresh), "id_of": {provenance.key(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
             "id_index": {n: next(iter(ids.values())) for n, ids in by_name.items() if len(ids) == 1},
-            "site_of": {c["id"]: c["website"] for c in database if c.get("website")}}
+            "site_of": {c["id"]: c["website"] for c in database if c.get("website")},
+            "channel_meta": {c["id"]: c for c in database}}
 
 
 def discover_all(refresh=False, adapters=PUBLIC):

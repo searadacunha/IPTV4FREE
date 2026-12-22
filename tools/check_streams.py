@@ -59,7 +59,7 @@ def inventory(lists=None, catalog_only=False, catalog=ps.ROOT / "hub/src/main/as
             prio = r["cat"] in ("sport", "docs") or r["row"] in ("pt", "fra", "por", "kids") or i.get("c") in ("pt", "fr")
             for n, u in enumerate([i["u"]] + i.get("a", [])):
                 out.append({"name": i["n"], "url": u, "id": i.get("id", ""), "list": "catalog" if n == 0 else "alternate",
-                            "row": f'{r["cat"]}/{r["row"]}', "prio": prio, "geo": i.get("geo", False)})
+                            "row": f'{r["cat"]}/{r["row"]}', "prio": prio, "geo": i.get("geo", False), "country": i.get("c", "")})
     for f in () if catalog_only or not lists else ("portugal", "france", "monde"):
         p = Path(lists) / f"{f}.m3u"
         if p.is_file():
@@ -71,9 +71,27 @@ def inventory(lists=None, catalog_only=False, catalog=ps.ROOT / "hub/src/main/as
 
 def rank(e):
     """Deep-check order: Portugal, then France, then sport."""
-    pt = e["list"] == "portugal" or e["row"].endswith(("/pt", "/por")) or e["id"].lower().endswith(".pt")
-    fr = e["list"] == "france" or e["row"].endswith("/fra") or e["id"].lower().endswith(".fr")
+    pt = e["list"] == "portugal" or e["row"].endswith(("/pt", "/por")) or ps.country(e["id"]) == "pt" or e.get("country") == "pt"
+    fr = e["list"] == "france" or e["row"].endswith("/fra") or ps.country(e["id"]) == "fr" or e.get("country") == "fr"
     return 0 if pt else 1 if fr else 2
+
+
+def matches_priority(e, only):
+    """Priority rows overlap: Portuguese and French sport must also be tested by --only sport."""
+    if only is None:
+        return True
+    if only == "sport":
+        return e["row"].startswith("sport/") or (e["list"] not in ("catalog", "alternate") and bool(SPORT.search(e["row"] + " " + e["name"])))
+    return rank(e) == (0 if only == "pt" else 1)
+
+
+def expanded_priority(entries, baseline):
+    """Only Portuguese/sports channel identities with a new URL; retain their fallback group."""
+    key = lambda e: ps.identity(e["id"]) or e["url"]
+    prior = {(key(e), e["url"]) for e in baseline}
+    changed = {key(e) for e in entries if (rank(e) == 0 or matches_priority(e, "sport"))
+               and (key(e), e["url"]) not in prior}
+    return [{**e, "prio": True} for e in entries if key(e) in changed]
 
 
 def cause(status, detail):
@@ -593,7 +611,7 @@ def channel_status(entries, fast, deep_results, stop_at=frozenset()):
     return out
 
 
-def update_history(old, results, now):
+def update_history(old, results, now, vantage=None):
     """Per URL: the last KEEP results (1 works, 0 not), current status and since when, the last 10 outages, a score."""
     h = dict(old)
     for url, r in results.items():
@@ -609,7 +627,7 @@ def update_history(old, results, now):
             outages.append([now, None, r["status"]])
         e.update(outages=outages[-10:], status=r["status"], checked=now, score=round(e["r"].count("1") / len(e["r"]), 2))
         if r.get("ttff") is not None:  # the last measures of a real playback, kept when a later run only probes
-            e["played"] = {k: r[k] for k in ("ttff", "stalls", "stalled", "size", "kbps", "delay", "answer_ms") if r.get(k) is not None} | {"at": now, "seconds": r.get("media"), "status": r["status"]}
+            e["played"] = {k: r[k] for k in ("ttff", "stalls", "stalled", "size", "kbps", "delay", "answer_ms") if r.get(k) is not None} | {"at": now, "seconds": r.get("media"), "status": r["status"], "vantage": vantage}
         h[url] = e
     return h
 
@@ -681,6 +699,7 @@ def main(argv=None):
     ap.add_argument("--lists", help="folder with portugal.m3u, france.m3u, monde.m3u (the TV lists, kept out of git)")
     ap.add_argument("--catalog", type=Path, default=ps.ROOT / "hub/src/main/assets/catalog.json", help="another catalog than the repository's")
     ap.add_argument("--catalog-only", action="store_true")
+    ap.add_argument("--new-since", type=Path, help="check only changed Portuguese/sports channel groups relative to this catalog; requires --catalog-only and separate --out")
     ap.add_argument("--prio-only", action="store_true", help="only the priority channels (Portugal, France, sport)")
     ap.add_argument("--no-deep", action="store_true", help="fast check only")
     ap.add_argument("--only", choices=("pt", "fr", "sport"), help="deep-check only this priority group")
@@ -695,11 +714,15 @@ def main(argv=None):
     ap.add_argument("--due", type=float, default=0, help="deep-check only what was not played for that many hours, the least reliable and the longest unplayed first")
     ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     a = ap.parse_args(argv)
+    if a.new_since and (not a.catalog_only or Path(a.out).resolve() == OUT.resolve()):
+        ap.error("--new-since requires --catalog-only and a separate --out")
     ps.ALLOW_PRIVATE = a.allow_private
     started = datetime.datetime.now(datetime.timezone.utc)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     entries = [e for e in inventory(a.lists, a.catalog_only, a.catalog) if e["prio"] or not a.prio_only]
+    if a.new_since:
+        entries = expanded_priority(entries, inventory(catalog_only=True, catalog=a.new_since))
     if not a.vantage.startswith("home"):  # Plex and Rakuten TV answer for the visitor's country: from abroad, theirs says nothing here
         entries = [e for e in entries if not ps.PLEX_LINK.match(e["url"]) and not ps.RAKUTEN_LINK.match(e["url"])]
     urls = list(dict.fromkeys(e["url"] for e in entries))
@@ -714,7 +737,7 @@ def main(argv=None):
         r["level"] = level(r["status"])
     if not a.no_deep:
         pick = sorted((e for e in entries if e["prio"] and results[e["url"]]["status"] == "OK"
-                       and (a.only is None or ["pt", "fr", "sport"][rank(e)] == a.only)), key=rank)
+                       and matches_priority(e, a.only)), key=rank)
         pick = list(dict.fromkeys(e["url"] for e in pick))
         if a.due:
             seen = json.loads((out / f"history-{a.vantage}.json").read_text()) if (out / f"history-{a.vantage}.json").is_file() else {}
@@ -742,7 +765,7 @@ def main(argv=None):
         return 3
     cur_path.write_text(json.dumps(payload, ensure_ascii=False))
     old = json.loads(hist_path.read_text()) if hist_path.is_file() else {}
-    hist = update_history(old, results, now)
+    hist = update_history(old, results, now, a.vantage)
     hist_path.write_text(json.dumps(hist, ensure_ascii=False))
     (out / f"health-{a.vantage}.json").write_text(json.dumps(health_file(results, a.vantage, now * 1000, hist), separators=(",", ":")))
     (out / f"report-{a.vantage}.md").write_text(text)

@@ -56,7 +56,43 @@ All candidates are rechecked through the existing pipeline. The manifest contain
 broadcaster page for each candidate. The new `AuditedPublic` source refuses tokens, DRM, required headers, bare IPs,
 protected brands and known re-streamers. For a different registered domain it requires a fresh exact stream proof
 for the same channel ID; a host-only proof is insufficient. Neither origin eligibility nor presence in a playlist is
-a successful playback test. The next home-network run must pass the ordinary probe before publishing an item to
+a successful playback test. The next home-network run must pass the ordinary probe and a separate two-minute playback check before publishing an item to
 the catalog. No regional bypass, modified headers or credentials. SPORT TV's subscription remains unchanged.
 
 Live media requests from this workspace are not reachable; validation of these candidates in Portugal is pending.
+
+## Expanded audit: dynamic Portuguese/sports discovery (2026-12-22)
+
+Further review used parsed M3U entries and exact URL comparisons, not the number of repositories, stars or `#EXTINF` markers.
+No raw playlists were copied into the repository.
+
+| Additional repository | Review / outcome |
+|---|---|
+| [streamline-iptv/iptv-playlists](https://github.com/streamline-iptv/iptv-playlists) (Doubo Public Channel Directory) | Generated `dist` playlists under CC BY 4.0, code MIT. Distinct directory with daily health checks according to its README. Use only its licensed generated lists as discovery, not its unreviewed sources. Independently filter origin and channel identity; do not copy code. |
+| [iptv-com/iptv](https://github.com/iptv-com/iptv) | 21 parsed Brazil entries; all exact URLs already present in the relevant iptv-org snapshot. No adapter. |
+| [SamuelSantos-R/cattv-playlist](https://github.com/SamuelSantos-R/cattv-playlist) | 172 parsed Brazil entries, 171 exact URLs already present in iptv-org; remaining entry not relevant video. No adapter. |
+| [josemtocco/iptv-br-updater](https://github.com/josemtocco/iptv-br-updater) | 150 parsed Brazil entries, all exact URLs already present in iptv-org. No adapter. |
+| amr-pt/tdt-iptv | 66 parsed entries; includes M3UPT copies and other entries with required headers/protection. No licence detected, no import. |
+| cesarsferreira/m3u; danielfreire-dev/IPTV | 139 and 63 parsed entries respectively; predominantly older M3UPT copies. No parallel adapter. |
+| Naghiyev1/open-sports-tv; irshadpc/openTV | Players/directories relying on iptv-org or official pages; no independently verified additional linear streams. |
+| IMAN-Py/open-tv-atlas | Rebuilds from iptv-org; no separate adapter. |
+| freeview/iptv | Unavailable during inspection; no import. |
+| Two additional mixed FTA/sports lists | Rejected bulk import: protected/mixed entries or required request headers. |
+
+### Doubo snapshot, compared with the PR #17 catalog
+
+| Stage | Count |
+|---|---:|
+| Distinct (channel ID, URL) pairs after deduplicating six available lists | 453 |
+| Candidates after channel metadata, relevance, HTTPS/manifest, access and content filters | 136 |
+| Origin-eligible among the 136 (own registered domain or fresh exact proof) | 14 |
+| Exact candidate URLs absent from baseline, including alternate URLs | 77 |
+| Of those 77, origin-eligible now / awaiting exact broadcaster proof | 3 / 74 |
+| Distinct channel identities among the 77 not in baseline | 26 |
+| Sports candidates among the 77 | 57 |
+| Portuguese-language candidates among the 77 (may overlap sports) | 23 |
+| New channels with confirmed local playback in this workspace | 0 |
+
+Six available lists: Portugal, Brazil, Angola, Mozambique, Portuguese-language and sports. Macau and Cape Verde list URLs were missing in this snapshot; optional missing lists do not stop the source. Counts are an offline evaluation of the downloaded snapshot against the baseline (not guaranteed to stay constant). The 77 candidates are not 77 added channels. Most require exact broadcaster evidence, and some may never become eligible or play in Portugal. One of the three origin-eligible new URLs overlaps the initial seven-candidate manifest. The new adapter refreshes instead of freezing these findings in a static list.
+
+See `docs/SOURCE-ENGINE.md` for the isolated preview, origin review and two-minute playback validation from Portugal. This audit does not change `hub/src/main/assets/catalog.json`, deploy the TV, or enable subscriptions for free.

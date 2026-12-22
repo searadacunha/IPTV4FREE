@@ -73,3 +73,11 @@ What was studied and what was not taken: `docs/UPSTREAM-PROJECTS.md`.
 STREAMING4FREE TV does not host any content. The hub keeps only streams published by official or free ad-supported
 services (see `tools/probe_streams.py` and `docs/SOURCES.md`) and opens the official apps for everything else; it does not
 verify the legal status of content on the websites opened by WATCHED and CINEFUSE TV.
+
+## Additional public directory
+
+[Doubo Public Channel Directory](https://github.com/streamline-iptv/iptv-playlists), by streamline-iptv contributors:
+its generated `dist` playlist data are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+IPTV4FREE selects, filters, deduplicates, categorises and independently validates candidate entries before any use;
+source attribution is retained as `Doubo`. No Doubo code is copied. The data licence does not grant rights to the
+underlying broadcasts, trademarks or logos, and directory inclusion does not establish those rights.

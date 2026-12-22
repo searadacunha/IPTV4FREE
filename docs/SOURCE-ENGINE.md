@@ -120,3 +120,44 @@ which may read `~/Documents` under launchd), `status`, `remove`.
 
 On the TV, the app downloads the published catalog at most every six hours, takes it only when it is newer and has not
 collapsed, keeps the one before, and goes back to it by itself when the new one cannot be loaded.
+
+
+## Expand Portuguese and sports channels: isolated verification (2026-12-22)
+
+`Doubo` supplements the other sources using the licensed public directory's generated country, Portuguese-language
+and sports playlists. It does not import unreviewed source lists. Channel metadata, relevance, exact identity and
+origin checks come first. Protected services, required headers, DRM, query/token URLs, anonymous hosts and
+explicitly foreign geo-restricted streams cannot pass this adapter. A shared CDN needs fresh exact stream proof for
+the same broadcaster/channel; mere host matching is not sufficient. See `docs/UPSTREAM-PROJECTS.md` for the audit.
+
+From the owner's home network in Portugal, with FFmpeg installed, run the following from the checked-out PR branch.
+The base catalog stays untouched; preview files must never be published or installed.
+
+```sh
+BASE=hub/src/main/assets/catalog.json
+AUDIT="$(mktemp -d)"
+STATE="${IPTV4FREE_STATE:-$HOME/.local/state/iptv4free}"
+mkdir -p "$STATE"
+python3 tools/provenance.py --out "$STATE/provenance.json"
+python3 tools/probe_streams.py --candidate-preview --out "$AUDIT/preview" --previous "$BASE"
+python3 tools/check_streams.py --catalog-only --catalog "$AUDIT/preview/supplemental-preview.json" \
+  --vantage home-pt --seconds 120 --readers 2 --out "$AUDIT/health"
+python3 tools/probe_streams.py --reuse --out "$AUDIT/verified" --previous "$BASE" \
+  --history "$AUDIT/health/history-home-pt.json"
+```
+
+The supplemental preview is intentionally unranked: it includes all new origin-eligible URLs that passed the fast
+media probe, even if they would not fit within the production catalog's three alternate-stream limit. A new
+supplemental URL cannot enter the normal catalog without a `PLAYS` record from `home-pt` showing at least 115 seconds
+of media in a 120-second check, recorded in the last seven days. A fast `OK`, `DECODES`, or unstable playback does
+not qualify. The history must come from the actual home line; the vantage label is an operator-supplied label, not
+an IP-location assertion. The rule applies to candidates contributed by the two supplemental adapters, not to
+existing primary or alternate URLs or the other adapters' established policy.
+
+For a general catalog comparison use `check_streams.py --catalog-only --catalog ... --new-since "$BASE" --out ...`.
+It selects changed Portuguese/sports channel identities and preserves their primary/fallback groups. The `--only sport`
+filter includes Portuguese and French sports rows, not just international ones.
+
+Review the verified catalog against the baseline, check channel identity and real picture/audio in the app's Media3
+player, and use the existing maintenance guard before publication. No TV deployment, automatic merge, or account
+change is part of this workflow. The directory's announced health checks are not proof of playback in Portugal.
