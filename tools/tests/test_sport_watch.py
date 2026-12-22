@@ -97,6 +97,11 @@ class YouTubeTest(unittest.TestCase):
         for title in ("EM DIRETO 🔴 BOXING DAY HULL CITY X LIVERPOOL | PREMIER LEAGUE 2026/2027", "LIVE - LANDAU Lions v SL Benfica | FIBA Europe Cup 2026-27", "FULL FIGHT CARD LIVE | A vs B"):
             self.assertFalse(sw.NOT_LIVE.search(title), title)
 
+    def test_a_replay_kept_from_before_goes(self):  # its title was not refused yet, or the account renamed it
+        v = lambda title: {"at": NOW, "start": NOW + 9000, "state": "waiting", "who": "UFC", "title": title}
+        st = {"found": {}, "yt": {}, "videos": {"a": v("O'Malley vs Vera 2 | UFC 299 | FULL EVENT"), "b": v("LANDAU Lions v SL Benfica | FIBA Europe Cup")}}
+        self.assertEqual(["LANDAU Lions – SL Benfica"], [a["title"] for a in sw.youtube(st, NOW, accounts=0)])
+
     def test_the_official_site_is_the_proof_and_the_account_keeps_its_own_name(self):
         pages = {"https://liga/": 'x youtube.com/@scb y youtube.com/@gone', "https://www.youtube.com/@scb?hl=en":
                  '<meta property="og:title" content="SC Braga"><link rel="canonical" href="https://www.youtube.com/channel/UC' + "x" * 22 + '">'}

@@ -329,7 +329,7 @@ def youtube(st, now, get=web, accounts=10, videos=20):
             v["at"] = now  # keeps what it said; asked again at the next pass
             log(f"YouTube {vid}: {e}")
         time.sleep(1)
-    for vid in [k for k, v in st["videos"].items() if v["state"] == "over" or v["start"] and v["start"] < now - (8 * HOUR if v["state"] == "ok" else 3 * HOUR)]:
+    for vid in [k for k, v in st["videos"].items() if v["state"] == "over" or NOT_LIVE.search(v["title"]) or v["start"] and v["start"] < now - (8 * HOUR if v["state"] == "ok" else 3 * HOUR)]:
         del st["videos"][vid]
     out = []
     for vid, v in st["videos"].items():
