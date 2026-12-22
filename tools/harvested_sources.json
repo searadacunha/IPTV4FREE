@@ -1,0 +1,92 @@
+[
+ {
+  "name": "FUEL TV",
+  "id": "FUELTV.pt@AU",
+  "group": "Sports",
+  "lang": "por",
+  "url": "https://amg01074-fueltv-fueltvnz-samsungnz-i8ani.amagi.tv/playlist/amg01074-fueltv-fueltvnz-samsungnz/playlist.m3u8",
+  "site": "https://fuel.tv/",
+  "logo": "https://i.imgur.com/I8mviBy.png",
+  "upstream": "https://github.com/streamline-iptv/iptv-playlists",
+  "recognised": "sound",
+  "played": {
+   "at": 1797967826,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4165,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RTP Mundo",
+  "id": "RTPMundo.pt",
+  "group": "General",
+  "lang": "por",
+  "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpi.smil/playlist.m3u8",
+  "site": "https://mundo.rtp.pt/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/RTP_Mundo.svg/1920px-RTP_Mundo.svg.png",
+  "upstream": "https://github.com/levi-45/iptvstream",
+  "recognised": "picture",
+  "played": {
+   "at": 1797967963,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "896x504",
+   "kbps": 1418,
+   "ttff": 0.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RTP Noticias",
+  "id": "RTPNoticias.pt@HD",
+  "group": "News",
+  "lang": "por",
+  "url": "https://streaming-live.rtp.pt/liverepeater/smil:rtpnHD.smil/playlist.m3u8",
+  "site": "https://www.rtp.pt/noticias/",
+  "logo": "https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtpnoticias_2026.png",
+  "upstream": "https://github.com/levi-45/iptvstream",
+  "recognised": "picture",
+  "played": {
+   "at": 1797967963,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2676,
+   "ttff": 0.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV Cancao Nova",
+  "id": "TVCancaoNova.pt",
+  "group": "General",
+  "lang": "por",
+  "url": "https://5c643ed5107b7.streamlock.net/cancaonova/CancaoNova.stream_720p/playlist.m3u8",
+  "site": "https://tv.cancaonova.pt/",
+  "logo": "https://i.imgur.com/rSmwbkj.png",
+  "upstream": "https://tv.cancaonova.pt/",
+  "proof": {
+   "id": "TVCancaoNova.pt",
+   "how": "stream",
+   "page": "https://tv.cancaonova.pt/",
+   "date": "2026-12-22"
+  },
+  "recognised": "sound",
+  "played": {
+   "at": 1797968140,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1389,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ }
+]
