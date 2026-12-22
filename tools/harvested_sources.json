@@ -63,6 +63,33 @@
   }
  },
  {
+  "name": "Adesso TV",
+  "id": "AdessoTV.br",
+  "group": "General",
+  "lang": "por",
+  "url": "https://cdn.live.br1.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8",
+  "site": "https://www.adessotv.com.br/",
+  "logo": "https://i.imgur.com/KgetM8j.png",
+  "upstream": "https://player.jmvstream.com/lvw/6m28pO3xBjOwWGhI118x9UvbiFiqM0",
+  "proof": {
+   "id": "AdessoTV.br",
+   "how": "stream",
+   "page": "https://player.jmvstream.com/lvw/6m28pO3xBjOwWGhI118x9UvbiFiqM0",
+   "date": "2026-12-22"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1797975299,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2651,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Canal Educacao",
   "id": "CanalEducacao.br",
   "group": "Education",
@@ -105,6 +132,71 @@
   }
  },
  {
+  "name": "Canal Saude",
+  "id": "CanalSaude.br",
+  "group": "Education",
+  "lang": "por",
+  "url": "https://cdn.aws.eitvcloud.com/account351-i1495/event/canalsaude/auto.m3u8",
+  "site": "https://www.canalsaude.fiocruz.br/channels/50",
+  "logo": "https://i.imgur.com/ht4tUOc.png",
+  "upstream": "https://www.canalsaude.fiocruz.br/channels/50",
+  "proof": {
+   "id": "CanalSaude.br",
+   "how": "stream",
+   "page": "https://www.canalsaude.fiocruz.br/channels/50",
+   "date": "2026-12-22"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1797972698,
+   "seconds": 123,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3084,
+   "ttff": 5.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Esports Edge",
+  "id": "esportsedge.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://linear-1005.frequency.stream/mt/vizio/1005/hls/master/playlist.m3u8",
+  "upstream": "https://github.com/AdeelWajid/iptv_validated_list",
+  "recognised": "picture",
+  "played": {
+   "at": 1797978245,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4333,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RugbyPass TV",
+  "id": "rugbypass.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://wurlworldrugby.global.transmit.live/hls/688cf16a14352f4b8d1bd9ab/v1/world_rugby_rugbypasstv_1/lg_us/latest/main/hls/playlist.m3u8",
+  "upstream": "https://github.com/judy-gotv/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1797976115,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4447,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "TV Mais Marica",
   "id": "TVMaisMarica.br@SD",
   "group": "General",
@@ -128,6 +220,53 @@
    "size": "1920x1080",
    "kbps": 2208,
    "ttff": 4.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV Sul de Minas",
+  "id": "TVSuldeMinas.br",
+  "group": "General",
+  "lang": "por",
+  "url": "https://stmv7.samcast.com.br/ednilson5952/ednilson5952/playlist.m3u8",
+  "site": "https://www.tvsuldeminas.com.br/",
+  "logo": "https://i.imgur.com/hPh8cxK.png",
+  "upstream": "https://playerv.samcast.com.br/video/ednilson5952/2/true/true/WXpOU2RHUnFZM1ZqTWtaMFdUSkdlbVJETldwaU1qQjFXVzVKUFE9PSsz/16:9//nao/sim",
+  "proof": {
+   "id": "TVSuldeMinas.br",
+   "how": "stream",
+   "page": "https://playerv.samcast.com.br/video/ednilson5952/2/true/true/WXpOU2RHUnFZM1ZqTWtaMFdUSkdlbVJETldwaU1qQjFXVzVKUFE9PSsz/16:9//nao/sim",
+   "date": "2026-12-22"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1797975299,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "640x360",
+   "kbps": 474,
+   "ttff": 3.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "4Kurd",
+  "id": "4Kurd.fr@SD",
+  "group": "Music",
+  "lang": "kur",
+  "url": "https://4kuhls.persiana.live/hls/stream.m3u8",
+  "site": "https://4kurd.persiana.live/",
+  "upstream": "https://github.com/levi-45/iptvstream",
+  "recognised": "picture",
+  "played": {
+   "at": 1797975439,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 1327,
+   "ttff": 1.2,
    "stalls": 0
   }
  }
