@@ -397,7 +397,7 @@ def sites(db, base, ctx, now):
     """Looks for the candidates on their channels' sites, then reads the sites of channels the catalog lacks. A few at a time."""
     at = dict(db.execute("select site, at from sites"))
     waiting = collections.defaultdict(list)
-    for s in db.execute("select * from streams where site<>'' and identity<>'wrong' and (rights='' or how<>'' and proved<?) order by prio", ((datetime.date.today() - datetime.timedelta(days=20)).isoformat(),)):
+    for s in db.execute("select * from streams where site<>'' and identity not in ('wrong','other') and (rights='' or how<>'' and proved<?) order by prio", ((datetime.date.today() - datetime.timedelta(days=20)).isoformat(),)):
         waiting[s["site"]].append(s)
     todo = [u for u in waiting if now - at.get(u, 0) > 14 * DAY]
     if len(todo) < 40:
@@ -503,7 +503,7 @@ def play(db, base, ctx, now, minutes=8):
         return 0
     spares = collections.Counter(s[0] for s in db.execute("select into_id from streams where valid=1 and into_id<>''"))
     due, per = [], collections.Counter()
-    for s in db.execute("select * from streams where rights<>'' and identity<>'wrong' and next<=? order by valid desc, prio, r='' desc, added", (now,)):
+    for s in db.execute("select * from streams where rights<>'' and identity not in ('wrong','other') and next<=? order by valid desc, prio, r='' desc, added", (now,)):
         item, _ = base.find(s["id"], s["name"])
         channel = ps.base_id(item["id"] if item and item.get("id") else s["id"]).lower()
         if per[channel] >= 2 or not s["valid"] and item and len(item.get("a", [])) + spares[item.get("id", "")] >= 3:
@@ -559,7 +559,7 @@ def record(db, s, r, now, seen=None):
     ok = passes(r) and not seen.get("status")
     history = (s["r"] + ("1" if ok else "0"))[-30:]
     identity = seen.get("identity") or s["identity"]
-    valid = int(bool(identity) and identity != "wrong" and (ok or bool(s["valid"]) and not history.endswith("00")))
+    valid = int(identity not in ("", "wrong", "other") and (ok or bool(s["valid"]) and not history.endswith("00")))
     played = json.dumps({"at": now, "seconds": round(r["media"]), "status": "PLAYS", "vantage": "home-pt", **{k: r[k] for k in ("size", "kbps", "ttff", "stalls") if r.get(k) is not None}}) if ok else s["played"]
     db.execute("update streams set status=?, r=?, next=?, played=?, identity=?, text=?, into_id=?, valid=?, first_valid=? where key=?",
                (status, history, later(history, now, valid), played, identity, seen.get("text", s["text"]), seen.get("into", s["into_id"]), valid, s["first_valid"] or (now if valid else 0), s["key"]))
@@ -616,13 +616,13 @@ def likeness(a, b, shift=600, least=300):
 
 
 def same_sound(one, two):
-    """The two addresses play the same programme now."""
+    """Whether the two addresses play the same programme now; None when one of them gives no sound to compare."""
     def listen(url):
         video, audio, hls = cs.variant(url)
         return envelope(ffmpeg(audio or video, hls, "-map", "0:a:0", "-t", "75", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"))
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         a, b = pool.map(listen, (one, two))
-    return likeness(a, b) > 0.6
+    return likeness(a, b) > 0.6 if min(len(a), len(b)) > 300 else None
 
 
 def on_picture(meta, texts):
@@ -644,7 +644,7 @@ def look(s, r, base, ctx):
     text = " | ".join(" ".join(t.split())[:120] for t in texts)
     if sum(bool(CARD.search(t)) for t in texts) >= 2:
         return {"status": "CARD", "text": text}
-    if s["identity"] and s["identity"] != "wrong":
+    if s["identity"]:
         for p in pictures[1:]:
             p.unlink()
         return {"text": text}
@@ -652,13 +652,14 @@ def look(s, r, base, ctx):
     item, same_feed = base.find(s["id"], s["name"])
     how = "picture" if on_picture(meta, texts) else ""
     if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
-        how = "sound" if same_sound(s["url"], item["u"]) else how if same_feed else ""  # another feed only counts when it plays the same thing
+        same = same_sound(s["url"], item["u"])
+        how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
     if not how and s["how"] and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
         how = "page"  # the channel's own page plays this very stream
     if how:
         for p in pictures[1:]:
             p.unlink()
-    return {"identity": how, "into": item.get("id", "") if how and item else "", "text": text}
+    return {"identity": how, "into": item.get("id", "") if how not in ("", "other") and item else "", "text": text}
 
 
 # ---------------------------------------------------------------- (6) delivery

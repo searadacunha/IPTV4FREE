@@ -136,6 +136,24 @@ class HarvestTest(unittest.TestCase):
         self.assertFalse(h.on_picture({"name": "RTP"}, ["RTP", "RTP"]))  # too short to be sure
         self.assertTrue(h.CARD.search("This channel is not available in your country") and h.CARD.search("Conteúdo não está disponível") and not h.CARD.search("Jornal da Tarde"))
 
+    def look(self, cid, name, sound, texts=("", ""), **more):
+        """What look() says of a stream that played, with the pictures' text and the sound comparison given."""
+        s = {"key": "k", "url": "https://x.example/a.m3u8", "id": cid, "name": name, "identity": "", "how": "", "site": "", **more}
+        with tempfile.TemporaryDirectory() as d, patch.object(h, "FRAMES", Path(d)), patch.object(h, "ffmpeg"), patch.object(h.cs, "variant", return_value=("v", None, True)), \
+                patch.object(h, "read_text", return_value=list(texts)), patch.object(h, "same_sound", return_value=sound):
+            r = h.look(s, {"status": "PLAYS", "media": 120}, self.base, CTX)
+        return r.get("status") or r["identity"], r.get("into")
+
+    def test_a_channel_is_recognised_or_waits_and_another_version_is_neither_new_nor_spare(self):
+        self.assertEqual(self.look("Old.pt", "Old", True), ("sound", "Old.pt"))
+        self.assertEqual(self.look("Old.pt", "Old", False), ("", ""))  # somebody looks at it
+        self.assertEqual(self.look("France24.fr@Arabic", "France 24", False, ("France 24", "FRANCE 24")), ("other", ""))
+        self.assertEqual(self.look("France24.fr@Arabic", "France 24", None), ("", ""))  # the catalog's source was silent: no conclusion
+        self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, ("goal boxing TV", "GOAL BOXING TV 2-1")), ("picture", ""))
+        self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None), ("", ""))
+        self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, how="stream", site="https://goal.example/live"), ("page", ""))
+        self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, ("Not available in your country",) * 2)[0], "CARD")
+
     def test_other_work_and_a_loaded_computer_come_first(self):
         self.assertEqual(h.readers(0, 1, 1, 50e9, 8), 6)
         self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 2)
