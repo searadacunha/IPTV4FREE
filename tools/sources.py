@@ -396,11 +396,13 @@ class AuditedPublic(SourceAdapter):
 
     def rights(self, c):
         # Being listed on GitHub (even in a nominally legal list) is not evidence of rights.
-        url, site = (urllib.parse.urlsplit(c[k]) for k in ("url", "site"))
-        if any(p.scheme != "https" or not p.hostname or p.username or p.password or p.query or p.fragment
-               for p in (url, site)) or not url.path.lower().endswith((".m3u8", ".mpd")):
+        url, site = (urllib.parse.urlsplit(c.get(k, "")) for k in ("url", "site"))
+        plain = lambda p: p.scheme == "https" and p.hostname and not (p.username or p.password or p.query or p.fragment)  # noqa: E731
+        if not plain(url) or not url.path.lower().endswith((".m3u8", ".mpd")) or c.get("headers") or c.get("drm") or not provenance.allowed(c):
             return ""
-        if c.get("headers") or c.get("drm") or not provenance.allowed(c):
+        if self.PLATFORMS and self.PLATFORMS.search(url.hostname):
+            return "official platform"
+        if not plain(site):
             return ""
         domains = {ps.registrable(url.hostname), ps.registrable(site.hostname)}
         if domains & (ps.UNLICENSED | ps.SUBSCRIBERS) or any(
@@ -409,8 +411,6 @@ class AuditedPublic(SourceAdapter):
             return ""
         if url.hostname == site.hostname or ps.registrable(url.hostname) == ps.registrable(site.hostname):
             return "broadcaster's own domain"
-        if self.PLATFORMS and self.PLATFORMS.search(url.hostname):
-            return "official platform"
         for proof in (c.get("proof") or {}, self.proofs.get(provenance.key(c["url"]), {})):
             # A shared CDN needs fresh evidence for this exact stream and channel, not merely its host.
             if proof.get("how") in ("stream", "browser") and ps.base_id(proof.get("id", "")) == ps.base_id(c["id"]):

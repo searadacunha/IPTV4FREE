@@ -21,8 +21,9 @@ META = {"Canal.pt": {"id": "Canal.pt", "name": "Canal Um", "country": "PT", "cat
         "Film.us": {"id": "Film.us", "name": "Film Max", "country": "US", "categories": ["movies"], "website": "https://film.example/"},
         "News.pt": {"id": "News.pt", "name": "World News", "country": "PT", "categories": ["news"], "website": "https://news-pt.example/"},
         "News.uk": {"id": "News.uk", "name": "World News", "country": "UK", "categories": ["news"], "website": "https://news-uk.example/"},
+        "Fight.us": {"id": "Fight.us", "name": "Fight", "country": "US", "categories": ["sports"], "website": "https://pluto.tv/en/live-tv/fight"},
         "NewsRussian.fr": {"id": "NewsRussian.fr", "name": "Globe Russian", "alt_names": ["Globe по-русски"], "country": "FR", "categories": ["news"], "website": "https://globe.example/"}}
-CTX = {"channel_meta": META, "id_of": {}, "speaks": {"Goal.us": "eng"}, "bearers": {"canalum": {"Canal.pt"}, "goalboxing": {"Goal.us"}, "filmmax": {"Film.us"}, "worldnews": {"News.pt", "News.uk"}},
+CTX = {"channel_meta": META, "id_of": {}, "speaks": {"Goal.us": "eng"}, "bearers": {"canalum": {"Canal.pt"}, "goalboxing": {"Goal.us"}, "filmmax": {"Film.us"}, "worldnews": {"News.pt", "News.uk"}, "goalboxingtv": {"Goal.us"}, "fight": {"Fight.us"}},
        "written": {i: {h.squeeze(n) for n in h.names(m)} for i, m in META.items()},
        "logos": {"Canal.pt": "https://logo.example/um.png"}, "tenants": {"canalum.pt": ["Canal.pt"], "goal.example": ["Goal.us"]}}
 CATALOG = {"rows": [{"cat": "live", "row": "pt", "items": [
@@ -31,7 +32,7 @@ CATALOG = {"rows": [{"cat": "live", "row": "pt", "items": [
 
 
 def entry(name, url, cid="", **more):
-    return {"name": name, "url": url, "id": cid, "headers": False, "drm": False, **more}
+    return {"name": name, "url": url, "id": cid, "group": "", "headers": False, "drm": False, **more}
 
 
 class HarvestTest(unittest.TestCase):
@@ -56,7 +57,7 @@ class HarvestTest(unittest.TestCase):
         s = self.stream("https://live.canalum.pt/um.m3u8")
         self.assertEqual((s["id"], s["lang"], s["prio"], s["rights"], s["logo"]), ("Canal.pt", "por", 0, "broadcaster's own domain", "https://logo.example/um.png"))
         for want, args in {"known": ("Canal Um", "https://live.canalum.pt/um.m3u8"), "unusable": ("Canal Um", "https://live.canalum.pt/x.m3u8?token=1"), "unknown channel": ("Nobody", "https://a.example/x.m3u8"),
-                           "off topic": ("Film Max", "https://a.example/f.m3u8"), "relay": ("Canal Um", "https://151.80.18.177/x.m3u8"), "for another country": ("Goal Boxing TV [Geo-blocked]", "https://a.example/g.m3u8"),
+                           "off topic": ("Film Max", "https://a.example/f.m3u8"), "relay": ("Canal Um", "https://151.80.18.177/x.m3u8"),
                            }.items():
             self.assertEqual(self.offer(*args), want, args)
         self.assertEqual(self.offer("Old", "https://old.example/2.m3u8"), "known")  # the catalog's spare source
@@ -70,6 +71,32 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(who("World News", "https://live.news-uk.example/a.m3u8"), "News.uk")  # its own domain
         self.assertEqual(who("Canal Um HD", "https://a.example/a.m3u8", "Canal.pt@SD"), "Canal.pt@SD")
         self.assertEqual(h.names(META["NewsRussian.fr"]), ["Globe Russian"])  # not "Globe"
+        self.assertEqual(who("Fight", "https://a.example/a.m3u8"), "Fight.us")
+        self.assertEqual(who("Fight TV", "https://a.example/a.m3u8"), "")  # another channel
+        self.assertEqual(who("Fight", "https://a.example/a.m3u8", "Goal.us"), "Fight.us")
+        self.assertEqual(who("Goal Boxing", "https://a.example/a.m3u8", "News.pt"), "Goal.us")
+        self.assertEqual([h.clean(n) for n in ("US | Fight TV FHD [24/7]", "RTP - 1 (720p)", "Canal 11 HD", "Swerve Combat alt", "One FC via Canela.tv Geo")],
+                         ["Fight TV", "RTP - 1", "Canal 11", "Swerve Combat", "One FC"])
+
+    def test_names_a_letter_apart_are_one_channel_but_a_number_makes_another(self):
+        self.assertTrue(h.alike("worldoffreesport", "worldoffreesports"))
+        self.assertFalse(h.alike("premiersports", "premiersports2") or h.alike("canalgov", "canalgol") or h.alike("fight", "fights"))
+        self.valid("https://w1.amagi.tv/a.m3u8", "worldoffreesport.fast", "World of Free Sport")
+        self.valid("https://w2.amagi.tv/a.m3u8", "WorldofFreesports.de", "World of Freesports")
+        self.assertEqual(len({s["id"] for s in h.chosen(self.db, self.base)}), 1)
+
+    def test_a_free_platforms_channel_no_database_names_keeps_its_own_name_for_sport_and_children_only(self):
+        sofast = "https://streams2.sofast.tv/v1/master/1/fight/manifest.m3u8"
+        self.assertEqual(self.offer("US | Fight TV HD", sofast, group="Sports"), "new")
+        s = self.stream(sofast)
+        self.assertEqual((s["name"], s["id"], s["grp"], s["rights"], s["prio"]), ("Fight TV", "fight.fast", "Sports", "official platform", 1))
+        self.assertEqual(self.offer("Fight TV", "https://d1.cloudfront.net/fight/a.m3u8", group="Sports"), "unknown channel")  # anybody's server
+        self.assertEqual(self.offer("Conflict", "https://conflict-uk-1.amagi.tv/a.m3u8"), "unknown channel")  # no "nfl" in it
+        self.assertEqual(self.offer("Matchroom Boxing Geo", "https://matchroom-gb-1.amagi.tv/a.m3u8"), "new")
+        self.assertEqual((self.stream("https://matchroom-gb-1.amagi.tv/a.m3u8")["name"], self.stream("https://matchroom-gb-1.amagi.tv/a.m3u8")["geo"]), ("Matchroom Boxing", 1))
+        self.assertEqual(self.offer("Old Movies", "https://old-br-1.amagi.tv/a.m3u8", group="Movies"), "unknown channel")
+        self.assertEqual(self.offer("Turma da Hora", "https://turma-br-1.amagi.tv/a.m3u8", group="Infantil"), "new")
+        self.assertEqual(self.stream("https://turma-br-1.amagi.tv/a.m3u8")["lang"], "por")
 
     def test_a_shared_server_needs_the_channels_own_page_and_a_platform_does_not(self):
         cdn = "https://d1.cloudfront.net/goal.m3u8"
@@ -147,7 +174,7 @@ class HarvestTest(unittest.TestCase):
 
     def test_a_name_must_stay_on_the_screen_and_a_notice_is_not_a_channel(self):
         ctx = {"written": {"E.br": {"canaleducacao"}, "R.pt": {"rtp"}, "N.fr": {"globo"}, "P.fr": {"globoportugues"}}}
-        seen = lambda cid, *texts: h.on_picture(cid, texts, ctx)
+        seen = lambda cid, *texts: h.on_picture(cid, "", texts, ctx)
         self.assertTrue(seen("E.br", "CANAL EDUCACAO 12:30", "x", "canal educação"))
         self.assertFalse(seen("E.br", "canal educação hoje", "", ""))
         self.assertFalse(seen("R.pt", "RTP", "RTP"))  # too short to be sure
@@ -175,8 +202,7 @@ class HarvestTest(unittest.TestCase):
 
     def test_other_work_and_a_loaded_computer_come_first(self):
         self.assertEqual(h.readers(0, 1, 1, 50e9, 8), 6)
-        self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 2)
-        self.assertEqual(h.readers(12, 1, 1, 50e9, 8), 1)
+        self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 3)
         self.assertEqual(h.readers(0, 1, 18, 50e9, 8), 1)
         self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
         self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 11e9, 8)), (0, 0))

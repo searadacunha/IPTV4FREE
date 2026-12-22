@@ -17,7 +17,7 @@ branch, never to another one, never forced, never merged.
 
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
 days. Everything is in state/harvest.db, written after each stream, so a stop loses two minutes at most. Other work on
-this computer comes first: two readers at most while something else uses FFmpeg or Gradle, one when memory or processors
+this computer comes first: three readers at most while something else uses FFmpeg or Gradle, one when memory or processors
 are short, none under 12 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
 """
 import argparse
@@ -27,6 +27,7 @@ import collections
 import concurrent.futures
 import contextlib
 import datetime
+import difflib
 import fcntl
 import io
 import json
@@ -63,7 +64,9 @@ HOUR, DAY = 3600, 86400
 FLOOR = 12e9  # bytes of disk left free (~/.local/lib/disk-guard)
 OTHERS = re.compile(r"ffmpeg|gradle|(check_streams|probe_streams|media3_check|maintain)\.py", re.I)
 SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M3UPT", "streamline-iptv/iptv-playlists"}  # adapters of their own
-FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|goal|box|fight|combat|\bmma\b|\bufc\b|\bpfl\b|wrestl|kick", re.I)
+FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|\bgoal|\bbox(e|ing|eo)?\b|fight|combat|\b(mma|ufc|pfl)\b|wrestl|kickbox", re.I)
+SPORT = re.compile(r"sport|desport|deporte|tennis|padel|golf|racing|racer|motor|rally|cycling|rugby|cricket|hockey|billiard|poker|surf|olymp|horse|\b(nba|nfl|nhl|mlb|wwe|f1)\b", re.I)
+KIDS = re.compile(r"kid|child|cartoon|toon|infan|crian|enfant|jeunesse|dessin|baby|junior|animat", re.I)
 CARD = re.compile(r"not available in your|n[aã]o (est[aá] )?dispon[ií]vel|no (est[aá] )?disponible|indispon[ií]vel|(currently|temporarily) unavailable|"
                   r"geo.?(block|restrict)|no signal|sem sinal|off.?air|be (right )?back|volt(a|amos) (j[aá]|em breve)|technical (difficult|problem)|"
                   r"stream (has )?(ended|offline)|channel (is )?(closed|offline)|(coming|starting) soon|subscribe to (watch|continue)", re.I)
@@ -85,7 +88,7 @@ create table if not exists asked(q text primary key, at int);
 create table if not exists sites(site text primary key, at int, shown int);
 create table if not exists kv(k text primary key, v text);
 create table if not exists checks(key text, at int, status text, seconds real, stalls int, stalled real, size text, kbps int, ttff real);
-create table if not exists streams(key text primary key, url text, id text, name text, grp text, lang text, site text, logo text, upstream text, prio int, added int,
+create table if not exists streams(key text primary key, url text, id text, name text, grp text, lang text, site text, logo text, upstream text, prio int, added int, geo int default 0,
   rights text default '', how text default '', page text default '', proved text default '', status text default '', r text default '', next int default 0,
   played text default '', identity text default '', text text default '', into_id text default '', valid int default 0, first_valid int default 0);
 """
@@ -137,6 +140,12 @@ def checkout():
     return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).parent
 
 
+def alike(a, b):
+    """Two squeezed names that are one, a letter or two apart; a number makes another channel (Premier Sports 2)."""
+    return min(len(a), len(b)) >= 8 and a[:3] == b[:3] and abs(len(a) - len(b)) <= 2 and re.sub(r"\D", "", a) == re.sub(r"\D", "", b) \
+        and difflib.SequenceMatcher(None, a, b).ratio() > 0.92
+
+
 class Base:
     """The catalog to complete, by address, by channel and by name."""
 
@@ -154,8 +163,8 @@ class Base:
         """(its item, True when it is the same feed): else another feed of the channel, or one of that name; (None, False) for a new channel."""
         if i := self.identity.get(ps.identity(cid)):
             return i, True
-        i = self.channel.get(ps.base_id(cid).lower())
-        if not i and (i := self.name.get(ps.plain_name(name))) and i.get("c") and i["c"] != ps.country(cid):
+        i, plain = self.channel.get(ps.base_id(cid).lower()), ps.plain_name(name)
+        if not i and (i := self.name.get(plain) or next((x for n, x in self.name.items() if alike(n, plain)), None)) and i.get("c") and ps.country(cid) not in ("", i["c"]):
             i = None  # Canal 11 of Honduras is not Portugal's
         return i, False
 
@@ -186,10 +195,18 @@ def names(meta):
     return [n for n in (meta["name"], *(meta.get("alt_names") or [])) if n and latin(n)]
 
 
+def clean(name):
+    """A list's name without its decorations: "US | Fight TV FHD [24/7]" is Fight TV."""
+    name = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", ps.label(name)[0])
+    name = re.sub(r"^\W*(?:(?:US|USA|UK|GB|FR|PT|BR|ES|IT|DE|CA|AU|NZ|NL|BE|CH|IE|MX|AR|IN|INT|EU)\s*[:|-]\s*)?", "", name)
+    name = re.sub(r"(?i)\b(fhd|uhd|hd|sd|4k|hevc|\d{3,4}p)\b|\s+via\s.*$|(\s+(geo|alt|check|backup|test))+\s*$", " ", name)
+    return " ".join(name.split()).strip(" -|:")
+
+
 def resolve(c, ctx):
-    """The tvg-id of an entry of somebody's list, or "": the one iptv-org gives this very address, or the entry's own, when the
-    name agrees; else the only channel of that name. A name several channels have (Smithsonian Channel in four countries) tells
-    nothing, whatever id the list gives, unless one of them has its site on the stream's domain."""
+    """The tvg-id of an entry of somebody's list, or "": the one iptv-org gives this very address when the name agrees; else the
+    entry's own id or the only channel of that name, when the two do not disagree. A name several channels have (Smithsonian
+    Channel in four countries) tells nothing, unless one of them has its site on the stream's domain. Fight TV is not Fight."""
     name, metas = ps.plain_name(c["name"]), ctx["channel_meta"]
     if len(name) < 2:
         return ""
@@ -200,12 +217,22 @@ def resolve(c, ctx):
     listed = ctx["id_of"].get(provenance.key(c["url"]))
     if agrees(listed):
         return listed
-    who = ctx["bearers"].get(name, set())
-    if agrees(c["id"]) and who <= {ps.base_id(c["id"])}:
+    given, who = {ps.base_id(c["id"])} if agrees(c["id"]) else set(), ctx["bearers"].get(squeeze(clean(c["name"])), set())
+    if given and who <= given:
         return c["id"]
-    if len(who) > 1:
-        who = {i for i in who if ps.registrable(ps.host_of(metas[i].get("website") or "")) == ps.registrable(ps.host_of(c["url"]))}
+    if len(given | who) > 1:
+        who = {i for i in given | who if ps.registrable(ps.host_of(metas[i].get("website") or "")) == ps.registrable(ps.host_of(c["url"]))}
     return next(iter(who)) if len(who) == 1 else ""
+
+
+def platform_channel(c):
+    """The channel of an entry no database names, on a free platform: the list's own words, for sport and children only. It
+    counts once that name was read on the picture, or seen by somebody."""
+    said, name = f'{c["group"]} {c["name"]}', clean(c["name"])
+    kind = "sports" if SPORT.search(said) or FIGHT_FOOT.search(said) else "kids" if KIDS.search(said) else ""
+    if kind and len(squeeze(name)) > 3 and GATE.PLATFORMS.search(ps.host_of(c["url"])):
+        return {"id": ps.plain_name(name) + ".fast", "name": name, "country": "", "categories": [kind], "website": ""}  # the id sources.same_channel() gives
+    return None
 
 
 def focus(meta, lang):
@@ -250,7 +277,7 @@ def folder(url):
 def candidate(s):
     """A row of the database in the form the source adapters use."""
     return {"name": s["name"], "id": s["id"], "group": s["grp"], "lang": s["lang"], "url": s["url"], "site": s["site"], "logo": s["logo"], "upstream": s["upstream"],
-            "headers": False, "drm": False, **({"proof": {"id": s["id"], "how": s["how"], "page": s["page"], "date": s["proved"]}} if s["how"] else {})}
+            "geo": bool(s["geo"]), "headers": False, "drm": False, **({"proof": {"id": s["id"], "how": s["how"], "page": s["page"], "date": s["proved"]}} if s["how"] else {})}
 
 
 def rights(s):
@@ -270,17 +297,17 @@ def offer(db, base, ctx, c, upstream, proof=None):
     if provenance.key(url) in base.known or old and (old[0] or not proof):
         return "known"
     cid = resolve(c, ctx)
-    meta = ctx["channel_meta"].get(ps.base_id(cid))
+    meta = ctx["channel_meta"].get(ps.base_id(cid)) or platform_channel(c)
     if not meta:
         return "unknown channel"
-    lang = "por" if meta["country"].lower() in sources.LUSO else ctx["speaks"].get(ps.base_id(cid)) or "eng"
+    cid = cid or meta["id"]
+    market = re.search(r"[-_.](br|pt|fr)[-_./\d]", url)  # the country a platform names in its address, for a channel nothing else describes
+    lang = "por" if meta["country"].lower() in sources.LUSO else ctx["speaks"].get(ps.base_id(cid)) or {"br": "por", "pt": "por", "fr": "fra"}.get(market and market.group(1)) or "eng"
     prio = focus(meta, lang)
     if prio is None:
         return "off topic"
     if pay(c["name"]) or pay(meta["name"]):
         return "pay channel"
-    if ps.label(c["name"])[1] and meta["country"].lower() != "pt":
-        return "for another country"  # never tried around its restriction
     item, _ = base.find(cid, meta["name"])
     mates = [u for (u,) in db.execute("select url from streams where key<>? and lower(id||'@') like ?", (k, ps.base_id(cid).lower() + "@%"))] + ([item["u"], *item.get("a", [])] if item else [])
     if folder(url) in map(folder, mates):
@@ -288,6 +315,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
     cats = [x.title() for x in meta.get("categories") or []]
     s = {"key": k, "url": url, "id": cid, "name": meta["name"], "grp": next((x for x in ("Sports", "Kids", "Animation") if x in cats), cats[0] if cats else "General"), "lang": lang,
          "site": (c.get("site") or meta.get("website") or "").replace("http://", "https://", 1), "logo": ctx["logos"].get(ps.base_id(cid), ""), "upstream": upstream, "prio": prio,
+         "geo": int(ps.label(c["name"])[1] or bool(re.search(r"(?i)\bgeo\b", c["name"]))),  # a list says it is closed to some countries: opened from here as it is, or not at all
          "added": round(time.time()), "how": "", "page": "", "proved": "", **(proof or {})}
     s["rights"] = rights(s)
     db.execute(f"insert or replace into streams({','.join(s)}) values({','.join('?' * len(s))})", list(s.values()))
@@ -312,7 +340,7 @@ def context(refresh):
         if m.get("website"):
             ctx["tenants"][ps.registrable(ps.host_of(m["website"]))].append(m["id"])
         for n in names(m):
-            ctx["bearers"][ps.plain_name(n)].add(m["id"])
+            ctx["bearers"][squeeze(clean(n))].add(m["id"])
         ctx["written"][m["id"]] = {squeeze(n) for n in names(m)}
     return ctx
 
@@ -467,12 +495,12 @@ def sites(db, base, ctx, now):
 # ---------------------------------------------------------------- (4) two minutes of playback
 
 def room():
-    """(streams that may be decoded at once now, why): six on a quiet Mac, two while other work plays or builds, one when it is
+    """(streams that may be decoded at once now, why): six on a quiet Mac, three while other work plays or builds, one when it is
     loaded, none under the disk floor."""
     parent, commands = {}, {}
-    for line in run(["ps", "-axo", "pid=,ppid=,command="]).stdout.splitlines():
-        pid, ppid, command = (line.split(None, 2) + [""])[:3]
-        parent[int(pid)], commands[int(pid)] = int(ppid), command
+    for line in run(["ps", "-axo", "pid=,ppid=,pcpu=,command="]).stdout.splitlines():
+        pid, ppid, busy, command = (line.split(None, 3) + [""])[:4]
+        parent[int(pid)], commands[int(pid)] = int(ppid), command if "ffmpeg" in command or float(busy.replace(",", ".")) >= 1 else ""  # not an idle Gradle daemon
 
     def mine(pid):
         while pid > 1:
@@ -489,9 +517,9 @@ def room():
 def readers(others, level, load, free, cpus):
     if free < FLOOR or level >= 4:
         return 0
-    if level > 1 or others > 6:
+    if level > 1:
         return 1
-    return max(1, min(2 if others else 6, int(cpus + 2 - load)))
+    return max(1, min(3 if others else 6, int(cpus + 2 - load)))
 
 
 def here():
@@ -513,7 +541,7 @@ def later(r, now, valid):
     return now + ([6 * HOUR, DAY, 3 * DAY, 7 * DAY][min(fails, 4) - 1] if fails else 6 * HOUR if len(r) == 1 else 4 * DAY if valid else 3 * DAY)
 
 
-def play(db, base, ctx, now, minutes=8):
+def play(db, base, ctx, now):
     """Plays what is due for some minutes: what was delivered, then channels the catalog lacks, then spare sources, the most wanted
     first. Returns how many streams were played."""
     if not cs.local_network_ok() or here() != "PT":
@@ -543,7 +571,7 @@ def play(db, base, ctx, now, minutes=8):
             ready.append(s)
         else:
             record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
-    end, done = time.monotonic() + minutes * 60, 0
+    end, done = time.monotonic() + (20 if len(waiting) > 48 else 8) * 60, 0  # a long queue: more playing, less looking for more
     while ready and time.monotonic() < end:
         n, why = room()
         if not n:
@@ -643,11 +671,11 @@ def same_sound(one, two):
     return likeness(a, b) > 0.6 if min(len(a), len(b)) > 300 else None
 
 
-def on_picture(cid, texts, ctx):
+def on_picture(cid, name, texts, ctx):
     """The channel's name stays on the screen: read on two pictures taken ten seconds apart or more. A name that is part of another
     channel's (Euronews, of Euronews Portuguese) does not tell which one it is."""
     texts = [squeeze(t) for t in texts]
-    seen = [n for n in ctx["written"].get(cid, ()) if len(n) >= 5 and sum(n in t for t in texts) >= 2]
+    seen = [n for n in ctx["written"].get(cid) or {squeeze(name)} if len(n) >= 5 and sum(n in t for t in texts) >= 2]
     return any(not any(n in other for i, written in ctx["written"].items() if i != cid for other in written) for n in seen)
 
 
@@ -670,7 +698,7 @@ def look(s, r, base, ctx):
         return {"text": text}
     meta = ctx["channel_meta"].get(ps.base_id(s["id"]), {"name": s["name"]})
     item, same_feed = base.find(s["id"], s["name"])
-    how = "picture" if on_picture(ps.base_id(s["id"]), texts, ctx) else ""
+    how = "picture" if on_picture(ps.base_id(s["id"]), s["name"], texts, ctx) else ""
     if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
         same = same_sound(s["url"], item["u"])
         how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
@@ -698,6 +726,8 @@ def chosen(db, base):
     ours, taken = {s["url"] for s in rows}, collections.defaultdict(set)
     height = lambda s: int((json.loads(s["played"]).get("size") or "0x0").split("x")[1])  # noqa: E731
     for s in sorted(rows, key=lambda s: (s["prio"], ps.identity(s["into_id"] or s["id"]), -int(ps.reliability(s) * 4), -min(height(s), 1080), s["added"])):
+        if not s["into_id"]:  # one new channel under two names a letter apart
+            s["id"] = next((x["id"] for x in out if not x["into_id"] and alike(squeeze(x["name"]), squeeze(s["name"]))), s["id"])
         k = ps.identity(s["into_id"] or s["id"])
         item = base.identity.get(k) if s["into_id"] else None
         has = [u for u in [item["u"], *item.get("a", [])] if u not in ours] if item else []
@@ -712,7 +742,7 @@ def chosen(db, base):
 
 def entry(s):
     c = candidate(s)
-    return {k: v for k, v in {**{k: c[k] for k in ("name", "id", "group", "lang", "url", "site", "logo", "upstream")}, "id": s["into_id"] or s["id"],
+    return {k: v for k, v in {**{k: c[k] for k in ("name", "id", "group", "lang", "url", "site", "logo", "upstream", "geo")}, "id": s["into_id"] or s["id"],
                               "proof": {**c["proof"], "id": s["into_id"] or s["id"]} if "proof" in c else None, "recognised": s["identity"], "played": json.loads(s["played"])}.items() if v}
 
 
@@ -975,7 +1005,7 @@ def main(argv=None):
     p = sub.add_parser("seen")
     p.add_argument("key")
     p.add_argument("verdict", choices=("ok", "wrong"))
-    p.add_argument("note", nargs="?", default="", help="what the pictures show")
+    p.add_argument("note", nargs="?", default="", help="ok: the name on the screen when it is another one; wrong: what the pictures show")
     p = sub.add_parser("merge")
     p.add_argument("catalog", type=Path)
     p.add_argument("out", type=Path)
@@ -994,12 +1024,14 @@ def main(argv=None):
     s = db.execute("select * from streams where key=?", (a.key,)).fetchone()
     if not s:
         sys.exit("no such stream")
-    item, same_feed = Base(baseline()).find(s["id"], s["name"])
     ok = a.verdict == "ok"
-    db.execute("update streams set identity=?, text=?, valid=?, into_id=?, first_valid=? where key=?",
-               ("seen" if ok else "wrong", a.note or s["text"], int(ok and s["r"].endswith("1")), item.get("id", "") if ok and item and same_feed else "", round(time.time()) if ok else 0, a.key))
+    item, same_feed = Base(baseline()).find(s["id"], a.note if ok and a.note else s["name"])
+    name = a.note if ok and a.note else s["name"]
+    cid = ps.plain_name(name) + ".fast" if ok and a.note and GATE.PLATFORMS.search(ps.host_of(s["url"])) else s["id"]  # not the channel the list said
+    db.execute("update streams set name=?, id=?, identity=?, text=?, valid=?, into_id=?, first_valid=? where key=?",
+               (name, cid, "seen" if ok else "wrong", s["text"] if ok else a.note, int(ok and s["r"].endswith("1")), item.get("id", "") if ok and item and same_feed else "", round(time.time()) if ok else 0, a.key))
     db.commit()
-    print(f"{s['name']}: {a.verdict}")
+    print(f"{name} ({cid}): {a.verdict}")
     return 0
 
 
