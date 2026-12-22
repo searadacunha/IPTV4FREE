@@ -57,6 +57,7 @@ FRAMES = STATE / "frames"
 MANIFEST = sources.Harvested.manifest
 LABEL = "com.local.iptv4free-harvest"
 NEXT = "feat/iptv-tv-libre-4.0"  # the version this branch completes once it is finished
+ASSETS = ["hub/src/main/assets/catalog.json", "hub/src/main/assets/registry.json"]
 SECONDS = 120
 HOUR, DAY = 3600, 86400
 FLOOR = 12e9  # bytes of disk left free (~/.local/lib/disk-guard)
@@ -729,6 +730,19 @@ def figures(db, base):
             "to_look_at": one("select count(*) from streams where valid=0 and identity='' and played<>'' and r like '%1'"), "failing": dict(status.most_common(12)), "delivered": len(json.loads(MANIFEST.read_text("utf-8"))) if MANIFEST.is_file() else 0}
 
 
+def complete():
+    """Adds the manifest to this branch's catalog once version 4.0 is in it, then runs the tests; the catalog is put back when one
+    fails. In new processes: 4.0 may just have changed the tools."""
+    steps = [["-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py"]]
+    if "def row_of(" in (ROOT / "tools/probe_streams.py").read_text("utf-8"):
+        steps = [["tools/harvest.py", "merge", *ASSETS[:1] * 2], ["tools/registry.py", "--catalog", ASSETS[0], "--out", ASSETS[1]], *steps]
+    for step in steps:
+        r = run([sys.executable, *step], 900)
+        if r.returncode:
+            git("checkout", "--", *ASSETS)
+            raise RuntimeError(f"{' '.join(step[:2])}: {r.stderr.strip()[-300:]}")
+
+
 def deliver(db, base, ctx, now):
     """Writes the manifest when the choice changed or its dates grow old, runs the tests, commits that one file and pushes this branch."""
     want = [entry(s) for s in chosen(db, base)]
@@ -739,15 +753,13 @@ def deliver(db, base, ctx, now):
     before = MANIFEST.read_text("utf-8") if MANIFEST.is_file() else None
     MANIFEST.write_text(json.dumps(want, ensure_ascii=False, indent=1) + "\n", "utf-8")
     try:
-        t = run([sys.executable, "-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py"], 600)
-        if t.returncode:
-            raise RuntimeError("tests: " + t.stderr.strip()[-300:])
+        complete()
     except Exception:
         MANIFEST.write_text(before, "utf-8") if before is not None else MANIFEST.unlink()
         raise
     f = figures(db, base)
-    git("add", "--", MANIFEST)
-    git("commit", "-q", "-m", f"Validated sources: {len(f['new_channels'])} new channels, {f['spares']} spare sources\n\nEach one played two minutes from the home line, picture, sound and channel checked (tools/harvest.py).", "--", MANIFEST)
+    git("add", "--", MANIFEST, *ASSETS)
+    git("commit", "-q", "-m", f"Validated sources: {len(f['new_channels'])} new channels, {f['spares']} spare sources\n\nEach one played two minutes from the home line, picture, sound and channel checked (tools/harvest.py).", "--", MANIFEST, *ASSETS)
     put(db, "delivered", now)
     push()
     log(f"delivered: {len(f['new_channels'])} new channels, {f['spares']} spare sources")
@@ -773,28 +785,26 @@ def prepare(db, base, ctx, now):
     if not head or head == get(db, "prepared", "") or git("rev-parse", "-q", "--verify", NEXT, check=False) != head \
             or run(["git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"], cwd=main).stdout.strip() or git("status", "--porcelain", "--untracked-files=no"):
         return
+    put(db, "prepared", head)
     if run(["git", "merge", "--no-edit", "-q", head]).returncode:
         files = git("diff", "--name-only", "--diff-filter=U", check=False).split()
-        run(["git", "merge", "--abort"])
-        put(db, "prepared", head)
-        put(db, "conflict", files)
-        log(f"version 4.0 does not combine by itself: {files}")
-        return
-    asset = ROOT / "hub/src/main/assets/catalog.json"
-    steps = [[sys.executable, "tools/harvest.py", "merge", asset, asset], [sys.executable, "tools/registry.py", "--catalog", asset, "--out", asset.with_name("registry.json")],
-             [sys.executable, "-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py"]]  # in new processes: the tools just changed
-    for step in steps:
-        r = run(step, 900)
-        if r.returncode:
-            git("checkout", "--", "hub/src/main/assets")
-            put(db, "prepared", head)
-            raise RuntimeError(f"4.0 taken in, its catalog left as it is: {step[1]} {r.stderr.strip()[-200:]}")
-        log("  " + r.stdout.strip()[-160:])
+        if not files or set(files) - set(ASSETS):
+            run(["git", "merge", "--abort"])
+            put(db, "conflict", files or ["?"])
+            log(f"version 4.0 does not combine by itself: {files}")
+            return
+        git("checkout", "--theirs", "--", *files)  # its catalog as it is; complete() adds this branch's streams to it again
+        git("add", "--", *files)
+        git("commit", "-q", "--no-edit")
+    try:
+        complete()
+    except RuntimeError as e:
+        put(db, "conflict", [str(e)[:200]])
+        raise
     if git("status", "--porcelain", "--untracked-files=no"):
-        git("commit", "-q", "-m", "Validated sources in the catalog of version 4.0", "--", "hub/src/main/assets")
+        git("commit", "-q", "-m", "Validated sources in the catalog of version 4.0", "--", *ASSETS)
     push()
     run(["gh", "pr", "edit", "--base", NEXT])
-    put(db, "prepared", head)
     put(db, "conflict", [])
     log("version 4.0 taken into this branch, catalog completed: ready for its owner to merge")
     os.execv(sys.executable, [sys.executable, *sys.argv])  # goes on with the tools it brought; the lock is taken again
