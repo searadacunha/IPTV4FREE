@@ -231,8 +231,10 @@ def named(meta, url):
 
 
 def folder(url):
-    """Where a stream is on its server: the renditions of one stream (master_500, master_900...) share it, and are no spare of each other."""
-    return provenance.key(url).rpartition("/")[0]
+    """Where a stream is on its server, however the address is written: its renditions (master_500, x.stream_720p) and Wowza's
+    spellings (smil:x.smil, _definst_) are one stream, and no spare of each other."""
+    path = provenance.key(url).rpartition("/")[0].replace("/_definst_", "")
+    return re.sub(r"_(all|source|high|low|hd|sd|\d{3,4}p?)$", "", re.sub(r"/(smil|ngrp|mp4|flv):", "/", path), flags=re.I)
 
 
 def candidate(s):
@@ -675,13 +677,17 @@ def chosen(db, base):
             s["into_id"] = item["id"]
         if rights(s):
             rows.append(s)
-    ours = {s["url"] for s in rows}
+    ours, taken = {s["url"] for s in rows}, collections.defaultdict(set)
     height = lambda s: int((json.loads(s["played"]).get("size") or "0x0").split("x")[1])  # noqa: E731
     for s in sorted(rows, key=lambda s: (s["prio"], ps.identity(s["into_id"] or s["id"]), -int(ps.reliability(s) * 4), -min(height(s), 1080), s["added"])):
         k = ps.identity(s["into_id"] or s["id"])
         item = base.identity.get(k) if s["into_id"] else None
-        if count[k] < (3 - sum(u not in ours for u in item.get("a", [])) if item else 4):
+        has = [u for u in [item["u"], *item.get("a", [])] if u not in ours] if item else []
+        if folder(s["url"]) in taken[k] | set(map(folder, has)):
+            continue  # the same stream under another spelling
+        if count[k] < 4 - max(len(has), bool(item)):
             count[k] += 1
+            taken[k].add(folder(s["url"]))
             out.append(s)
     return out
 

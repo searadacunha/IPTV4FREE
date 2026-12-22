@@ -106,6 +106,11 @@ class HarvestTest(unittest.TestCase):
         got = [(s["into_id"] or s["id"], s["url"]) for s in h.chosen(self.db, self.base)]
         self.assertEqual({k: sum(x == k for x, _ in got) for k, _ in got}, {"New.us": 4, "Old.pt": 2, "Canal11.pt": 1})
         self.assertNotIn(("New.us", "https://n0.amagi.tv/a.m3u8"), got)  # the smallest picture comes last
+        self.valid("https://old.example/live/smil:x.smil/playlist.m3u8", "Old.pt", "Old", into="Old.pt")
+        self.base.identity["old.pt"]["a"] = ["https://old.example/live/x.smil/manifest.mpd"]
+        self.assertNotIn("smil:", str([s["url"] for s in h.chosen(self.db, self.base)]))  # what the catalog has, spelt otherwise
+        self.assertEqual(h.folder("https://a.example/app/_definst_/x.stream_720p/playlist.m3u8"), h.folder("https://a.example/app/x.stream/manifest.mpd"))
+        self.assertNotEqual(h.folder("https://a.example/live/one/x.m3u8"), h.folder("https://a.example/live/two/x.m3u8"))
         made = [h.entry(s) for s in h.chosen(self.db, self.base)]
         for e in made:
             self.assertTrue(h.GATE.authorised({**e, "headers": False, "drm": False, "logo": ""}), e)  # the catalog's own rule agrees
