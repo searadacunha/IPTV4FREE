@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Canal Gov",
+    "id": "CanalGov.br",
+    "group": "General",
+    "lang": "por",
+    "url": "https://canalgov-stream.ebc.com.br/index.m3u8",
+    "site": "https://canalgov.ebc.com.br/ao-vivo",
+    "upstream": "https://github.com/bitinfinitus/public-domain-catalog/blob/main/catalog/pt/canais_ao_vivo_-_brasil.m3u8"
+  },
+  {
+    "name": "Canal Educação",
+    "id": "CanalEducacao.br",
+    "group": "Education",
+    "lang": "por",
+    "url": "https://canaleducacao-stream.ebc.com.br/index.m3u8",
+    "site": "https://canaleducacao.ebc.com.br/ao-vivo",
+    "upstream": "https://github.com/freecasthub/public-iptv/blob/main/education.m3u"
+  },
+  {
+    "name": "TDM Sports",
+    "id": "TDMSports.mo",
+    "group": "Sports",
+    "lang": "zho",
+    "url": "https://live3.tdm.com.mo/ch4/sport_ch4.live/playlist.m3u8",
+    "site": "https://www.tdm.com.mo/zh-hant/live",
+    "upstream": "https://github.com/freecasthub/public-iptv/blob/main/sports.m3u"
+  },
+  {
+    "name": "TVRI Sport",
+    "id": "TVRISport.id",
+    "group": "Sports",
+    "lang": "ind",
+    "url": "https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8",
+    "site": "https://www.tvri.go.id/saluran/tvri-sport-hd",
+    "upstream": "https://github.com/freecasthub/public-iptv/blob/main/sports.m3u"
+  },
+  {
+    "name": "Canal Saúde",
+    "id": "CanalSaude.br",
+    "group": "Education",
+    "lang": "por",
+    "url": "https://arkyvbre1g.zoeweb.tv/fiocruz/fiocruz.stream/playlist.m3u8",
+    "site": "https://www.canalsaude.fiocruz.br/channels/50",
+    "upstream": "https://github.com/freecasthub/public-iptv/blob/main/education.m3u"
+  },
+  {
+    "name": "ARTV",
+    "id": "ARTV.pt",
+    "group": "Legislative",
+    "lang": "por",
+    "url": "https://playout172.livextend.cloud/liveiframe/_definst_/liveartvabr/playlist.m3u8",
+    "site": "https://canal.parlamento.pt/",
+    "upstream": "https://github.com/bitinfinitus/public-domain-catalog/blob/main/catalog/pt/canais_ao_vivo_-_portugal_e_europa.m3u8"
+  },
+  {
+    "name": "Esport3",
+    "id": "Esport3.es",
+    "group": "Sports",
+    "lang": "cat",
+    "url": "https://directes-tv-int.3catdirectes.cat/live-content/esport3-hls/master.m3u8",
+    "site": "https://www.3cat.cat/3cat/directes/esport3/",
+    "upstream": "https://github.com/freecasthub/public-iptv/blob/main/sports.m3u"
+  }
+]

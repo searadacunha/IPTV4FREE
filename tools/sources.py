@@ -351,6 +351,58 @@ class Rakuten(Plex):
         return True
 
 
+
+class AuditedPublic(SourceAdapter):
+    """Individually selected public-channel candidates from upstream audits, not a bulk playlist import."""
+    name = "AuditedPublic"
+    scope = "Public broadcasters: reviewed origin and explicit channel identity; playback still requires a successful probe"
+    manifest = Path(__file__).resolve().parent / "audited_public_sources.json"
+
+    def __init__(self):
+        self.proofs = provenance.load()
+
+    def entries(self, refresh):
+        return [{**c, "source": self.name, "headers": False, "drm": False, "logo": ""}
+                for c in json.loads(self.manifest.read_text("utf-8"))]
+
+    def discover(self, ctx, refresh=False):
+        entries = self.entries(refresh)
+        out = []
+        for c in entries:
+            c = {**c, "scope": self.scope}
+            c["rights"] = self.rights(c)
+            c["authorised"] = self.authorised(c)
+            out.append(c)
+        return entries, out
+
+    def rights(self, c):
+        # Being listed on GitHub (even in a nominally legal list) is not evidence of rights.
+        import datetime
+        url, site = (urllib.parse.urlsplit(c[k]) for k in ("url", "site"))
+        if any(p.scheme != "https" or not p.hostname or p.username or p.password or p.query or p.fragment
+               for p in (url, site)) or not url.path.lower().endswith((".m3u8", ".mpd")):
+            return ""
+        if c.get("headers") or c.get("drm") or not provenance.allowed(c):
+            return ""
+        domains = {ps.registrable(url.hostname), ps.registrable(site.hostname)}
+        if domains & (ps.UNLICENSED | ps.SUBSCRIBERS) or any(
+                ps.ANONYMOUS_HOSTS.search(p.hostname) or ps.RELAYS.search(p.hostname) or ps.bare_ip(p.geturl())
+                for p in (url, site)):
+            return ""
+        if url.hostname == site.hostname or ps.registrable(url.hostname) == ps.registrable(site.hostname):
+            return "reviewed broadcaster domain"
+        proof = self.proofs.get(provenance.key(c["url"]), {})
+        # A shared CDN needs fresh evidence for this exact stream and channel, not merely its host.
+        if proof.get("how") in ("stream", "browser") and ps.base_id(proof.get("id", "")) == ps.base_id(c["id"]):
+            try:
+                age = (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days
+            except (KeyError, ValueError, TypeError):
+                return ""
+            if 0 <= age < provenance.MAX_AGE:
+                return "exact stream shown by broadcaster"
+        return ""
+
+
 class LabLists(SourceAdapter):
     """The owner's personal lists (docs/LAB.md): counted and checked locally, never part of the public catalog."""
     name, public = "lab", False
@@ -366,7 +418,7 @@ class LabLists(SourceAdapter):
         return False  # never public, whatever it holds
 
 
-PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex()]  # order = preference when a channel has several streams
+PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex(), AuditedPublic()]  # order = preference when a channel has several streams
 
 
 def language_index(refresh=False):

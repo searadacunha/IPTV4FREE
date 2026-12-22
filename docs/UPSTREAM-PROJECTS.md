@@ -26,3 +26,37 @@ licence.
 | [matthuisman/i.mjh.nz](https://github.com/matthuisman/i.mjh.nz) | none | Channel tables of Pluto TV, Samsung TV Plus, Plex, Roku, and the redirector `jmp2.uk` the lists use | None of its data. Its redirector opened Pluto TV's sessions from another country: the app and the tools now open them on Pluto's own server (`Pluto.kt`, `pluto_url`) |
 | [pandvan/rakuten-m3u-generator](https://github.com/pandvan/rakuten-m3u-generator) | none | Rakuten TV's live channels, several countries | Nothing copied: read to know that the site's API needs no account; the adapter is written from the API's own answers, for Portugal only |
 | [BuddyChewChew/app-m3u-generator](https://github.com/BuddyChewChew/app-m3u-generator), [kineticman/FastChannels](https://github.com/kineticman/FastChannels), [dearbulut/iptv](https://github.com/dearbulut/iptv) | none, none, Unlicense | Aggregators of the sources above | None: second-hand copies add no channel and hide where a stream comes from |
+
+## Follow-up audit (2026-12-22): Portuguese and sports candidates
+
+The baseline is PR #17 at `7b532e2819e3fe831b33d01c4d822a8fc3bf4cd6`: 2,078 catalog entries, of which
+23 are in the Portugal live row and 147 in the sports rows (3 Portuguese-language, 4 French, 140 international).
+The main licensed upstreams (M3UPT, iptv-org and TDTChannels) are already used; importing copies of those lists does
+not prove any additional channel works. No changes were made to the shipped catalog.
+
+| Repository reviewed | Licence / assessment | Decision |
+|---|---|---|
+| [freecasthub/public-iptv](https://github.com/freecasthub/public-iptv) | README declares Unlicense; repository API does not identify a licence file. 108 entries in the main playlist, 24 sports entries; five exact sports URLs already in the catalog. At least one bare IP in sports, so the upstream's claim of official sources is insufficient. | Independently review individual public-broadcaster endpoints only. No raw playlist or logos copied. |
+| [bitinfinitus/public-domain-catalog](https://github.com/bitinfinitus/public-domain-catalog) | No licence detected by GitHub API. The Portugal/Europe and Brazil live lists contain 16 entries; several already exist; do not assume live broadcasts are public-domain works. | Inspect individual public-source addresses, not copy its files, artwork or descriptions. |
+| [cesarsferreira/m3u](https://github.com/cesarsferreira/m3u) | Describes the same M3UPT project. | No parallel adapter: redundant source. |
+
+Seven individually checked candidate identities are now recorded in `tools/audited_public_sources.json`.
+None of the seven exact URLs was in the baseline catalog (primary or alternate); several are nevertheless already
+listed by iptv-org. That is a candidate count, not a count of added channels.
+
+| Candidate | Why considered | Gate before probe |
+|---|---|---|
+| Canal Gov; Canal Educação (Brazil, Portuguese) | EBC public broadcasts with own-domain endpoints and official live pages | eligible |
+| TDM Sports (Macau); TVRI Sport (Indonesia) | Public broadcasters with own-domain endpoints | eligible, actual territorial availability untested |
+| ARTV (Portugal) | Parliament's official Web TV exists; new candidate hosted by a CDN | exact current origin proof required |
+| Canal Saúde (Brazil, Portuguese) | Fiocruz has an official live page; candidate hosted by a CDN | exact current origin proof required |
+| Esport3 (Catalonia) | 3Cat has an official sports channel and live page; candidate uses another registered domain | exact current origin proof required |
+
+All candidates are rechecked through the existing pipeline. The manifest contains the discovery repo and official
+broadcaster page for each candidate. The new `AuditedPublic` source refuses tokens, DRM, required headers, bare IPs,
+protected brands and known re-streamers. For a different registered domain it requires a fresh exact stream proof
+for the same channel ID; a host-only proof is insufficient. Neither origin eligibility nor presence in a playlist is
+a successful playback test. The next home-network run must pass the ordinary probe before publishing an item to
+the catalog. No regional bypass, modified headers or credentials. SPORT TV's subscription remains unchanged.
+
+Live media requests from this workspace are not reachable; validation of these candidates in Portugal is pending.

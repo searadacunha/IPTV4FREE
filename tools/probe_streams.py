@@ -824,7 +824,7 @@ def main():
     for c in lists["iptv-org"]:
         cats[base_id(c["id"])].update(c["group"].split(";"))
     for c in cand:
-        c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({c["group"]} if c["source"] in ("TDTChannels", "Plex", "Rakuten TV") else set())
+        c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({c["group"]} if c["source"] in ("TDTChannels", "Plex", "Rakuten TV", "AuditedPublic") else set())
                            | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
 
     results_file = CACHE / "probe.json"
@@ -866,7 +866,7 @@ def main():
 
     def score(url):  # a minute of real playback says more than a probe
         return reliability(played.get(url) or results.get(url))
-    order = {"M3UPT": 0, "Officiel": 1, "TDTChannels": 2, "Free-TV": 3, "iptv-org": 4, "Rakuten TV": 5, "Plex": 6}
+    order = {"M3UPT": 0, "Officiel": 1, "TDTChannels": 2, "Free-TV": 3, "iptv-org": 4, "Rakuten TV": 5, "Plex": 6, "AuditedPublic": 7}
     rows = collections.defaultdict(list)
     geo_ids = geo_flagged(cand)
     # an HLS stream before a DASH one of the same channel: HLS media segments are checked here, DASH ones are not (an MPD
@@ -916,6 +916,7 @@ def main():
           "which only accept broadcasters' own streams, entries are taken as listed, operators' relays excepted. From iptv-org",
           "(Unlicense), which lists any public stream, only those of an official free platform (Pluto TV, Samsung TV Plus, Amagi,",
           "Wurl...), of the channel's own domain or its official site's, or shown by its official site (`tools/provenance.json`).",
+          "AuditedPublic uses individual public-broadcaster candidates with origin evidence and the same playback gate.",
           "Free-TV states no licence: none of its entries is copied, the TV downloads that list itself (IPTV section). Pluto",
           "TV's channels are opened on Pluto's own server with this line's true location, never through a foreign redirector.", "",
           "Each channel keeps up to 3 other working streams of the same channel as fallbacks: same tvg-id, quality feeds (@SD,",

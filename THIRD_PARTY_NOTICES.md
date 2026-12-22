@@ -40,6 +40,8 @@ is rendered with the macOS system font Avenir Next Condensed; no font file is in
 | [TDTChannels](https://github.com/LaQuay/TDTChannels) | Entries of `TELEVISION.md` copied into `catalog.json` after a check: names, addresses, logos' addresses | Apache-2.0, Copyright TDTChannels and its contributors; changed: filtered, renamed, merged by channel id |
 | [Free-TV/IPTV](https://github.com/Free-TV/IPTV) | Downloaded by the TV only (IPTV section, YouTube live row); nothing copied into this repository | No license stated |
 
+The additional `AuditedPublic` manifest documents individual broadcaster URLs and discovery references to freecasthub/public-iptv and bitinfinitus/public-domain-catalog. No upstream code, playlist files or artwork from these two projects is redistributed; all items must pass origin and playback checks.
+
 Channel logos are linked, not included: the TV loads them from the addresses given by the lists.
 
 M3UPT's MIT license requires this notice: Permission is hereby granted, free of charge, to any person obtaining a copy of this

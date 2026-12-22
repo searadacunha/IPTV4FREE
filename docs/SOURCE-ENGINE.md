@@ -20,8 +20,13 @@ objects with a name and an address) or TDTChannels' Markdown table. Names, tvg-i
 | `iptv-org` | French and Portuguese channels; sport in any language; news, kids, documentary and general channels in English, Spanish, German, Italian, Arabic; films and series in English and Spanish | only with a proof of origin, below |
 | `Rakuten` | Rakuten TV's free live channels of Portugal, from the API of its site | yes |
 | `Plex` | Plex's free live channels, in the line-up its server gives a visitor from Portugal | yes, unless its line-up says DRM |
+| `AuditedPublic` | individually reviewed Portuguese-language and public-sport candidates in `tools/audited_public_sources.json` | first-party domain or fresh exact-stream evidence for the same channel, then playback probe |
 | `Free-TV` | no licence stated | never (report only; the TV downloads that list itself) |
 | `LabLists` | the owner's personal lists (lab folder) | never in the public catalog; lab build only |
+
+`AuditedPublic` is a local, reviewed manifest, not an automatic import of an upstream playlist. Each entry has an
+upstream discovery reference and an official broadcaster page; tokens, headers, DRM and relays are refused, and a
+host-only CDN proof is insufficient. New URLs must pass the same catalog probe as all other authorised candidates.
 
 Lists are downloaded conditionally (ETag, Last-Modified) into `tools/.cache/sources/`; the previous copy is kept when
 a download fails, is not a list, or loses more than half its entries. Adding a source is one class.
