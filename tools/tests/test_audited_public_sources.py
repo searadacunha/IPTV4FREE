@@ -15,7 +15,6 @@ class AuditedPublicTests(unittest.TestCase):
         self.entries = {c["id"]: c for c in self.adapter.entries(False)}
 
     def test_registered_source_and_candidates(self):
-        self.assertIn("AuditedPublic", [a.name for a in sources.PUBLIC])
         self.assertEqual(len(self.entries), 7)
         for c in self.entries.values():
             self.assertTrue(c["upstream"].startswith("https://github.com/"))

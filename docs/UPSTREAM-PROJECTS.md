@@ -95,4 +95,6 @@ No raw playlists were copied into the repository.
 
 Six available lists: Portugal, Brazil, Angola, Mozambique, Portuguese-language and sports. Macau and Cape Verde list URLs were missing in this snapshot; optional missing lists do not stop the source. Counts are an offline evaluation of the downloaded snapshot against the baseline (not guaranteed to stay constant). The 77 candidates are not 77 added channels. Most require exact broadcaster evidence, and some may never become eligible or play in Portugal. One of the three origin-eligible new URLs overlaps the initial seven-candidate manifest. The new adapter refreshes instead of freezing these findings in a static list.
 
-See `docs/SOURCE-ENGINE.md` for the isolated preview, origin review and two-minute playback validation from Portugal. This audit does not change `hub/src/main/assets/catalog.json`, deploy the TV, or enable subscriptions for free.
+These addresses are now checked one by one by `tools/harvest.py` (`docs/HARVEST.md`), with those of the GitHub
+repositories it finds. Lists without a licence only tell it that an address exists: names, ids and logos come from the
+iptv-org database, and the right to use a stream from its broadcaster's own site.

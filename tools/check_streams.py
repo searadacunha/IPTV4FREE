@@ -627,7 +627,7 @@ def update_history(old, results, now, vantage=None):
             outages.append([now, None, r["status"]])
         e.update(outages=outages[-10:], status=r["status"], checked=now, score=round(e["r"].count("1") / len(e["r"]), 2))
         if r.get("ttff") is not None:  # the last measures of a real playback, kept when a later run only probes
-            e["played"] = {k: r[k] for k in ("ttff", "stalls", "stalled", "size", "kbps", "delay", "answer_ms") if r.get(k) is not None} | {"at": now, "seconds": r.get("media"), "status": r["status"], "vantage": vantage}
+            e["played"] = {k: r[k] for k in ("ttff", "stalls", "stalled", "size", "kbps", "delay", "answer_ms") if r.get(k) is not None} | {"at": now, "seconds": r.get("media"), "status": r["status"]} | ({"vantage": vantage} if vantage else {})
         h[url] = e
     return h
 

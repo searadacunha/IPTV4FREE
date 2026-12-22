@@ -805,48 +805,16 @@ def self_check():
     assert fetch("file:///etc/passwd")[2] == "SCHEME" and not public_url("http://127.0.0.1:8080/x.m3u8") and not public_url("ftp://x/y")
 
 
-def supplemental_verified(record, now=None):
-    """Require a recent clean two-minute home-network decoding check for supplemental URLs."""
-    played = (record or {}).get("played") or {}
-    now = time.time() if now is None else now
-    return (played.get("vantage") == "home-pt" and played.get("status") == "PLAYS" and (played.get("seconds") or 0) >= 115
-            and 0 <= now - (played.get("at") or 0) <= 7 * 86400)
-
-
-def supplemental_preview(candidates, previous_urls):
-    """Unranked supplemental URLs which cleared the fast probe; never a production catalog."""
-    rows = collections.defaultdict(list)
-    seen = set()
-    for c in candidates:
-        key = (identity(c["id"]), c["url"])
-        if (c["source"] not in ("AuditedPublic", "Doubo") or not c["authorised"]
-                or c["probe"]["status"] != "OK" or c["url"] in previous_urls or key in seen):
-            continue
-        if c["lang"] != "por" and "Sports" not in c["cats"] and country(c["id"]) != "pt":
-            continue
-        seen.add(key)
-        row = ("sport", "por" if c["lang"] == "por" else "int") if "Sports" in c["cats"] else (
-            "live", "pt" if country(c["id"]) == "pt" else "por")
-        rows[row].append({"n": label(c["name"])[0], "u": c["url"], "id": c["id"], "c": country(c["id"]),
-                          "s": c["source"], "geo": c.get("geo", False)})
-    return {"preview_only": True, "rows": [{"cat": cat, "row": row, "items": items}
-                                           for (cat, row), items in sorted(rows.items())]}
-
-
 def main():
     self_check()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--reuse", action="store_true", help="rebuild the outputs from tools/.cache without any request")
     ap.add_argument("--full", action="store_true", help="probe every stream again, not only new ones and those older than a day")
-    ap.add_argument("--candidate-preview", action="store_true", help="stage newly probed supplemental candidates before 120 s playback validation (requires --out)")
     ap.add_argument("--out", type=Path, help="write catalog.json and SOURCES.md there instead of the repository (tools/maintain.py)")
     ap.add_argument("--previous", type=Path, help="the last good catalog (default: the one being replaced): its addresses stay first while they work")
     ap.add_argument("--history", type=Path, default=CACHE / "health/history-home-pt.json", help="results of tools/check_streams.py, for the ranking")
     ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     args = ap.parse_args()
-    if args.candidate_preview and (not args.out or args.out.resolve().is_relative_to((ROOT / "hub").resolve())
-                                   or args.previous and (args.out / "catalog.json").resolve() == args.previous.resolve()):
-        ap.error("--candidate-preview requires a separate --out directory outside hub/")
     global ALLOW_PRIVATE
     ALLOW_PRIVATE = args.allow_private
     import sources  # the Source Discovery Engine (tools/sources.py): one adapter per list
@@ -856,7 +824,7 @@ def main():
     for c in lists["iptv-org"]:
         cats[base_id(c["id"])].update(c["group"].split(";"))
     for c in cand:
-        c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({c["group"]} if c["source"] in ("TDTChannels", "Plex", "Rakuten TV", "AuditedPublic", "Doubo") else set())
+        c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({c["group"]} if c["source"] in ("TDTChannels", "Plex", "Rakuten TV") else set())
                            | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
 
     results_file = CACHE / "probe.json"
@@ -887,17 +855,10 @@ def main():
     before = args.previous or out
     last = {identity(i.get("id", "")) or i["u"]: i["u"] for r in (json.loads(before.read_text("utf-8"))["rows"] if before.is_file() else []) for i in r["items"]}
     listed = set(last.values())
-    existing_urls = {u for r in (json.loads(before.read_text("utf-8"))["rows"] if before.is_file() else [])
-                     for i in r["items"] for u in [i["u"]] + i.get("a", [])}
     shipped = datetime.datetime.fromisoformat(json.loads(before.read_text("utf-8"))["checked"]).timestamp() if listed else 0  # they worked that day
     played = json.loads(args.history.read_text("utf-8")) if args.history.is_file() else {}
 
     def usable(c):  # provenance first (the adapter's authorised(): a gate, not a score), then a working probe, or one less than two days old
-        # The supplemental audit sources need an actual clean playback record for any
-        # newly offered URL. Preview output is isolated and must never ship untested.
-        if c["source"] in ("AuditedPublic", "Doubo") and c["url"] not in existing_urls and not args.candidate_preview:
-            if not supplemental_verified(played.get(c["url"])):
-                return False
         if c["url"] not in listed and played.get(c["url"], {}).get("played", {}).get("status") in ("ENDED", "SLATE", "NO_SOUND", "CODEC"):
             return False  # a newcomer that answers and does not play
         return c["authorised"] and (c["probe"]["status"] in ("OK", "YOUTUBE") or
@@ -905,7 +866,7 @@ def main():
 
     def score(url):  # a minute of real playback says more than a probe
         return reliability(played.get(url) or results.get(url))
-    order = {"M3UPT": 0, "Officiel": 1, "TDTChannels": 2, "Free-TV": 3, "iptv-org": 4, "Rakuten TV": 5, "Plex": 6, "AuditedPublic": 7, "Doubo": 8}
+    order = {"M3UPT": 0, "Officiel": 1, "TDTChannels": 2, "Free-TV": 3, "iptv-org": 4, "Rakuten TV": 5, "Plex": 6}
     rows = collections.defaultdict(list)
     geo_ids = geo_flagged(cand)
     # an HLS stream before a DASH one of the same channel: HLS media segments are checked here, DASH ones are not (an MPD
@@ -941,10 +902,6 @@ def main():
     catalog = {"checked": today, "at": round(time.time()), "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in row_order if rows[(t, r)]]}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n")
-    if args.candidate_preview:
-        preview = supplemental_preview(cand, existing_urls)
-        (args.out / "supplemental-preview.json").write_text(json.dumps(preview, ensure_ascii=False, indent=1) + "\n")
-        print(f"Supplemental preview: {sum(len(r['items']) for r in preview['rows'])} eligible fast-probed URLs; not validated", file=sys.stderr)
 
     # report
     md = [f"# Free sources checked on {today}", "",
@@ -959,7 +916,6 @@ def main():
           "which only accept broadcasters' own streams, entries are taken as listed, operators' relays excepted. From iptv-org",
           "(Unlicense), which lists any public stream, only those of an official free platform (Pluto TV, Samsung TV Plus, Amagi,",
           "Wurl...), of the channel's own domain or its official site's, or shown by its official site (`tools/provenance.json`).",
-          "Doubo Public Channel Directory (CC BY 4.0) is an additional discovery source; upstream health is not Portugal playback.",
           "Free-TV states no licence: none of its entries is copied, the TV downloads that list itself (IPTV section). Pluto",
           "TV's channels are opened on Pluto's own server with this line's true location, never through a foreign redirector.", "",
           "Each channel keeps up to 3 other working streams of the same channel as fallbacks: same tvg-id, quality feeds (@SD,",

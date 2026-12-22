@@ -1,0 +1,162 @@
+import copy
+import datetime
+import fcntl
+import json
+import math
+import random
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import harvest as h  # noqa: E402
+import probe_streams as ps  # noqa: E402
+import sources  # noqa: E402
+
+TODAY = datetime.date.today().isoformat()
+META = {"Canal.pt": {"id": "Canal.pt", "name": "Canal Um", "country": "PT", "categories": ["general"], "website": "http://canalum.pt/direto"},
+        "Goal.us": {"id": "Goal.us", "name": "Goal Boxing TV", "country": "US", "categories": ["sports"], "website": "https://goal.example/live"},
+        "Film.us": {"id": "Film.us", "name": "Film Max", "country": "US", "categories": ["movies"], "website": "https://film.example/"}}
+CTX = {"channel_meta": META, "id_of": {}, "id_named": {("canalum", "pt"): "Canal.pt"}, "id_index": {"goalboxing": "Goal.us", "filmmax": "Film.us"}, "speaks": {"Goal.us": "eng"},
+       "logos": {"Canal.pt": "https://logo.example/um.png"}, "tenants": {"canalum.pt": ["Canal.pt"], "goal.example": ["Goal.us"]}}
+CATALOG = {"rows": [{"cat": "live", "row": "pt", "items": [
+    {"n": "Old", "u": "https://old.example/1.m3u8", "id": "Old.pt", "a": ["https://old.example/2.m3u8"]}, {"n": "France 24", "u": "https://f24.example/fr.m3u8", "id": "France24.fr@French", "c": "fr"},
+    {"n": "Canal 11", "u": "https://onze.example/1.m3u8", "id": "Canal11.pt", "c": "pt"}]}]}
+
+
+def entry(name, url, cid="", **more):
+    return {"name": name, "url": url, "id": cid, "headers": False, "drm": False, **more}
+
+
+class HarvestTest(unittest.TestCase):
+    def setUp(self):
+        self.db, self.base = h.database(":memory:"), h.Base(copy.deepcopy(CATALOG))
+        self.addCleanup(self.db.close)
+
+    def offer(self, *a, proof=None, **k):
+        return h.offer(self.db, self.base, CTX, entry(*a, **k), "https://github.com/x/y", proof)
+
+    def stream(self, key):
+        return dict(self.db.execute("select * from streams where url=?", (key,)).fetchone())
+
+    def valid(self, url, cid, name, into="", size="1920x1080", r="11"):
+        """A validated stream on a free platform."""
+        self.db.execute("insert into streams(key,url,id,name,grp,lang,site,logo,upstream,prio,added,rights,r,played,identity,into_id,valid) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
+                        (h.cs.url_key(url), url, cid, name, "Sports", "eng", "https://site.example/", "", "https://github.com/x/y", 2, 1, "official platform", r,
+                         json.dumps({"at": 1000, "seconds": 120, "status": "PLAYS", "vantage": "home-pt", "size": size}), "picture", into))
+
+    def test_an_entry_becomes_a_candidate_only_when_its_channel_is_known_wanted_and_free(self):
+        self.assertEqual(self.offer("Canal Um HD", "https://live.canalum.pt/um.m3u8"), "new")
+        s = self.stream("https://live.canalum.pt/um.m3u8")
+        self.assertEqual((s["id"], s["lang"], s["prio"], s["rights"], s["logo"]), ("Canal.pt", "por", 0, "broadcaster's own domain", "https://logo.example/um.png"))
+        for want, args in {"known": ("Canal Um", "https://live.canalum.pt/um.m3u8"), "unusable": ("Canal Um", "https://live.canalum.pt/x.m3u8?token=1"), "unknown channel": ("Nobody", "https://a.example/x.m3u8"),
+                           "off topic": ("Film Max", "https://a.example/f.m3u8"), "relay": ("Canal Um", "https://151.80.18.177/x.m3u8"), "for another country": ("Goal Boxing TV [Geo-blocked]", "https://a.example/g.m3u8"),
+                           }.items():
+            self.assertEqual(self.offer(*args), want, args)
+        self.assertEqual(self.offer("Old", "https://old.example/2.m3u8"), "known")  # the catalog's spare source
+        self.assertEqual(self.offer("Canal Um", "https://live.canalum.pt/um_500.m3u8"), "known")  # a smaller picture of the same stream is no spare
+        self.assertEqual(self.offer("Canal Um", "https://live.canalum.pt/b/um.m3u8"), "new")
+        self.assertEqual(self.offer("SPORT TV 1", "https://a.example/s.m3u8", "Canal.pt"), "unknown channel")  # a list's wrong id is not believed
+
+    def test_a_shared_server_needs_the_channels_own_page_and_a_platform_does_not(self):
+        cdn = "https://d1.cloudfront.net/goal.m3u8"
+        self.assertEqual(self.offer("Goal Boxing TV", cdn), "new")
+        self.assertEqual(self.stream(cdn)["rights"], "")
+        self.assertEqual(self.offer("Goal Boxing TV", cdn, proof={"how": "stream", "page": "https://goal.example/live", "proved": TODAY}), "new")
+        self.assertEqual(self.stream(cdn)["rights"], "exact stream shown by broadcaster")
+        self.offer("Goal Boxing TV", "https://goal-x.amagi.tv/playlist.m3u8")
+        self.assertEqual(self.stream("https://goal-x.amagi.tv/playlist.m3u8")["rights"], "official platform")
+        old = {**self.stream(cdn), "proved": (datetime.date.today() - datetime.timedelta(days=40)).isoformat()}
+        self.assertEqual(h.rights(old), "")  # a page is read again within the month
+
+    def test_only_two_clean_minutes_with_picture_and_sound_pass(self):
+        good = {"status": "PLAYS", "media": 120.0, "silent": 3, "frozen": 0, "black": 0}
+        self.assertTrue(h.passes(good))
+        for bad in ({"status": "OK"}, {"status": "UNSTABLE"}, {"media": 60}, {"silent": 100}, {"frozen": 90}, {"media": None}):
+            self.assertFalse(h.passes({**good, **bad}), bad)
+
+    def test_a_working_stream_without_a_recognised_channel_is_not_valid_and_two_failures_end_it(self):
+        self.offer("Canal Um", "https://live.canalum.pt/um.m3u8")
+        good, get = {"status": "PLAYS", "media": 120.0, "size": "1280x720"}, lambda: self.stream("https://live.canalum.pt/um.m3u8")
+        h.record(self.db, get(), good, 1000, {"identity": ""})
+        self.assertEqual((get()["valid"], get()["r"], get()["next"]), (0, "1", 1000 + 6 * h.HOUR))
+        h.record(self.db, get(), good, 2000, {"identity": "picture"})
+        self.assertEqual((get()["valid"], get()["first_valid"], json.loads(get()["played"])["size"]), (1, 2000, "1280x720"))
+        h.record(self.db, get(), {"status": "HTTP404"}, 3000)
+        self.assertEqual((get()["valid"], get()["next"]), (1, 3000 + 6 * h.HOUR))
+        h.record(self.db, get(), good, 4000, {"status": "CARD"})  # plays, but only a notice
+        self.assertEqual((get()["valid"], get()["status"], get()["next"]), (0, "CARD", 4000 + h.DAY))
+        self.assertEqual(h.later("0000000", 0, 0), 7 * h.DAY)
+
+    def test_the_catalog_knows_a_channel_by_feed_by_channel_and_by_name(self):
+        find = lambda *a: (lambda i, same: (i and i["n"], same))(*self.base.find(*a))
+        self.assertEqual(find("Old.pt@SD", "Old"), ("Old", True))
+        self.assertEqual(find("France24.fr@Arabic", "France 24"), ("France 24", False))
+        self.assertEqual(find("Canal11.hn", "Canal 11"), (None, False))  # Honduras
+        self.assertEqual(find("New.pt", "New"), (None, False))
+
+    def test_delivery_keeps_three_spare_sources_and_never_doubles_a_channel(self):
+        for i in range(6):
+            self.valid(f"https://n{i}.amagi.tv/a.m3u8", "New.us", "New", size="1920x1080" if i else "640x360")
+            self.valid(f"https://o{i}.amagi.tv/a.m3u8", "Old.pt", "Old", into="Old.pt")
+        self.valid("https://f.amagi.tv/a.m3u8", "France24.fr@Arabic", "France 24")  # another feed: neither new nor spare
+        self.valid("https://c.amagi.tv/a.m3u8", "Canal11.pt", "Canal 11")  # 4.0 got this channel in the meantime
+        got = [(s["into_id"] or s["id"], s["url"]) for s in h.chosen(self.db, self.base)]
+        self.assertEqual({k: sum(x == k for x, _ in got) for k, _ in got}, {"New.us": 4, "Old.pt": 2, "Canal11.pt": 1})
+        self.assertNotIn(("New.us", "https://n0.amagi.tv/a.m3u8"), got)  # the smallest picture comes last
+        made = [h.entry(s) for s in h.chosen(self.db, self.base)]
+        for e in made:
+            self.assertTrue(h.GATE.authorised({**e, "headers": False, "drm": False, "logo": ""}), e)  # the catalog's own rule agrees
+
+        catalog = copy.deepcopy(CATALOG)
+        rows = {} if hasattr(ps, "row_of") else {"row_of": lambda c: ("sport", "int"), "item_of": lambda c: {"n": c["name"], "u": c["url"], "id": c["id"], "q": c["probe"]["quality"]}}
+        with patch.multiple(ps, create=True, **rows) if rows else patch.dict({}):
+            self.assertEqual(h.merge(catalog, made), (1, 6))
+            self.assertEqual(h.merge(catalog, made), (0, 0))  # twice changes nothing
+        old = catalog["rows"][0]["items"]
+        self.assertEqual([i["u"] for i in old], [i["u"] for i in CATALOG["rows"][0]["items"]])  # first sources stay
+        self.assertEqual((old[0]["a"][0], len(old[0]["a"]), len(old[2]["a"])), ("https://old.example/2.m3u8", 3, 1))
+        self.assertEqual([len(i["a"]) for r in catalog["rows"][1:] for i in r["items"]], [3])
+
+    def test_the_same_programme_is_recognised_by_its_sound_whatever_the_delay(self):
+        rnd = random.Random(1)
+        show, other = ([abs(rnd.gauss(4, 1)) for _ in range(900)] for _ in range(2))
+        self.assertGreater(h.likeness(show[200:], [x * 0.8 + rnd.gauss(0, 0.1) for x in show[:700]]), 0.8)
+        self.assertLess(h.likeness(show, other), 0.4)
+        self.assertEqual(h.likeness([], show), 0)
+        tone = b"".join(int(8000 * math.sin(i)).to_bytes(2, "little", signed=True) for i in range(1600))
+        self.assertEqual(len(h.envelope(tone)), 2)
+
+    def test_a_name_must_stay_on_the_screen_and_a_notice_is_not_a_channel(self):
+        meta = {"name": "Canal Educação"}
+        self.assertTrue(h.on_picture(meta, ["CANAL EDUCACAO 12:30", "x", "canal educação"]))
+        self.assertFalse(h.on_picture(meta, ["canal educação hoje", "", ""]))
+        self.assertFalse(h.on_picture({"name": "RTP"}, ["RTP", "RTP"]))  # too short to be sure
+        self.assertTrue(h.CARD.search("This channel is not available in your country") and h.CARD.search("Conteúdo não está disponível") and not h.CARD.search("Jornal da Tarde"))
+
+    def test_other_work_and_a_loaded_computer_come_first(self):
+        self.assertEqual(h.readers(0, 1, 1, 50e9, 8), 6)
+        self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 2)
+        self.assertEqual(h.readers(12, 1, 1, 50e9, 8), 1)
+        self.assertEqual(h.readers(0, 1, 18, 50e9, 8), 1)
+        self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
+        self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 11e9, 8)), (0, 0))
+
+    def test_one_process_at_a_time(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(h, "STATE", Path(d)), open(Path(d, "lock"), "w") as first:
+            fcntl.flock(first, fcntl.LOCK_EX)
+            with patch.object(h, "one_round", side_effect=AssertionError("ran")), patch("builtins.print"):
+                self.assertEqual(h.work(1), 0)
+
+    def test_nothing_unvalidated_feeds_the_catalog(self):
+        fed = [a.name for a in sources.PUBLIC]
+        self.assertIn("Harvested", fed)
+        self.assertFalse({"Doubo", "AuditedPublic"} & set(fed))
+        for e in sources.Harvested().entries(False):
+            self.assertTrue(e["played"]["status"] == "PLAYS" and e["played"]["seconds"] >= 115 and e["played"]["vantage"] == "home-pt" and e["recognised"], e["url"])
+
+
+if __name__ == "__main__":
+    unittest.main()

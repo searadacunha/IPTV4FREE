@@ -1,0 +1,972 @@
+#!/usr/bin/env python3
+"""Looks for new channels and spare sources all the time, in the background, with no AI call.
+
+    python3 tools/harvest.py install | remove | status     # the background job of this user (macOS LaunchAgent)
+    python3 tools/harvest.py run [--rounds N]              # the same in this terminal; one process at a time
+    python3 tools/harvest.py seen KEY ok|wrong [what]      # after a look at state/frames/KEY_*.jpg
+    python3 tools/harvest.py merge CATALOG OUT             # a catalog plus what was validated: nothing it holds changes
+
+A round: (1) the lists of AuditedPublic and Doubo, and a few GitHub repositories more, give addresses; (2) an address is
+only a candidate once iptv-org's database names its channel; (3) its origin is checked: the broadcaster's own domain, a
+free platform, or the channel's official site showing that very stream (tools/provenance.py), which also gives streams no
+list has; (4) what is allowed is played for two minutes from this line (tools/check_streams.py: picture, sound, stalls,
+codecs of the TV), and only while this line is in Portugal; (5) the channel is recognised: its name on the picture, the
+same sound at the same minute as the catalog's own source, or the official page; otherwise its pictures wait for
+somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
+branch, never to another one, never forced, never merged.
+
+An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
+days. Everything is in state/harvest.db, written after each stream, so a stop loses two minutes at most. Other work on
+this computer comes first: two readers at most while something else uses FFmpeg or Gradle, one when memory or processors
+are short, none under 12 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
+"""
+import argparse
+import array
+import base64
+import collections
+import concurrent.futures
+import contextlib
+import datetime
+import fcntl
+import io
+import json
+import math
+import os
+import plistlib
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import traceback
+import unicodedata
+import urllib.parse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_streams as cs  # noqa: E402
+import probe_streams as ps  # noqa: E402
+import provenance  # noqa: E402
+import registry  # noqa: E402
+import sources  # noqa: E402
+
+ROOT = ps.ROOT
+STATE = Path(os.environ.get("IPTV4FREE_STATE", Path.home() / ".local/state/iptv4free")) / "harvest"
+FRAMES = STATE / "frames"
+MANIFEST = sources.Harvested.manifest
+LABEL = "com.local.iptv4free-harvest"
+NEXT = "feat/iptv-tv-libre-4.0"  # the version this branch completes once it is finished
+SECONDS = 120
+HOUR, DAY = 3600, 86400
+FLOOR = 12e9  # bytes of disk left free (~/.local/lib/disk-guard)
+OTHERS = re.compile(r"ffmpeg|gradle|(check_streams|probe_streams|media3_check|maintain)\.py", re.I)
+SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M3UPT", "streamline-iptv/iptv-playlists"}  # adapters of their own
+FIRST = ("pt", "br", "fr", "ao", "mz", "cv")  # countries a bare name is looked up in
+FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|goal|box|fight|combat|\bmma\b|\bufc\b|\bpfl\b|wrestl|kick", re.I)
+CARD = re.compile(r"not available in your|n[aã]o (est[aá] )?dispon[ií]vel|no (est[aá] )?disponible|indispon[ií]vel|(currently|temporarily) unavailable|"
+                  r"geo.?(block|restrict)|no signal|sem sinal|off.?air|be (right )?back|volt(a|amos) (j[aá]|em breve)|technical (difficult|problem)|"
+                  r"stream (has )?(ended|offline)|channel (is )?(closed|offline)|(coming|starting) soon|subscribe to (watch|continue)", re.I)
+LISTS = re.compile(r"\.m3u8?$|(^|/)(channels|streams|playlist|iptv|tv|canais|chaines)[\w-]*\.json$", re.I)
+NEAR = re.compile(r"portug|brasil|brazil|luso|franc|sport|desport|foot|futebol|box|kids|infant|crian|(^|[/_.-])(pt|br|fr|por|fra)([/_.-]|$)", re.I)
+ADDRESS = re.compile(r"https://[^\s\"'<>\\|,;()]+?\.m3u8(?![\w?])")  # with a query it is mostly a visitor's token: never taken
+REPOS = [q for q in """iptv portugal|m3u portugal|canais portugal|tdt portugal|lista iptv|iptv brasil|m3u brasil|canais abertos|tv aberta|canais brasil m3u8|
+iptv angola|iptv moçambique|iptv cabo verde|iptv lusofonia|iptv português|iptv france|m3u france|tnt france m3u8|chaines tv m3u|iptv français|
+free sports iptv|sports m3u8|football iptv|futebol m3u|futebol iptv|boxing iptv|boxe m3u|combat sports m3u|fast channels sports|kids iptv|kids m3u|cartoon m3u|
+infantil iptv|free tv m3u|fta iptv|free-to-air m3u8|legal iptv|public iptv playlist|fast channels m3u|samsung tv plus m3u|lg channels m3u|amagi m3u8|
+topic:iptv|topic:m3u|topic:m3u8|topic:m3u-playlist|topic:iptv-playlist|topic:iptv-channels|topic:iptv-m3u|topic:free-iptv|topic:fast-channels|topic:livetv"""
+         .replace("\n", "").split("|")]
+CODE = [q + " extension:" + e for q in ("rtp.pt", "ebc.com.br", "futebol", "boxing", "kids portugal", "canais portugal", "tvg-country PT", "tvg-country BR", "amagi.tv sports",
+                                        "sport france", "angola", "mocambique") for e in ("m3u", "m3u8")]
+SCHEMA = """
+create table if not exists repos(name text primary key, branch text, licence text, pushed text, lists int default 0, entries int default 0, fresh int default 0, checked int default 0, seen text);
+create table if not exists blobs(sha text primary key);
+create table if not exists asked(q text primary key, at int);
+create table if not exists sites(site text primary key, at int, shown int);
+create table if not exists kv(k text primary key, v text);
+create table if not exists checks(key text, at int, status text, seconds real, stalls int, stalled real, size text, kbps int, ttff real);
+create table if not exists streams(key text primary key, url text, id text, name text, grp text, lang text, site text, logo text, upstream text, prio int, added int,
+  rights text default '', how text default '', page text default '', proved text default '', status text default '', r text default '', next int default 0,
+  played text default '', identity text default '', text text default '', into_id text default '', valid int default 0, first_valid int default 0);
+"""
+GATE = sources.Harvested()  # the rule the catalog applies again to what this tool delivers
+
+
+def log(msg):
+    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
+    print(line, flush=True)
+    (STATE / "logs").mkdir(parents=True, exist_ok=True)
+    with (STATE / "logs" / f"harvest-{time.strftime('%Y%m%d')}.log").open("a") as f:
+        f.write(line + "\n")
+
+
+def run(cmd, timeout=120, cwd=ROOT, stdin=None):
+    return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, errors="replace", timeout=timeout, cwd=cwd, input=stdin)
+
+
+def git(*args, timeout=120, check=True):
+    r = run(["git", *args], timeout)
+    if check and r.returncode:
+        raise RuntimeError(f"git {args[0]}: {(r.stderr or r.stdout).strip()[-200:]}")
+    return r.stdout.strip()
+
+
+def database(path=None):
+    if path is None:
+        STATE.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path or STATE / "harvest.db", timeout=30)
+    db.row_factory = sqlite3.Row
+    db.executescript(SCHEMA)
+    return db
+
+
+def get(db, k, default=0):
+    r = db.execute("select v from kv where k=?", (k,)).fetchone()
+    return json.loads(r[0]) if r else default
+
+
+def put(db, k, v):
+    db.execute("insert or replace into kv values(?,?)", (k, json.dumps(v)))
+    db.commit()
+
+
+# ---------------------------------------------------------------- what the catalog already has
+
+def checkout():
+    """The repository's main working copy (this file may run from a worktree). Only read here, never written."""
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+
+
+class Base:
+    """The catalog to complete, by address, by channel and by name."""
+
+    def __init__(self, catalog):
+        self.items = [i for r in catalog["rows"] for i in r["items"]]
+        self.known = {provenance.key(u) for i in self.items for u in [i["u"], *i.get("a", [])]}
+        self.identity, self.channel, self.name = {}, {}, {}
+        for i in self.items:
+            if i.get("id"):
+                self.identity.setdefault(ps.identity(i["id"]), i)
+                self.channel.setdefault(ps.base_id(i["id"]).lower(), i)
+            self.name.setdefault(ps.plain_name(i["n"]), i)
+
+    def find(self, cid, name):
+        """(its item, True when it is the same feed): else another feed of the channel, or one of that name; (None, False) for a new channel."""
+        if i := self.identity.get(ps.identity(cid)):
+            return i, True
+        i = self.channel.get(ps.base_id(cid).lower())
+        if not i and (i := self.name.get(ps.plain_name(name))) and i.get("c") and i["c"] != ps.country(cid):
+            i = None  # Canal 11 of Honduras is not Portugal's
+        return i, False
+
+
+def baseline():
+    """The catalog of the version being written, as it is on the disk now; the last copy read when it is half written."""
+    kept = STATE / "baseline.json"
+    try:
+        text = (checkout() / "hub/src/main/assets/catalog.json").read_text("utf-8")
+        catalog = json.loads(text)
+        if sum(len(r["items"]) for r in catalog["rows"]) > 500:
+            kept.write_text(text, "utf-8")
+            return catalog
+    except (OSError, ValueError, KeyError, RuntimeError):
+        pass
+    return json.loads(kept.read_text("utf-8"))
+
+
+# ---------------------------------------------------------------- which channel an address is
+
+def squeeze(text):
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower())
+
+
+def names(meta):
+    return [n for n in (meta["name"], *(meta.get("alt_names") or [])) if n]
+
+
+def resolve(c, ctx):
+    """The tvg-id of an entry of somebody's list, or "": the one iptv-org gives this address, or the entry's own, when the
+    name agrees; else a name only one channel has."""
+    name = ps.plain_name(c["name"])
+    if len(name) < 2:
+        return ""
+    for cid in (ctx["id_of"].get(provenance.key(c["url"])), c["id"]):
+        meta = ctx["channel_meta"].get(ps.base_id(cid or ""))
+        if meta and any(name in n or n in name for n in map(ps.plain_name, names(meta)) if len(n) > 1):
+            return cid
+    return next((i for i in (ctx["id_named"].get((name, cc)) for cc in FIRST) if i), "") or ctx["id_index"].get(name, "")
+
+
+def focus(meta, lang):
+    """What is looked for first, 0 to 4; None for what is not looked for."""
+    cats, cc = set(meta.get("categories") or []), meta["country"].lower()
+    if meta.get("closed") or meta.get("is_nsfw") or cats & {"movies", "series", "xxx", "shop", "religious"}:
+        return None
+    if cc == "pt":
+        return 0
+    if "sports" in cats:
+        return 1 if FIGHT_FOOT.search(" ".join(names(meta))) else 2
+    if cc in sources.LUSO or lang == "por":
+        return 2
+    if cc == "fr" or lang == "fra" or cats & {"kids", "animation"}:
+        return 3
+    return None
+
+
+def pay(name):
+    return bool(ps.PROTECTED.match(name.strip()) or sources.Doubo.ambiguous.match(name.strip()))
+
+
+def named(meta, url):
+    """The address itself carries the channel's name (Wurl writes it in base64)."""
+    p = urllib.parse.urlsplit(url)
+    text = f"{p.hostname}{p.path}"
+    for part in re.findall(r"[A-Za-z0-9_-]{16,}", p.path):
+        try:
+            text += base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)).decode("ascii")
+        except ValueError:
+            pass
+    return any(len(n) >= 4 and n in squeeze(text) for n in map(ps.plain_name, names(meta)))
+
+
+def folder(url):
+    """Where a stream is on its server: the renditions of one stream (master_500, master_900...) share it, and are no spare of each other."""
+    return provenance.key(url).rpartition("/")[0]
+
+
+def candidate(s):
+    """A row of the database in the form the source adapters use."""
+    return {"name": s["name"], "id": s["id"], "group": s["grp"], "lang": s["lang"], "url": s["url"], "site": s["site"], "logo": s["logo"], "upstream": s["upstream"],
+            "headers": False, "drm": False, **({"proof": {"id": s["id"], "how": s["how"], "page": s["page"], "date": s["proved"]}} if s["how"] else {})}
+
+
+def rights(s):
+    c = candidate(s)
+    return GATE.rights(c) if GATE.authorised(c) else ""
+
+
+def offer(db, base, ctx, c, upstream, proof=None):
+    """Files an entry of a list as a candidate; says what became of it."""
+    url, host = c["url"], ps.host_of(c["url"])
+    if not sources.Doubo.plain_manifest(c):  # https, no token, no required header, no key
+        return "unusable"
+    if ps.bare_ip(url) or ps.RELAYS.search(host) or ps.ANONYMOUS_HOSTS.search(host) or ps.registrable(host) in ps.UNLICENSED | ps.SUBSCRIBERS or provenance.key(url) in sources.WRONG:
+        return "relay"
+    k = cs.url_key(url)
+    old = db.execute("select rights from streams where key=?", (k,)).fetchone()
+    if provenance.key(url) in base.known or old and (old[0] or not proof):
+        return "known"
+    cid = resolve(c, ctx)
+    meta = ctx["channel_meta"].get(ps.base_id(cid))
+    if not meta:
+        return "unknown channel"
+    lang = "por" if meta["country"].lower() in sources.LUSO else ctx["speaks"].get(ps.base_id(cid)) or "eng"
+    prio = focus(meta, lang)
+    if prio is None:
+        return "off topic"
+    if pay(c["name"]) or pay(meta["name"]):
+        return "pay channel"
+    if ps.label(c["name"])[1] and meta["country"].lower() != "pt":
+        return "for another country"  # never tried around its restriction
+    item, _ = base.find(cid, meta["name"])
+    mates = [u for (u,) in db.execute("select url from streams where key<>? and lower(id||'@') like ?", (k, ps.base_id(cid).lower() + "@%"))] + ([item["u"], *item.get("a", [])] if item else [])
+    if folder(url) in map(folder, mates):
+        return "known"
+    cats = [x.title() for x in meta.get("categories") or []]
+    s = {"key": k, "url": url, "id": cid, "name": meta["name"], "grp": next((x for x in ("Sports", "Kids", "Animation") if x in cats), cats[0] if cats else "General"), "lang": lang,
+         "site": (c.get("site") or meta.get("website") or "").replace("http://", "https://", 1), "logo": ctx["logos"].get(ps.base_id(cid), ""), "upstream": upstream, "prio": prio,
+         "added": round(time.time()), "how": "", "page": "", "proved": "", **(proof or {})}
+    s["rights"] = rights(s)
+    db.execute(f"insert or replace into streams({','.join(s)}) values({','.join('?' * len(s))})", list(s.values()))
+    return "new"
+
+
+def context(refresh):
+    """sources.context() plus each channel's language, logo and the number of channels its site speaks for."""
+    ctx = sources.context(refresh)
+    ctx["speaks"] = {}
+    for f in registry.download("feeds", False):
+        if f.get("languages") and (f.get("is_main") or f["channel"] not in ctx["speaks"]):
+            ctx["speaks"][f["channel"]] = f["languages"][0]
+    ctx["logos"] = {}
+    for l in registry.download("logos", False):
+        if l.get("format") in ("PNG", "JPEG", "WebP") and l["url"].startswith("https://"):
+            ctx["logos"].setdefault(l["channel"], l["url"])
+    ctx["tenants"] = collections.defaultdict(list)
+    for m in ctx["channel_meta"].values():
+        if m.get("website") and not m.get("closed"):
+            ctx["tenants"][ps.registrable(ps.host_of(m["website"]))].append(m["id"])
+    return ctx
+
+
+# ---------------------------------------------------------------- (1) lists and repositories
+
+def lists(db, base, ctx, now):
+    """The audited list and the licensed directory of the pull request, asked again every six hours."""
+    if now - get(db, "lists") < 6 * HOUR:
+        return
+    for a in (sources.AuditedPublic(), sources.Doubo()):
+        n = collections.Counter(offer(db, base, ctx, c, c.get("upstream") or "https://github.com/streamline-iptv/iptv-playlists") for c in a.entries(True))
+        log(f"{a.name}: {dict(n)}")
+    put(db, "lists", now)
+
+
+def gh(path, **q):
+    """GitHub's API through gh and its own login; None when it does not answer or when the quota is spent."""
+    r = run(["gh", "api", "-X", "GET", path, *(x for k, v in q.items() for x in ("-f", f"{k}={v}"))], cwd=STATE)
+    try:
+        return json.loads(r.stdout) if not r.returncode else None
+    except ValueError:
+        return None
+
+
+def examine(db, base, ctx, repo):
+    """Reads the playlists of a repository that no other one had (GitHub gives equal files the same sha)."""
+    tree = gh(f"repos/{repo['name']}/git/trees/{urllib.parse.quote(repo['branch'] or 'HEAD', safe='')}", recursive=1)
+    files = [t for t in (tree or {}).get("tree", []) if t["type"] == "blob" and LISTS.search(t["path"]) and 100 < t.get("size", 0) < 8 << 20]
+    files = [t for t in files if not db.execute("select 1 from blobs where sha=?", (t["sha"],)).fetchone()]
+    files.sort(key=lambda t: (not NEAR.search(t["path"]), t["path"].count("/"), -t["size"]))
+    n, entries, end = collections.Counter(), 0, time.monotonic() + 60
+    for t in files[:25]:
+        if time.monotonic() > end:
+            break
+        code, _, _, body = ps.fetch(f"https://raw.githubusercontent.com/{repo['name']}/{urllib.parse.quote(repo['branch'] or 'HEAD')}/{urllib.parse.quote(t['path'])}", 8 << 20)
+        if code != 200:
+            continue
+        try:
+            found = [c for c in ps.parse_list(body.decode("utf-8", "replace"), repo["name"]) if c["url"].startswith("http")]
+        except (ValueError, RecursionError):  # some other JSON file
+            found = []
+        db.execute("insert or ignore into blobs values(?)", (t["sha"],))
+        entries += len(found)
+        n.update(offer(db, base, ctx, c, f"https://github.com/{repo['name']}") for c in found)
+    db.execute("update repos set lists=lists+?, entries=entries+?, fresh=fresh+?, checked=?, seen=pushed where name=?",
+               (min(len(files), 25), entries, n["new"], round(time.time()), repo["name"]))
+    db.commit()
+    if n["new"]:
+        log(f"{repo['name']}: {entries} entries, {dict(n)}")
+    return n["new"]
+
+
+def github(db, base, ctx, now):
+    """Asks GitHub a few of its questions, the longest unasked first, then reads the repositories not read since their last change."""
+    since = (datetime.date.today() - datetime.timedelta(days=180)).isoformat()
+    asked = dict(db.execute("select q, at from asked"))
+    for q in sorted((q for q in REPOS if now - asked.get(q, 0) > DAY), key=lambda q: asked.get(q, 0))[:4]:
+        for page in (1, 2, 3):
+            d = gh("search/repositories", q=f"{q} pushed:>{since} archived:false", sort="updated", per_page=100, page=page)
+            if d is None:
+                break
+            for i in d["items"]:
+                db.execute("insert into repos(name, branch, licence, pushed) values(?,?,?,?) on conflict(name) do update set branch=excluded.branch, licence=excluded.licence, pushed=excluded.pushed",
+                           (i["full_name"], i["default_branch"], (i.get("license") or {}).get("spdx_id") or "", i["pushed_at"]))
+            if len(d["items"]) < 100:
+                break
+        if d is not None:
+            db.execute("insert or replace into asked values(?,?)", (q, now))
+    for q in sorted((q for q in CODE if now - asked.get(q, 0) > 3 * DAY), key=lambda q: asked.get(q, 0))[:2]:
+        if (d := gh("search/code", q=q, per_page=100)) is not None:
+            for i in d["items"]:
+                db.execute("insert or ignore into repos(name, branch, licence, pushed) values(?,?,?,?)", (i["repository"]["full_name"], "", "", "code"))
+            db.execute("insert or replace into asked values(?,?)", (q, now))
+    db.commit()
+    todo = [r for r in db.execute("select * from repos where checked=0 or (seen<>pushed and checked<?) order by checked>0, lists desc, pushed desc limit 40", (now - DAY,)) if r["name"] not in SEEN_REPOS]
+    for r in todo[:12]:
+        examine(db, base, ctx, r)
+    return len(todo[:12])
+
+
+# ---------------------------------------------------------------- (3) official sites
+
+def read_site(site, wanted):
+    """({wanted address: page that shows it}, {plain stream address: page}) of an official site, read as a visitor."""
+    shown = {}
+
+    def reading(url, limit):
+        code, final, kind, body = ps.fetch(url, limit)
+        body = re.sub(rb":443(?=\\?/)", b"", body)  # the same address, written in full
+        for a in ADDRESS.findall(provenance.plain(body.decode("utf-8", "replace"))):
+            shown.setdefault(a, url)
+        return code, final, kind, body
+    hits = provenance.search(site, wanted or ["https://none.invalid/-"], reading)
+    return {u: page for u, (page, how) in hits.items() if how == "stream"}, shown
+
+
+def sites(db, base, ctx, now):
+    """Looks for the candidates on their channels' sites, then reads the sites of channels the catalog lacks. A few at a time."""
+    at = dict(db.execute("select site, at from sites"))
+    waiting = collections.defaultdict(list)
+    for s in db.execute("select * from streams where site<>'' and identity<>'wrong' and (rights='' or how<>'' and proved<?) order by prio", ((datetime.date.today() - datetime.timedelta(days=20)).isoformat(),)):
+        waiting[s["site"]].append(s)
+    todo = [u for u in waiting if now - at.get(u, 0) > 14 * DAY]
+    if len(todo) < 40:
+        lacking = []
+        for m in ctx["channel_meta"].values():
+            site = (m.get("website") or "").replace("http://", "https://", 1)
+            prio = focus(m, ctx["speaks"].get(m["id"], ""))
+            if site and prio is not None and now - at.get(site, 0) > 30 * DAY and not provenance.SHARED.search(site) and not pay(m["name"]) and not base.find(m["id"], m["name"])[0]:
+                lacking.append((prio, site))
+        todo += [u for _, u in sorted(set(lacking))]
+    todo = [u for u in dict.fromkeys(todo) if not provenance.SHARED.search(u)][:40]
+    chrome = next((c for c in provenance.CHROMES if shutil.which(c)), None)
+
+    def one(site):
+        try:
+            return read_site(site, [s["url"] for s in waiting.get(site, [])])
+        except Exception as e:  # one broken site must not stop the others
+            log(f"{site}: {type(e).__name__}")
+            return {}, {}
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        found = dict(zip(todo, pool.map(one, todo)))
+    silent = [u for u in todo if not found[u][0] and not found[u][1]]
+    today, browsed = datetime.date.today().isoformat(), 0
+    for site in todo:
+        hits, shown, how = *found[site], "stream"
+        if site in silent and chrome and browsed < 3 and room()[0] > 1:  # its player says it only in a browser
+            browsed += 1
+            keys = provenance.requested(site, chrome, 15)
+            hits, shown, how = {s["url"]: site for s in waiting.get(site, []) if provenance.key(s["url"]) in keys}, {f"https://{k}": site for k in keys if k.endswith(".m3u8")}, "browser"
+        for url, page in hits.items():
+            db.execute("update streams set how=?, page=?, proved=?, next=0 where key=?", (how, page, today, cs.url_key(url)))
+            s = db.execute("select * from streams where key=?", (cs.url_key(url),)).fetchone()
+            db.execute("update streams set rights=? where key=?", (rights(s), s["key"]))
+        ids = ctx["tenants"].get(ps.registrable(ps.host_of(site)), [])
+        new = 0
+        for url, page in list(shown.items())[:6]:
+            script = urllib.parse.urlsplit(page).path.endswith(".js")  # players' libraries carry their makers' demonstrations
+            who = ids if len(ids) == 1 and not script else [i for i in ids if named(ctx["channel_meta"][i], url)]
+            if len(who) == 1 and url not in hits:
+                m = ctx["channel_meta"][who[0]]
+                entry = {"name": m["name"], "id": m["id"], "url": url, "headers": False, "drm": False, "site": site}
+                new += offer(db, base, ctx, entry, page, {"how": how, "page": page, "proved": today}) == "new"
+        db.execute("insert or replace into sites values(?,?,?)", (site, now, len(hits) + new))
+        db.commit()
+        if hits or new:
+            log(f"{site}: shows {len(hits)} candidate(s), {new} stream(s) of its own")
+    return len(todo)
+
+
+# ---------------------------------------------------------------- (4) two minutes of playback
+
+def room():
+    """(streams that may be decoded at once now, why): six on a quiet Mac, two while other work plays or builds, one when it is
+    loaded, none under the disk floor."""
+    parent, commands = {}, {}
+    for line in run(["ps", "-axo", "pid=,ppid=,command="]).stdout.splitlines():
+        pid, ppid, command = (line.split(None, 2) + [""])[:3]
+        parent[int(pid)], commands[int(pid)] = int(ppid), command
+
+    def mine(pid):
+        while pid > 1:
+            if pid == os.getpid():
+                return True
+            pid = parent.get(pid, 0)
+        return False
+    others = sum(1 for pid, c in commands.items() if parent[pid] > 1 and OTHERS.search(c) and not mine(pid))
+    level = run(["sysctl", "-n", "kern.memorystatus_vm_pressure_level"]).stdout.strip()
+    load, free = os.getloadavg()[0], shutil.disk_usage(STATE).free
+    return readers(others, int(level) if level.isdigit() else 1, load, free, os.cpu_count() or 4), f"{others} other jobs, memory level {level}, load {load:.0f}, {free / 1e9:.0f} GB free"
+
+
+def readers(others, level, load, free, cpus):
+    if free < FLOOR or level >= 4:
+        return 0
+    if level > 1 or others > 6:
+        return 1
+    return max(1, min(2 if others else 6, int(cpus + 2 - load)))
+
+
+def here():
+    """The country this line comes out in: elsewhere than Portugal (a VPN, a phone abroad) a check says nothing about it."""
+    _, _, _, body = ps.fetch("https://www.cloudflare.com/cdn-cgi/trace")
+    m = re.search(rb"^loc=(\w\w)", body, re.M)
+    return m.group(1).decode() if m else ""
+
+
+def passes(r):
+    """Two minutes without a stall, with a picture that moves and a sound that is heard."""
+    media = r.get("media") or 0
+    return r["status"] == "PLAYS" and media >= SECONDS - 5 and max(r.get("silent") or 0, r.get("frozen") or 0, r.get("black") or 0) < media / 2
+
+
+def later(r, now, valid):
+    """When to play it again: sooner after a failure, then less and less often; what works before its week is over."""
+    fails = len(r) - len(r.rstrip("0"))
+    return now + ([6 * HOUR, DAY, 3 * DAY, 7 * DAY][min(fails, 4) - 1] if fails else 6 * HOUR if len(r) == 1 else 4 * DAY if valid else 3 * DAY)
+
+
+def play(db, base, ctx, now, minutes=8):
+    """Plays what is due, the most wanted first, for some minutes. Returns how many streams were played."""
+    if not cs.local_network_ok() or here() != "PT":
+        log("not played: this line is down or does not come out in Portugal")
+        return 0
+    spares = collections.Counter(s[0] for s in db.execute("select into_id from streams where valid=1 and into_id<>''"))
+    due, per = [], collections.Counter()
+    for s in db.execute("select * from streams where rights<>'' and identity<>'wrong' and next<=? order by valid desc, prio, r='' desc, added", (now,)):
+        item, _ = base.find(s["id"], s["name"])
+        channel = ps.base_id(item["id"] if item and item.get("id") else s["id"]).lower()
+        if per[channel] >= 2 or not s["valid"] and item and len(item.get("a", [])) + spares[item.get("id", "")] >= 3:
+            continue  # it has its three spare sources, or its turn this round
+        per[channel] += 1
+        due.append(dict(s))
+        if len(due) == 48:
+            break
+    if not due:
+        return 0
+    with contextlib.redirect_stderr(io.StringIO()):
+        fast = ps.probe_all([s["url"] for s in due], 12)
+    if not cs.local_network_ok():
+        return 0
+    ready = []
+    for s in due:
+        r = fast[s["url"]]
+        if r["status"] == "OK":
+            ready.append(s)
+        else:
+            record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
+    end, done = time.monotonic() + minutes * 60, 0
+    while ready and time.monotonic() < end:
+        n, why = room()
+        if not n:
+            log(f"paused: {why}")
+            break
+        lot, ready = ready[:n], ready[n:]
+        with contextlib.redirect_stderr(io.StringIO()):
+            results = cs.run_deep([s["url"] for s in lot], SECONDS, n, {s["url"] for s in lot if fast[s["url"]].get("detail", "").startswith("DASH")})
+
+        def eyes(s):
+            try:
+                return look(s, results[s["url"]], base, ctx)
+            except Exception as e:  # recognised another time: what it played is kept
+                log(f"{s['name']}: not looked at, {type(e).__name__}: {e}")
+                return {}
+        with concurrent.futures.ThreadPoolExecutor(n) as pool:
+            looks = list(pool.map(eyes, lot))
+        for s, seen in zip(lot, looks):
+            r = results[s["url"]]
+            if r["status"] != cs.LOCAL:
+                record(db, s, r, round(time.time()), seen)
+                log(f"{s['name']} ({s['id']}): {seen.get('status') or r['status']} {r.get('size', '')} {round(r.get('media') or 0)} s, {r.get('stalls', 0)} stall(s), channel: {seen.get('identity') or s['identity'] or '?'}  [{n} at once]")
+                done += 1
+    return done
+
+
+def record(db, s, r, now, seen=None):
+    """Files a result. A stream leaves the valid ones after two failures in a row, not one."""
+    seen = seen or {}
+    status = seen.get("status") or r["status"]
+    ok = passes(r) and not seen.get("status")
+    history = (s["r"] + ("1" if ok else "0"))[-30:]
+    identity = seen.get("identity") or s["identity"]
+    valid = int(bool(identity) and identity != "wrong" and (ok or bool(s["valid"]) and not history.endswith("00")))
+    played = json.dumps({"at": now, "seconds": round(r["media"]), "status": "PLAYS", "vantage": "home-pt", **{k: r[k] for k in ("size", "kbps", "ttff", "stalls") if r.get(k) is not None}}) if ok else s["played"]
+    db.execute("update streams set status=?, r=?, next=?, played=?, identity=?, text=?, into_id=?, valid=?, first_valid=? where key=?",
+               (status, history, later(history, now, valid), played, identity, seen.get("text", s["text"]), seen.get("into", s["into_id"]), valid, s["first_valid"] or (now if valid else 0), s["key"]))
+    if "media" in r:
+        db.execute("insert into checks values(?,?,?,?,?,?,?,?,?)", (s["key"], now, status, r["media"], r.get("stalls"), r.get("stalled"), r.get("size"), r.get("kbps"), r.get("ttff")))
+    db.commit()
+
+
+# ---------------------------------------------------------------- (5) is it the channel it says
+
+def ffmpeg(url, hls, *options, timeout=150):
+    """FFmpeg on a stream with the TV's user agent; b"" when it fails."""
+    if not ps.public_url(url):
+        return b""
+    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", *(["-extension_picky", "0"] if hls else []), "-user_agent", ps.UA, "-rw_timeout", "15000000", "-i", url, *options]
+    try:
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        return b""
+
+
+def read_text(pictures):
+    """What is written on each picture (tools/ocr.js: macOS's own text recognition, on this computer); [] elsewhere."""
+    if not pictures or sys.platform != "darwin":
+        return []
+    r = run(["osascript", "-l", "JavaScript", ROOT / "tools/ocr.js", *pictures], 90)
+    if r.returncode:
+        log(f"no text recognition: {r.stderr.strip()[-200:]}")
+    return r.stdout.split("\f")[:len(pictures)] if not r.returncode else []
+
+
+def envelope(pcm, step=800):
+    """How loud, ten times a second, 8 kHz mono sound is."""
+    s = array.array("h", pcm[:len(pcm) // 2 * 2])
+    return [math.log1p(sum(map(abs, s[i:i + step])) / step) for i in range(0, len(s) - step + 1, step)]
+
+
+def likeness(a, b, shift=600, least=300):
+    """Best correlation (-1 to 1) of two loudness curves over shifts of up to a minute: two CDNs are seconds apart. Different
+    programmes stay under 0.4 over thirty seconds, the same one is above 0.8."""
+    a, b = ([y - x for x, y in zip(e, e[1:])] for e in (a, b))
+    best = 0.0
+    for lag in range(-shift, shift + 1):
+        x, y = (a[lag:], b) if lag >= 0 else (a, b[-lag:])
+        n = min(len(x), len(y))
+        if n < least:
+            continue
+        x, y = x[:n], y[:n]
+        mx, my = sum(x) / n, sum(y) / n
+        sxy, sxx, syy = sum(p * q for p, q in zip(x, y)) - n * mx * my, sum(p * p for p in x) - n * mx * mx, sum(q * q for q in y) - n * my * my
+        if sxx > 0 and syy > 0:
+            best = max(best, sxy / math.sqrt(sxx * syy))
+    return best
+
+
+def same_sound(one, two):
+    """The two addresses play the same programme now."""
+    def listen(url):
+        video, audio, hls = cs.variant(url)
+        return envelope(ffmpeg(audio or video, hls, "-map", "0:a:0", "-t", "75", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"))
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        a, b = pool.map(listen, (one, two))
+    return likeness(a, b) > 0.6
+
+
+def on_picture(meta, texts):
+    """The channel's name stays on the screen: read on two pictures taken ten seconds apart or more."""
+    texts = [squeeze(t) for t in texts]
+    return any(len(n) >= 5 and sum(n in t for t in texts) >= 2 for n in map(squeeze, names(meta)))
+
+
+def look(s, r, base, ctx):
+    """What the pictures and the sound of a stream that played tell: {status: CARD} for a notice instead of the channel, else
+    the way it was recognised (identity) and the catalog's channel it is a spare source of (into)."""
+    if not passes(r):
+        return {}
+    video, _, hls = cs.variant(s["url"])
+    FRAMES.mkdir(parents=True, exist_ok=True)
+    ffmpeg(video, hls, "-an", "-vf", "fps=1/10,scale='min(1280,iw)':-2", "-frames:v", "4", "-q:v", "4", "-y", f"{FRAMES}/{s['key']}_%d.jpg", timeout=100)
+    pictures = sorted(FRAMES.glob(f"{s['key']}_*.jpg"))
+    texts = read_text(pictures)
+    text = " | ".join(" ".join(t.split())[:120] for t in texts)
+    if sum(bool(CARD.search(t)) for t in texts) >= 2:
+        return {"status": "CARD", "text": text}
+    if s["identity"] and s["identity"] != "wrong":
+        for p in pictures[1:]:
+            p.unlink()
+        return {"text": text}
+    meta = ctx["channel_meta"].get(ps.base_id(s["id"]), {"name": s["name"]})
+    item, same_feed = base.find(s["id"], s["name"])
+    how = "picture" if on_picture(meta, texts) else ""
+    if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
+        how = "sound" if same_sound(s["url"], item["u"]) else how if same_feed else ""  # another feed only counts when it plays the same thing
+    if not how and s["how"] and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
+        how = "page"  # the channel's own page plays this very stream
+    if how:
+        for p in pictures[1:]:
+            p.unlink()
+    return {"identity": how, "into": item.get("id", "") if how and item else "", "text": text}
+
+
+# ---------------------------------------------------------------- (6) delivery
+
+def chosen(db, base):
+    """The valid streams to deliver, the best first: a new channel and its three spare ones, or what an old one lacks of three."""
+    out, count, rows = [], collections.Counter(), []
+    for s in map(dict, db.execute("select * from streams where valid=1")):
+        item, same_feed = base.find(s["id"], s["name"])
+        if not s["into_id"] and item and provenance.key(s["url"]) not in base.known:  # the catalog gained this channel since
+            if not same_feed:
+                continue  # another feed of a channel it has: neither new nor spare
+            s["into_id"] = item["id"]
+        if rights(s):
+            rows.append(s)
+    ours = {s["url"] for s in rows}
+    height = lambda s: int((json.loads(s["played"]).get("size") or "0x0").split("x")[1])  # noqa: E731
+    for s in sorted(rows, key=lambda s: (s["prio"], ps.identity(s["into_id"] or s["id"]), -int(ps.reliability(s) * 4), -min(height(s), 1080), s["added"])):
+        k = ps.identity(s["into_id"] or s["id"])
+        item = base.identity.get(k) if s["into_id"] else None
+        if count[k] < (3 - sum(u not in ours for u in item.get("a", [])) if item else 4):
+            count[k] += 1
+            out.append(s)
+    return out
+
+
+def entry(s):
+    c = candidate(s)
+    return {k: v for k, v in {**{k: c[k] for k in ("name", "id", "group", "lang", "url", "site", "logo", "upstream")}, "id": s["into_id"] or s["id"],
+                              "proof": {**c["proof"], "id": s["into_id"] or s["id"]} if "proof" in c else None, "recognised": s["identity"], "played": json.loads(s["played"])}.items() if v}
+
+
+def merge(catalog, entries):
+    """Adds validated streams to a catalog: a spare source (three at most) to a channel it has, else a new channel. Nothing it
+    holds is removed, moved or replaced. Returns (channels added, spare sources added)."""
+    base, rows, new, spare = Base(catalog), {(r["cat"], r["row"]): r for r in catalog["rows"]}, 0, 0
+    for e in entries:
+        item = base.identity.get(ps.identity(e["id"]))
+        if provenance.key(e["url"]) in base.known:
+            continue
+        if item:
+            if len(item.get("a", [])) >= 3 or ps.is_youtube(e["url"]):
+                continue
+            item.setdefault("a", []).append(e["url"])
+            spare += 1
+        else:
+            c = {**e, "logo": e.get("logo", ""), "source": "Harvested", "cats": [e["group"]], "probe": {"quality": (e["played"].get("size") or "").rpartition("x")[2] + "p"}}
+            item, where = ps.item_of(c), ps.row_of(c)
+            if where not in rows:
+                rows[where] = {"cat": where[0], "row": where[1], "items": []}
+                catalog["rows"].append(rows[where])
+            rows[where]["items"].append(item)
+            base.identity[ps.identity(e["id"])] = item
+            new += 1
+        base.known.add(provenance.key(e["url"]))
+    return new, spare
+
+
+def figures(db, base):
+    one = lambda q, *a: db.execute(q, a).fetchone()[0]  # noqa: E731
+    valid = chosen(db, base)
+    status = collections.Counter(dict(db.execute("select status, count(*) from streams where rights<>'' and valid=0 and r<>'' group by status")))
+    return {"at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "catalog": len(base.items),
+            "repos": one("select count(*) from repos where checked>0"), "repos_known": one("select count(*) from repos"), "lists": one("select coalesce(sum(lists),0) from repos"),
+            "entries": one("select coalesce(sum(entries),0) from repos"), "sites": one("select count(*) from sites"), "candidates": one("select count(*) from streams"),
+            "authorised": one("select count(*) from streams where rights<>''"), "opened": one("select count(*) from streams where r<>''"), "played": one("select count(distinct key) from checks"),
+            "minutes": round(one("select coalesce(sum(seconds),0) from checks") / 60), "new_channels": sorted({s["name"] for s in valid if not s["into_id"]}),
+            "spares": sum(bool(s["into_id"]) for s in valid) + sum(n - 1 for n in collections.Counter(ps.identity(s["id"]) for s in valid if not s["into_id"]).values()),
+            "to_look_at": one("select count(*) from streams where valid=0 and identity='' and played<>'' and r like '%1'"), "failing": dict(status.most_common(12)), "delivered": len(json.loads(MANIFEST.read_text("utf-8"))) if MANIFEST.is_file() else 0}
+
+
+def deliver(db, base, ctx, now):
+    """Writes the manifest when the choice changed or its dates grow old, runs the tests, commits that one file and pushes this branch."""
+    want = [entry(s) for s in chosen(db, base)]
+    have = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.is_file() else []
+    old = min((e["played"]["at"] for e in have), default=now)
+    if {(e["id"], e["url"]) for e in want} == {(e["id"], e["url"]) for e in have} and now - old < 6 * DAY or now - get(db, "delivered") < 2 * HOUR and have:
+        return
+    before = MANIFEST.read_text("utf-8") if MANIFEST.is_file() else None
+    MANIFEST.write_text(json.dumps(want, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    try:
+        t = run([sys.executable, "-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py"], 600)
+        if t.returncode:
+            raise RuntimeError("tests: " + t.stderr.strip()[-300:])
+    except Exception:
+        MANIFEST.write_text(before, "utf-8") if before is not None else MANIFEST.unlink()
+        raise
+    f = figures(db, base)
+    git("add", "--", MANIFEST)
+    git("commit", "-q", "-m", f"Validated sources: {len(f['new_channels'])} new channels, {f['spares']} spare sources\n\nEach one played two minutes from the home line, picture, sound and channel checked (tools/harvest.py).", "--", MANIFEST)
+    put(db, "delivered", now)
+    push()
+    log(f"delivered: {len(f['new_channels'])} new channels, {f['spares']} spare sources")
+
+
+def push():
+    """Pushes this branch as it is; when somebody else pushed to it, puts this work on top of theirs. Never forced."""
+    branch = git("branch", "--show-current")
+    git("fetch", "-q", "origin", branch)
+    if run(["git", "merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD"]).returncode:
+        if git("status", "--porcelain", "--untracked-files=no") or run(["git", "rebase", "-q", "FETCH_HEAD"]).returncode:
+            run(["git", "rebase", "--abort"])
+            raise RuntimeError(f"origin/{branch} has other commits that do not combine with these: a person looks")
+    git("push", "-q", "origin", f"HEAD:refs/heads/{branch}")
+
+
+def prepare(db, base, ctx, now):
+    """Once version 4.0 is committed, pushed and its working copy clean: takes it into this branch, completes its catalog, tests, and
+    points the pull request at it. A conflict stops there; version 4.0's own branch is never written."""
+    git("fetch", "-q", "origin")
+    head = git("rev-parse", "-q", "--verify", f"origin/{NEXT}", check=False)
+    main = checkout()
+    if not head or head == get(db, "prepared", "") or git("rev-parse", "-q", "--verify", NEXT, check=False) != head \
+            or run(["git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"], cwd=main).stdout.strip() or git("status", "--porcelain", "--untracked-files=no"):
+        return
+    if run(["git", "merge", "--no-edit", "-q", head]).returncode:
+        files = git("diff", "--name-only", "--diff-filter=U", check=False).split()
+        run(["git", "merge", "--abort"])
+        put(db, "prepared", head)
+        put(db, "conflict", files)
+        log(f"version 4.0 does not combine by itself: {files}")
+        return
+    asset = ROOT / "hub/src/main/assets/catalog.json"
+    steps = [[sys.executable, "tools/harvest.py", "merge", asset, asset], [sys.executable, "tools/registry.py", "--catalog", asset, "--out", asset.with_name("registry.json")],
+             [sys.executable, "-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py"]]  # in new processes: the tools just changed
+    for step in steps:
+        r = run(step, 900)
+        if r.returncode:
+            git("checkout", "--", "hub/src/main/assets")
+            put(db, "prepared", head)
+            raise RuntimeError(f"4.0 taken in, its catalog left as it is: {step[1]} {r.stderr.strip()[-200:]}")
+        log("  " + r.stdout.strip()[-160:])
+    if git("status", "--porcelain", "--untracked-files=no"):
+        git("commit", "-q", "-m", "Validated sources in the catalog of version 4.0", "--", "hub/src/main/assets")
+    push()
+    run(["gh", "pr", "edit", "--base", NEXT])
+    put(db, "prepared", head)
+    put(db, "conflict", [])
+    log("version 4.0 taken into this branch, catalog completed: ready for its owner to merge")
+    os.execv(sys.executable, [sys.executable, *sys.argv])  # goes on with the tools it brought; the lock is taken again
+
+
+# ---------------------------------------------------------------- figures
+
+def report(db, base, ctx, now):
+    """state/BILAN.md and bilan.json each round; the pull request and a notification every six hours, when something changed."""
+    f = figures(db, base)
+    conflict = get(db, "conflict", [])
+    n, why = room()
+    (STATE / "bilan.json").write_text(json.dumps(f, ensure_ascii=False, indent=1))
+    look_at = db.execute("select key, name, id, url from streams where valid=0 and identity='' and played<>'' and r like '%1' order by prio, name").fetchall()
+    (STATE / "BILAN.md").write_text(f"""# Bilan de la recherche de chaînes, {f['at']}
+
+| Mesure | Nombre |
+|---|---:|
+| Dépôts GitHub examinés (sur {f['repos_known']} repérés) | {f['repos']} |
+| Listes lues / entrées lues | {f['lists']} / {f['entries']} |
+| Sites officiels lus | {f['sites']} |
+| Adresses candidates (pas encore des chaînes) | {f['candidates']} |
+| dont origine vérifiée | {f['authorised']} |
+| Flux ouverts | {f['opened']} |
+| Flux lus 120 s ({f['minutes']} min de lecture) | {f['played']} |
+| **Nouvelles chaînes fonctionnelles** (absentes des {f['catalog']} de la 4.0) | **{len(f['new_channels'])}** |
+| **Sources de secours ajoutées** | **{f['spares']}** |
+| Lus sans défaut, chaîne à reconnaître | {f['to_look_at']} |
+| Livrés dans la PR | {f['delivered']} |
+
+Nouvelles chaînes : {', '.join(f['new_channels']) or 'aucune pour le moment'}.
+
+Échecs (réessayés après 6 h, puis 1, 3 et 7 jours) : {', '.join(f'{k} {v}' for k, v in f['failing'].items()) or 'aucun'}.
+
+Intégration à la 4.0 : {'conflit dans ' + ', '.join(conflict) if conflict else 'faite dans la branche de la PR' if get(db, 'prepared', '') else 'attend que la 4.0 soit commitée et poussée'}.
+
+Lecteurs possibles maintenant : {n} ({why}).
+
+## Chaînes à reconnaître (`python3 tools/harvest.py seen CLÉ ok|wrong`, images dans `{FRAMES}`)
+
+""" + "\n".join(f"- `{s['key']}` {s['name']} ({s['id']}) {s['url'][:90]}" for s in look_at) + "\n", "utf-8")
+    told = get(db, "told", {})
+    if now - told.get("at", 0) < 6 * HOUR or {k: v for k, v in f.items() if k != "at"} == {k: v for k, v in told.get("f", {}).items() if k != "at"}:
+        return
+    section = f"""<!-- harvest:start -->
+## Validated from the home line in Portugal ({f['at']}, written by `tools/harvest.py`)
+
+| | |
+|---|---:|
+| GitHub repositories examined / playlist entries read | {f['repos']} / {f['entries']} |
+| Official sites read | {f['sites']} |
+| Candidate addresses, of which origin shown | {f['candidates']}, {f['authorised']} |
+| Streams played for two minutes | {f['played']} |
+| **New working channels** (not among the {f['catalog']} of version 4.0) | **{len(f['new_channels'])}** |
+| **Spare sources added** | **{f['spares']}** |
+| Played well, channel still to be recognised (not delivered) | {f['to_look_at']} |
+
+{', '.join(f['new_channels'])}
+
+Only `tools/harvested_sources.json` feeds the catalog; an address found is never counted as a channel. Codecs are checked against the TV's decoders; playback in the app's own Media3 player is not part of this check.
+<!-- harvest:end -->"""
+    body = run(["gh", "pr", "view", "--json", "body", "-q", ".body"]).stdout.strip()
+    if body:
+        body = re.sub(r"<!-- harvest:start -->.*?<!-- harvest:end -->\n*", "", body, flags=re.S)
+        run(["gh", "pr", "edit", "--body-file", "-"], stdin=section + "\n\n" + body)
+    if sys.platform == "darwin":
+        text = f"{len(f['new_channels'])} nouvelles chaînes, {f['spares']} secours, {f['played']} flux lus, {f['repos']} dépôts"
+        run(["osascript", "-e", f'display notification "{text}" with title "IPTV4FREE, recherche de chaînes"'])
+    put(db, "told", {"at": now, "f": f})
+
+
+# ---------------------------------------------------------------- the job
+
+def one_round(db):
+    base, busy = Base(baseline()), 0
+    now = round(time.time())
+    refresh = now - get(db, "context") > 6 * HOUR
+    ctx = context(refresh)
+    if refresh:
+        put(db, "context", now)
+    for step in (lists, github, sites, play, deliver, prepare, report):
+        put(db, "step", [step.__name__, round(time.time())])
+        try:
+            busy += step(db, base, ctx, round(time.time())) or 0
+        except Exception as e:  # logged, and the next step still runs
+            db.rollback()
+            log(f"{step.__name__} failed: {type(e).__name__}: {str(e)[:300]} ({traceback.extract_tb(e.__traceback__)[-1].lineno})")
+    return busy
+
+
+def work(rounds):
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE / "lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # the system releases it whatever happens to the process
+    except OSError:
+        print("already running")
+        return 0
+    os.nice(10)
+    log(f"started, process {os.getpid()}")
+    db, n = database(), 0
+    while True:
+        busy = one_round(db)
+        n += 1
+        for f in sorted((STATE / "logs").glob("harvest-*.log"))[:-14]:
+            f.unlink()
+        if rounds and n >= rounds:
+            return 0
+        time.sleep(20 if busy else 600)
+
+
+def job(what):
+    plist = Path.home() / f"Library/LaunchAgents/{LABEL}.plist"
+    target = f"gui/{os.getuid()}"
+    if what == "status":
+        r = run(["launchctl", "print", f"{target}/{LABEL}"])
+        print("\n".join(l.strip() for l in r.stdout.splitlines() if re.search(r"^\s*(state|pid|runs|last exit code) =", l)) or "not installed")
+        print((STATE / "BILAN.md").read_text("utf-8") if (STATE / "BILAN.md").is_file() else "no figures yet")
+        return 0
+    run(["launchctl", "bootout", f"{target}/{LABEL}"])
+    if what == "remove":
+        plist.unlink(missing_ok=True)
+        print("removed; the state stays in", STATE)
+        return 0
+    python = Path("/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13")  # under launchd, the one that may read ~/Documents
+    (STATE / "logs").mkdir(parents=True, exist_ok=True)
+    with plist.open("wb") as f:
+        plistlib.dump({"Label": LABEL, "ProgramArguments": [str(python if python.is_file() else sys.executable), str(Path(__file__).resolve()), "run"],
+                       "RunAtLoad": True, "KeepAlive": {"SuccessfulExit": False}, "ThrottleInterval": 60,
+                       "EnvironmentVariables": {"PATH": f"{Path.home()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"},
+                       "StandardOutPath": "/dev/null", "StandardErrorPath": str(STATE / "logs/stderr.txt")}, f)
+    r = run(["launchctl", "bootstrap", target, plist])
+    print(r.stderr.strip() or f"installed: starts at login, restarts after a crash. Figures: {STATE / 'BILAN.md'}")
+    return r.returncode
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="what", required=True)
+    for name in ("install", "remove", "status"):
+        sub.add_parser(name)
+    sub.add_parser("run").add_argument("--rounds", type=int, default=0, help="stop after that many (default: never)")
+    p = sub.add_parser("seen")
+    p.add_argument("key")
+    p.add_argument("verdict", choices=("ok", "wrong"))
+    p.add_argument("note", nargs="?", default="", help="what the pictures show")
+    p = sub.add_parser("merge")
+    p.add_argument("catalog", type=Path)
+    p.add_argument("out", type=Path)
+    a = ap.parse_args(argv)
+    if a.what in ("install", "remove", "status"):
+        return job(a.what)
+    if a.what == "run":
+        return work(a.rounds)
+    if a.what == "merge":
+        catalog = json.loads(a.catalog.read_text("utf-8"))
+        new, spare = merge(catalog, GATE.entries(False))
+        a.out.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+        print(f"{new} channels and {spare} spare sources added -> {a.out}")
+        return 0
+    db = database()
+    s = db.execute("select * from streams where key=?", (a.key,)).fetchone()
+    if not s:
+        sys.exit("no such stream")
+    item, same_feed = Base(baseline()).find(s["id"], s["name"])
+    ok = a.verdict == "ok"
+    db.execute("update streams set identity=?, text=?, valid=?, into_id=?, first_valid=? where key=?",
+               ("seen" if ok else "wrong", a.note or s["text"], int(ok and s["r"].endswith("1")), item.get("id", "") if ok and item and same_feed else "", round(time.time()) if ok else 0, a.key))
+    db.commit()
+    print(f"{s['name']}: {a.verdict}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

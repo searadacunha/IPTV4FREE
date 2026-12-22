@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import sources
-import probe_streams as ps
 import check_streams as cs
 
 
@@ -43,26 +42,6 @@ class ExpansionTests(unittest.TestCase):
         self.assertEqual(len(raw), 9)
         self.assertEqual({c["id"] for c in selected if c["authorised"]}, {"Public.pt", "Sport.pt"})
         self.assertEqual({c["id"] for c in selected if not c["authorised"]}, {"CDN.pt"})
-        self.assertIn("Doubo", [a.name for a in sources.PUBLIC])
-
-    def test_new_url_requires_recent_two_minute_home_playback(self):
-        valid = {"played": {"status": "PLAYS", "seconds": 119, "at": 1000, "vantage": "home-pt"}}
-        self.assertTrue(ps.supplemental_verified(valid, now=1001))
-        for edits in ({"status": "OK"}, {"seconds": 20}, {"at": -1000000}, {"vantage": "github-actions"}, {"seconds": None}):
-            self.assertFalse(ps.supplemental_verified({"played": {**valid["played"], **edits}}, now=1001))
-        self.assertFalse(ps.supplemental_verified({}, now=1001))
-        h = cs.update_history({}, {self.url: {"status": "PLAYS", "ttff": 2, "media": 120}}, 1000, "home-pt")
-        self.assertTrue(ps.supplemental_verified(h[self.url], now=1001))
-
-    def test_unranked_preview_includes_only_eligible_new_fast_probed_urls(self):
-        c = {"source": "Doubo", "id": "Public.pt", "name": "Public", "url": self.url, "authorised": True,
-             "probe": {"status": "OK"}, "lang": "por", "cats": ["Sports"]}
-        extra = [{**c, "url": f"https://public.example/{i}.m3u8"} for i in range(5)]
-        rejected = [{**c, "url": self.url + "-x", "authorised": False},
-                    {**c, "url": self.url + "-y", "probe": {"status": "HTTP403"}}]
-        result = ps.supplemental_preview([c, *extra, *rejected, c], {self.url})
-        self.assertTrue(result["preview_only"])
-        self.assertEqual(len(result["rows"][0]["items"]), 5)
 
     def test_sport_overlaps_country_and_delta_keeps_fallback_group(self):
         def e(cid, url, row, kind="catalog"):

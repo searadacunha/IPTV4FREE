@@ -12,6 +12,7 @@ priority channels onto it. Lists may be M3U, JSON (probe_streams.parse_list) or 
 source is one class below; the app needs no change. No LLM anywhere.
 """
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -351,18 +352,36 @@ class Rakuten(Plex):
         return True
 
 
+class LabLists(SourceAdapter):
+    """The owner's personal lists (docs/LAB.md): counted and checked locally, never part of the public catalog."""
+    name, public = "lab", False
+    scope = "personal lists the owner is entitled to (lab folder): lab build only"
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+
+    def text(self, refresh):
+        return "\n".join(f.read_text("utf-8", "replace") for f in sorted((self.folder / "assets/tv").glob("*.m3u")))
+
+    def authorised(self, c):
+        return False  # never public, whatever it holds
+
+
+PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex()]  # order = preference when a channel has several streams
+
 
 class AuditedPublic(SourceAdapter):
     """Individually selected public-channel candidates from upstream audits, not a bulk playlist import."""
     name = "AuditedPublic"
     scope = "Public broadcasters: reviewed origin and explicit channel identity; playback still requires a successful probe"
     manifest = Path(__file__).resolve().parent / "audited_public_sources.json"
+    PLATFORMS = None  # hosts whose streams need no page of the broadcaster (Harvested)
 
     def __init__(self):
         self.proofs = provenance.load()
 
     def entries(self, refresh):
-        return [{**c, "source": self.name, "headers": False, "drm": False, "logo": ""}
+        return [{"logo": "", **c, "source": self.name, "headers": False, "drm": False}
                 for c in json.loads(self.manifest.read_text("utf-8"))]
 
     def discover(self, ctx, refresh=False):
@@ -377,7 +396,6 @@ class AuditedPublic(SourceAdapter):
 
     def rights(self, c):
         # Being listed on GitHub (even in a nominally legal list) is not evidence of rights.
-        import datetime
         url, site = (urllib.parse.urlsplit(c[k]) for k in ("url", "site"))
         if any(p.scheme != "https" or not p.hostname or p.username or p.password or p.query or p.fragment
                for p in (url, site)) or not url.path.lower().endswith((".m3u8", ".mpd")):
@@ -390,16 +408,18 @@ class AuditedPublic(SourceAdapter):
                 for p in (url, site)):
             return ""
         if url.hostname == site.hostname or ps.registrable(url.hostname) == ps.registrable(site.hostname):
-            return "reviewed broadcaster domain"
-        proof = self.proofs.get(provenance.key(c["url"]), {})
-        # A shared CDN needs fresh evidence for this exact stream and channel, not merely its host.
-        if proof.get("how") in ("stream", "browser") and ps.base_id(proof.get("id", "")) == ps.base_id(c["id"]):
-            try:
-                age = (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days
-            except (KeyError, ValueError, TypeError):
-                return ""
-            if 0 <= age < provenance.MAX_AGE:
-                return "exact stream shown by broadcaster"
+            return "broadcaster's own domain"
+        if self.PLATFORMS and self.PLATFORMS.search(url.hostname):
+            return "official platform"
+        for proof in (c.get("proof") or {}, self.proofs.get(provenance.key(c["url"]), {})):
+            # A shared CDN needs fresh evidence for this exact stream and channel, not merely its host.
+            if proof.get("how") in ("stream", "browser") and ps.base_id(proof.get("id", "")) == ps.base_id(c["id"]):
+                try:
+                    age = (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days
+                except (KeyError, ValueError, TypeError):
+                    continue
+                if 0 <= age < provenance.MAX_AGE:
+                    return "exact stream shown by broadcaster"
         return ""
 
 
@@ -480,22 +500,21 @@ class Doubo(AuditedPublic):
         return entries, out
 
 
-class LabLists(SourceAdapter):
-    """The owner's personal lists (docs/LAB.md): counted and checked locally, never part of the public catalog."""
-    name, public = "lab", False
-    scope = "personal lists the owner is entitled to (lab folder): lab build only"
+class Harvested(AuditedPublic):
+    """What tools/harvest.py found and validated: origin, two minutes played from the home line, picture, sound, channel."""
+    name = "Harvested"
+    scope = "validated by tools/harvest.py: shown by the broadcaster or on an official platform, played two minutes from the home line"
+    manifest = Path(__file__).resolve().parent / "harvested_sources.json"
+    # platforms that only carry channels handed to them by their owners; a general CDN (CloudFront, Akamai...) is not one
+    PLATFORMS = re.compile(r"(^|\.)(amagi\.tv|wurl\.(com|tv)|frequency\.stream|otteravision\.com|ottera\.tv|sofast\.tv|transmit\.live|"
+                           r"getpublica\.com|its-newid\.net|daiconnect\.com)$")
 
-    def __init__(self, folder):
-        self.folder = Path(folder)
-
-    def text(self, refresh):
-        return "\n".join(f.read_text("utf-8", "replace") for f in sorted((self.folder / "assets/tv").glob("*.m3u")))
-
-    def authorised(self, c):
-        return False  # never public, whatever it holds
+    def entries(self, refresh):
+        return super().entries(refresh) if self.manifest.is_file() else []
 
 
-PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex(), AuditedPublic(), Doubo()]  # order = preference when a channel has several streams
+# AuditedPublic and Doubo only feed tools/harvest.py: nothing they list reaches the catalog before it was played and looked at
+PUBLIC += [Harvested()]
 
 
 def language_index(refresh=False):
