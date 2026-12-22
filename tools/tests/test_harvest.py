@@ -18,8 +18,12 @@ import sources  # noqa: E402
 TODAY = datetime.date.today().isoformat()
 META = {"Canal.pt": {"id": "Canal.pt", "name": "Canal Um", "country": "PT", "categories": ["general"], "website": "http://canalum.pt/direto"},
         "Goal.us": {"id": "Goal.us", "name": "Goal Boxing TV", "country": "US", "categories": ["sports"], "website": "https://goal.example/live"},
-        "Film.us": {"id": "Film.us", "name": "Film Max", "country": "US", "categories": ["movies"], "website": "https://film.example/"}}
-CTX = {"channel_meta": META, "id_of": {}, "id_named": {("canalum", "pt"): "Canal.pt"}, "id_index": {"goalboxing": "Goal.us", "filmmax": "Film.us"}, "speaks": {"Goal.us": "eng"},
+        "Film.us": {"id": "Film.us", "name": "Film Max", "country": "US", "categories": ["movies"], "website": "https://film.example/"},
+        "News.pt": {"id": "News.pt", "name": "World News", "country": "PT", "categories": ["news"], "website": "https://news-pt.example/"},
+        "News.uk": {"id": "News.uk", "name": "World News", "country": "UK", "categories": ["news"], "website": "https://news-uk.example/"},
+        "NewsRussian.fr": {"id": "NewsRussian.fr", "name": "Globe Russian", "alt_names": ["Globe по-русски"], "country": "FR", "categories": ["news"], "website": "https://globe.example/"}}
+CTX = {"channel_meta": META, "id_of": {}, "speaks": {"Goal.us": "eng"}, "bearers": {"canalum": {"Canal.pt"}, "goalboxing": {"Goal.us"}, "filmmax": {"Film.us"}, "worldnews": {"News.pt", "News.uk"}},
+       "written": {i: {h.squeeze(n) for n in h.names(m)} for i, m in META.items()},
        "logos": {"Canal.pt": "https://logo.example/um.png"}, "tenants": {"canalum.pt": ["Canal.pt"], "goal.example": ["Goal.us"]}}
 CATALOG = {"rows": [{"cat": "live", "row": "pt", "items": [
     {"n": "Old", "u": "https://old.example/1.m3u8", "id": "Old.pt", "a": ["https://old.example/2.m3u8"]}, {"n": "France 24", "u": "https://f24.example/fr.m3u8", "id": "France24.fr@French", "c": "fr"},
@@ -59,6 +63,13 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(self.offer("Canal Um", "https://live.canalum.pt/um_500.m3u8"), "known")  # a smaller picture of the same stream is no spare
         self.assertEqual(self.offer("Canal Um", "https://live.canalum.pt/b/um.m3u8"), "new")
         self.assertEqual(self.offer("SPORT TV 1", "https://a.example/s.m3u8", "Canal.pt"), "unknown channel")  # a list's wrong id is not believed
+
+    def test_a_name_several_channels_have_does_not_tell_which_one_it_is(self):
+        who = lambda name, url, cid="": h.resolve(entry(name, url, cid), CTX)
+        self.assertEqual(who("World News", "https://worldnews-nz.amagi.tv/a.m3u8", "News.pt"), "")  # the list's id is a guess
+        self.assertEqual(who("World News", "https://live.news-uk.example/a.m3u8"), "News.uk")  # its own domain
+        self.assertEqual(who("Canal Um HD", "https://a.example/a.m3u8", "Canal.pt@SD"), "Canal.pt@SD")
+        self.assertEqual(h.names(META["NewsRussian.fr"]), ["Globe Russian"])  # not "Globe"
 
     def test_a_shared_server_needs_the_channels_own_page_and_a_platform_does_not(self):
         cdn = "https://d1.cloudfront.net/goal.m3u8"
@@ -135,10 +146,13 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(len(h.envelope(tone)), 2)
 
     def test_a_name_must_stay_on_the_screen_and_a_notice_is_not_a_channel(self):
-        meta = {"name": "Canal Educação"}
-        self.assertTrue(h.on_picture(meta, ["CANAL EDUCACAO 12:30", "x", "canal educação"]))
-        self.assertFalse(h.on_picture(meta, ["canal educação hoje", "", ""]))
-        self.assertFalse(h.on_picture({"name": "RTP"}, ["RTP", "RTP"]))  # too short to be sure
+        ctx = {"written": {"E.br": {"canaleducacao"}, "R.pt": {"rtp"}, "N.fr": {"globo"}, "P.fr": {"globoportugues"}}}
+        seen = lambda cid, *texts: h.on_picture(cid, texts, ctx)
+        self.assertTrue(seen("E.br", "CANAL EDUCACAO 12:30", "x", "canal educação"))
+        self.assertFalse(seen("E.br", "canal educação hoje", "", ""))
+        self.assertFalse(seen("R.pt", "RTP", "RTP"))  # too short to be sure
+        self.assertFalse(seen("N.fr", "Globo", "GLOBO"))  # it may be Globo Português
+        self.assertTrue(seen("P.fr", "Globo Português", "GLOBO PORTUGUÊS"))
         self.assertTrue(h.CARD.search("This channel is not available in your country") and h.CARD.search("Conteúdo não está disponível") and not h.CARD.search("Jornal da Tarde"))
 
     def look(self, cid, name, sound, texts=("", ""), **more):
