@@ -300,13 +300,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1797975299,
+   "at": 1797997515,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2651,
-   "ttff": 2.6,
+   "kbps": 2754,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -347,6 +347,33 @@
    "size": "1920x1080",
    "kbps": 4731,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal do Criador",
+  "id": "CanaldoCriador.br",
+  "group": "Outdoor",
+  "lang": "por",
+  "url": "https://isaocorp.cloudecast.com/rural-canal-criador/index.m3u8",
+  "site": "https://www.canaldocriador.com.br/",
+  "logo": "https://i.imgur.com/k29So6X.png",
+  "upstream": "https://canaldocriador.com.br/ao-vivo/",
+  "proof": {
+   "id": "CanaldoCriador.br",
+   "how": "stream",
+   "page": "https://canaldocriador.com.br/ao-vivo/",
+   "date": "2026-12-22"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1797997515,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 9187,
+   "ttff": 5.3,
    "stalls": 0
   }
  },
@@ -409,13 +436,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1797972698,
-   "seconds": 123,
+   "at": 1797994780,
+   "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3084,
-   "ttff": 5.3,
+   "kbps": 3684,
+   "ttff": 3.4,
    "stalls": 0
   }
  },
@@ -565,13 +592,13 @@
   "upstream": "https://github.com/AdeelWajid/iptv_validated_list",
   "recognised": "picture",
   "played": {
-   "at": 1797978245,
+   "at": 1798000309,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4333,
-   "ttff": 1.6,
+   "kbps": 4323,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -675,6 +702,25 @@
    "size": "1920x1080",
    "kbps": 2652,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Golf Television",
+  "id": "golftelevision.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg14891-amg14891c1-amgplt0165.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg14891-amg14891c1-amgplt0165/playlist.m3u8",
+  "upstream": "https://github.com/mohdzufar/IPTV",
+  "recognised": "picture",
+  "played": {
+   "at": 1797996163,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4465,
+   "ttff": 1.8,
    "stalls": 0
   }
  },
@@ -831,6 +877,25 @@
    "size": "1920x1080",
    "kbps": 4167,
    "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Man City 24/7",
+  "id": "mancity247.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://b44f955a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U3BvcnRzVHJpYmFsLWV1X01hbkNpdHkyNDdfSExT/playlist.m3u8",
+  "upstream": "https://github.com/hermens16/plex-tv",
+  "recognised": "sound",
+  "played": {
+   "at": 1797998433,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 1785,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
@@ -1150,13 +1215,13 @@
   "upstream": "https://github.com/judy-gotv/iptv",
   "recognised": "picture",
   "played": {
-   "at": 1797976115,
+   "at": 1797997962,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4447,
-   "ttff": 1.2,
+   "kbps": 4324,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -1271,6 +1336,25 @@
    "size": "1920x1080",
    "kbps": 3109,
    "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Sports Fishing",
+  "id": "sportsfishing.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg00585-amg00585c12-sportstribal-emea-5521.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00585-sportstribaltvfast-sportsfishing-sportstribalemea/cb573d1e786c6c8d84c33c78d1f64582ae7233dd11698f2a6db4558975d10725dce2b48be65b8a634cee418a235534054d66cf12ce7e05c7da7aca2f32787e64e8ddeb278d867769b3a9112829b27a1e54e00e15d73c4136dfbf4c5f806ae22c484bbf5d6f1b63dcbb58b07e50c08617897d7f8da4da356c2b0f56973f67df907c93d5d14775da5ccb052d72e05b14bbc41b92cb1ea581ca5b8e5bfa2faf51d599e0eed800f3d8c521f60ee674580c793dcbd429c7996f988cce5079be64214a1a1ad393c2df006ed516130cadb19bef32b661a3e342a06e33a90f914bf652db3fd045cd857dafa3a2ad267236aadd211175f4d08ad3ae191bee32ca9abe8a512ddb9a397745c061dd621b309ff3ce1ee79242c056425c2a85ae5e7b827e54d7cb08872a82d0b1d94deec4/176/1280x720_2500000/index.m3u8",
+  "upstream": "https://github.com/fk0u/once-home",
+  "recognised": "sound",
+  "played": {
+   "at": 1798000645,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2090,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -1596,13 +1680,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1797975299,
+   "at": 1797997515,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "640x360",
-   "kbps": 474,
-   "ttff": 3.0,
+   "kbps": 511,
+   "ttff": 3.2,
    "stalls": 0
   }
  },
@@ -1783,6 +1867,25 @@
   }
  },
  {
+  "name": "WPT World Poker Tour",
+  "id": "wptworldpokertour.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00218-wptenterprisesi-worldpokertour-tablo/playlist.m3u8",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "picture",
+  "played": {
+   "at": 1797996997,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4349,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
   "name": "4Kurd",
   "id": "4Kurd.fr@SD",
   "group": "Music",
@@ -1792,12 +1895,12 @@
   "upstream": "https://github.com/levi-45/iptvstream",
   "recognised": "picture",
   "played": {
-   "at": 1797975439,
+   "at": 1797997515,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 1327,
+   "kbps": 1349,
    "ttff": 1.2,
    "stalls": 0
   }
@@ -1824,6 +1927,27 @@
   }
  },
  {
+  "name": "Animation+",
+  "id": "AnimationPlus.us",
+  "group": "Animation",
+  "lang": "eng",
+  "url": "https://linear-918.frequency.stream/mt/plex/918/hls/master/playlist_1920x1080.m3u8",
+  "site": "https://animationplus.com",
+  "logo": "https://i.imgur.com/OIFK6JB.png",
+  "upstream": "https://github.com/antoniodias33/ListaM3u",
+  "recognised": "sound",
+  "played": {
+   "at": 1797995631,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4303,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Brat TV",
   "id": "BratTV.us@SD",
   "group": "Kids",
@@ -1840,6 +1964,46 @@
    "size": "1920x1080",
    "kbps": 4068,
    "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "ducktv",
+  "id": "ducktv.sk@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://mmm-dk.otteravision.com/DexaYJdJXkLqFxTK_DuckTVHDSAMS/DuckTVHDSAMS.stream/playlist.m3u8",
+  "upstream": "https://github.com/cgyegcvcecvoc/PremiumTV",
+  "recognised": "sound",
+  "played": {
+   "at": 1797995631,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3094,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "EBS Kids",
+  "id": "EBSKids.kr",
+  "group": "Kids",
+  "lang": "kor",
+  "url": "https://ebsonairios.ebs.co.kr/ebsufamilypc/familypc1m/playlist.m3u8",
+  "site": "https://www.ebs.co.kr/kids",
+  "logo": "https://i.imgur.com/62oo8Bx.png",
+  "upstream": "https://github.com/abhijeet620380/freetvgarden-data-v2",
+  "recognised": "sound",
+  "played": {
+   "at": 1797995835,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x400",
+   "kbps": 1070,
+   "ttff": 4.4,
    "stalls": 0
   }
  },
@@ -1949,6 +2113,26 @@
   }
  },
  {
+  "name": "Mr Bean Animated",
+  "id": "MrBeanAnimated.uk@FR",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://amg00627-amg00627c28-rakuten-uk-3984.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanukcc-rakutenuk/playlist.m3u8",
+  "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png",
+  "upstream": "https://github.com/MrJeffAgency/iptv.html",
+  "recognised": "sound",
+  "played": {
+   "at": 1797995631,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3839,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Mr Bean Live Action",
   "id": "MrBeanLiveAction.uk",
   "group": "Kids",
@@ -1965,6 +2149,26 @@
    "size": "1920x1080",
    "kbps": 3912,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pitufo TV",
+  "id": "PitufoTV.us",
+  "group": "Kids",
+  "lang": "spa",
+  "url": "https://imps-smrfs.otteravision.com/imps/smrfs/smrfs.m3u8",
+  "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeucF4VQdRzPCQiCdYxgl-MPM8yLTG26mh_A&s",
+  "upstream": "https://github.com/BahyOsama/marioo",
+  "recognised": "sound",
+  "played": {
+   "at": 1797995835,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2730,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -2131,6 +2335,27 @@
    "size": "1920x1080",
    "kbps": 4649,
    "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV5MONDE Chefs",
+  "id": "TV5MONDEChefs.fr@SD",
+  "group": "Lifestyle",
+  "lang": "fra",
+  "url": "https://tvf-tv5ch-tcl-tv-plus.otteravision.com/tvf/tv5ch/tv5ch.m3u8",
+  "site": "https://www.tv5mondeplus.com/en/direct?channelid=32",
+  "logo": "https://provider-static.plex.tv/epg/cms/production/9adadebc-556e-4510-a632-ee532eb5863b/LOGO_PLEX_CHEFS_1500X1000_WHITE.png",
+  "upstream": "https://github.com/PRENDLYMADAPAKER/ANG-KALAT-MO",
+  "recognised": "picture",
+  "played": {
+   "at": 1797995835,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4241,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
