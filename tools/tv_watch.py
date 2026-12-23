@@ -17,6 +17,7 @@ jobs read results.json there; this one reads the catalog and what tools/repair.p
 """
 import argparse
 import collections
+import contextlib
 import fcntl
 import json
 import os
@@ -92,6 +93,12 @@ def shell(tv, command, timeout=12):
         return r.stdout if r.returncode == 0 or r.stdout else None
     except (subprocess.TimeoutExpired, OSError):
         return None
+
+
+def connect(tv):
+    """Asks for the TV again. One that is off lets adb wait for longer than this: that is no failure of the job."""
+    with contextlib.suppress(subprocess.TimeoutExpired, OSError):
+        subprocess.run(["adb", "connect", tv], capture_output=True, timeout=15)
 
 
 def taken(seen):
@@ -417,7 +424,7 @@ def work(sessions=0):
     while True:
         seen = shell(tv, LOOK)
         if seen is None:
-            subprocess.run(["adb", "connect", tv], capture_output=True, timeout=30)
+            connect(tv)
         elif get(db, "volume") is not None:
             give_back(db, tv, now=False)  # a session that was cut: the sound first
         why = taken(seen) or ("the probe is not built" if not APK.is_file() else "nothing is due" if not due(db, time.time()) else "resting after a session" if time.time() < rest else None)

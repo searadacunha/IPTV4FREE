@@ -118,6 +118,12 @@ class TvWatchTest(unittest.TestCase):
         self.assertEqual(t.verdict({**PLAYED, "audio_buffers": 0}), "NO_SOUND")
         self.assertEqual([t.verdict(PLAYED, True), t.verdict({**PLAYED, "zap": True}, True)], ["OLD_PROBE", "ZAPS"])
 
+    def test_a_tv_that_is_off_is_waited_for(self):
+        with patch.object(t.subprocess, "run", side_effect=t.subprocess.TimeoutExpired("adb", 15)):
+            self.assertIsNone(t.connect("tv"))
+            self.assertIsNone(t.shell("tv", t.LOOK))
+        self.assertTrue(t.taken(None))
+
     def test_what_the_tv_logs_say(self):
         self.assertEqual(t.front("I/wm_set_resumed_activity(  719): [0,com.spocky.projengmenu/.ui.home.MainActivity,positionChildAt]"), "com.spocky.projengmenu")
         self.assertEqual(t.complaint("I/S4F ( 1): SIC: source 1/2 sic.example failed: FORBIDDEN HTTP 403"), ("sic.example", "FORBIDDEN HTTP 403"))
