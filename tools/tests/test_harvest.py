@@ -218,8 +218,9 @@ class HarvestTest(unittest.TestCase):
             for note, want in {"Goal Boxing TV": ("Goal.us", "seen", 1, 99, "Kids"), "Old": ("old.fast", "", 0, 0, "Kids")}.items():
                 self.db.execute("delete from streams")
                 self.valid(url, "junk.fast", "Junk")
-                self.db.execute("update streams set valid=0, identity='', next=99")
+                self.db.execute("update streams set valid=0, identity='', next=99, id='Junk.ao', lang='por'")
                 h.seen(self.db, self.base, CTX, h.cs.url_key(url), True, note, "Kids")
+                self.assertEqual(self.stream(url)["lang"], "eng")  # not the language of the country its list gave
                 self.assertEqual(tuple(self.stream(url)[k] for k in ("id", "identity", "valid", "next", "grp")), want)
             h.seen(self.db, self.base, CTX, h.cs.url_key(url), False, "a card")
             self.assertEqual((self.stream(url)["identity"], self.stream(url)["valid"]), ("wrong", 0))
