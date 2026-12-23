@@ -183,8 +183,42 @@ def rakuten_url(channel, lang):
     return d["data"]["stream_infos"][0]["url"]
 
 
+# LCI on TF1's site: the page's address names the channel, the site's player API gives the stream (no account, no DRM). A
+# refusal (country, account, DRM) is a failure. Not Dailymotion: its CDN refuses most players that are not a browser
+# (2026-12-22: 9 requests out of 10), and this one never passes for one.
+TF1_LINK = re.compile(r"^https://www\.tf1\.fr/(lci)/direct$")
+
+
+# TVI's group: its site gives every visitor a pass of one day, without an account; the address is the one its pages name
+IOL_LINK = re.compile(r"^https://video-auth\d\.iol\.pt/live_\w+/\w+/playlist\.m3u8$")
+_iol = {"lock": threading.Lock(), "pass": ""}
+
+
+def iol_pass():
+    with _iol["lock"]:
+        if not _iol["pass"]:
+            code, _, _, body = fetch("https://services.iol.pt/matrix?userId=")
+            if code != 200:
+                raise OSError(f"TVI: HTTP {code}")
+            _iol["pass"] = body.decode("ascii", "replace").strip()
+        return _iol["pass"]
+
+
+def tf1_url(channel):
+    code, _, _, body = fetch(f"https://mediainfo.tf1.fr/mediainfocombo/L_{channel.upper()}?context=MYTF1&pver=5010000")
+    d = json.loads(body)["delivery"] if code == 200 else {}
+    if d.get("code") != 200 or d.get("drms"):
+        raise OSError(f"TF1: {d.get('code') or code}")
+    return d["url"]
+
+
 def platform_url(url):
-    """The playable address of a channel of Pluto TV, Plex or Rakuten TV; any other address as it is. Same calls in Platforms.kt."""
+    """The playable address of a channel of Pluto TV, Plex, Rakuten TV, TVI's or TF1's site; any other address as it is.
+    Same calls in Platforms.kt."""
+    if IOL_LINK.match(url):
+        return url + "?wmsAuthSign=" + iol_pass()
+    if m := TF1_LINK.match(url):
+        return tf1_url(m.group(1))
     if m := PLUTO_LINK.match(url):
         return pluto_url(m.group(1))
     if PLEX_LINK.match(url):
@@ -757,6 +791,43 @@ def country(tvg_id):
     return m.group(1) if m else ""
 
 
+ROW_ORDER = [("live", r) for r in ("pt", "fra", "por", "kids", "kids_int", "music", "news", "int", "other")] + \
+            [(t, r) for t in ("sport", "docs", "movies", "series") for r in ("por", "fra", "int")]
+
+
+def categories(lists, cand):
+    """Gives each candidate its kinds of programmes: iptv-org's by tvg-id, and its own platform's."""
+    cats = collections.defaultdict(set)  # tvg-id without feed -> iptv-org categories
+    for c in lists["iptv-org"]:
+        cats[base_id(c["id"])].update(c["group"].split(";"))
+    for c in cand:
+        c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({c["group"]} if c["source"] not in ("M3UPT", "Officiel", "Free-TV", "iptv-org") else set())
+                           | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
+
+
+def row_of(c):
+    """The catalog row of a candidate, by its kinds, its language and its country."""
+    theme = next((THEMES[k] for k in c["cats"] if k in THEMES), None)
+    if theme:
+        return theme, c["lang"] if c["lang"] in ("por", "fra") else "int"
+    special = next((LIVE_ROWS[k] for k in c["cats"] if k in LIVE_ROWS), None)
+    if c["lang"] not in ("por", "fra"):
+        return "live", "news" if special == "news" else "kids_int" if special == "kids" else "int"
+    if special in ("kids", "music"):
+        return "live", special
+    if {"Religious", "Shop", "Legislative"} & set(c["cats"]):
+        return "live", "other"
+    return "live", "pt" if country(c["id"]) == "pt" else "por" if c["lang"] == "por" else "fra"  # @BR feeds of a foreign channel: "por"
+
+
+def item_of(c, alts=(), geo_ids=()):
+    """The catalog's entry for a candidate that works."""
+    name, geo = label(c["name"])  # geo: answered from here, but a list says it may not elsewhere
+    item = {"n": name, "u": c["url"], "a": list(alts), "l": c["logo"], "s": c["source"], "id": c["id"], "q": c["probe"].get("quality", ""),
+            "c": country(c["id"]), "geo": geo or c.get("geo", False) or identity(c["id"]) in geo_ids}
+    return {k: v for k, v in item.items() if v or k not in ("a", "geo")}
+
+
 def self_check():
     assert official("Pluto TV Cine", "https://jmp2.uk/plu-5f1.m3u8")
     assert official("France 24 Français", "https://live.france24.com/hls/live/x/master.m3u8")
@@ -813,6 +884,7 @@ def main():
     ap.add_argument("--out", type=Path, help="write catalog.json and SOURCES.md there instead of the repository (tools/maintain.py)")
     ap.add_argument("--previous", type=Path, help="the last good catalog (default: the one being replaced): its addresses stay first while they work")
     ap.add_argument("--history", type=Path, default=CACHE / "health/history-home-pt.json", help="results of tools/check_streams.py, for the ranking")
+    ap.add_argument("--proven", action="store_true", help="leave out every stream whose last check in --history failed, those already in the catalog included")
     ap.add_argument("--allow-private", action="store_true", help="lab only: let lists reach localhost and LAN test servers")
     args = ap.parse_args()
     global ALLOW_PRIVATE
@@ -820,12 +892,7 @@ def main():
     import sources  # the Source Discovery Engine (tools/sources.py): one adapter per list
     CACHE.mkdir(parents=True, exist_ok=True)
     lists, cand = sources.discover_all(refresh=not args.reuse)
-    cats = collections.defaultdict(set)  # tvg-id without feed -> iptv-org categories
-    for c in lists["iptv-org"]:
-        cats[base_id(c["id"])].update(c["group"].split(";"))
-    for c in cand:
-        c["cats"] = sorted(cats.get(base_id(c["id"]), set()) | ({c["group"]} if c["source"] in ("TDTChannels", "Plex", "Rakuten TV") else set())
-                           | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
+    categories(lists, cand)
 
     results_file = CACHE / "probe.json"
     old = json.loads(results_file.read_text()) if results_file.is_file() else {}
@@ -861,12 +928,14 @@ def main():
     def usable(c):  # provenance first (the adapter's authorised(): a gate, not a score), then a working probe, or one less than two days old
         if c["url"] not in listed and played.get(c["url"], {}).get("played", {}).get("status") in ("ENDED", "SLATE", "NO_SOUND", "CODEC"):
             return False  # a newcomer that answers and does not play
+        if args.proven and played.get(c["url"], {}).get("r", "1").endswith("0"):
+            return False
         return c["authorised"] and (c["probe"]["status"] in ("OK", "YOUTUBE") or
                                     c["url"] in listed and time.time() - (c["probe"].get("ok") or shipped) < GRACE * (3 if c["source"] == "Officiel" else 1))
 
     def score(url):  # a minute of real playback says more than a probe
         return reliability(played.get(url) or results.get(url))
-    order = {"M3UPT": 0, "Officiel": 1, "TDTChannels": 2, "Free-TV": 3, "iptv-org": 4, "Rakuten TV": 5, "Plex": 6}
+    order = {n: i for i, n in enumerate(lists)}  # the order of sources.PUBLIC
     rows = collections.defaultdict(list)
     geo_ids = geo_flagged(cand)
     # an HLS stream before a DASH one of the same channel: HLS media segments are checked here, DASH ones are not (an MPD
@@ -877,29 +946,9 @@ def main():
     for c in sorted((c for c in cand if usable(c)), key=lambda c: (c["probe"]["status"] not in ("OK", "YOUTUBE"), dash(c), order[c["source"]], abroad(c))):
         same[identity(c["id"]) or c["url"]].append(c)
     for c, alts in group([c for k, l in same.items() for c in choose(l, last.get(k), score)]):
-        theme = next((THEMES[k] for k in c["cats"] if k in THEMES), None)
-        if theme:
-            row = (theme, c["lang"] if c["lang"] in ("por", "fra") else "int")
-        else:
-            special = next((LIVE_ROWS[k] for k in c["cats"] if k in LIVE_ROWS), None)
-            if c["lang"] not in ("por", "fra"):
-                row = ("live", "news") if special == "news" else ("live", "kids_int") if special == "kids" else ("live", "int")
-            elif special in ("kids", "music"):
-                row = ("live", special)
-            elif {"Religious", "Shop", "Legislative"} & set(c["cats"]):
-                row = ("live", "other")
-            else:
-                row = ("live", "pt" if country(c["id"]) == "pt" else "por" if c["lang"] == "por" else "fra")  # @BR feeds of a foreign channel: "por"
-        if row:
-            name, geo = label(c["name"])  # geo: answered from here, but a list says it may not elsewhere
-            geo = geo or c.get("geo", False) or identity(c["id"]) in geo_ids
-            item = {"n": name, "u": c["url"], "a": alts, "l": c["logo"], "s": c["source"], "id": c["id"],
-                    "q": c["probe"].get("quality", ""), "c": country(c["id"]), "geo": geo}
-            rows[row].append({k: v for k, v in item.items() if v or k not in ("a", "geo")})
-    row_order = [("live", r) for r in ("pt", "fra", "por", "kids", "kids_int", "music", "news", "int", "other")] + \
-                [(t, r) for t in ("sport", "docs", "movies", "series") for r in ("por", "fra", "int")]
+        rows[row_of(c)].append(item_of(c, alts, geo_ids))
     today = datetime.date.today().isoformat()
-    catalog = {"checked": today, "at": round(time.time()), "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in row_order if rows[(t, r)]]}
+    catalog = {"checked": today, "at": round(time.time()), "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in ROW_ORDER if rows[(t, r)]]}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n")
 
@@ -916,8 +965,10 @@ def main():
           "which only accept broadcasters' own streams, entries are taken as listed, operators' relays excepted. From iptv-org",
           "(Unlicense), which lists any public stream, only those of an official free platform (Pluto TV, Samsung TV Plus, Amagi,",
           "Wurl...), of the channel's own domain or its official site's, or shown by its official site (`tools/provenance.json`).",
-          "Free-TV states no licence: none of its entries is copied, the TV downloads that list itself (IPTV section). Pluto",
-          "TV's channels are opened on Pluto's own server with this line's true location, never through a foreign redirector.", "",
+          "The line-ups of LG Channels, Samsung TV Plus, Free Live Sports and the other TV makers' platforms are taken from the hosts",
+          "such platforms use, never under a pay channel's name; of the last two, only the sport channels.",
+          "Free-TV states no licence: none of its entries is copied, the TV downloads that list itself (public lists). Pluto TV's",
+          "channels, TVI's and LCI are opened on their own server with this line's true location, never through a foreign redirector.", "",
           "Each channel keeps up to 3 other working streams of the same channel as fallbacks: same tvg-id, quality feeds (@SD,",
           "@HD...) merged, other feeds such as languages kept apart, never matched by name. The most reliable comes first; a",
           "channel that worked less than four days ago stays listed.", "",

@@ -245,7 +245,7 @@ counted as errors, interlaced streams counted as missing frames, a local DNS fai
   official SPORT TV app at the channel's sporttv.pt page (a link the app declares it handles), or its Play Store page.
   No stream of them is played or stored.
 - Personal list: Settings, "Ma liste personnelle (M3U)" takes the address of a list the user is entitled to (operator,
-  subscription); it stays on the TV and shows in STREAMING, IPTV lists. Removing it deletes its copy.
+  subscription); it stays on the TV and shows in ABONNEMENT. Removing it deletes its copy.
 - Maintenance: [`stream-health.yml`](../.github/workflows/stream-health.yml) checks the catalog every day from GitHub
   (16 threads, 2 requests per host), publishes only what holds from abroad (works, or 404, DNS, DRM...) and does not
   publish a run where far fewer streams work than the day before (the last good file stays). History, reliability
@@ -356,3 +356,32 @@ proves that a channel opens and moves, not that it is smooth.
 
 The check starts only on the TV's screen saver with the HDMI device in standby, stops at the first key of a real remote
 (it did, on 2026-12-21 at 15:05), then removes its app and brings the screen saver back.
+
+## Follow-up, 2026-12-22: IPTV4FREE 4.0, before and after, on the TV
+
+The TCL TV played both versions' channels with the app's own player and its own decoder, two at a time, six seconds after the first
+picture (`tools/media3_check.py run --tv`; sound off, stopped at the first key of the real remote).
+
+@@TABLE_TV@@
+
+From the home line, every address of the new catalog was also decoded for 30 to 120 s with FFmpeg: @@MAISON@@.
+
+**Zapping**, in the app itself, the time between the key and the first picture of the next channel:
+
+| On the TV | Before (3.2: each channel opened cold) | 4.0 |
+|---|---|---|
+| Median of a cold opening, @@FROID_N@@ channels | @@FROID@@ | the same for the first channel |
+| Portugal's national channels, a press every 2.5 s | | @@ZAP_PT@@ |
+| Sport channels, a press every 1.5 s | | @@ZAP_SPORT@@ median; the slowest server 3.2 s |
+| Playing with the next one open behind (34 s, 1 016 frames) | | no interruption, 3 frames dropped, 99 MB of memory |
+
+What was found on the way:
+
+- **An address that depends on the country looks dead abroad.** GitHub sees an empty playlist where RTP Memória plays in Portugal. With the
+  channels known to be down now hidden, that check would have hidden it: a failure seen abroad no longer undoes what played at home within
+  the week, and an address that never worked abroad is never judged there.
+- **Passes republished by a third party go stale.** TVI, TVI Internacional and TVI Reality answered 403 that evening through M3UPT's files;
+  the pass TVI's own site gives any visitor works.
+- **A list's name is not an identity**: "GPTV" of Brazil matched a local station of Texas, "TV Flow" a British channel.
+- **Start**: the menu is ready 1.9 s after the app's process starts (channels 1.0 s, guide 0.2 s, menu 0.7 s), the state of its 2 400 channels
+  worked out: an address is hashed once, no longer at every look.

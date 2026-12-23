@@ -122,7 +122,9 @@
     <string name="search_youtube">«%s» en YouTube</string>
     <string name="search_apps">Apps y sitios</string>
     <string name="rail_tv">TELEVISIÓN</string>
-    <string name="rail_streaming">STREAMING</string>
+    <string name="from_lists">de sus listas, origen no verificado</string>
+    <string name="rail_pay">SUSCRIPCIÓN</string>
+    <string name="rail_apps">OTRAS APPS</string>
     <string name="rail_movies">PELÍCULAS</string>
     <string name="rail_series">SERIES</string>
     <string name="rail_sport">DEPORTE</string>
@@ -177,7 +179,7 @@
     <string name="g_other">Otros</string>
     <string name="st_sites">Sitios integrados</string>
     <string name="st_apps">Aplicaciones</string>
-    <string name="st_public_lists">Listas IPTV públicas</string>
+    <string name="st_public_lists">Listas públicas, sin verificar</string>
     <string name="yt_from_lists">Directos de YouTube de las listas</string>
     <string name="yt_apps">Apps de YouTube</string>
     <string name="apps_movies">Películas y series</string>
@@ -186,7 +188,6 @@
     <string name="apps_docs">Documentales</string>
     <string name="apps_iptv">Reproductores IPTV</string>
     <string name="apps_install">Gratis para instalar</string>
-    <string name="sites_apps">Sitios y apps</string>
     <string name="lang_in_fr">En francés</string>
     <string name="lang_in_pt">En portugués</string>
     <string name="lang_other">Otros idiomas</string>
@@ -296,9 +297,9 @@
     <string name="my_list">Mi lista</string>
     <string name="my_list_set">Mi lista personal (M3U o JSON)</string>
     <string name="my_list_none">ninguna</string>
-    <string name="my_list_help">Dirección de una lista M3U a la que tiene derecho (operador, suscripción). Se queda en esta TV, no se envía a ningún sitio y aparece en STREAMING → Listas IPTV públicas → Mi lista.</string>
+    <string name="my_list_help">Dirección de una lista M3U a la que tiene derecho (operador, suscripción). Se queda en esta TV, no se envía a ningún sitio y aparece en SUSCRIPCIÓN → Mi lista.</string>
     <string name="my_list_bad">Dirección no válida: debe empezar por http:// o https://</string>
-    <string name="my_list_saved">Lista guardada: STREAMING → Listas IPTV públicas → Mi lista</string>
+    <string name="my_list_saved">Lista guardada: SUSCRIPCIÓN → Mi lista</string>
     <string name="my_list_removed">Lista personal quitada de esta TV</string>
     <string name="my_list_remove">Quitar</string>
     <string name="access_subscription">Requiere suscripción</string>
@@ -330,8 +331,6 @@
     <string name="app_operator">TV en directo de su paquete de televisión portugués</string>
     <string name="row_live_int">Generalistas, otros idiomas</string>
     <string name="yt_official">Canales oficiales en directo</string>
-    <string name="sp_pay">Otros canales de pago</string>
-    <string name="sp_youtube">Directos oficiales en YouTube</string>
     <string name="checked_answers">Respondió el %1$s (%2$s), reproducción no verificada</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">DEPORTE EN DIRECTO</string>

@@ -28,6 +28,7 @@ is rendered with the macOS system font Avenir Next Condensed; no font file is in
 | kXML2 | XML parser for the TV-guide unit tests only (Android ships its own); not in the APK | BSD-style (kXML2 license) |
 | JSON-java (`org.json`) | JSON reader for the unit tests only (Android ships its own); not in the APK | Public domain |
 | XMLTV guides `xmltvfr.fr` (TNT) and `epgshare01.online` (Portugal) | Downloaded by the TV for the TV guide; nothing copied into this repository | Terms of each site |
+| XMLTV guides of `xmltvfr.fr`, `epgshare01.online` (twenty countries) and [i.mjh.nz](https://i.mjh.nz) (Pluto TV, Samsung TV Plus, Plex) | Read by `tools/guide.py`, which publishes the hours, titles and kinds of the catalog's channels on the branch `health`; no summary is copied | Terms of each site |
 | ESPN's public site API (`site.api.espn.com`) | Fixtures and live scores of Sport en direct, read by the TV and by `tools/sport_grids.py`; nothing copied into this repository | ESPN's terms of use |
 | `epgshare01.online` guides of Brazil, beIN, US sports, Saudi Arabia, UAE, France, Spain, UK and Italy | Read by `tools/sport_grids.py` only; `assets/sport.json` keeps the names of the channels that showed a match | Terms of the site |
 
@@ -38,6 +39,7 @@ is rendered with the macOS system font Avenir Next Condensed; no font file is in
 | [M3UPT](https://github.com/LITUATUI/M3UPT) | Entries copied into `hub/src/main/assets/catalog.json` after a check; downloaded by the TV in the IPTV section | MIT, Copyright (c) 2021 LITUATUI |
 | [iptv-org/iptv](https://github.com/iptv-org/iptv), [database](https://github.com/iptv-org/database) | Same; channel names, countries and official sites for `registry.json` and the proofs of origin | Unlicense (public domain) |
 | [TDTChannels](https://github.com/LaQuay/TDTChannels) | Entries of `TELEVISION.md` copied into `catalog.json` after a check: names, addresses, logos' addresses | Apache-2.0, Copyright TDTChannels and its contributors; changed: filtered, renamed, merged by channel id |
+| Line-ups of LG Channels, Samsung TV Plus, Free Live Sports, Xiaomi TV+ and TCL TV+, as listed by [apsattv.com](https://www.apsattv.com/streams.html) | Channel names and the platforms' own addresses copied into `catalog.json` after a check; read again by `tools/sources.py` | No licence stated; its author writes that every address is legal and none is restreamed, and invites players to load the lists |
 | [Free-TV/IPTV](https://github.com/Free-TV/IPTV) | Downloaded by the TV only (IPTV section, YouTube live row); nothing copied into this repository | No license stated |
 
 Channel logos are linked, not included: the TV loads them from the addresses given by the lists.

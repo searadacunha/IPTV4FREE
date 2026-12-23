@@ -8,6 +8,7 @@ import android.text.InputType
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -147,7 +148,7 @@ class MainActivity : Activity() {
         playingBar = findViewById(R.id.playing)
         banner = findViewById(R.id.banner)
         splash = findViewById(R.id.splash)
-        playback = Playback(this, playerView, message) { stopPlayback() }
+        playback = Playback(this, playerView, message, ::openNext) { stopPlayback() }
         splash.isFocusable = true
         splash.requestFocus() // else Android gives the first rail row the focus before the menu is ready
 
@@ -183,9 +184,14 @@ class MainActivity : Activity() {
         Checks.init(app)
         IO.execute {
             val m = try {
+                val t = longArrayOf(SystemClock.elapsedRealtime(), 0, 0)
                 val lib = Library.get(app)
+                t[1] = SystemClock.elapsedRealtime()
                 Guide.load(app)
-                Menu(this, lib) // this activity's resources: the language chosen in the settings
+                t[2] = SystemClock.elapsedRealtime()
+                Menu(this, lib).also { // this activity's resources: the language chosen in the settings
+                    Log.i(TAG, "start: channels ${t[1] - t[0]} ms, guide ${t[2] - t[1]} ms, menu ${SystemClock.elapsedRealtime() - t[2]} ms")
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "library: $e")
                 null
@@ -256,13 +262,15 @@ class MainActivity : Activity() {
         }
         val s = i as Section
         setCol3(Level(s, emptyList(), 0), getString(R.string.loading))
-        IO.execute {
-            val r = try { s.load() } catch (e: Exception) { Log.w(TAG, "${s.key}: $e"); null }
-            ui.post {
-                if (col3?.from !== s || isDestroyed) return@post
-                setCol3(Level(s, r.orEmpty(), 0), getString(if (r == null) R.string.list_offline else emptyText(s)))
+        ui.postDelayed({
+            if (col3?.from === s) IO.execute { // else the remote only went past it: nothing to download
+                val r = try { s.load() } catch (e: Exception) { Log.w(TAG, "${s.key}: $e"); null }
+                ui.post {
+                    if (col3?.from !== s || isDestroyed) return@post
+                    setCol3(Level(s, r.orEmpty(), 0), getString(if (r == null) R.string.list_offline else emptyText(s)))
+                }
             }
-        }
+        }, 500)
     }
 
     private fun emptyText(s: Item) = when {
@@ -378,6 +386,13 @@ class MainActivity : Activity() {
         val l = col3 ?: return
         l.pos = p
         l.items.getOrNull(p)?.let(::showDetails)
+        ui.removeCallbacks(openFocused)
+        ui.postDelayed(openFocused, 700)
+    }
+
+    /** The remote rests on a channel: it opens ahead, so that OK shows it at once. */
+    private val openFocused = Runnable {
+        (current() as? Channel)?.takeIf { mode != Mode.FULL && it.blocked.isEmpty() && !it.isYouTube && it.url != playback.channel?.url && State.of(it) != State.DOWN }?.let(playback::prepare)
     }
 
     private fun onProgFocus(p: Int) {
@@ -424,8 +439,9 @@ class MainActivity : Activity() {
                 num.text = (p + 1).toString()
                 logo.channelLogo(i)
                 val cur = Guide.now(i, country(i), now)
-                sub.text = cur?.title ?: rowFacts(i)
-                bar.show(cur?.progress(now))
+                val locked = i.blocked.firstOrNull()?.let { getString(it.label) } // said before anything else: it does not play here
+                sub.text = if (locked != null) listOfNotNull(locked, cur?.title).joinToString(" · ") else cur?.title ?: rowFacts(i)
+                bar.show(if (locked == null) cur?.progress(now) else null)
             }
             is Programme -> {
                 num.text = if (i.timed) hm(i.prog.start) else ""
@@ -463,13 +479,16 @@ class MainActivity : Activity() {
 
     private fun country(ch: Channel) = Library.info(ch.url)?.country ?: channelCountry(ch.id)
 
+    /** "720p", or "" when the playlist did not say: it then only names its codecs. */
+    private fun height(ch: Channel) = ch.quality.substringBefore(' ').takeIf { it.endsWith("p") }.orEmpty()
+
     /** A channel's row without a guide: what the lists say about it. */
     private fun rowFacts(ch: Channel): String {
         if (State.of(ch) == State.DOWN) return getString(R.string.dead)
         if (ch.isYouTube) return getString(R.string.on_youtube)
         val sources = candidates(ch, Catalog.all(this), Playlists.loaded(Playlists.SOURCES.first { it.name == "M3UPT" })).size
         return listOf(if (ch.geo) getString(R.string.hint_geo) else "", if (ch.headers) getString(R.string.hint_headers) else "",
-            if (sources > 1) getString(R.string.hint_sources, sources) else "", ch.quality.substringBefore(' '),
+            if (sources > 1) getString(R.string.hint_sources, sources) else "", height(ch),
             ch.group.substringBefore(';')).filter { it.isNotEmpty() }.joinToString(" · ")
     }
 
@@ -516,7 +535,8 @@ class MainActivity : Activity() {
         val info = Library.info(ch.url)
         val now = System.currentTimeMillis()
         val sched = Guide.schedule(ch, country(ch))
-        dSub.text = listOfNotNull(info?.let { getString(R.string.channel_n, it.n) }, ch.group.substringBefore(';').ifEmpty { null }).joinToString(" · ")
+        dSub.text = listOfNotNull(info?.let { getString(R.string.channel_n, it.n) }, ch.group.substringBefore(';').ifEmpty { null },
+            if (ch.source == Library.OWN) getString(R.string.from_lists) else null).joinToString(" · ")
         val cur = sched.firstOrNull { it.on(now) }
         val nxt = sched.firstOrNull { it.start >= now }
         if (cur != null || nxt != null) {
@@ -536,12 +556,12 @@ class MainActivity : Activity() {
         if (ch.headers) lines += getString(R.string.headers_needed)
         val sources = candidates(ch, Catalog.all(this), Playlists.loaded(Playlists.SOURCES.first { it.name == "M3UPT" })).size
         if (sources > 1) lines += getString(R.string.hint_sources, sources)
-        if (ch.quality.isNotEmpty()) lines += ch.quality.substringBefore(' ')
+        if (height(ch).isNotEmpty()) lines += height(ch)
         if (ch.source.isNotEmpty()) lines += getString(R.string.source_line, ch.source)
         officialApp(ch.id, ch.title)?.let { lines += getString(R.string.official_app, it) }
         if (ch.blocked.isNotEmpty()) lines += ch.blocked.map { getString(it.label) } + getString(R.string.access_hint)
         Checks.latest(ch.url)?.let { c ->
-            val where = getString(if (c.vantage.startsWith("home")) R.string.vantage_home else R.string.vantage_ci)
+            val where = getString(if (c.home) R.string.vantage_home else R.string.vantage_ci)
             val day = android.text.format.DateFormat.format("dd/MM", c.at)
             lines += when { // "answers" is not "plays": a segment was read, no picture was decoded
                 c.works(ch.url, now) != true -> getString(R.string.checked_fail, day, where, c.status(ch.url).orEmpty())
@@ -629,11 +649,23 @@ class MainActivity : Activity() {
         banner(ch)
     }
 
-    private fun zapBy(d: Int) {
-        if (zap.size < 2) return
+    private var zapDir = 1 // the way of the last zap: the channel opened ahead is the one that follows
+
+    /** The next channel that way, without those known to be down. */
+    private fun neighbour(d: Int): Channel? {
         val cur = zap.indexOfFirst { it.url == playback.channel?.url }.coerceAtLeast(0)
-        val next = zap[(cur + d).mod(zap.size)]
-        playback.open(next)
+        return (1 until zap.size).asSequence().map { zap[(cur + d * it).mod(zap.size)] }.firstOrNull { State.of(it) != State.DOWN }
+    }
+
+    /** The picture is out: the channel of the next press opens behind it. */
+    private fun openNext() {
+        if (mode == Mode.FULL) playback.prepare(neighbour(zapDir))
+    }
+
+    private fun zapBy(d: Int) {
+        val next = neighbour(d) ?: return
+        zapDir = d
+        if (playback.open(next)) openNext() // it had a head start: the one after it takes the same at once
         banner(next)
         col3?.let { l -> l.items.indexOfFirst { (it as? Channel)?.url == next.url }.takeIf { it >= 0 }?.let { l.pos = it } } // Back lands on it
     }
@@ -658,6 +690,7 @@ class MainActivity : Activity() {
     private fun setMode(m: Mode) {
         if (mode != Mode.FULL) browseCol = focusCol
         mode = m
+        if (m != Mode.FULL) playback.prepare(null)
         // while the player takes or gives back the screen (its controls hide), Android would hand the focus to the first menu row
         browse.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         val d = resources.displayMetrics.density
@@ -1060,7 +1093,7 @@ class MainActivity : Activity() {
         when (mode) {
             Mode.FULL -> playback.suspend()
             Mode.PREVIEW -> stopPlayback()
-            Mode.NONE -> {}
+            Mode.NONE -> playback.prepare(null)
         }
         super.onStop()
     }

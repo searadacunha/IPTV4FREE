@@ -7,6 +7,8 @@ name: Stream health (catalog, checked from GitHub)
 # Results from GitHub (abroad) only publish "works" and failures that hold from anywhere (404, DNS, DRM...): a refusal
 # or a time-out here may be geo-blocking. The check from the home line (the TV's view) is tools/check_streams.py run
 # at home, built into the APK as tv/health.json.
+# The same job keeps the catalog alive (tools/refresh_catalog.py: addresses gone for good leave, the lists' new ones come in)
+# and rebuilds the TV guide of its channels (tools/guide.py). The app downloads the three; nobody's computer is needed.
 
 on:
   schedule:
@@ -37,7 +39,18 @@ jobs:
           if git fetch --depth 1 origin health 2>/dev/null; then
             git show FETCH_HEAD:github-actions.json > out/github-actions.json 2>/dev/null || true
             git show FETCH_HEAD:history.json > out/history-github-actions.json 2>/dev/null || true
+            git show FETCH_HEAD:catalog.json > out/catalog.json 2>/dev/null || true
           fi
+          # the catalog the app uses: the published one (tools/maintain.py publish) when there is one and it is newer
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          mine, last = pathlib.Path("hub/src/main/assets/catalog.json"), pathlib.Path("out/catalog.json")
+          try:
+              if json.loads(last.read_text())["at"] > json.loads(mine.read_text()).get("at", 0):
+                  shutil.copy(last, mine)
+          except (OSError, ValueError, KeyError):
+              pass
+          PY
       - name: Check the catalog
         id: check
         shell: bash
@@ -55,11 +68,24 @@ jobs:
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish to the health branch
+      - name: Refresh the catalog
         if: steps.check.outputs.publish == 'true'
+        continue-on-error: true
         shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -q ffmpeg > /dev/null
+          rm -f out/catalog.json
+          python3 tools/refresh_catalog.py --catalog hub/src/main/assets/catalog.json --history out/history-github-actions.json --out out/catalog.json | tee -a "$GITHUB_STEP_SUMMARY"
+          cp out/catalog.json hub/src/main/assets/catalog.json
+      - name: TV guide of the catalog's channels
+        continue-on-error: true
+        run: python3 tools/guide.py --out out/guide.txt.gz
+      - name: Publish to the health branch
         env:
+          CHECKED: ${{ steps.check.outputs.publish }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
           set -euo pipefail
           dir=$(mktemp -d)
@@ -69,11 +95,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git fetch -q --depth 1 "$remote" health 2>/dev/null; then git checkout -q -b health FETCH_HEAD; else git checkout -q --orphan health; fi
-          cp "$GITHUB_WORKSPACE/out/health-github-actions.json" health.json
-          cp "$GITHUB_WORKSPACE/out/history-github-actions.json" history.json
-          cp "$GITHUB_WORKSPACE/out/github-actions.json" github-actions.json
-          cp "$GITHUB_WORKSPACE/report.md" report.md
-          git add health.json history.json github-actions.json report.md
+          if [ "$CHECKED" = true ]; then
+            cp "$GITHUB_WORKSPACE/out/health-github-actions.json" health.json
+            cp "$GITHUB_WORKSPACE/out/history-github-actions.json" history.json
+            cp "$GITHUB_WORKSPACE/out/github-actions.json" github-actions.json
+            cp "$GITHUB_WORKSPACE/report.md" report.md
+            git add health.json history.json github-actions.json report.md
+          fi
+          for f in catalog.json guide.txt.gz; do
+            if [ -f "$GITHUB_WORKSPACE/out/$f" ]; then cp "$GITHUB_WORKSPACE/out/$f" "$f"; git add "$f"; fi
+          done
           git diff --cached --quiet && { echo "nothing changed"; exit 0; }
           git commit -q -m "Stream health $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q "$remote" HEAD:health

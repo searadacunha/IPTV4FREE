@@ -9,8 +9,23 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 |---|---|
 | Project | [`hub/`](../hub/) (Gradle, Kotlin, Media3) — one APK, one entry point (`MainActivity`) |
 | Package | `com.local.streaming4free`, kept on purpose: the update installs over the hub and keeps its favorites, history, resume positions and settings |
-| Version | 3.2 (versionCode 7); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
+| Version | 4.0 (versionCode 8); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
+
+## What 4.0 changes (2026-12-22)
+
+- The menu starts with what plays here: TÉLÉVISION, SPORT, SPORT EN DIRECT, FILMS, SÉRIES, DOCUMENTAIRES, FAVORIS, REPRENDRE,
+  RECHERCHE, GUIDE TV, CHAÎNES. Then **ABONNEMENT**: the channels that need an account or a subscription, or are not given to this
+  country, by provider, each row starting with the reason; the user's own list is there too. Then **AUTRES APPLIS**: built-in sites,
+  YouTube, other apps. Then PARAMÈTRES.
+- SPORT, FILMS, SÉRIES and DOCUMENTAIRES open on all their channels, Portuguese first, then French.
+- **Zapping**: `Playback.prepare()` opens the next channel ahead, in the direction of the last press, in a second player that keeps three
+  seconds of media and stops on its first picture; `open()` takes that player over. The same for the channel the remote rests on for
+  0.7 s in a list. One channel ahead, never two: the TV decodes two 1080p pictures at once, not three. It is given back after three
+  minutes, when the menu comes back, and is never opened on the bare-address server of the channel on screen.
+- Channels known to be down are hidden (Settings → Display shows them again). A check made abroad never hides what played at home
+  within the week.
+- A channel that only the owner's lists have says so in its details: "from your lists, origin not verified".
 
 ## What 3.2 adds (2026-12-21)
 
@@ -30,7 +45,7 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 - **SPORT → Other pay channels**: beIN SPORTS, CANAL+ Sport, Eurosport, RMC Sport, ESPN, Sky Sports, TNT Sports, next to
   SPORT TV and DAZN. OK says why a channel does not play here and offers its official app; for a channel of the
   Portuguese operators, also their Android TV apps (NOS TV, MEO, Vodafone TV), where a subscriber watches it live.
-- **SPORT → Official YouTube lives** and **STREAMING → YouTube → Official channels live now**: the accounts of
+- **AUTRES APPLIS → YouTube → Official channels live now**: the accounts of
   broadcasters, leagues and clubs (Canal 11, SPORT TV, L'Équipe, FIFA...) that are live at that moment, opened in the
   YouTube app.
 - **TÉLÉVISION → Portugal → National** and **France → TNT** also list the national channels without a source here (SIC,
@@ -58,16 +73,17 @@ Home → category → sub-category → content → playback, with the remote onl
 | Rail | Sub-categories (column 2) and what they hold (column 3) |
 |---|---|
 | **TÉLÉVISION** | **France**: TNT (channel-number order), list favorites, information, regional, themes (films, series, kids, sport, docs, music, religion, other), free FAST channels, francophone channels, full France list · **Portugal**: list favorites, national, information, regional and themed, themes, full Portugal list · **En portugais**: Brazil, lusophone Africa, Macao, other · **Gratuite et FAST**: one row per platform (Pluto TV, Samsung TV Plus, Rakuten TV, Plex…, other FAST), each by genre · **Internationale**: international news, English-language, European, by country, by language, music, kids, culture, religion and institutions, general, films and series, sport, full World list · **Autres chaînes**: what nothing classifies |
+| **SPORT** | All free sport channels, in Portuguese, in French, international, by discipline (football, combat sports, basketball, motor sports, tennis, golf, cycling, rugby, horse racing, extreme), sport programmes of the guide |
 | **SPORT EN DIRECT** | Live and starting soon · Ronaldo, Al-Nassr, Portugal · Boxing, MMA, UFC · Free in Portugal · Next 7 days: each event with its sources, free first |
-| **STREAMING** | Built-in sites (CINEFUSE, WATCHED) · YouTube (YouTube lives of Free-TV, YouTube channels of the lists, YouTube apps) · Applications (films and series, live TV, sport, docs, YouTube, IPTV players, free apps to install) · Public IPTV lists (M3UPT, Free-TV, iptv-org, by group) |
-| **FILMS / SÉRIES** | Sites and apps, in French, in Portuguese, other languages, by genre, all film (series) channels |
-| **SPORT** | In French, in Portuguese, international, by discipline (football, combat sports, basketball, motor sports, tennis, golf, cycling, rugby, horse racing, extreme), sport programmes of the guide, apps, all sport channels |
-| **DOCUMENTAIRES** | In French, in Portuguese, international, by theme (history, science and technology, nature, travel and food, economy, society), apps, all documentary channels |
+| **FILMS / SÉRIES** | All channels, in Portuguese, in French, other languages, by genre |
+| **DOCUMENTAIRES** | All channels, in Portuguese, in French, international, by theme (history, science and technology, nature, travel and food, economy, society) |
 | **FAVORIS** | All, channels, apps and sites (one list, shared by every section) |
 | **REPRENDRE** | Recently watched, channels, apps and sites. The app opens on the last thing watched: OK plays it |
 | **RECHERCHE** | One search: channels, TV programmes, apps and sites, public lists already downloaded, YouTube (SmartTube) |
 | **GUIDE TV** | Now (TNT order), France (TNT), Portugal, tonight (20:30–22:30), sport |
-| **CHAÎNES** | All channels, the three IPTV4FREE lists, the groups of the former Kodi interface (same names and order), the checked catalog by row |
+| **CHAÎNES** | All channels, the owner's lists, the groups of the former Kodi interface, the checked catalog by row, the public lists (M3UPT, Free-TV, iptv-org), shown as unchecked |
+| **ABONNEMENT** | The user's own list when there is one · SPORT TV · DAZN · beIN SPORTS · CANAL+ · Eurosport · RMC Sport · ESPN · Sky Sports · TNT Sports · Portugal · France: why each does not play here, then its official app |
+| **AUTRES APPLIS** | Built-in sites (CINEFUSE, WATCHED) · YouTube (official channels live now, YouTube lives of Free-TV, YouTube apps) · Applications |
 | **PARAMÈTRES** | Language, maximum quality, data (refresh lists, refresh guide, clear history), help, where to watch live, about |
 
 Remote: arrows move, OK plays or opens, → on a channel shows its programme, MENU or a long press on OK
@@ -80,14 +96,12 @@ in the preview box; OK on that channel (or PLAY) goes back to full screen. CH+/C
 
 | Source | In the app | Notes |
 |---|---|---|
-| Checked catalog | `hub/src/main/assets/catalog.json`, 896 channels | Unchanged; its checked alternates are used when a stream fails |
-| IPTV4FREE lists (France 216, Portugal 72, Monde 7 753 entries) | the lab folder `~/.local/state/iptv4free/lab/assets/tv/*.m3u`, outside the repository (docs/LAB.md), copied by [`hub/import_tv_lists.sh`](../hub/import_tv_lists.sh) from the copy deployed to the TV by `tcl_tv/iptv` | **Lab build only**: they hold relays and an operator stream that the public catalog excludes. The lab release build refuses to package without them; the public build never reads them, and `tools/check_apk.py` fails a public APK that carries any of them |
-| M3UPT, Free-TV, iptv-org | Downloaded by the TV, kept 12 h | As in the hub |
+| Checked catalog | `hub/src/main/assets/catalog.json`, @@N_CAT@@ channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
+| The owner's lists (France, Portugal) | the lab folder `~/.local/state/iptv4free/lab/`, outside the repository ([lab](LAB.md)) | **Lab build only**: some are relays the public catalog excludes. `tools/clean_lists.py` keeps what was seen playing; the public build never reads them, and `tools/check_apk.py` fails a public APK that holds any |
+| M3UPT, Free-TV, iptv-org | CHAÎNES → Public lists, not checked. Downloaded by the TV, kept 12 h | As their authors publish them, relays included |
 
-The 8 041 list entries and the catalog merge into 7 992 channels (one per address; a catalog channel keeps its
-checked alternates and gets the groups of the same address). Every channel stays reachable at least in
-**CHAÎNES → Toutes les chaînes** and in its list's full row; a channel no rule classifies stays in its country,
-its language and the full lists. Kodi's YouTube add-on link (franceinfo) becomes the YouTube page SmartTube opens.
+The catalog comes first, then the owner's lists: an entry with the tvg-id of a channel already there only gives it a
+fallback and its groups. YouTube pages and streams that want request headers are not channels here.
 
 Classification ([`Classify.kt`](../hub/src/main/kotlin/com/local/streaming4free/Classify.kt), unit-tested):
 country from the tvg-id (`Name.cc@feed`, a country feed such as `@FR` or `@BR` wins), language from the list,
@@ -96,6 +110,11 @@ rubrics, catalog rows), else from the name; FAST platform from the stream and lo
 guide's ids; finer cuts (regional, discipline, theme, genre) from names. Name rules are heuristics.
 
 ## TV guide
+
+Since 4.0 the guide has three parts. France's (TNT) and Portugal's are read at their source, as below, with their summaries. All other
+channels take the catalog's own file, `guide.txt.gz` on the branch `health`: @@N_GUIDE@@ channels, hours, titles and kinds only, made by
+`tools/guide.py` from the platforms' guides (Pluto TV, Samsung TV Plus, Plex, Rakuten TV: by the platform's own id) and twenty countries' guides (by
+tvg-id, or a name only one channel has). The TV reads it in about a second; the public guides behind it weigh 80 MB.
 
 [`Guide.kt`](../hub/src/main/kotlin/com/local/streaming4free/Guide.kt): the two XMLTV files the Kodi instances
 used (`xmltvfr.fr` TNT, `epgshare01` Portugal), downloaded by the TV every 12 hours (one retry), read as a

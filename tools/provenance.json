@@ -361,12 +361,28 @@
   "how": "stream",
   "date": "2026-12-20"
  },
+ "imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8": {
+  "id": "AlIraqiaSport.iq@SD",
+  "name": "Al Iraqia Sport",
+  "page": "http://imn.iq/",
+  "how": "manual",
+  "why": "Iraqi Media Network's site runs on that provider (gateway.esite-lab.com); the host is named after the network",
+  "date": "2026-12-22"
+ },
  "inforedvos.lcdn.claro.net.co/Content/HLS_HLS_DIR/Live/channel(REDMASHDWEB)/master.m3u8": {
   "id": "RedPlus.co@SD",
   "name": "Red+",
   "page": "https://redmas.com.co/ajax/vivo",
   "how": "stream",
   "date": "2026-12-20"
+ },
+ "jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8": {
+  "id": "JordanSport.jo@SD",
+  "name": "Jordan Sport",
+  "page": "https://www.jrtv.gov.jo/",
+  "how": "manual",
+  "why": "the space of Jordan's public broadcaster (JRTV) at Erstream",
+  "date": "2026-12-22"
  },
  "lfmhd.vedge.infomaniak.com/livecast/lfmhd/playlist.m3u8": {
   "id": "Carac3.ch@SD",
@@ -582,6 +598,14 @@
   "page": "https://radioisla.tv/",
   "how": "stream",
   "date": "2026-12-20"
+ },
+ "partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8": {
+  "id": "OmanSportsTV.om@SD",
+  "name": "Oman Sports TV",
+  "page": "https://ayn.om/live",
+  "how": "manual",
+  "why": "the public broadcaster's own server: its platform Ayn plays Oman TV from it",
+  "date": "2026-12-22"
  },
  "playtv4k.live/live/gtv1/index.m3u8": {
   "id": "GuineeTV1.gn@SD",

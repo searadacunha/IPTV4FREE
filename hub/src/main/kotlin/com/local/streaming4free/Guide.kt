@@ -13,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 
 /**
- * The TV guide, from the same two XMLTV files the Kodi interface used (France TNT, Portugal). Downloaded by the TV
+ * The TV guide: the same two XMLTV files the Kodi interface used (France TNT, Portugal), then the catalog's own, one small
+ * file made from the platforms' and the other countries' guides (tools/guide.py). Downloaded by the TV
  * every 12 hours, read as a stream, and only the next 30 hours (and the last 4) of the channels kept.
  * A channel gets a guide the way IPTV Simple found it, without guessing between namesakes: its tvg-id, then a
  * display name equal to its name, then a loose name that only one guide channel has, in its own country only.
@@ -24,34 +25,26 @@ object Guide {
         fun progress(now: Long) = if (stop > start) ((now - start) * 100 / (stop - start)).toInt().coerceIn(0, 100) else 0
     }
 
-    class Source(val name: String, val url: String, val country: String, val always: Boolean = false)
+    class Source(val name: String, val url: String, val country: String)
 
-    private const val EPGSHARE = "https://epgshare01.online/epgshare01/epg_ripper_"
     val SOURCES = listOf(
-        Source("fr", "https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz", "fr", true),
-        Source("pt", "${EPGSHARE}PT1.xml.gz", "pt", true),
-        // other countries only once a favourite or a recently watched channel is from there: never the whole world
-        Source("es", "${EPGSHARE}ES1.xml.gz", "es"), Source("de", "${EPGSHARE}DE1.xml.gz", "de"),
-        Source("it", "${EPGSHARE}IT1.xml.gz", "it"), Source("uk", "${EPGSHARE}UK1.xml.gz", "uk"),
-        Source("br", "${EPGSHARE}BR1.xml.gz", "br"), Source("be", "${EPGSHARE}BE2.xml.gz", "be"),
-        Source("nl", "${EPGSHARE}NL1.xml.gz", "nl"),
+        Source("fr", "https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz", "fr"),
+        Source("pt", "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz", "pt"),
+        // in this file's own cache format (writeCache), its channels named by tvg-id or by address ("k:" + urlKey)
+        Source("iptv4free", "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/guide.txt.gz", ""),
     )
 
     private const val PERSONAL = "personal"
 
     /** The guide the user's own list names in its header: for its channels, whatever their country (""). */
-    private fun personal() = Store.personalGuide.takeIf { it.isNotEmpty() }?.let { Source(PERSONAL, it, "", true) }
+    private fun personal() = Store.personalGuide.takeIf { it.isNotEmpty() }?.let { Source(PERSONAL, it, "") }
 
     fun forgetPersonal(c: Context) {
         file(c, Source(PERSONAL, "", "")).delete()
         set(parsed - PERSONAL)
     }
 
-    /** The guides to keep: France and Portugal, and the countries of the favourites and of the history. */
-    internal fun wanted(countries: Set<String>) = SOURCES.filter { it.always || it.country in countries }
-
-    private fun wanted(): List<Source> = wanted((Store.favorites() + Store.history()).filterIsInstance<Channel>()
-        .mapTo(HashSet()) { ch -> Catalog.countries[ch.url].orEmpty().ifEmpty { countryOf(ch.id) } }) + listOfNotNull(personal())
+    private fun wanted(): List<Source> = SOURCES + listOfNotNull(personal())
 
     /** Guide channel ids by lowercased id, display name and loose name; a name two channels share maps to none. */
     class Index {
@@ -100,7 +93,9 @@ object Guide {
     /** Reads the copies kept on the TV. Blocking. */
     fun load(c: Context) {
         val out = HashMap<String, Parsed>()
-        for (s in SOURCES + listOfNotNull(personal())) try {
+        val names = wanted().map { file(c, it).name }
+        c.filesDir.listFiles { f -> f.name.startsWith("guide-") && f.name !in names }?.forEach { it.delete() } // copies of guides no longer used
+        for (s in wanted()) try {
             val f = file(c, s)
             if (f.exists()) out[s.name] = f.bufferedReader().use { readCache(it.lineSequence()) }
         } catch (e: Exception) {
@@ -147,7 +142,9 @@ object Guide {
             if (since > 0) http.ifModifiedSince = since
             if (http.responseCode == 304) return null
             if (http.responseCode != 200) throw IOException("HTTP ${http.responseCode}")
-            return http.inputStream.use { raw -> Capped(inflated(raw), MAX_XML).use { parse(Xml.newPullParser(), it, now - PAST, now + AHEAD) } }
+            return http.inputStream.use { raw -> Capped(inflated(raw), MAX_XML).use {
+                if (s.url.endsWith(".txt.gz")) readCache(it.bufferedReader().lineSequence()) else parse(Xml.newPullParser(), it, now - PAST, now + AHEAD)
+            } }
         } finally {
             http.disconnect()
         }
@@ -187,10 +184,17 @@ object Guide {
 
     fun match(ch: Channel, country: String): String? = match(ch, country, parsed)
 
-    internal fun match(ch: Channel, country: String, guides: Map<String, Parsed>): String? {
-        for (s in SOURCES.filter { country.isEmpty() || country == it.country } + Source(PERSONAL, "", "")) {
-            val ix = guides[s.name]?.index ?: continue
-            val key = matchKey(ch.title)
+    internal fun match(ch: Channel, country: String, guides: Map<String, Parsed>, now: Long = System.currentTimeMillis()): String? {
+        val key = matchKey(ch.title)
+        val sources = SOURCES.filter { country.isEmpty() || country == it.country || it.country.isEmpty() }.sortedBy { it.country != country }
+        for (s in sources + Source(PERSONAL, "", "")) { // its country's guide has the summaries, ours only the hours and titles
+            val guide = guides[s.name] ?: continue
+            val ix = guide.index
+            if (s.country.isEmpty() && s.name != PERSONAL) { // made for these very channels: named exactly, never by a likeness
+                for (cid in listOf(ch.id.trim().lowercase(), "k:" + urlKey(ch.url)))
+                    ix.ids[cid]?.takeIf { id -> (guide.progs[id]?.lastOrNull()?.stop ?: 0) > now }?.let { return it } // an old copy says nothing any more
+                continue
+            }
             for (cid in listOfNotNull(ALIASES[key], ch.id, ch.id.substringBefore('@'))) ix.ids[cid.trim().lowercase()]?.let { return it }
             ix.display[ch.title.trim().lowercase()]?.let { return it }
             ix.names[key]?.let { return it }

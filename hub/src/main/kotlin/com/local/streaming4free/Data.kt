@@ -98,7 +98,7 @@ object Store {
 
     /** Settings → display: hide the channels known to be down; the technical overlay in full screen. */
     var hideDead: Boolean
-        get() = prefs.getBoolean("hideDead", false)
+        get() = prefs.getBoolean("hideDead", true)
         set(v) = prefs.edit().putBoolean("hideDead", v).apply()
     var diag: Boolean
         get() = prefs.getBoolean("diag", false)
