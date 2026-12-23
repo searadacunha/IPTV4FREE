@@ -180,7 +180,78 @@ class HarvestTest(unittest.TestCase):
         self.assertFalse(seen("R.pt", "RTP", "RTP"))  # too short to be sure
         self.assertFalse(seen("N.fr", "Globo", "GLOBO"))  # it may be Globo Português
         self.assertTrue(seen("P.fr", "Globo Português", "GLOBO PORTUGUÊS"))
+        at = lambda *words: "\n".join(f"{x} {y}\t{w}" for x, y, w in words)  # noqa: E731  as tools/ocr.js writes it
+        self.assertFalse(seen("R.pt", *(at((90, 8, "RTP"), (20 * n, 50, "RTP")) for n in (1, 2)), at((50, 50, "x"))))  # two pictures are not enough for three letters
+        self.assertTrue(seen("R.pt", *(at((90, 8, "RTP"), (20, 50, f"goal {n}")) for n in range(3))))
+        self.assertFalse(seen("R.pt", *(at((30 * n, 8, "RTP")) for n in range(3))))  # a banner that moves
+        self.assertFalse(seen("R.pt", *(at((90, 8, "RTP Memoria")) for n in range(3))))  # not a word of its own
+        self.assertTrue(seen("E.br", "САNАL ЕDUСАСАО", "canal educacac"))  # Cyrillic letters, a letter misread
+        self.assertFalse(h.near("premiersports2", "premiersports1"))
         self.assertTrue(h.CARD.search("This channel is not available in your country") and h.CARD.search("Conteúdo não está disponível") and not h.CARD.search("Jornal da Tarde"))
+
+    def test_a_name_loses_its_platform_number_and_its_decorations_and_nothing_else(self):
+        for want, given in {"FIFA+": "700 FIFA+", "POP": "2. POP", "TENNIS CHANNEL": "15 | TENNIS CHANNEL", "Women's Sports Network": "7933 - Women's Sports Network", "Toon Goggles": "1009 Toon Goggles H265",
+                            "Trace Sports": "Trace Sports 🇺🇸 🟤", "ZooMoo": "ZooMooᴴᴰ 🇺🇸 🟤", "Top Barca": "Top Barca - Link 1", "Horse and Country": "Horse and Country | Reino Unido",
+                            "24 Horas": "24 Horas", "6ter": "6ter", "247 Retro TV": "247 Retro TV", "Vevo 90s & 00s": "Vevo 90s & 00s", "MTRSPRT 1": "MTRSPRT 1", "Fight TV": "US | Fight TV FHD [24/7]"}.items():
+            self.assertEqual(h.clean(given), want)
+
+    def test_a_generic_name_on_a_platform_is_not_a_channel_of_the_other_end_of_the_world(self):
+        ctx = {**CTX, "channel_meta": {"CartoonTV.ao": {"id": "CartoonTV.ao", "name": "Cartoon TV", "country": "AO", "categories": ["kids"]}}, "bearers": {"cartoontv": {"CartoonTV.ao"}, "cartoon": {"CartoonTV.ao"}}}
+        self.assertEqual(h.whose("Cartoon TV", "https://x.sofast.tv/a.m3u8", ctx), ("cartoon.fast", "Cartoon TV"))
+        self.assertEqual(h.resolve(entry("Cartoon TV", "https://cartoon.ao/a.m3u8"), ctx), "CartoonTV.ao")
+
+    def test_a_lists_heading_does_not_make_a_horror_channel_a_sport_one(self):
+        for want, name in {"Movies": "Horror TV", "Documentary": "World War TV", "Music": "Saga Music", "General": "Come Dine With Me", "Sports": "RugbyPass TV"}.items():
+            self.assertEqual(h.kind(name, "SPORTS " + name), want)
+
+    def test_numbered_names_filed_before_are_looked_for_again(self):
+        url = "https://x.wurl.com/a.m3u8"
+        self.valid(url, "700goalboxing.fast", "700 Goal Boxing TV")
+        self.db.execute("update streams set valid=0, identity='', next=99")
+        with patch.object(h, "log"):
+            h.tidy(self.db, self.base, CTX, 1)
+        self.assertEqual([self.stream(url)[k] for k in ("name", "id", "next")], ["Goal Boxing TV", "Goal.us", 0])
+
+    def test_a_look_names_a_channel_and_one_the_catalog_has_is_heard_again(self):
+        url = "https://x.wurl.com/a.m3u8"
+        with tempfile.TemporaryDirectory() as d, patch.object(h, "FRAMES", Path(d)), patch.object(h, "LOGOS", Path(d)):
+            for note, want in {"Goal Boxing TV": ("Goal.us", "seen", 1, 99, "Kids"), "Old": ("old.fast", "", 0, 0, "Kids")}.items():
+                self.db.execute("delete from streams")
+                self.valid(url, "junk.fast", "Junk")
+                self.db.execute("update streams set valid=0, identity='', next=99")
+                h.seen(self.db, self.base, CTX, h.cs.url_key(url), True, note, "Kids")
+                self.assertEqual(tuple(self.stream(url)[k] for k in ("id", "identity", "valid", "next", "grp")), want)
+            h.seen(self.db, self.base, CTX, h.cs.url_key(url), False, "a card")
+            self.assertEqual((self.stream(url)["identity"], self.stream(url)["valid"]), ("wrong", 0))
+
+    def test_an_official_site_gives_streams_of_its_own(self):
+        with patch.object(h, "read_site", return_value=({}, {"https://live.canalum.pt/um.m3u8": "https://canalum.pt/direto"})), patch.object(h, "log"), patch.object(h.shutil, "which", return_value=None):
+            h.sites(self.db, self.base, {**CTX, "channel_meta": {"Canal.pt": META["Canal.pt"]}}, 10 ** 9)
+        self.assertEqual(self.stream("https://live.canalum.pt/um.m3u8")["how"], "stream")
+
+    @unittest.skipIf(h.logos.np is None, "numpy and Pillow")
+    def test_a_logo_is_what_stays_while_the_picture_moves(self):
+        np, Image = h.logos.np, h.logos.Image
+        rnd = np.random.default_rng(1)
+
+        def film(mark, d, bars=False):
+            out = []
+            for n in range(4):
+                a = np.full((270, 480), rnd.integers(0, 200), dtype="uint8")
+                x, y = rnd.integers(0, 380), rnd.integers(0, 180)
+                a[y:y + 90, x:x + 100] = rnd.integers(0, 255)
+                if mark:
+                    a[20:50, 400:460] = np.kron(np.array(mark, dtype="uint8") * 255, np.ones((10, 10), dtype="uint8"))
+                if bars:
+                    a[:, :60] = a[:, -60:] = 0
+                out.append(f"{d}/{rnd.integers(1 << 40)}.png")
+                Image.fromarray(a).save(out[-1])
+            return h.logos.logo(out)
+        one, two = [[1, 0, 1, 1, 0, 1], [0, 1, 0, 0, 1, 0], [1, 1, 0, 1, 0, 1]], [[0, 1, 1, 0, 1, 0], [1, 1, 0, 1, 1, 1], [0, 0, 1, 0, 1, 0]]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertGreater(h.logos.alike(film(one, d), film(one, d)), h.logos.SAME)
+            self.assertLess(h.logos.alike(film(one, d), film(two, d)), h.logos.SAME)
+            self.assertIsNone(film(None, d, bars=True))
 
     def look(self, cid, name, sound, texts=("", ""), **more):
         """What look() says of a stream that played, with the pictures' text and the sound comparison given."""

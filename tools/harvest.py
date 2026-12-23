@@ -3,7 +3,7 @@
 
     python3 tools/harvest.py install | remove | status     # the background job of this user (macOS LaunchAgent)
     python3 tools/harvest.py run [--rounds N]              # the same in this terminal; one process at a time
-    python3 tools/harvest.py seen KEY ok|wrong [what]      # after a look at state/frames/KEY_*.jpg
+    python3 tools/harvest.py seen KEY ok|wrong [what] [--group Sports|Kids|Movies|Music|News|...]   # after a look at state/frames/KEY_*.jpg
     python3 tools/harvest.py merge CATALOG OUT             # a catalog plus what was validated: nothing it holds changes
 
 A round: (1) the lists of AuditedPublic and Doubo, and a few GitHub repositories more, give addresses; (2) an address is
@@ -11,8 +11,8 @@ only a candidate once iptv-org's database names its channel; (3) its origin is c
 free platform, or the channel's official site showing that very stream (tools/provenance.py), which also gives streams no
 list has; (4) what is allowed is played for two minutes from this line (tools/check_streams.py: picture, sound, stalls,
 codecs of the TV), and only while this line is in Portugal; (5) the channel is recognised: its name on the picture, the
-same sound at the same minute as the catalog's own source, or the official page; otherwise its pictures wait for
-somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
+same sound at the same minute as the catalog's own source, the logo of a stream already recognised (tools/logos.py), or the
+official page; otherwise its pictures wait for somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
 branch, never to another one, never forced, never merged.
 
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
@@ -47,6 +47,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_streams as cs  # noqa: E402
+import logos  # noqa: E402
 import probe_streams as ps  # noqa: E402
 import provenance  # noqa: E402
 import registry  # noqa: E402
@@ -55,6 +56,7 @@ import sources  # noqa: E402
 ROOT = ps.ROOT
 STATE = Path(os.environ.get("IPTV4FREE_STATE", Path.home() / ".local/state/iptv4free")) / "harvest"
 FRAMES = STATE / "frames"
+LOGOS = STATE / "logos"  # the logo of every stream whose channel is known, <tvg-id>/<key>.npz
 MANIFEST = sources.Harvested.manifest
 LABEL = "com.local.iptv4free-harvest"
 NEXT = "feat/iptv-tv-libre-4.0"  # the version this branch completes once it is finished
@@ -67,6 +69,13 @@ SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M
 FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|\bgoal|\bbox(e|ing|eo)?\b|fight|combat|\b(mma|ufc|pfl)\b|wrestl|kickbox", re.I)
 SPORT = re.compile(r"sport|desport|deporte|tennis|padel|golf|racing|racer|motor|rally|cycling|rugby|cricket|hockey|billiard|poker|surf|olymp|horse|\b(nba|nfl|nhl|mlb|wwe|f1)\b", re.I)
 KIDS = re.compile(r"kid|child|cartoon|toon|infan|crian|enfant|jeunesse|dessin|baby|junior|animat", re.I)
+NAMED = [  # what a platform channel is, by its own name; what only a list's heading says ("Sports" over a horror channel) is not taken
+    ("Kids", KIDS), ("News", re.compile(r"\bnews\b|noticias|not[ií]cias|weather|bloomberg", re.I)), ("Music", re.compile(r"music|\bhits\b|vevo|karaoke|concert", re.I)),
+    ("Movies", re.compile(r"movie|cin[eé]|film|horror|thriller|western|wild west|sci-?fi|kung ?fu|\baction\b", re.I)),
+    ("Series", re.compile(r"series|crime|novela|sitcom|drama|\bkrimi\b", re.I)),
+    ("Documentary", re.compile(r"histor|\bwar\b|nature|travel|wild|planet|science|document|space", re.I))]
+MARKETS = set("us ca uk ie fr be ch de at es it nl pt br mx ar cl co pe dk se no fi pl tr in jp kr sg au nz za ae".split())  # where the free platforms are
+MORE_SPORT = re.compile(r"baseball|basket|\bhoops?\b|la ?liga|league|stadium|snowboard|skate|strongman|volley|athlet|\bfite\b|team usa|pickleball", re.I)
 CARD = re.compile(r"not available in your|n[aã]o (est[aá] )?dispon[ií]vel|no (est[aá] )?disponible|indispon[ií]vel|(currently|temporarily) unavailable|"
                   r"geo.?(block|restrict)|no signal|sem sinal|off.?air|be (right )?back|volt(a|amos) (j[aá]|em breve)|technical (difficult|problem)|"
                   r"stream (has )?(ended|offline)|channel (is )?(closed|offline)|(coming|starting) soon|subscribe to (watch|continue)", re.I)
@@ -197,9 +206,12 @@ def names(meta):
 
 def clean(name):
     """A list's name without its decorations: "US | Fight TV FHD [24/7]" is Fight TV."""
-    name = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", ps.label(name)[0])
+    name = re.sub(r"\[[^\]]*\]|\([^)]*\)|ᴴᴰ|ᴿᴬᵂ|⁶⁰ᶠᵖˢ|#?EXTINF.*?,|\S+=\"[^\"]*\"", " ", ps.label(name)[0])
+    name = re.sub(r"[^\w\s&+'’!.:/|°ºª@#$%-]", " ", name).strip()  # flags and coloured dots
+    name = re.sub(r"^(?:\d{1,5}\s*[.|:-]\s+|(?!(?:247|360|365)\b)\d{3,5}\s+(?=[^\W\d]))", "", name)  # its number on a platform: "700 FIFA+", "2. POP"
+    name = re.sub(r"(?i)\s*[-|]\s*(link \d+|tcl|reino unido|sportstribal|xumo|samsung|lg|roku|plex|stirr)\s*$", "", name)
     name = re.sub(r"^\W*(?:(?:US|USA|UK|GB|FR|PT|BR|ES|IT|DE|CA|AU|NZ|NL|BE|CH|IE|MX|AR|IN|INT|EU)\s*[:|-]\s*)?", "", name)
-    name = re.sub(r"(?i)\b(fhd|uhd|hd|sd|4k|hevc|\d{3,4}p)\b|\s+via\s.*$|(\s+(geo|alt|check|backup|test))+\s*$", " ", name)
+    name = re.sub(r"(?i)\b(fhd|uhd|hd|sd|4k|hevc|h26[45]|\d{3,4}p)\b|\s+via\s.*$|(\s+(geo|alt|check|backup|test))+\s*$", " ", name)
     return " ".join(name.split()).strip(" -|:")
 
 
@@ -222,16 +234,26 @@ def resolve(c, ctx):
         return c["id"]
     if len(given | who) > 1:
         who = {i for i in given | who if ps.registrable(ps.host_of(metas[i].get("website") or "")) == ps.registrable(ps.host_of(c["url"]))}
-    return next(iter(who)) if len(who) == 1 else ""
+    found = next(iter(who)) if len(who) == 1 else ""
+    if found and found not in given and GATE.PLATFORMS.search(ps.host_of(c["url"])) and metas[found]["country"].lower() not in MARKETS:
+        return ""  # Cartoon TV of Angola, MBS of Madagascar: another channel of that name, on a platform that is not there
+    return found
+
+
+def kind(name, said):
+    """The iptv-org category of a platform channel, from its own name; "General" when only its list called it a sport one."""
+    if SPORT.search(name) or FIGHT_FOOT.search(name) or MORE_SPORT.search(name):
+        return "Sports"
+    return next((k for k, words in NAMED if words.search(name)), "Kids" if KIDS.search(said) else "General")
 
 
 def platform_channel(c):
     """The channel of an entry no database names, on a free platform: the list's own words, for sport and children only. It
     counts once that name was read on the picture, or seen by somebody."""
     said, name = f'{c["group"]} {c["name"]}', clean(c["name"])
-    kind = "sports" if SPORT.search(said) or FIGHT_FOOT.search(said) else "kids" if KIDS.search(said) else ""
-    if kind and len(squeeze(name)) > 3 and GATE.PLATFORMS.search(ps.host_of(c["url"])):
-        return {"id": ps.plain_name(name) + ".fast", "name": name, "country": "", "categories": [kind], "website": ""}  # the id sources.same_channel() gives
+    wanted = "sports" if SPORT.search(said) or FIGHT_FOOT.search(said) else "kids" if KIDS.search(said) else ""
+    if wanted and len(squeeze(name)) > 2 and GATE.PLATFORMS.search(ps.host_of(c["url"])):
+        return {"id": ps.plain_name(name) + ".fast", "name": name, "country": "", "categories": [wanted], "website": "", "group": kind(name, said)}  # the id sources.same_channel() gives
     return None
 
 
@@ -313,7 +335,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
     if folder(url) in map(folder, mates):
         return "known"
     cats = [x.title() for x in meta.get("categories") or []]
-    s = {"key": k, "url": url, "id": cid, "name": meta["name"], "grp": next((x for x in ("Sports", "Kids", "Animation") if x in cats), cats[0] if cats else "General"), "lang": lang,
+    s = {"key": k, "url": url, "id": cid, "name": meta["name"], "grp": meta.get("group") or next((x for x in ("Sports", "Kids", "Animation") if x in cats), cats[0] if cats else "General"), "lang": lang,
          "site": (c.get("site") or meta.get("website") or "").replace("http://", "https://", 1), "logo": ctx["logos"].get(ps.base_id(cid), ""), "upstream": upstream, "prio": prio,
          "geo": int(ps.label(c["name"])[1] or bool(re.search(r"(?i)\bgeo\b", c["name"]))),  # a list says it is closed to some countries: opened from here as it is, or not at all
          "added": round(time.time()), "how": "", "page": "", "proved": "", **(proof or {})}
@@ -483,7 +505,7 @@ def sites(db, base, ctx, now):
             who = ids if len(ids) == 1 and not script else [i for i in ids if named(ctx["channel_meta"][i], url)]
             if len(who) == 1 and url not in hits:
                 m = ctx["channel_meta"][who[0]]
-                entry = {"name": m["name"], "id": m["id"], "url": url, "headers": False, "drm": False, "site": site}
+                entry = {"name": m["name"], "id": m["id"], "url": url, "group": "", "headers": False, "drm": False, "site": site}
                 new += offer(db, base, ctx, entry, page, {"how": how, "page": page, "proved": today}) == "new"
         db.execute("insert or replace into sites values(?,?,?)", (site, now, len(hits) + new))
         db.commit()
@@ -637,6 +659,28 @@ def read_text(pictures):
     return r.stdout.split("\f")[:len(pictures)] if not r.returncode else []
 
 
+LOOKALIKE = str.maketrans("АВЕКМНОРСТХУЅІЈавекмнорстхуѕіј", "ABEKMHOPCTXYSIJabekmhopctxysij")  # Cyrillic letters read in a Latin logo
+
+
+def written(text):
+    """The words of a picture (tools/ocr.js), squeezed, each with its place: [((x, y), "fifa")]."""
+    out = []
+    for line in text.splitlines():
+        at, tab, said = line.rpartition("\t")
+        x, y = (at.split() + ["0", "0"])[:2]
+        out.append(((int(x), int(y)), squeeze(said.translate(LOOKALIKE))))
+    return out
+
+
+def near(name, text):
+    """[name] is in [text], a letter misread out of seven at most ("motorjtro" is Motoretrò); never a digit for another."""
+    if name in text:
+        return True
+    n = len(name)
+    return n >= 7 and any(difflib.SequenceMatcher(None, name, w).ratio() >= 0.85 and re.sub(r"\D", "", w) == re.sub(r"\D", "", name)
+                          for size in (n - 1, n, n + 1) for w in (text[i:i + size] for i in range(len(text) - size + 1)))
+
+
 def envelope(pcm, step=800):
     """How loud, ten times a second, 8 kHz mono sound is."""
     s = array.array("h", pcm[:len(pcm) // 2 * 2])
@@ -672,11 +716,30 @@ def same_sound(one, two):
 
 
 def on_picture(cid, name, texts, ctx):
-    """The channel's name stays on the screen: read on two pictures taken ten seconds apart or more. A name that is part of another
-    channel's (Euronews, of Euronews Portuguese) does not tell which one it is."""
-    texts = [squeeze(t) for t in texts]
-    seen = [n for n in ctx["written"].get(cid) or {squeeze(name)} if len(n) >= 5 and sum(n in t for t in texts) >= 2]
-    return any(not any(n in other for i, written in ctx["written"].items() if i != cid for other in written) for n in seen)
+    """The channel's name stays on the screen: read on two pictures taken ten seconds apart or more; one of three or four letters
+    (POP, FIFA+) has to be a word of its own at the same place of three pictures. A name that is part of another channel's
+    (Euronews, of Euronews Portuguese) does not tell which one it is."""
+    pages = [written(t) for t in texts]
+    joined = ["".join(w for _, w in page) for page in pages]
+    names = {n.removesuffix("tv") if len(n) >= 9 else n for n in ctx["written"].get(cid) or {squeeze(name)}}
+
+    def stays(n):
+        if len(n) >= 5:
+            return sum(near(n, t) for t in joined) >= 2
+        places = [[at for at, w in page if w == n] for page in pages]
+        return len(n) >= 3 and any(sum(any(abs(x - a) < 4 and abs(y - b) < 4 for a, b in page) for page in places) >= 3 for page in places for x, y in page)
+    return any(not any(n != other and n in other for i, ws in ctx["written"].items() if i != cid for other in ws) for n in names if stays(n))
+
+
+def shelf(cid, name):
+    return LOGOS / (squeeze(name) or squeeze(cid) or "x")
+
+
+def known_logo(cid, name, found, skip=""):
+    """How much this logo is the one of a stream already recognised as that channel."""
+    if found is None:
+        return 0.0
+    return max((logos.alike(found, logos.load(f)) for f in shelf(cid, name).glob("*.npz") if f.stem != skip), default=0.0)
 
 
 def look(s, r, base, ctx):
@@ -689,22 +752,33 @@ def look(s, r, base, ctx):
     ffmpeg(video, hls, "-an", "-vf", "fps=1/10,scale='min(1280,iw)':-2", "-frames:v", "4", "-q:v", "4", "-y", f"{FRAMES}/{s['key']}_%d.jpg", timeout=100)
     pictures = sorted(FRAMES.glob(f"{s['key']}_*.jpg"))
     texts = read_text(pictures)
-    text = " | ".join(" ".join(t.split())[:120] for t in texts)
-    if sum(bool(CARD.search(t)) for t in texts) >= 2:
+    texts, plain = texts, [re.sub(r"(?m)^\d+ \d+\t", "", t) for t in texts]
+    text = " | ".join(" ".join(t.split())[:120] for t in plain)
+    if sum(bool(CARD.search(t)) for t in plain) >= 2:
         return {"status": "CARD", "text": text}
+    logo = logos.logo(pictures)
+
+    def learn():
+        if logo is not None:
+            logos.save(shelf(s["id"], s["name"]) / f"{s['key']}.npz", logo)
     if s["identity"]:
+        learn()
         for p in pictures[1:]:
             p.unlink()
         return {"text": text}
     meta = ctx["channel_meta"].get(ps.base_id(s["id"]), {"name": s["name"]})
     item, same_feed = base.find(s["id"], s["name"])
     how = "picture" if on_picture(ps.base_id(s["id"]), s["name"], texts, ctx) else ""
+    if not how and known_logo(s["id"], s["name"], logo, s["key"]) >= logos.SAME:
+        how = "logo"
     if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
         same = same_sound(s["url"], item["u"])
         how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
     if not how and s["how"] and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
         how = "page"  # the channel's own page plays this very stream
     if how:
+        if how != "other":
+            learn()
         for p in pictures[1:]:
             p.unlink()
     return {"identity": how, "into": item.get("id", "") if how not in ("", "other") and item else "", "text": text}
@@ -803,7 +877,7 @@ def deliver(db, base, ctx, now):
     want = [entry(s) for s in chosen(db, base)]
     have = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.is_file() else []
     old = min((e["played"]["at"] for e in have), default=now)
-    if {(e["id"], e["url"]) for e in want} == {(e["id"], e["url"]) for e in have} and now - old < 6 * DAY or now - get(db, "delivered") < 2 * HOUR and have:
+    if {(e["id"], e["url"], e["group"]) for e in want} == {(e["id"], e["url"], e["group"]) for e in have} and now - old < 6 * DAY or now - get(db, "delivered") < 2 * HOUR and have:
         return
     before = MANIFEST.read_text("utf-8") if MANIFEST.is_file() else None
     MANIFEST.write_text(json.dumps(want, ensure_ascii=False, indent=1) + "\n", "utf-8")
@@ -931,6 +1005,31 @@ Only `tools/harvested_sources.json` feeds the catalog; an address found is never
     put(db, "told", {"at": now, "f": f})
 
 
+def tidy(db, base, ctx, now):
+    """Names and kinds filed before clean() and kind() knew better: "700 FIFA+" is FIFA+, looked for and played again; Horror TV is no sport."""
+    n = 0
+    for s in map(dict, db.execute("select * from streams where id like '%.fast' and identity in ('', 'other')").fetchall()):
+        name = clean(s["name"])
+        if name == s["name"] or len(squeeze(name)) < 3:
+            continue
+        cid, _ = whose(name, s["url"], ctx)
+        db.execute("update streams set name=?, id=?, identity='', next=0 where key=?", (name, cid, s["key"]))
+        n += 1
+    for s in db.execute("select key, name, grp from streams where id like '%.fast' and grp='Sports' and identity<>'seen'").fetchall():
+        if (g := kind(s["name"], "")) != "Sports":
+            db.execute("update streams set grp=? where key=?", (g, s["key"]))
+    db.commit()
+    if n:
+        log(f"{n} names without their number")
+
+
+def whose(name, url, ctx):
+    """(tvg-id, name) of a platform stream by its name: the only channel iptv-org has of that name, else the platform's own."""
+    cid = resolve({"name": name, "id": "", "url": url}, ctx)
+    meta = ctx["channel_meta"].get(ps.base_id(cid))
+    return (cid, meta["name"]) if meta else (ps.plain_name(name) + ".fast", name)
+
+
 # ---------------------------------------------------------------- the job
 
 def one_round(db):
@@ -940,7 +1039,7 @@ def one_round(db):
     ctx = context(refresh)
     if refresh:
         put(db, "context", now)
-    for step in (lists, github, sites, play, deliver, prepare, report):
+    for step in (tidy, lists, github, sites, play, deliver, prepare, report):
         put(db, "step", [step.__name__, round(time.time())])
         try:
             busy += step(db, base, ctx, round(time.time())) or 0
@@ -1006,6 +1105,7 @@ def main(argv=None):
     p.add_argument("key")
     p.add_argument("verdict", choices=("ok", "wrong"))
     p.add_argument("note", nargs="?", default="", help="ok: the name on the screen when it is another one; wrong: what the pictures show")
+    p.add_argument("--group", default="", help="ok: what it shows, in iptv-org's words (Sports, Kids, Movies, Series, Documentary, Music, News, General)")
     p = sub.add_parser("merge")
     p.add_argument("catalog", type=Path)
     p.add_argument("out", type=Path)
@@ -1020,19 +1120,30 @@ def main(argv=None):
         a.out.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
         print(f"{new} channels and {spare} spare sources added -> {a.out}")
         return 0
-    db = database()
-    s = db.execute("select * from streams where key=?", (a.key,)).fetchone()
+    print(seen(database(), Base(baseline()), context(False), a.key, a.verdict == "ok", a.note, a.group))
+    return 0
+
+
+def seen(db, base, ctx, key, ok, note="", group=""):
+    """Files what somebody saw on a stream's pictures. A channel the catalog has, maybe in another language, is played again next to
+    the catalog's own source: the eye tells the channel, not its version."""
+    s = db.execute("select * from streams where key=?", (key,)).fetchone()
     if not s:
         sys.exit("no such stream")
-    ok = a.verdict == "ok"
-    item, same_feed = Base(baseline()).find(s["id"], a.note if ok and a.note else s["name"])
-    name = a.note if ok and a.note else s["name"]
-    cid = ps.plain_name(name) + ".fast" if ok and a.note and GATE.PLATFORMS.search(ps.host_of(s["url"])) else s["id"]  # not the channel the list said
-    db.execute("update streams set name=?, id=?, identity=?, text=?, valid=?, into_id=?, first_valid=? where key=?",
-               (name, cid, "seen" if ok else "wrong", s["text"] if ok else a.note, int(ok and s["r"].endswith("1")), item.get("id", "") if ok and item and same_feed else "", round(time.time()) if ok else 0, a.key))
+    if not ok:
+        db.execute("update streams set identity='wrong', text=?, valid=0, into_id='', first_valid=0 where key=?", (note, key))
+        db.commit()
+        return f"{s['name']} ({s['id']}): wrong"
+    cid, name = whose(note, s["url"], ctx) if note and GATE.PLATFORMS.search(ps.host_of(s["url"])) else (s["id"], note or s["name"])
+    item, _ = base.find(cid, name)
+    again = item is not None
+    db.execute("update streams set name=?, id=?, grp=?, identity=?, valid=?, into_id=?, first_valid=?, next=case when ? then 0 else next end where key=?",
+               (name, cid, group or s["grp"], "" if again else "seen", int(not again and s["r"].endswith("1")), "", 0 if again else round(time.time()), again, key))
     db.commit()
-    print(f"{name} ({cid}): {a.verdict}")
-    return 0
+    pictures = sorted(FRAMES.glob(f"{key}_*.jpg"))
+    if (found := logos.logo(pictures)) is not None:
+        logos.save(shelf(cid, name) / f"{key}.npz", found)
+    return f"{name} ({cid}): {'played again next to the source the catalog has' if again else 'ok'}"
 
 
 if __name__ == "__main__":
