@@ -98,7 +98,7 @@ object Store {
 
     /** Settings → display: hide the channels known to be down; the technical overlay in full screen. */
     var hideDead: Boolean
-        get() = prefs.getBoolean("hideDead", false)
+        get() = prefs.getBoolean("hideDead", true)
         set(v) = prefs.edit().putBoolean("hideDead", v).apply()
     var diag: Boolean
         get() = prefs.getBoolean("diag", false)
@@ -198,12 +198,13 @@ object Store {
 
 /**
  * The catalog may give a channel a better source. A channel saved with an address that was in the catalog [before] and is
- * not any more ([now]) takes the one its tvg-id has in [byId], under the name and logo it was saved with. A channel of
- * the user's own list or of a public list never changes, whatever its tvg-id.
+ * not any more ([now]) takes the one its tvg-id has in [byId], under the name and logo it was saved with; when the tvg-id was
+ * corrected since, the channel that keeps the old address as a spare one ([byId] holds those too). A channel of the user's own
+ * list or of a public list never changes, whatever its tvg-id.
  */
 internal fun moved(saved: List<Item>, before: Set<String>, now: Set<String>, byId: Map<String, Channel>): List<Item> = saved.map { i ->
-    (i as? Channel)?.takeIf { it.url in before && it.url !in now && it.id.isNotEmpty() }
-        ?.let { was -> byId[was.id.lowercase(Locale.ROOT)]?.copy(title = was.title, logo = was.logo) } ?: i
+    (i as? Channel)?.takeIf { it.url in before && it.url !in now }
+        ?.let { was -> (byId[was.id.lowercase(Locale.ROOT)] ?: byId[was.url])?.copy(title = was.title, logo = was.logo) } ?: i
 }.distinctBy { it.key }
 
 /**
@@ -302,7 +303,7 @@ object Catalog {
         val now = all(c).mapTo(LinkedHashSet()) { it.url }
         val before = if (file.isFile) file.readLines().toSet() else emptySet()
         if (before == now) return
-        Store.follow(before, now, all(c).filter { it.id.isNotEmpty() }.associateBy { it.id.lowercase(Locale.ROOT) })
+        Store.follow(before, now, all(c).flatMap { ch -> ch.alts.map { it to ch } }.toMap() + all(c).filter { it.id.isNotEmpty() }.associateBy { it.id.lowercase(Locale.ROOT) })
         file.writeText(now.joinToString("\n"))
     }
 

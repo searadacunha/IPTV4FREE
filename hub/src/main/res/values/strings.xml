@@ -136,7 +136,9 @@
     <string name="search_youtube">“%s” on YouTube</string>
     <string name="search_apps">Apps and sites</string>
     <string name="rail_tv">TELEVISION</string>
-    <string name="rail_streaming">STREAMING</string>
+    <string name="from_lists">from your lists, origin not verified</string>
+    <string name="rail_pay">SUBSCRIPTION</string>
+    <string name="rail_apps">OTHER APPS</string>
     <string name="rail_movies">MOVIES</string>
     <string name="rail_series">SERIES</string>
     <string name="rail_sport">SPORT</string>
@@ -191,7 +193,7 @@
     <string name="g_other">Other</string>
     <string name="st_sites">Built-in sites</string>
     <string name="st_apps">Apps</string>
-    <string name="st_public_lists">Public IPTV lists</string>
+    <string name="st_public_lists">Public lists, not checked</string>
     <string name="yt_from_lists">YouTube live streams from the lists</string>
     <string name="yt_apps">YouTube apps</string>
     <string name="apps_movies">Movies and series</string>
@@ -200,7 +202,6 @@
     <string name="apps_docs">Documentaries</string>
     <string name="apps_iptv">IPTV players</string>
     <string name="apps_install">Free to install</string>
-    <string name="sites_apps">Sites and apps</string>
     <string name="lang_in_fr">In French</string>
     <string name="lang_in_pt">In Portuguese</string>
     <string name="lang_other">Other languages</string>
@@ -310,9 +311,9 @@
     <string name="my_list">My list</string>
     <string name="my_list_set">My personal list (M3U or JSON)</string>
     <string name="my_list_none">none</string>
-    <string name="my_list_help">Address of an M3U list you are entitled to (operator, subscription). It stays on this TV, is sent nowhere, and appears in STREAMING → Public IPTV lists → My list.</string>
+    <string name="my_list_help">Address of an M3U list you are entitled to (operator, subscription). It stays on this TV, is sent nowhere, and appears in SUBSCRIPTION → My list.</string>
     <string name="my_list_bad">Invalid address: it must start with http:// or https://</string>
-    <string name="my_list_saved">List saved: STREAMING → Public IPTV lists → My list</string>
+    <string name="my_list_saved">List saved: SUBSCRIPTION → My list</string>
     <string name="my_list_removed">Personal list removed from this TV</string>
     <string name="my_list_remove">Remove</string>
     <string name="access_subscription">Subscription required</string>
@@ -344,8 +345,6 @@
     <string name="app_operator">live TV of your Portuguese TV package</string>
     <string name="row_live_int">General channels, other languages</string>
     <string name="yt_official">Official channels live now</string>
-    <string name="sp_pay">Other pay channels</string>
-    <string name="sp_youtube">Official YouTube lives</string>
     <string name="checked_answers">Answered on %1$s (%2$s), playback not checked</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">LIVE SPORT</string>

@@ -122,7 +122,9 @@
     <string name="search_youtube">«%s» على يوتيوب</string>
     <string name="search_apps">تطبيقات ومواقع</string>
     <string name="rail_tv">التلفزيون</string>
-    <string name="rail_streaming">البث</string>
+    <string name="from_lists">من قوائمك، المصدر غير موثق</string>
+    <string name="rail_pay">اشتراك</string>
+    <string name="rail_apps">تطبيقات أخرى</string>
     <string name="rail_movies">أفلام</string>
     <string name="rail_series">مسلسلات</string>
     <string name="rail_sport">رياضة</string>
@@ -177,7 +179,7 @@
     <string name="g_other">أخرى</string>
     <string name="st_sites">مواقع مدمجة</string>
     <string name="st_apps">تطبيقات</string>
-    <string name="st_public_lists">قوائم IPTV عامة</string>
+    <string name="st_public_lists">قوائم عامة غير مدققة</string>
     <string name="yt_from_lists">بث يوتيوب المباشر من القوائم</string>
     <string name="yt_apps">تطبيقات يوتيوب</string>
     <string name="apps_movies">أفلام ومسلسلات</string>
@@ -186,7 +188,6 @@
     <string name="apps_docs">وثائقيات</string>
     <string name="apps_iptv">مشغلات IPTV</string>
     <string name="apps_install">مجانية للتثبيت</string>
-    <string name="sites_apps">مواقع وتطبيقات</string>
     <string name="lang_in_fr">بالفرنسية</string>
     <string name="lang_in_pt">بالبرتغالية</string>
     <string name="lang_other">لغات أخرى</string>
@@ -296,9 +297,9 @@
     <string name="my_list">قائمتي</string>
     <string name="my_list_set">قائمتي الشخصية (M3U أو JSON)</string>
     <string name="my_list_none">لا شيء</string>
-    <string name="my_list_help">عنوان قائمة M3U يحق لك استخدامها (مشغل، اشتراك). تبقى على هذا التلفاز، لا تُرسل إلى أي مكان، وتظهر في البث ← قوائم IPTV عامة ← قائمتي.</string>
+    <string name="my_list_help">عنوان قائمة M3U يحق لك استخدامها (مشغل، اشتراك). تبقى على هذا التلفاز، لا تُرسل إلى أي مكان، وتظهر في اشتراك ← قائمتي.</string>
     <string name="my_list_bad">عنوان غير صالح: يجب أن يبدأ بـ http:// أو https://</string>
-    <string name="my_list_saved">تم حفظ القائمة: البث ← قوائم IPTV عامة ← قائمتي</string>
+    <string name="my_list_saved">تم حفظ القائمة: اشتراك ← قائمتي</string>
     <string name="my_list_removed">أزيلت القائمة الشخصية من هذا التلفاز</string>
     <string name="my_list_remove">إزالة</string>
     <string name="access_subscription">يتطلب اشتراكًا</string>
@@ -330,8 +331,6 @@
     <string name="app_operator">بث مباشر ضمن باقة التلفاز البرتغالية</string>
     <string name="row_live_int">قنوات عامة، لغات أخرى</string>
     <string name="yt_official">القنوات الرسمية مباشرة الآن</string>
-    <string name="sp_pay">قنوات مدفوعة أخرى</string>
-    <string name="sp_youtube">بث يوتيوب الرسمي المباشر</string>
     <string name="checked_answers">استجابت في %1$s (%2$s)، لم يتم التحقق من التشغيل</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">رياضة مباشرة</string>

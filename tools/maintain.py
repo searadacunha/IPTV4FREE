@@ -4,10 +4,11 @@
     python3 tools/maintain.py catalog          # look for sources, probe what is new or due, rank, compare with the last good catalog
     python3 tools/maintain.py priority         # a minute of real playback of the priority channels, the failing and the longest unplayed first
     python3 tools/maintain.py health           # fast check of the lab lists -> lab/assets/tv/health.json (lab build)
+    python3 tools/maintain.py guide            # the TV guide of the catalog's channels in one small file (tools/guide.py)
     python3 tools/maintain.py publish          # to GitHub, only with IPTV4FREE_PUBLISH=1: what the app downloads, and a pull request
     python3 tools/maintain.py build            # tests, public + lab APKs, signatures, leak check -> state/deployed/<date>/
     python3 tools/maintain.py deploy           # adb install -r of the lab APK, only when the TV is idle (invisible)
-    python3 tools/maintain.py all              # the six, in that order; one failing step is logged, the next still runs
+    python3 tools/maintain.py all              # the seven, in that order; one failing step is logged, the next still runs
     python3 tools/maintain.py restore [STAMP]  # back to the last catalog before this one, or to a dated one
 
 Everything stays on this computer unless IPTV4FREE_PUBLISH=1. The catalog lives in state/catalog/current (catalog.json,
@@ -214,6 +215,11 @@ def health():
     return {"health": produced.is_file()}
 
 
+def guide():
+    run([PY, "tools/guide.py", "--catalog", current() / "catalog.json", "--out", STATE / "guide.txt.gz"])
+    return {"bytes": (STATE / "guide.txt.gz").stat().st_size}
+
+
 def publish():
     """What the app downloads goes to the branch `health` (one commit on top of it, no checkout); the repository's own copy
     is offered as a pull request from a bot branch. Never main, never forced, never merged."""
@@ -225,7 +231,7 @@ def publish():
     with tempfile.TemporaryDirectory() as d:
         index = {"GIT_INDEX_FILE": f"{d}/index"}
         run(["git", "read-tree", "FETCH_HEAD"], env=index)
-        for name, f in (("catalog.json", CURRENT / "catalog.json"), ("health-home.json", HEALTH / "health-home-pt.json")):
+        for name, f in (("catalog.json", CURRENT / "catalog.json"), ("health-home.json", HEALTH / "health-home-pt.json"), ("guide.txt.gz", STATE / "guide.txt.gz")):
             if f.is_file():
                 blob = run(["git", "hash-object", "-w", f]).stdout.strip()
                 run(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{name}"], env=index)
@@ -327,7 +333,7 @@ def take_lock(lock):
 
 def main(argv=None):
     global LOG
-    steps = {"catalog": catalog, "priority": priority, "health": health, "publish": publish, "build": build, "deploy": deploy}
+    steps = {"catalog": catalog, "priority": priority, "health": health, "guide": guide, "publish": publish, "build": build, "deploy": deploy}
     args = argv if argv is not None else sys.argv[1:]
     what = (args or ["all"])[0]
     if what != "restore" and what != "all" and what not in steps:

@@ -118,10 +118,17 @@ fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, 
 }
 
 /** The key of a URL in the health files of tools/check_streams.py: 12 hex digits of its SHA-1, the URL itself is not published. */
-fun urlKey(url: String): String = MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }.take(12)
+fun urlKey(url: String): String = URL_KEYS.getOrPut(url) {
+    val sha = MessageDigest.getInstance("SHA-1").digest(url.toByteArray())
+    String(CharArray(12) { i -> "0123456789abcdef"[sha[i / 2].toInt() shr (if (i % 2 == 0) 4 else 0) and 15] })
+}
+
+// each row asks for the state of its channel, and the menu for every channel's: worked out once
+private val URL_KEYS = ConcurrentHashMap<String, String>()
 
 /** One run of tools/check_streams.py: the status of each URL (by [urlKey]), where it ran (home-pt, github-actions) and when. */
 class Checked(val vantage: String, val at: Long, private val status: Map<String, String>) {
+    val home get() = vantage.startsWith("home")
     fun status(url: String): String? = status[urlKey(url)]
 
     /** true = it played in that check, false = it failed, null = not checked, or a check too old (or dated in the future) to trust. */
@@ -135,8 +142,15 @@ class Checked(val vantage: String, val at: Long, private val status: Map<String,
         fun played(checks: List<Checked>, url: String, now: Long): String? =
             checks.filter { it.works(url, now) == true && it.status(url) in setOf("PLAYS", "UNSTABLE") }.maxByOrNull { it.at }?.status(url)
 
-        /** The newest of [checks] that has a usable answer for [url]. */
-        fun latest(checks: List<Checked>, url: String, now: Long): Checked? = checks.filter { it.works(url, now) != null }.maxByOrNull { it.at }
+        /**
+         * The newest of [checks] that has a usable answer for [url]. A failure seen abroad does not undo what worked at home
+         * this week: RTP answers an empty playlist outside Portugal (2026-12-22).
+         */
+        fun latest(checks: List<Checked>, url: String, now: Long): Checked? {
+            val known = checks.filter { it.works(url, now) != null }.sortedByDescending { it.at }
+            val newest = known.firstOrNull() ?: return null
+            return if (newest.works(url, now) == true || newest.home) newest else known.firstOrNull { it.home && it.works(url, now) == true } ?: newest
+        }
     }
 }
 

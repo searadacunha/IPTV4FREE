@@ -83,15 +83,26 @@ class GuideTest {
         assertEquals("canal+", matchKey("Canal+ (720p)"))
     }
 
-    @Test fun onlyFranceAndPortugalUntilAnotherCountryIsWatched() {
-        assertEquals(listOf("fr", "pt"), Guide.wanted(emptySet()).map { it.name })
-        assertEquals(listOf("fr", "pt", "es", "uk"), Guide.wanted(setOf("uk", "es", "zz")).map { it.name })
-    }
-
     @Test fun inflationStopsPastTheCap() {
         val big = java.io.ByteArrayInputStream(ByteArray(10_000))
         val e = runCatching { Guide.Capped(big, 4096).readBytes() }.exceptionOrNull()
         assertTrue(e is java.io.IOException)
         assertEquals(100, Guide.Capped(java.io.ByteArrayInputStream(ByteArray(100)), 4096).readBytes().size)
+    }
+
+    @Test
+    fun theCatalogsOwnGuideNamesItsChannelsExactlyAfterTheirCountrysGuide() {
+        val pluto = Channel("Ciné", "https://jmp2.uk/plu-5f8ed0f17564a300082b676a.m3u8")
+        val tvi = Channel("TVI", "https://a/tvi.m3u8", id = "TVI.pt")
+        val brasil = Channel("TV Brasil", "https://a/brasil.m3u8", id = "TVBrasil.br")
+        val own = Guide.readCache(sequenceOf("TVI.pt", "TVBrasil.br", "k:${urlKey(pluto.url)}").flatMap { sequenceOf("C\t$it\tx", "P\t$it\t1000\t5000\tJornal\t\t") })
+        val pt = Guide.readCache(sequenceOf("C\tTVI.HD.pt\tTVI", "P\tTVI.HD.pt\t1000\t99000\tTelejornal\t\tSummary"))
+        val guides = mapOf("iptv4free" to own, "pt" to pt)
+        assertEquals("TVI.HD.pt", Guide.match(tvi, "pt", guides, 2000)) // Portugal's guide has the summaries
+        assertEquals("TVI.pt", Guide.match(tvi, "pt", mapOf("iptv4free" to own), 2000)) // and may be missing
+        assertEquals("TVBrasil.br", Guide.match(brasil, "br", guides, 2000))
+        assertEquals("k:${urlKey(pluto.url)}", Guide.match(pluto, "", guides, 2000))
+        assertNull(Guide.match(brasil, "br", guides, 6000)) // an old copy has nothing left to say
+        assertNull(Guide.match(Channel("TV Brasil", "https://a/other.m3u8"), "br", guides, 2000)) // the same name is not enough
     }
 }

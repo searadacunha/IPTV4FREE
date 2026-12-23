@@ -34,6 +34,41 @@ class SourcesTest {
             assertTrue(other, !Platforms.handles(other) && Platforms.open(other) == null)
     }
 
+    @Test fun `broadcasters' own sites are opened through their player's answer, and a refusal is a failure`() {
+        val lci = "https://www.tf1.fr/lci/direct"
+        val tvi = "https://video-auth1.iol.pt/live_tvi/live_tvi/playlist.m3u8"
+        for (page in listOf(lci, tvi)) assertTrue(page, Platforms.handles(page))
+        assertEquals("application/dash+xml", Platforms.mime(lci))
+        assertEquals("application/x-mpegURL", Platforms.mime(tvi))
+        assertNull(Platforms.mime("https://example.com/a.m3u8"))
+        assertTrue(!Platforms.handles("https://www.tf1.fr/tf1/direct") && !Platforms.handles("https://video-auth1.iol.pt/beachcam/bcafife/playlist.m3u8"))
+        assertEquals("https://cdn/lci.mpd", Tf1.stream(JSONObject("""{"delivery":{"code":200,"url":"https://cdn/lci.mpd"}}""")))
+        assertThrows(IOException::class.java) { Tf1.stream(JSONObject("""{"delivery":{"code":403}}""")) }
+        assertThrows(IOException::class.java) { Tf1.stream(JSONObject("""{"delivery":{"code":200,"url":"u","drms":[{"name":"widevine"}]}}""")) }
+    }
+
+    // ---------- the library ----------
+
+    @Test fun `one entry per channel, what does not play here left out`() {
+        val catalog = Channel("TVI", "https://official/tvi", id = "TVI.pt")
+        val same = Channel("TVI HD", "https://list/tvi", id = "TVI.pt@HD")
+        val other = Channel("TVI Reality", "https://list/reality", id = "TVIReality.pt")
+        val page = Channel("franceinfo", "https://www.youtube.com/watch?v=abcdefgh")
+        val locked = Channel("X", "https://list/x", headers = true)
+        val unnamed = listOf(Channel("A", "https://list/a"), Channel("A", "https://list/b")) // no tvg-id: never merged by name
+        val all = Library.merge(sequenceOf(Triple(catalog, "catalog", listOf("row:live/pt"))) +
+            (listOf(same, other, page, locked) + unnamed).map { Triple(it, "portugal", listOf("Portugal · Favoris")) })
+        assertEquals(listOf("TVI", "TVI Reality", "A", "A"), all.map { it.first.title })
+        assertEquals(listOf("https://list/tvi"), all[0].first.alts)
+        assertEquals("portugal", all[0].second) // still in the owner's list, with its group
+        assertEquals(setOf("row:live/pt", "Portugal · Favoris"), all[0].third)
+    }
+
+    @Test fun `national channels come first, in their TV's order`() {
+        val ids = listOf("Zzz.us", "TVI.pt", "RTP1.pt@SD", "CNews.fr", "TF1.fr", "")
+        assertEquals(listOf("TF1.fr", "CNews.fr", "RTP1.pt@SD", "TVI.pt", "Zzz.us", ""), ids.sortedBy(::nationalRank))
+    }
+
     // ---------- downloaded catalog ----------
 
     private fun catalog(n: Int, at: Long, url: String = "https://x.example/") = JSONObject("""{"checked":"2026-12-20","at":$at,"rows":[{"cat":"live","row":"pt","items":[""" +
@@ -64,6 +99,8 @@ class SourcesTest {
         assertEquals(listOf(rtp.copy(url = "https://new/rtp"), operator, app), moved(listOf(rtp, operator, app), setOf("https://old/rtp"), now, byId))
         assertEquals(listOf(rtp), moved(listOf(rtp), setOf("https://old/rtp"), now + "https://old/rtp", byId)) // still in the catalog: it stays
         assertEquals(listOf(rtp), moved(listOf(rtp), emptySet(), now, byId)) // never was in it
+        val renamed = rtp.copy(url = "https://new/rtp", id = "RTPUm.pt")
+        assertEquals(listOf("https://new/rtp"), moved(listOf(rtp), setOf("https://old/rtp"), now, mapOf("https://old/rtp" to renamed)).map { (it as Channel).url }) // its tvg-id was corrected: the old address leads to it
         assertEquals(1, moved(listOf(rtp, rtp.copy(url = "https://new/rtp")), setOf("https://old/rtp"), now, byId).size) // no double
     }
 
