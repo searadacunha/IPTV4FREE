@@ -54,6 +54,10 @@ class RepairTest(unittest.TestCase):
         for want, more in {"": {}, "BLACK": {"black": 115}, "SILENT": {"silent": 120}, "UNSTABLE": {"status": "UNSTABLE"}, "HTTP404": {"status": "HTTP404"}}.items():
             self.assertEqual(r.fault({**fine, **more}), want)
 
+    def test_a_paused_job_asks_nothing_to_anybody(self):
+        with patch.object(r.h, "room", return_value=(0, "disk")), patch.object(r, "log"), patch.object(r.h, "here", side_effect=AssertionError("asked")), patch.object(r.ps, "probe_all", side_effect=AssertionError("probed")):
+            self.assertEqual(r.play(self.db, catalog(), 1000), 0)
+
     def test_failures_are_played_again_first_and_soon(self):
         for u, status in {"o1": "HTTP404", "u1": "", "d1": "UNSTABLE"}.items():
             r.record(self.db, u, status, 1000, {"media": 120} if status != "HTTP404" else None)

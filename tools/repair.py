@@ -146,6 +146,10 @@ def play(db, catalog, now, minutes=10):
     todo = due(db, catalog, now)[:60]
     if not todo:
         return 0
+    n, why = h.room()
+    if not n:  # before anything is asked to anybody
+        log(f"paused: {why}")
+        return 0
     if not cs.local_network_ok() or h.here() != "PT":
         log("not played: this line is down or does not come out in Portugal")
         return 0
@@ -535,7 +539,8 @@ def one_round(db):
     ctx, catalog = h.context(False), json.loads((ROOT / CATALOG).read_text("utf-8"))
     for name, step in (("play", lambda: play(db, catalog, round(time.time()))), ("logos", lambda: look_at_logos(db, catalog, ctx, now)), ("deliver", lambda: deliver(db, ctx, round(time.time()))), ("report", lambda: report(db, ctx, round(time.time())))):
         try:
-            busy += step() or 0
+            done = step() or 0
+            busy += done if name == "play" else 0  # the logos alone are no reason to come back within the minute
         except Exception as e:  # logged, and the next step still runs
             db.rollback()
             log(f"{name} failed: {type(e).__name__}: {str(e)[:300]} ({traceback.extract_tb(e.__traceback__)[-1].lineno})")
