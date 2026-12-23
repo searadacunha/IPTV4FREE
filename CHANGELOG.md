@@ -9,16 +9,16 @@ An IPTV app first: it opens on channels that play, not on a directory of service
   given to this country (TF1, M6, SIC...), is in a section of its own, **ABONNEMENT**, each row saying why before anything else.
   Sites, YouTube and other apps are in **AUTRES APPLIS**, at the end: no list of channels opens another app any more.
 - **Instant zapping.** The channel of the next press is opened ahead, silent, stopped on its first picture; so is the one the
-  remote rests on in a list. On the TCL TV, across Portugal's national channels, the picture is there @@ZAP_PT@@ after the key; with a
-  press every second and a half across sport channels, half of them within @@ZAP_SPORT@@. A cold opening takes @@FROID@@ there (median of
-  @@FROID_N@@ channels). Three minutes after the last press, the player opened ahead gives its decoder back.
-- **@@N_CAT@@ channels** (3.2: 2 078), @@N_SECOURS@@ with a fallback (201), @@N_SPORT@@ sport channels (147), @@N_SPORT_PT@@ of them in Portuguese (3). Every one was played,
-  not only probed: @@LECTURE@@.
+  remote rests on in a list. On the TCL TV, across Portugal's national channels, the picture is there about 0.1 s after the key; with a
+  press every second and a half across sport channels, half of them within 0.44 s. A cold opening takes 1.58 s there (median of
+  344 channels). Three minutes after the last press, the player opened ahead gives its decoder back.
+- **2 300 channels** (3.2: 2 078), 287 with a fallback (201), 212 sport channels (147), 17 of them in Portuguese (3). Every one was played,
+  not only probed: 2 267 played for 30 to 120 s without a stall from the home line, 25 with one, and 8 DASH ones had their segments decoded; the new ones were not yet played on the TV.
 - **New sources**: the free line-ups LG Channels gives Portugal, France and Brazil, Samsung TV Plus Brazil and Free Live Sports, and the
   sport channels of Xiaomi TV+ and TCL TV+ (`Lineup` in `tools/sources.py`). TVI, CNN Portugal, V+ TVI, TVI Reality, TVI Ficção
   and TVI Internacional come from TVI's own site, which gives any visitor a pass for a day, no more from passes republished by a
   third party; LCI from TF1's site, without an account.
-- **A guide of its own** (`tools/guide.py`): one file of 0.4 MB with the hours and titles of @@N_GUIDE@@ channels, Pluto TV's and Plex's by
+- **A guide of its own** (`tools/guide.py`): one file of 0.4 MB with the hours and titles of 1 082 channels, Pluto TV's and Plex's by
   their own ids, where the public guides weigh 80 MB. France's and Portugal's guides are still read at their source, with their summaries.
 - **Updates that need nobody's computer**: every six hours GitHub drops the addresses gone for good, takes the lists' new ones, lets in
   the new Portuguese, French and sport channels that really play, rebuilds the guide, and the app downloads the result
