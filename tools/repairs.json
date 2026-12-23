@@ -5,8 +5,23 @@
  "https://amdici.akamaized.net/hls/live/873426/ICI-Live-Stream/master.m3u8": {
   "id": "ICITelevision.ca"
  },
+ "https://amg00731-gannettcoinc-usatodaynews-plex-r45dz.amagi.tv/playlist/amg00731-gannettcoinc-usatodaynews-plex/playlist.m3u8": {
+  "l": "https://i.imgur.com/vOd437K.png"
+ },
  "https://amg26188-amg26188c2-amgplt0005.playout.now3.amagi.tv/playlist/amg26188-amg26188c2-amgplt0005/playlist.m3u8": {
   "l": "https://i.imgur.com/w9R9IIX.png"
+ },
+ "https://aym-as.otteravision.com/aym/as/as_1080p.m3u8": {
+  "l": "https://i.imgur.com/yu3Bpbd.png"
+ },
+ "https://cast.talenttv.lk/hls/mcrlo1ygwpu8x4bj/index.m3u8": {
+  "row": "sport/int"
+ },
+ "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00684-accuweatherinc-accuweather-ono/playlist.m3u8": {
+  "l": "https://i.imgur.com/M8wbVYK.png"
+ },
+ "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00735-videosolutionsa-wedosports-lgat/playlist.m3u8": {
+  "l": "https://i.imgur.com/vdg43Oj.png"
  },
  "https://dfr80qz435crc.cloudfront.net/ABCD/Amagi/DiaEstudio/Dia_TV_BR/Dia_TV.m3u8": {
   "l": "https://upload.wikimedia.org/wikipedia/commons/9/91/DiaTV_2024.png"
