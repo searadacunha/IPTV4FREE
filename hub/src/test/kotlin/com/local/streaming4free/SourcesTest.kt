@@ -99,6 +99,8 @@ class SourcesTest {
         assertEquals(listOf(rtp.copy(url = "https://new/rtp"), operator, app), moved(listOf(rtp, operator, app), setOf("https://old/rtp"), now, byId))
         assertEquals(listOf(rtp), moved(listOf(rtp), setOf("https://old/rtp"), now + "https://old/rtp", byId)) // still in the catalog: it stays
         assertEquals(listOf(rtp), moved(listOf(rtp), emptySet(), now, byId)) // never was in it
+        val renamed = rtp.copy(url = "https://new/rtp", id = "RTPUm.pt")
+        assertEquals(listOf("https://new/rtp"), moved(listOf(rtp), setOf("https://old/rtp"), now, mapOf("https://old/rtp" to renamed)).map { (it as Channel).url }) // its tvg-id was corrected: the old address leads to it
         assertEquals(1, moved(listOf(rtp, rtp.copy(url = "https://new/rtp")), setOf("https://old/rtp"), now, byId).size) // no double
     }
 
