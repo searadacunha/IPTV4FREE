@@ -279,6 +279,10 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
         self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 11e9, 8)), (0, 0))
 
+    def test_a_paused_job_asks_nothing_to_anybody(self):
+        with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
+            self.assertEqual(h.play(self.db, self.base, CTX, 1), 0)
+
     def test_one_process_at_a_time(self):
         with tempfile.TemporaryDirectory() as d, patch.object(h, "STATE", Path(d)), open(Path(d, "lock"), "w") as first:
             fcntl.flock(first, fcntl.LOCK_EX)

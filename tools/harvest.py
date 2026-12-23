@@ -571,6 +571,10 @@ def later(r, now, valid):
 def play(db, base, ctx, now):
     """Plays what is due for some minutes: what was delivered, then channels the catalog lacks, then spare sources, the most wanted
     first. Returns how many streams were played."""
+    n, why = room()
+    if not n:  # before anything is asked to anybody: a pause of hours must not probe the same servers every minute
+        log(f"paused: {why}")
+        return 0
     if not cs.local_network_ok() or here() != "PT":
         log("not played: this line is down or does not come out in Portugal")
         return 0
