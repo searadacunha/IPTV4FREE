@@ -30,7 +30,7 @@ to the catalog's own source: only the same programme makes it a spare one. What 
 its own name, never from the heading of a list alone.
 
 Other work comes first: six streams at once on a quiet computer, three while something else uses FFmpeg or Gradle, one when
-memory or processors are short, none under 12 GB of free disk. It never uses adb, so never the TV. The state is a SQLite
+memory or processors are short, none under 2 GB of free disk (playing writes next to nothing). It never uses adb, so never the TV. The state is a SQLite
 file written after each stream (`~/.local/state/iptv4free/harvest`); one process at a time; it starts again after a crash
 or at login. The app's own player (Media3) is not part of it: only the codecs are compared with the TV's decoders.
 

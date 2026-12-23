@@ -18,7 +18,7 @@ branch, never to another one, never forced, never merged.
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
 days. Everything is in state/harvest.db, written after each stream, so a stop loses two minutes at most. Other work on
 this computer comes first: three readers at most while something else uses FFmpeg or Gradle, one when memory or processors
-are short, none under 12 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
+are short, none under 2 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
 """
 import argparse
 import array
@@ -63,7 +63,7 @@ NEXT = "feat/iptv-tv-libre-4.0"  # the version this branch completes once it is 
 ASSETS = ["hub/src/main/assets/catalog.json", "hub/src/main/assets/registry.json"]
 SECONDS = 120
 HOUR, DAY = 3600, 86400
-FLOOR = 12e9  # bytes of disk left free (~/.local/lib/disk-guard)
+FLOOR = 2e9  # bytes of disk left free: playing writes next to nothing, but a full disk would break the databases (owner's choice, 2026-12-23; 12 GB before)
 OTHERS = re.compile(r"ffmpeg|gradle|(check_streams|probe_streams|media3_check|maintain)\.py", re.I)
 SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M3UPT", "streamline-iptv/iptv-playlists"}  # adapters of their own
 FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|\bgoal|\bbox(e|ing|eo)?\b|fight|combat|\b(mma|ufc|pfl)\b|wrestl|kickbox", re.I)
