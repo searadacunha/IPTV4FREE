@@ -15,8 +15,7 @@ has, all of them, and mends them. `tools/tv_watch.py` tells it what the TV itsel
 | Deliver | `tools/repairs.json`, the catalog, the registry and the health file, after the Python tests; one commit, a push of this branch, the figures in the pull request. Two hours apart at least |
 
 It delivers nothing when more than a tenth of the channels would be hidden at once: that is the line or the computer, not the channels. It shares
-the harvest's rules for the computer: six readers when it is quiet, three when something else plays or builds, one when it is loaded, none
-under 12 GB of free disk. Never adb, never another branch, never a forced push, never a merge into `main`.
+the harvest's rules for the computer: six readers when it is quiet, three when something else plays or builds, one when it is loaded, none under 2 GB of free disk. Never adb, never another branch, never a forced push, never a merge into `main`.
 
 ```sh
 python3 tools/repair.py install     # or remove, status
