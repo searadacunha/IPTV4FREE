@@ -22,12 +22,15 @@ class Info(val ch: Channel, val n: Int, val list: String, val groups: Set<String
 }
 
 /**
- * Every channel of IPTV4FREE: the three lists the Kodi interface used (France, Portugal, Monde, shipped in the APK from
- * the TV's own copy, see docs/IPTV4FREE-APP.md) merged with the checked catalog. One entry per URL: a catalog channel
- * keeps its checked alternates, and gets the list groups of the same URL.
+ * Every channel of IPTV4FREE: the checked catalog, then the owner's lists (France, Portugal, Monde, lab build only, see
+ * docs/LAB.md). One entry per channel: another address of the same channel (its tvg-id) becomes one of its fallbacks, and
+ * the entry gets the groups of both. A YouTube page is another app's, a stream that wants request headers never plays
+ * here: neither is a channel. The national channels come first, in the order of their country's TV.
  */
 object Library {
     val LISTS = listOf("france", "portugal", "monde")
+    /** The source of a channel only the owner's lists have: nobody showed it is the broadcaster's own stream. */
+    const val OWN = "IPTV4FREE"
 
     @Volatile private var all: List<Info>? = null
     @Volatile private var byUrl: Map<String, Info> = emptyMap()
@@ -39,35 +42,48 @@ object Library {
     /** The channel's entry, for its number, country and groups; null for a channel of a public playlist. */
     fun info(url: String) = byUrl[url]
 
-    private class Entry(var ch: Channel, val list: String, val groups: LinkedHashSet<String>)
+    private class Entry(var ch: Channel, var list: String, val groups: LinkedHashSet<String>)
+
+    /** The entries of [found] (channel, list, groups), merged. */
+    internal fun merge(found: Sequence<Triple<Channel, String, List<String>>>): List<Triple<Channel, String, Set<String>>> {
+        val entries = LinkedHashMap<String, Entry>() // by address
+        val same = HashMap<String, Entry>() // by identity
+        for ((ch, list, groups) in found) {
+            if (ch.isYouTube || ch.headers) continue
+            val key = channelIdentity(ch.id)
+            val e = entries[ch.url] ?: same[key]
+            if (e == null) {
+                val new = Entry(ch, list, LinkedHashSet(groups))
+                entries[ch.url] = new
+                if (key.isNotEmpty()) same[key] = new
+                continue
+            }
+            e.groups += groups
+            if (e.list == CATALOG) e.list = list
+            if (ch.url != e.ch.url && ch.url !in e.ch.alts) e.ch = e.ch.copy(alts = e.ch.alts + ch.url)
+        }
+        return entries.values.map { Triple(it.ch, it.list, it.groups) }
+    }
+
+    private const val CATALOG = "catalog"
 
     private fun build(c: Context): List<Info> {
-        val byUrl = LinkedHashMap<String, Entry>()
-        for (list in LISTS) {
+        val rows = Catalog.rows(c).asSequence().flatMap { row -> row.items.asSequence().map { Triple(it, CATALOG, listOf("row:${row.cat}/${row.row}")) } }
+        val lists = LISTS.asSequence().flatMap { list ->
             val parsed = try {
-                c.assets.open("tv/$list.m3u").bufferedReader().useLines { parseM3u(it, "IPTV4FREE") }
+                c.assets.open("tv/$list.m3u").bufferedReader().useLines { parseM3u(it, OWN) }
             } catch (e: FileNotFoundException) {
-                Log.w(TAG, "list $list not in this build") // test builds: catalog only
+                Log.w(TAG, "list $list not in this build") // public and test builds: catalog only
                 emptyList()
             }
-            for (ch in parsed) {
+            parsed.asSequence().map { ch ->
                 val groups = ch.group.split(';').map { it.trim() }.filter { it.isNotEmpty() }
-                val e = byUrl.getOrPut(ch.url) { Entry(ch.copy(group = groups.firstOrNull().orEmpty()), list, LinkedHashSet()) }
-                e.groups += groups
+                Triple(ch.copy(group = groups.firstOrNull().orEmpty()), list, groups)
             }
         }
-        val codes = HashMap<String, String>()
-        for (row in Catalog.rows(c)) for (ch in row.items) {
-            codes[ch.url] = Catalog.countries[ch.url].orEmpty()
-            val e = byUrl[ch.url]
-            if (e == null) byUrl[ch.url] = Entry(ch, "catalog", linkedSetOf("row:${row.cat}/${row.row}"))
-            else {
-                if (e.list != "catalog") e.ch = ch.copy(logo = ch.logo.ifEmpty { e.ch.logo }, group = e.ch.group)
-                e.groups += "row:${row.cat}/${row.row}"
-            }
-        }
+        val all = merge(rows + lists).sortedBy { (ch, _, _) -> nationalRank(ch.id) }
         Catalog.follow(c)
-        return byUrl.values.mapIndexed { i, e -> Info(e.ch, i + 1, e.list, e.groups, codes[e.ch.url].orEmpty()) }
+        return all.mapIndexed { i, (ch, list, groups) -> Info(ch, i + 1, list, groups, Catalog.countries[ch.url].orEmpty()) }
             .also { Log.i(TAG, "library: ${it.size} channels") }
     }
 }

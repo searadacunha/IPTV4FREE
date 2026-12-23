@@ -70,12 +70,17 @@ class CheckedTest {
         assertNull(c.works("a", 9 * day))
     }
 
-    @Test fun theNewestCheckThatKnowsTheUrlWins() {
-        val old = Checked("home-pt", 1 * day, mapOf(urlKey("a") to "PLAYS", urlKey("b") to "PLAYS"))
-        val ci = Checked("github-actions", 2 * day, mapOf(urlKey("a") to "HTTP404"))
-        assertEquals("github-actions", Checked.latest(listOf(old, ci), "a", 3 * day)?.vantage)
+    @Test fun theNewestCheckThatKnowsTheUrlWinsExceptAFailureSeenAbroad() {
+        val old = Checked("home-pt", 1 * day, mapOf(urlKey("a") to "PLAYS", urlKey("b") to "PLAYS", urlKey("d") to "HTTP403"))
+        val ci = Checked("github-actions", 2 * day, mapOf(urlKey("a") to "EMPTY", urlKey("c") to "HTTP404", urlKey("d") to "OK"))
+        assertEquals("home-pt", Checked.latest(listOf(old, ci), "a", 3 * day)?.vantage) // RTP gives an empty playlist outside Portugal
         assertEquals("home-pt", Checked.latest(listOf(old, ci), "b", 3 * day)?.vantage)
+        assertEquals("github-actions", Checked.latest(listOf(old, ci), "c", 3 * day)?.vantage)
+        assertEquals("github-actions", Checked.latest(listOf(old, ci), "d", 3 * day)?.vantage)
+        assertEquals("github-actions", Checked.latest(listOf(old, ci), "a", 8 * day + 1)?.vantage) // the home check is over a week old
         assertNull(Checked.latest(listOf(old, ci), "z", 3 * day))
+        val home = Checked("home-pt", 2 * day, mapOf(urlKey("c") to "HTTP404"))
+        assertEquals(2 * day, Checked.latest(listOf(home, Checked("github-actions", 1 * day, mapOf(urlKey("c") to "OK"))), "c", 3 * day)?.at)
     }
 
     @Test fun theLastRealPlaybackSaysPlaysOrUnstable() {

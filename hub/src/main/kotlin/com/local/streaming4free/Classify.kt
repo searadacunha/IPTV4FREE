@@ -185,6 +185,14 @@ val TNT = listOf("tf1.fr", "france2.fr", "france3.fr", "canalplus.fr", "france5.
 /** Position on the TNT, or -1. */
 fun tntRank(tvgId: String) = TNT.indexOf(channelKey(tvgId))
 
+/** Portugal's channels, in the order of its TV sets. */
+val TDT = listOf("rtp1.pt", "rtp2.pt", "sic.pt", "tvi.pt", "rtpnoticias.pt", "sicnoticias.pt", "cnnportugal.pt", "vplustvi.pt", "canal11.pt", "portocanal.pt",
+    "rtpmemoria.pt", "artv.pt", "tvireality.pt", "tvificcao.pt", "sicaltadefinicao.pt", "sicreplay.pt", "euronewsportuguese.fr", "rtpacores.pt", "rtpmadeira.pt",
+    "rtpafrica.pt", "rtpmundo.pt", "tviinternacional.pt")
+
+/** Where a national channel of France or Portugal stands in the lists; after them all, any other channel. */
+fun nationalRank(tvgId: String): Int = tntRank(tvgId).takeIf { it >= 0 } ?: TDT.indexOf(channelKey(tvgId)).let { if (it >= 0) TNT.size + it else TNT.size + TDT.size }
+
 private val FR_REGIONAL = words("france 3 \\w", "bfm (alsace|cote|dici|grand|lyon|marseille|normandie|var|paris|nice|toulon)", "tv7 ",
     "tv alsace", "mulhouse", "tebeo", "tebesud", "vosges", "alpe d.huez", "brionnais", "cannes", "viamatele", "viatelepaese", "via occitanie",
     "antenne reunion", "reunion", "tv3v", "ile-de-france", "tl7", "mont-blanc", "grenoble", "vendee", "canal 32", "bip tv", "alsace 20",

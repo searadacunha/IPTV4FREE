@@ -46,6 +46,8 @@ SAME = {
     "stadium.tdt": "Stadium.us", "cnninternacional.tdt": "CNNInternational.us", "horse.tdt": "HorseTV.it", "nauticalchannel.tdt": "NauticalChannel.it",
     "fashion.tdt": "FashionTVEurope.fr", "fashion.fast": "FashionTVEurope.fr", "fashiontv.fast": "FashionTVEurope.fr",
     "TraceLatina.uk": "TraceLatina.fr", "OReinoInfantil.us": "OReinoInfantil.us@Brazil", "DetetivesMedicos.us": "DetetivesMedicos.us@BR",
+    "euronewsendirect.fr": "EuronewsFrench.fr", "euronewsportugues.br": "EuronewsPortuguese.fr", "caze.br": "CazeTV.br", "FUELTV.at": "FUELTV.pt@EMEA",
+    "veja+.br": "VEJAPlusTV.br@HD", "cindie.br": "CINDIETV.br@HD", "sftcombat.fast": "sftcombat.br", "sobrevivi.fast": "sobrevivi.br", "ohomemqueveiodoceu.fast": "ohomemqueveiodoceu.br",
     "BondiRescue.us": "BondiRescue.us@CA", "RakutenViki.us@Poland": "RakutenViki.us"}
 MAX_LIST = 64 * 1024 * 1024
 
@@ -144,7 +146,8 @@ class M3UPT(SourceAdapter):
         known = ctx["id_of"].get(provenance.key(c["url"]), "")
         if known and ps.country(known) not in (ps.country(c["id"]), *LUSO):  # "TVE24h.pt" is Spain's 24 Horas: the address tells which channel it is
             c["id"] = known
-        return c["group"] == "TV"
+        # TVI's group comes from its own site (tools/official.m3u): the passes M3UPT republishes in files of its own are refused once old
+        return c["group"] == "TV" and "/LITUATUI/M3UPT/main/M3U/" not in c["url"]
 
     def lang(self, c, ctx):
         if ps.country(c["id"]) in LUSO:
@@ -352,6 +355,92 @@ class Rakuten(Plex):
         return True
 
 
+class Lineup(SourceAdapter):
+    """The free line-up one country gets on a maker's or a sport platform's TVs (LG Channels, Samsung TV Plus, Free Live
+    Sports), as apsattv.com lists it: the platform's own ad-funded addresses, no account. Kept only on the hosts such
+    platforms use. The channel number says the kind (each platform files its channels by blocks of numbers)."""
+    HOSTS = re.compile(r"(^|\.)(its-newid\.net|fast\.rakuten\.tv|ottera\.tv|daiconnect\.com|mediatailor\.[\w-]+\.amazonaws\.com)$")
+    NOISE = re.compile(r"(?i)\s*(\([^)]*\)|\balt\b|\bh265\b|\bvia pluto\b|\bsubstituto\b.*$)")  # "(BR)", "(UK / IE)", "(Substituto LG)": the same channel
+    SPORT = re.compile(r"(?i)sport|desport|deporte|futebol|f[uú]tbol|soccer|football|tennis|padel|golf|racing|racer|motor|rally|speed ?sport|speedvision|boxing|boxe|fight|"
+                       r"wrestl|\bmma\b|\bufc\b|\bpfl\b|kickbox|billiard|poker|bowling|surf|cycling|rugby|cricket|hockey|\bn[bfh]l\b|\bnba\b|\bmlb\b|fifa|"
+                       r"real madrid|bar[cç]a|man city|inter 24|after foot|red bull|fuel tv|unbeaten|strongman|darts|equest|horse")
+
+    OTHER = re.compile(r"(?i)osteen|american stories|commune|cirque du soleil|popular science|rvtv|omstars|mvmt|powertube|stories network")  # filed under sport by Free Live Sports
+    ENGLISH = {"Space Live", "wildearth", "Wild Earth", "Love Nature", "Terra Mater WILD", "Mark Rober TV", "Waterbear", "CBS News 24/7", "USA TODAY News", "This Old House", "Just for Laughs Gags", "We Play", "NatureVision", "Arirang", "Powernation", "Breaking News By Leadstory",
+               "Refresh my Soul CBS", "Luxe Fireplace Vibes", "NEW KFOOD", "Sky News International Americas", "DW", "YTN", "Brat TV", "NewsWorld", "INTER 24/7", "Man City 24/7", "BBC Earth", "Food52", "This Is Happening", "The Asylum", "Shark TV", "KBS World", "NEW KPOP", "NEW KMOVIES", "PBS Digital Studios",
+               "ducktv", "WeatherSpy", "My Little Pet", "Weekly Idol", "SMTOWN", "Travelxp", "Fuel TV", "FUEL TV", "Red Bull TV", "GLORY Kickboxing", "PFL MMA", "K-STAR GOLF"}  # in English in every line-up
+
+    MUSIC = re.compile(r"(?i)^(stingray(?!.*(france|chanson|portugal|fado|hinos|brasil|latin))|that.s |zenlife|qello|qwest)")  # hardly a word is said there
+    FEEDS = {"fr": ("FR", "France"), "br": ("BR", "Brazil")}
+
+    def __init__(self, name, file, lang, blocks, cc=(), sport_only=False):
+        self.name, self.url, self.said, self.blocks, self.cc, self.sport_only = name, f"https://www.apsattv.com/{file}.m3u", lang, blocks, cc, sport_only
+        self.scope = f"{name}: the platform's own free ad-funded line-up" + (", its sport channels" if sport_only else "")
+
+    def entries(self, refresh):
+        out = []
+        for c in ps.parse_list(self.text(refresh), self.name):
+            m = re.match(r"(\d+)\s+(.+)", c["name"])
+            number, name = (int(m.group(1)), m.group(2)) if m else (0, c["name"])
+            # the TV fills these in for the advertisers: without a value they say nothing, and brackets are no address
+            head, _, query = c["url"].partition("?")
+            query = "&".join(q for q in query.split("&") if q and not re.search(r"[\[\]{}]|%5B|%7B", q, re.I))
+            name = self.NOISE.sub("", name).strip().replace("Pacdel", "Padel")  # a slip of the list
+            group = "Music" if name.startswith("Stingray") else "General" if self.OTHER.search(name) else "Sports" if self.SPORT.search(name) \
+                else next((g for top, g in self.blocks if number <= top), "General")
+            out.append({**c, "name": name, "url": head + ("?" + query if query else ""), "group": group})
+        return out
+
+    def select(self, c, ctx):
+        """Its tvg-id: the one the lists give that very address, else the listed channel of its name. In a country's own
+        language, that channel must speak it too: "TV Flow" of Brazil is not Britain's, nor a dubbed series its original."""
+        c["id"] = ctx.get("id_of", {}).get(provenance.key(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
+        base = ps.base_id(c["id"])
+        c["said"], known = self.speaks(c), ctx.get("langs_of", {}).get(base, ())
+        if c["group"] == "Sports" and known and c["said"] not in known:
+            c["said"] = min(known)  # a sport channel is the same one everywhere, a film or series channel is dubbed
+        elif self.said != "eng" and c["said"] == self.said:
+            feed = next((f"{base}@{f}" for f in self.FEEDS[self.cc[0]] if f"{base}@{f}" in ctx.get("ids", ())), "")  # the list has this country's own feed of it
+            if feed or ps.country(c["id"]) != self.cc[0] and self.said not in known:
+                c["id"] = feed or f'{ps.plain_name(c["name"])}.{self.cc[0]}'
+        return c["group"] == "Sports" or not self.sport_only
+
+    def lang(self, c, ctx):
+        return c["said"]
+
+    def speaks(self, c):
+        """The line-up's language, except for the channels other countries' line-ups carry too: those are in English."""
+        return "eng" if c["name"] in self.ENGLISH or self.MUSIC.match(c["name"]) or ps.plain_name(c["name"]) in shared_names() else self.said
+
+    def rights(self, c):
+        host = ps.host_of(c["url"])
+        return "official platform" if ps.official(c["name"], c["url"]) or self.HOSTS.search(host) and not ps.PROTECTED.match(c["name"]) else ""
+
+
+# (last channel number of the block, kind), read on the line-ups of 2026-12-22
+LG_PT = [(299, "Movies"), (399, "Series"), (499, "General"), (699, "Documentary"), (799, "Sports"), (839, "Series"), (879, "Kids"), (979, "Music"), (997, "News"), (999, "Movies")]
+LG_FR = [(299, "Movies"), (399, "Series"), (499, "General"), (699, "Documentary"), (799, "Sports"), (899, "Series"), (946, "Kids"), (979, "Music"), (999, "News")]
+LG_BR = [(157, "News"), (189, "Series"), (299, "General"), (399, "Documentary"), (599, "General"), (661, "Kids"), (836, "Sports"), (869, "Music"), (896, "Series"), (999, "Movies")]
+SAMSUNG_BR = [(2001, "Sports"), (2082, "News"), (2125, "Series"), (2199, "General"), (2231, "Documentary"), (2293, "Kids"), (2307, "General"), (2345, "Sports"),
+              (2460, "Music"), (2599, "Series"), (2799, "Movies")]
+LINEUPS = [Lineup("LG Channels PT", "ptlg", "eng", LG_PT, ("pt",)), Lineup("LG Channels FR", "frlg", "fra", LG_FR, ("fr",)),
+           Lineup("LG Channels BR", "brlg", "por", LG_BR, ("br",)), Lineup("Samsung TV Plus BR", "ssungbra", "por", SAMSUNG_BR, ("br",)),
+           Lineup("Free Live Sports", "freelivesports", "eng", [(0, "Sports")]),
+           Lineup("Xiaomi TV+", "xiaomi", "eng", [], (), True), Lineup("TCL TV+", "tclplus", "eng", [], (), True)]
+_shared = []
+
+
+def shared_names():
+    """Names at least three national line-ups have in common, and sport channels of an English one: international, in English."""
+    if not _shared:
+        seen = {ps.plain_name(c["name"]): {1, 2, 3} for a in LINEUPS if a.said == "eng" for c in a.entries(False) if c["group"] == "Sports" and c["name"] != "FIFA+"}
+        for a in LINEUPS[:4]:
+            for c in a.entries(False):
+                seen.setdefault(ps.plain_name(c["name"]), set()).add(a.name.rpartition(" ")[2])
+        _shared.append({n for n, where in seen.items() if len(where) >= 3})
+    return _shared[0]
+
+
 class LabLists(SourceAdapter):
     """The owner's personal lists (docs/LAB.md): counted and checked locally, never part of the public catalog."""
     name, public = "lab", False
@@ -367,7 +456,7 @@ class LabLists(SourceAdapter):
         return False  # never public, whatever it holds
 
 
-PUBLIC = [M3UPT(), Official(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex()]  # order = preference when a channel has several streams
+PUBLIC = [Official(), M3UPT(), TDTChannels(), FreeTV(), IptvOrg(), Rakuten(), Plex(), *LINEUPS]  # order = preference when a channel has several streams
 
 
 class AuditedPublic(SourceAdapter):
@@ -539,7 +628,11 @@ def context(refresh=False):
     for c in index:  # a name only one listed channel has, whatever its country and its feeds
         if c["id"]:
             by_name.setdefault(ps.plain_name(c["name"]), {}).setdefault(ps.base_id(c["id"]), c["id"])
-    return {"lang_of": language_index(refresh), "id_of": {provenance.key(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
+    lang_of, langs_of = language_index(refresh), {}
+    for c in index:
+        if c["id"] and c["url"] in lang_of:
+            langs_of.setdefault(ps.base_id(c["id"]), set()).add(lang_of[c["url"]])
+    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {provenance.key(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
             "id_index": {n: next(iter(ids.values())) for n, ids in by_name.items() if len(ids) == 1},
             "site_of": {c["id"]: c["website"] for c in database if c.get("website")},
             "channel_meta": {c["id"]: c for c in database}}
@@ -593,6 +686,21 @@ def self_check():
     red = Rakuten().parse(json.dumps([{"id": "red-bull-tv-eu-new", "title": "Red Bull TV", "channel_number": 1, "images": {},
                                        "labels": {"tags": [{"name": "Novidades"}, {"name": "Sports"}], "languages": [{"id": "ENG"}]}}]))[0]
     assert ps.RAKUTEN_LINK.match(red["url"]).groups() == ("red-bull-tv-eu-new", "ENG") and red["group"] == "Sports" and red["said"] == "eng"
+    class Listed(Lineup):
+        def text(self, refresh):
+            return "#EXTM3U\n" + "".join(f'#EXTINF:-1 tvg-logo="https://l/a.png",{n}\n{u}\n' for n, u in (
+                ("804 Canal X (BR)", "https://a1.playouts.now.amagi.tv/x/playlist.m3u8?ads.app=[APP]&ads.net=lg&did=%7BID%7D"),
+                ("903 Cine W (BR)", "https://a2.amagi.tv/w.m3u8"), ("852 Stingray Hinos de Futebol", "https://b.wurl.com/s.m3u8"),
+                ("901 Cine Y alt (BR)", "http://151.80.18.177/y.m3u8"), ("902 Canal+ Sport", "https://c.amagi.tv/z.m3u8"), ("2 Golf Z", "https://unknown.example/z.m3u8")))
+    _shared.append(set())
+    listed = {ps.plain_name("Canal X"): "X.uk", ps.plain_name("Cine W"): "W.uk", ps.plain_name("Stingray Hinos de Futebol"): "Hinos.us"}
+    x, w, music, relay, paid, unknown = Listed("LG Channels BR", "x", "por", LG_BR, ("br",)).discover(
+        {"id_named": {}, "id_index": listed, "langs_of": {"X.uk": {"eng"}, "W.uk": {"eng"}, "Hinos.us": {"por"}}})[1]
+    _shared.clear()
+    assert (x["name"], x["group"], x["url"]) == ("Canal X", "Sports", "https://a1.playouts.now.amagi.tv/x/playlist.m3u8?ads.net=lg")
+    assert [(c["id"], c["lang"]) for c in (x, w, music)] == [("X.uk", "eng"), (ps.plain_name("Cine W") + ".br", "por"), ("Hinos.us", "por")]  # a sport channel is the same everywhere, a film channel is dubbed
+    assert (music["group"], relay["name"], relay["group"]) == ("Music", "Cine Y", "Movies")
+    assert [c["authorised"] for c in (x, w, music, relay, paid, unknown)] == [True, True, True, False, False, False]  # a bare address, a pay channel, a host no platform uses
     calls = []
 
     def get(url, headers):

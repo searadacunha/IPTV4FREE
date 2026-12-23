@@ -1,23 +1,30 @@
 package com.local.streaming4free
 
+import androidx.media3.common.MimeTypes
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
 import java.util.UUID
 
 /**
- * The free platforms whose channels are opened through a session: Pluto TV, Plex and Rakuten TV. The catalog names a
- * channel by a lasting address, which stays its identity (favourites, checks); the playable one is asked from the
- * platform's own server when the channel opens, as its site does in a browser: no account, the TV's true location, the
- * platform's own ads. Same calls in tools/probe_streams.py (platform_url), so the checks test what the TV plays.
+ * The free platforms whose channels are opened through a session: Pluto TV, Plex, Rakuten TV, and the channels live on TVI's
+ * and TF1's own sites. The catalog names a channel by a lasting address, which stays its
+ * identity (favourites, checks); the playable one is asked from the platform's own server when the channel opens, as its
+ * site does in a browser: no account, the TV's true location, the platform's own ads. Same calls in
+ * tools/probe_streams.py (platform_url), so the checks test what the TV plays.
  */
 object Platforms {
-    fun handles(url: String) = Pluto.channel(url) != null || Plex.handles(url) || Rakuten.channel(url) != null
+    fun handles(url: String) = Pluto.channel(url) != null || Plex.handles(url) || Rakuten.channel(url) != null ||
+        Tf1.channel(url) != null || Iol.handles(url)
+
+    /** What the platform answers with: its address in the catalog is a page's and does not say. Null for any other address. */
+    fun mime(url: String): String? = if (Tf1.channel(url) != null) MimeTypes.APPLICATION_MPD else MimeTypes.APPLICATION_M3U8.takeIf { handles(url) }
 
     /** The playable address of a platform's channel, or null for any other address. Blocking: on the player's loading thread. */
     @Throws(IOException::class)
     fun open(url: String): String? = try {
-        Pluto.channel(url)?.let(Pluto::open) ?: if (Plex.handles(url)) Plex.open(url) else Rakuten.channel(url)?.let { (id, lang) -> Rakuten.open(id, lang) }
+        Pluto.channel(url)?.let(Pluto::open) ?: Tf1.channel(url)?.let(Tf1::open)
+            ?: if (Plex.handles(url)) Plex.open(url) else if (Iol.handles(url)) Iol.open(url) else Rakuten.channel(url)?.let { (id, lang) -> Rakuten.open(id, lang) }
     } catch (e: JSONException) {
         throw IOException("platform session: $e")
     }
@@ -77,4 +84,39 @@ object Rakuten {
 
     fun open(id: String, lang: String): String = JSONObject(httpText(API, post = request(id, lang), headers = mapOf("Accept" to "application/json")))
         .getJSONObject("data").getJSONArray("stream_infos").getJSONObject(0).getString("url")
+}
+
+/** TVI's group (TVI, CNN Portugal, V+...): its site gives any visitor, without an account, a pass of one day for its addresses. */
+object Iol {
+    private val LINK = Regex("^https://video-auth\\d\\.iol\\.pt/live_\\w+/\\w+/playlist\\.m3u8$")
+    private const val MAX_AGE = 6 * 3600_000L
+    private var pass: Pair<Long, String>? = null
+
+    fun handles(url: String) = LINK.matches(url)
+
+    /** Kept in memory only. */
+    @Synchronized
+    private fun visitor(): String {
+        val now = System.currentTimeMillis()
+        return pass?.takeIf { now - it.first in 0 until MAX_AGE }?.second ?: httpText("https://services.iol.pt/matrix?userId=").trim().also { pass = now to it }
+    }
+
+    fun open(url: String) = url + "?wmsAuthSign=" + visitor()
+}
+
+/** LCI, on TF1's site: the only channel of the group its player gives without an account outside France (2026-12-22). */
+object Tf1 {
+    private val LINK = Regex("^https://www\\.tf1\\.fr/(lci)/direct$")
+
+    fun channel(url: String): String? = LINK.find(url)?.groupValues?.get(1)
+
+    /** The stream in the player's answer; a refusal (country, account) or a DRM is a failure. */
+    @Throws(IOException::class)
+    internal fun stream(o: JSONObject): String {
+        val d = o.getJSONObject("delivery")
+        if (d.optInt("code") != 200 || (d.optJSONArray("drms")?.length() ?: 0) > 0) throw IOException("TF1: ${d.optInt("code")}")
+        return d.getString("url")
+    }
+
+    fun open(channel: String): String = stream(JSONObject(httpText("https://mediainfo.tf1.fr/mediainfocombo/L_${channel.uppercase()}?context=MYTF1&pver=5010000")))
 }

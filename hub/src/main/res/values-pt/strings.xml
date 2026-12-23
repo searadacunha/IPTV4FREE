@@ -122,7 +122,9 @@
     <string name="search_youtube">«%s» no YouTube</string>
     <string name="search_apps">Apps e sites</string>
     <string name="rail_tv">TELEVISÃO</string>
-    <string name="rail_streaming">STREAMING</string>
+    <string name="from_lists">das suas listas, origem não verificada</string>
+    <string name="rail_pay">SUBSCRIÇÃO</string>
+    <string name="rail_apps">OUTRAS APPS</string>
     <string name="rail_movies">FILMES</string>
     <string name="rail_series">SÉRIES</string>
     <string name="rail_sport">DESPORTO</string>
@@ -177,7 +179,7 @@
     <string name="g_other">Outros</string>
     <string name="st_sites">Sites integrados</string>
     <string name="st_apps">Aplicações</string>
-    <string name="st_public_lists">Listas IPTV públicas</string>
+    <string name="st_public_lists">Listas públicas, não verificadas</string>
     <string name="yt_from_lists">Diretos YouTube das listas</string>
     <string name="yt_apps">Apps YouTube</string>
     <string name="apps_movies">Filmes e séries</string>
@@ -186,7 +188,6 @@
     <string name="apps_docs">Documentários</string>
     <string name="apps_iptv">Leitores IPTV</string>
     <string name="apps_install">Grátis para instalar</string>
-    <string name="sites_apps">Sites e apps</string>
     <string name="lang_in_fr">Em francês</string>
     <string name="lang_in_pt">Em português</string>
     <string name="lang_other">Outras línguas</string>
@@ -296,9 +297,9 @@
     <string name="my_list">A minha lista</string>
     <string name="my_list_set">A minha lista pessoal (M3U ou JSON)</string>
     <string name="my_list_none">nenhuma</string>
-    <string name="my_list_help">Endereço de uma lista M3U a que tem direito (operador, subscrição). Fica nesta TV, não é enviada a lado nenhum e aparece em STREAMING → Listas IPTV públicas → A minha lista.</string>
+    <string name="my_list_help">Endereço de uma lista M3U a que tem direito (operador, subscrição). Fica nesta TV, não é enviada a lado nenhum e aparece em SUBSCRIÇÃO → A minha lista.</string>
     <string name="my_list_bad">Endereço inválido: deve começar por http:// ou https://</string>
-    <string name="my_list_saved">Lista guardada: STREAMING → Listas IPTV públicas → A minha lista</string>
+    <string name="my_list_saved">Lista guardada: SUBSCRIÇÃO → A minha lista</string>
     <string name="my_list_removed">Lista pessoal retirada desta TV</string>
     <string name="my_list_remove">Retirar</string>
     <string name="access_subscription">Requer assinatura</string>
@@ -330,8 +331,6 @@
     <string name="app_operator">TV em direto do seu pacote de televisão</string>
     <string name="row_live_int">Generalistas, outras línguas</string>
     <string name="yt_official">Canais oficiais em direto</string>
-    <string name="sp_pay">Outros canais pagos</string>
-    <string name="sp_youtube">Diretos oficiais no YouTube</string>
     <string name="checked_answers">Respondeu a %1$s (%2$s), reprodução não verificada</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">DESPORTO AO VIVO</string>

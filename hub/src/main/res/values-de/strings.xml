@@ -122,7 +122,9 @@
     <string name="search_youtube">„%s“ auf YouTube</string>
     <string name="search_apps">Apps und Websites</string>
     <string name="rail_tv">FERNSEHEN</string>
-    <string name="rail_streaming">STREAMING</string>
+    <string name="from_lists">aus Ihren Listen, Herkunft nicht geprüft</string>
+    <string name="rail_pay">ABONNEMENT</string>
+    <string name="rail_apps">ANDERE APPS</string>
     <string name="rail_movies">FILME</string>
     <string name="rail_series">SERIEN</string>
     <string name="rail_sport">SPORT</string>
@@ -177,7 +179,7 @@
     <string name="g_other">Sonstiges</string>
     <string name="st_sites">Integrierte Websites</string>
     <string name="st_apps">Apps</string>
-    <string name="st_public_lists">Öffentliche IPTV-Listen</string>
+    <string name="st_public_lists">Öffentliche Listen, ungeprüft</string>
     <string name="yt_from_lists">YouTube-Livestreams aus den Listen</string>
     <string name="yt_apps">YouTube-Apps</string>
     <string name="apps_movies">Filme und Serien</string>
@@ -186,7 +188,6 @@
     <string name="apps_docs">Dokumentationen</string>
     <string name="apps_iptv">IPTV-Player</string>
     <string name="apps_install">Kostenlos zu installieren</string>
-    <string name="sites_apps">Websites und Apps</string>
     <string name="lang_in_fr">Auf Französisch</string>
     <string name="lang_in_pt">Auf Portugiesisch</string>
     <string name="lang_other">Andere Sprachen</string>
@@ -296,9 +297,9 @@
     <string name="my_list">Meine Liste</string>
     <string name="my_list_set">Meine persönliche Liste (M3U oder JSON)</string>
     <string name="my_list_none">keine</string>
-    <string name="my_list_help">Adresse einer M3U-Liste, auf die Sie Anspruch haben (Anbieter, Abonnement). Sie bleibt auf diesem Fernseher, wird nirgendwohin gesendet und erscheint unter STREAMING → Öffentliche IPTV-Listen → Meine Liste.</string>
+    <string name="my_list_help">Adresse einer M3U-Liste, auf die Sie Anspruch haben (Anbieter, Abonnement). Sie bleibt auf diesem Fernseher, wird nirgendwohin gesendet und erscheint unter ABONNEMENT → Meine Liste.</string>
     <string name="my_list_bad">Ungültige Adresse: Sie muss mit http:// oder https:// beginnen</string>
-    <string name="my_list_saved">Liste gespeichert: STREAMING → Öffentliche IPTV-Listen → Meine Liste</string>
+    <string name="my_list_saved">Liste gespeichert: ABONNEMENT → Meine Liste</string>
     <string name="my_list_removed">Persönliche Liste von diesem Fernseher entfernt</string>
     <string name="my_list_remove">Entfernen</string>
     <string name="access_subscription">Abonnement erforderlich</string>
@@ -330,8 +331,6 @@
     <string name="app_operator">Live-TV Ihres portugiesischen TV-Pakets</string>
     <string name="row_live_int">Vollprogramme, andere Sprachen</string>
     <string name="yt_official">Offizielle Kanäle, jetzt live</string>
-    <string name="sp_pay">Weitere Pay-TV-Sender</string>
-    <string name="sp_youtube">Offizielle YouTube-Livestreams</string>
     <string name="checked_answers">Hat am %1$s geantwortet (%2$s), Wiedergabe nicht geprüft</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">LIVE-SPORT</string>
