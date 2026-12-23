@@ -19,8 +19,8 @@ A new channel gets up to three spare sources, and a channel of the catalog what 
 sources the catalog has are never touched (`merge()`). A delivered stream is played again every four days and leaves after
 two failures in a row; any failure is tried again after 6 hours, then 1, 3 and 7 days.
 
-What was measured on 2026-12-23, on 301 streams that played well and nobody had recognised, looked at one by one: 231 show
-their channel or another one that can be named, 7 are not what their list says and are left out, 63 show nothing that tells. The text
+What was measured on 2026-12-23, on 301 streams that played well and nobody had recognised, looked at one by one: 230 show
+their channel or another one that can be named, 7 are not what their list says and are left out, 64 show nothing that tells. The text
 alone now recognises 35 of them, all rightly. The logo never took a brand for another one (23 000 pairs). The name in the address of a
 stream is **not** a proof: 12 of the 98 that could be checked show something else (a channel renamed since, a slot given to another).
 
@@ -30,7 +30,7 @@ to the catalog's own source: only the same programme makes it a spare one. What 
 its own name, never from the heading of a list alone.
 
 Other work comes first: six streams at once on a quiet computer, three while something else uses FFmpeg or Gradle, one when
-memory or processors are short, none under 12 GB of free disk. It never uses adb, so never the TV. The state is a SQLite
+memory or processors are short, none under 2 GB of free disk (playing writes next to nothing). It never uses adb, so never the TV. The state is a SQLite
 file written after each stream (`~/.local/state/iptv4free/harvest`); one process at a time; it starts again after a crash
 or at login. The app's own player (Media3) is not part of it: only the codecs are compared with the TV's decoders.
 

@@ -218,8 +218,9 @@ class HarvestTest(unittest.TestCase):
             for note, want in {"Goal Boxing TV": ("Goal.us", "seen", 1, 99, "Kids"), "Old": ("old.fast", "", 0, 0, "Kids")}.items():
                 self.db.execute("delete from streams")
                 self.valid(url, "junk.fast", "Junk")
-                self.db.execute("update streams set valid=0, identity='', next=99")
+                self.db.execute("update streams set valid=0, identity='', next=99, id='Junk.ao', lang='por'")
                 h.seen(self.db, self.base, CTX, h.cs.url_key(url), True, note, "Kids")
+                self.assertEqual(self.stream(url)["lang"], "eng")  # not the language of the country its list gave
                 self.assertEqual(tuple(self.stream(url)[k] for k in ("id", "identity", "valid", "next", "grp")), want)
             h.seen(self.db, self.base, CTX, h.cs.url_key(url), False, "a card")
             self.assertEqual((self.stream(url)["identity"], self.stream(url)["valid"]), ("wrong", 0))
@@ -276,7 +277,11 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 3)
         self.assertEqual(h.readers(0, 1, 18, 50e9, 8), 1)
         self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
-        self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 11e9, 8)), (0, 0))
+        self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 1e9, 8), h.readers(0, 1, 1, 5e9, 8)), (0, 0, 6))
+
+    def test_a_paused_job_asks_nothing_to_anybody(self):
+        with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
+            self.assertEqual(h.play(self.db, self.base, CTX, 1), 0)
 
     def test_one_process_at_a_time(self):
         with tempfile.TemporaryDirectory() as d, patch.object(h, "STATE", Path(d)), open(Path(d, "lock"), "w") as first:

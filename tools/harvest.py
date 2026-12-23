@@ -18,7 +18,7 @@ branch, never to another one, never forced, never merged.
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
 days. Everything is in state/harvest.db, written after each stream, so a stop loses two minutes at most. Other work on
 this computer comes first: three readers at most while something else uses FFmpeg or Gradle, one when memory or processors
-are short, none under 12 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
+are short, none under 2 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
 """
 import argparse
 import array
@@ -63,7 +63,7 @@ NEXT = "feat/iptv-tv-libre-4.0"  # the version this branch completes once it is 
 ASSETS = ["hub/src/main/assets/catalog.json", "hub/src/main/assets/registry.json"]
 SECONDS = 120
 HOUR, DAY = 3600, 86400
-FLOOR = 12e9  # bytes of disk left free (~/.local/lib/disk-guard)
+FLOOR = 2e9  # bytes of disk left free: playing writes next to nothing, but a full disk would break the databases (owner's choice, 2026-12-23; 12 GB before)
 OTHERS = re.compile(r"ffmpeg|gradle|(check_streams|probe_streams|media3_check|maintain)\.py", re.I)
 SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M3UPT", "streamline-iptv/iptv-playlists"}  # adapters of their own
 FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|\bgoal|\bbox(e|ing|eo)?\b|fight|combat|\b(mma|ufc|pfl)\b|wrestl|kickbox", re.I)
@@ -307,6 +307,12 @@ def rights(s):
     return GATE.rights(c) if GATE.authorised(c) else ""
 
 
+def tongue(cid, country, url, ctx):
+    """The language of a channel: its country's, iptv-org's, or that of the country a platform names in the address."""
+    market = re.search(r"[-_.](br|pt|fr)[-_./\d]", url)
+    return "por" if country.lower() in sources.LUSO else ctx["speaks"].get(ps.base_id(cid)) or {"br": "por", "pt": "por", "fr": "fra"}.get(market and market.group(1)) or "eng"
+
+
 def offer(db, base, ctx, c, upstream, proof=None):
     """Files an entry of a list as a candidate; says what became of it."""
     url, host = c["url"], ps.host_of(c["url"])
@@ -323,8 +329,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
     if not meta:
         return "unknown channel"
     cid = cid or meta["id"]
-    market = re.search(r"[-_.](br|pt|fr)[-_./\d]", url)  # the country a platform names in its address, for a channel nothing else describes
-    lang = "por" if meta["country"].lower() in sources.LUSO else ctx["speaks"].get(ps.base_id(cid)) or {"br": "por", "pt": "por", "fr": "fra"}.get(market and market.group(1)) or "eng"
+    lang = tongue(cid, meta["country"], url, ctx)
     prio = focus(meta, lang)
     if prio is None:
         return "off topic"
@@ -566,6 +571,10 @@ def later(r, now, valid):
 def play(db, base, ctx, now):
     """Plays what is due for some minutes: what was delivered, then channels the catalog lacks, then spare sources, the most wanted
     first. Returns how many streams were played."""
+    n, why = room()
+    if not n:  # before anything is asked to anybody: a pause of hours must not probe the same servers every minute
+        log(f"paused: {why}")
+        return 0
     if not cs.local_network_ok() or here() != "PT":
         log("not played: this line is down or does not come out in Portugal")
         return 0
@@ -1137,8 +1146,9 @@ def seen(db, base, ctx, key, ok, note="", group=""):
     cid, name = whose(note, s["url"], ctx) if note and GATE.PLATFORMS.search(ps.host_of(s["url"])) else (s["id"], note or s["name"])
     item, _ = base.find(cid, name)
     again = item is not None
-    db.execute("update streams set name=?, id=?, grp=?, identity=?, valid=?, into_id=?, first_valid=?, next=case when ? then 0 else next end where key=?",
-               (name, cid, group or s["grp"], "" if again else "seen", int(not again and s["r"].endswith("1")), "", 0 if again else round(time.time()), again, key))
+    lang = s["lang"] if ps.base_id(cid) == ps.base_id(s["id"]) else tongue(cid, ps.country(cid), s["url"], ctx)  # Cartoon TV of a platform does not speak as Angola's
+    db.execute("update streams set name=?, id=?, grp=?, lang=?, identity=?, valid=?, into_id=?, first_valid=?, next=case when ? then 0 else next end where key=?",
+               (name, cid, group or s["grp"], lang, "" if again else "seen", int(not again and s["r"].endswith("1")), "", 0 if again else round(time.time()), again, key))
     db.commit()
     pictures = sorted(FRAMES.glob(f"{key}_*.jpg"))
     if (found := logos.logo(pictures)) is not None:
