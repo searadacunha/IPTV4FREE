@@ -362,17 +362,24 @@ The check starts only on the TV's screen saver with the HDMI device in standby, 
 The TCL TV played both versions' channels with the app's own player and its own decoder, two at a time, six seconds after the first
 picture (`tools/media3_check.py run --tv`; sound off, stopped at the first key of the real remote).
 
-@@TABLE_TV@@
+| On the TV, 2026-12-22 | Before (3.2 installed) | 4.0 |
+|---|---:|---:|
+| Portugal | 71 of 86 play | not played yet |
+| France | 233 of 281 play | not played yet |
+| Sport | 40 of 64 play (358 to play, stopped) | not played yet |
 
-From the home line, every address of the new catalog was also decoded for 30 to 120 s with FFmpeg: @@MAISON@@.
+The TV was taken back at 19:08 (remote, then the console) before the second half: the 4.0 column stays empty until
+`tools/tv_watch.py` has played it. Of the 2 357 channels of 4.0 and the owner's lists, 266 were already among those played with 3.2: 263 play.
+
+From the home line, every address of the new catalog was also decoded for 30 to 120 s with FFmpeg: 2 267 played without a stall, 25 stalled at least once, and of 8 DASH channels only segments were decoded, not their continuity.
 
 **Zapping**, in the app itself, the time between the key and the first picture of the next channel:
 
 | On the TV | Before (3.2: each channel opened cold) | 4.0 |
 |---|---|---|
-| Median of a cold opening, @@FROID_N@@ channels | @@FROID@@ | the same for the first channel |
-| Portugal's national channels, a press every 2.5 s | | @@ZAP_PT@@ |
-| Sport channels, a press every 1.5 s | | @@ZAP_SPORT@@ median; the slowest server 3.2 s |
+| Median of a cold opening, 344 channels | 1.58 s | the same for the first channel |
+| Portugal's national channels, a press every 2.5 s | | about 0.1 s |
+| Sport channels, a press every 1.5 s | | 0.44 s median; the slowest server 3.2 s |
 | Playing with the next one open behind (34 s, 1 016 frames) | | no interruption, 3 frames dropped, 99 MB of memory |
 
 What was found on the way:
