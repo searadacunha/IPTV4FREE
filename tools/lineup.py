@@ -351,6 +351,12 @@ def seek(label, what, minutes):
         time.sleep(0 if n else 60)
 
 
+def at_once():
+    """Streams to play at once: the harvest's count, and up to six while the processors have time, for somebody waits for this one."""
+    n = hv.room()[0]
+    return n and max(n, min(6, int((os.cpu_count() or 4) + 2 - os.getloadavg()[0])))
+
+
 def play(db, base, ctx, now, most=60):
     """The harvest's two minutes, its look and its record, but each reader goes on by itself: a slow server keeps one place, not
     the whole lot. Returns how many streams were played."""
@@ -372,7 +378,7 @@ def play(db, base, ctx, now, most=60):
     done = 0
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         while ready or running:
-            for _ in range(min(len(ready), max(0, hv.room()[0] - len(running)))):
+            for _ in range(min(len(ready), max(0, at_once() - len(running)))):
                 s = ready.pop(0)
                 running[pool.submit(one, s)] = s
             for f in concurrent.futures.wait(running, 10, concurrent.futures.FIRST_COMPLETED)[0]:
@@ -400,7 +406,7 @@ def check(label, seconds, minutes):
             done[u] = {"at": round(time.time()), "status": cs.cause(fast[u]["status"], fast[u].get("detail", ""))}
     ready, end = [u for u in todo if u not in done], time.monotonic() + minutes * 60
     while ready and time.monotonic() < end:
-        n = hv.room()[0]
+        n = at_once()
         if not n:
             time.sleep(30)
             continue
