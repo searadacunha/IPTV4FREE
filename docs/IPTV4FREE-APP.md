@@ -12,6 +12,13 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 | Version | 4.0 (versionCode 8); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
 
+## What 4.1 adds (2026-12-24)
+
+- **Channels asked for by name**: `tools/lineup.py` reads the names of a TV line-up and looks for the official free stream of each, in any
+  language ([LINEUP.md](LINEUP.md)). They are in TÉLÉVISION → Internationale, by country and by language, and in SPORT.
+- **Fire TV**: the same APK. YouTube is Amazon's build of the app there, and an app that is not installed opens in Amazon's store when the TV has no Play Store.
+- Everything that was waiting in its own pull request: the channels found and repaired since 4.0, free sport in Portugal every 15 minutes, the tests on the TV.
+
 ## What 4.0 changes (2026-12-22)
 
 - The menu starts with what plays here: TÉLÉVISION, SPORT, SPORT EN DIRECT, FILMS, SÉRIES, DOCUMENTAIRES, FAVORIS, REPRENDRE,

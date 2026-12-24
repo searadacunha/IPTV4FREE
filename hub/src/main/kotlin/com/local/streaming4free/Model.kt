@@ -141,7 +141,7 @@ val APPS = listOf(
     App("rtve", listOf("com.rtve.androidtv"), "RTVE Play", R.string.app_rtve, Terms.FREE, setOf(Cat.LIVE, Cat.SERIES, Cat.DOCS)),
     App("redbull", listOf("com.nousguide.android.rbtv"), "Red Bull TV", R.string.app_redbull, Terms.FREE, setOf(Cat.SPORT, Cat.DOCS)),
     App("smarttube", listOf("org.smarttube.stable", "org.smarttube.beta"), "SmartTube", R.string.app_smarttube, Terms.FREE, setOf(Cat.YOUTUBE), false),
-    App("youtube", listOf("com.google.android.youtube.tv"), "YouTube", R.string.app_youtube, Terms.FREE, setOf(Cat.YOUTUBE)),
+    App("youtube", listOf("com.google.android.youtube.tv", "com.amazon.firetv.youtube"), "YouTube", R.string.app_youtube, Terms.FREE, setOf(Cat.YOUTUBE)),
     App("ytmusic", listOf("com.google.android.youtube.tvmusic"), "YouTube Music", R.string.app_ytmusic, Terms.FREE, setOf(Cat.YOUTUBE)),
     // the former IPTV4FREE tile (Kodi interface): shown only while it is still installed
     App("iptv4free", listOf("com.iptv4free.launcher"), "IPTV4FREE Kodi", R.string.app_iptv4free, Terms.FREE, setOf(Cat.IPTV), false),

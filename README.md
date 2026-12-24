@@ -163,6 +163,9 @@ adb -s TV_IP:5555 install -r cinefuse/build/cinefuse-tv-1.0.apk
 adb -s TV_IP:5555 install -r hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk
 ```
 
+**On a Fire TV** (Fire OS 6 to 8; not the sticks that run Vega OS, which take no Android app): Settings → My Fire TV → About, seven presses on the device's name, then
+Developer options → ADB debugging. The same IPTV4FREE APK installs there; links to other apps open Amazon's store.
+
 Some TVs require wireless-debugging pairing or a different port. For an automated streaming-app build/install workflow, see `tools/tv.sh install TV_IP` and `tools/tv.sh status TV_IP`.
 
 The IPTV Kodi ZIP and launcher APK use their **own installation procedure** described above. To check and build both project families from the consolidated repository:
