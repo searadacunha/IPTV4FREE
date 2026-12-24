@@ -112,6 +112,8 @@ def account(conf, fetch=None):
         if not text.lstrip("\ufeff").startswith("#EXTM3U"):
             raise RuntimeError("the account's list is not an M3U")
         return rows_of({**c, "epg": c["id"], "server": server} for c in ps.parse_m3u(text, "line-up"))
+    if not (conf.get("server") and conf.get("username") and conf.get("password")):
+        raise RuntimeError("fill in server, username and password, or m3u")
     base = f"{conf['server'].rstrip('/')}/player_api.php?{urllib.parse.urlencode({'username': conf['username'], 'password': conf['password']})}"
     try:
         groups = {str(g["category_id"]): g["category_name"] for g in json.loads(fetch(base + "&action=get_live_categories"))}
