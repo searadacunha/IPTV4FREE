@@ -438,11 +438,15 @@ def seek(label, what, minutes):
         time.sleep(0 if n else 60)
 
 
+def idle():
+    """Processors really free. macOS's load average counts what waits for the network, and this work is mostly that."""
+    return (os.cpu_count() or 4) - sum(float(x) for x in hv.run(["ps", "-axo", "pcpu="]).stdout.replace(",", ".").split()) / 100
+
+
 def at_once():
-    """Streams to play at once: the harvest's count, or eight while two processors and a half are really free, fourteen while four
-    are, for somebody waits for this one. macOS's load average counts what waits for the network, and playing is mostly that."""
-    n = hv.room()[0]
-    free = (os.cpu_count() or 4) - sum(float(x) for x in hv.run(["ps", "-axo", "pcpu="]).stdout.replace(",", ".").split()) / 100
+    """Streams to play at once: the harvest's count, or eight while two processors and a half are free, fourteen while four are, for
+    somebody waits for this one."""
+    n, free = hv.room()[0], idle()
     return n and (14 if free > 4 else 8 if free > 2.5 else max(n, 3))
 
 

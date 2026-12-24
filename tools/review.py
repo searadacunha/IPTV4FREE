@@ -191,6 +191,7 @@ GENRES = [(k, re.compile(w, re.I)) for k, w in (
     ("Documentary", r"docu|doku|natu|history|science|wissen|curios|animals|시사|infotain|travel|voyage|viaj|viagg"), ("Movies", r"movie|film|cin[eé]|pel[ií]cula|western|영화|filme"),
     ("Series", r"seri|séri|drama|novela|sitcom|crim|polici|드라마|anime|sci-?fi|comed|coméd|komed|humor|paranormal|overnat|horror|investig|classic tv|retr|star trek|mtv"))]
 SPOKEN = {**dict.fromkeys("gb us ca au nz ie".split(), "eng"), **dict.fromkeys("es mx ar cl co pe".split(), "spa"), **dict.fromkeys("de at".split(), "deu"), "fr": "fra", "br": "por", "pt": "por", "it": "ita", "nl": "nld", "se": "swe", "no": "nor", "dk": "dan", "fi": "fin", "kr": "kor", "ch": "", "in": ""}
+NORTH = ("swe", "nor", "dan", "fin", "nld")
 GROWN = re.compile(r"(?i)erotic|\beros\b|passione|sinnlich|\bsexy?\b|playboy|adult|after dark|xxx|legami letali|charme")
 COUNTRY = re.compile(r"^(?:samsungtvplus_|plutotv_)(\w\w)$|^(?:aps-)?(\w\w)lg$")
 SEVERAL = re.compile(r"(?i)\b(english|inglés|en español|espa[nñ]ol|fran[cç]ais|deutsch|italiano|portugu[eê]s|hindi|arabic|عرب)\b")
@@ -231,15 +232,22 @@ def extra(db, label, until):
                 n["left out"] += 1
                 continue
             lang = lang or ctx["lang_of"].get(c["url"]) or "eng"
+            said = f"{c['group']} {name}"
+            kind = next((k for k, w in GENRES if w.search(c["group"])), None) or hv.kind(name, said)
+            if kind == "Sports" and lang not in ("fra", "por"):
+                lang = "eng"  # the same international feed everywhere, but in the two languages of this house
             cid = ctx["id_named"].get((plain, "uk" if cc == "gb" else cc)) or (ctx["id_index"].get(plain, "") if lang in ctx["langs_of"].get(ps.base_id(ctx["id_index"].get(plain, "")), ()) else "") or (f"{plain}.fast" if lang == "eng" else f"{plain}.{cc}")
             item, _ = base.find(cid, name)
             if (cid, platform) in seen or item and (len(item.get("a", [])) > 0 or ps.is_youtube(item["u"])):
                 n["known"] += 1
                 continue
             seen.add((cid, platform))
-            said = f"{c['group']} {name}"
-            kind = next((k for k, w in GENRES if w.search(c["group"])), None) or (hv.kind(name, said) if hv.kind(name, said) != "General" else "General")
-            rank = 12 + (lang not in ("fra", "por")) if item else 6 if kind == "Sports" else 7 if lang in ("fra", "por") else 8 if kind == "Kids" else 9 if lang == "eng" and kind != "General" else 10 if lang in ("eng", "spa", "ita") else 11
+            if lang in NORTH:  # one copy for the five countries, and none of a channel somebody else gives
+                if (plain, "north") in seen or base.name.get(plain):
+                    continue
+                seen.add((plain, "north"))
+            # sport, then French and Portuguese, then children, each right after the line-up's own (lineup.rank); the rest of the world after it
+            rank = 12 + (lang not in ("fra", "por")) if item else 1.5 if kind == "Sports" else 3.5 if lang in ("fra", "por") else 4.5 if kind == "Kids" else 9 if lang == "eng" and kind != "General" else 10 if lang in ("eng", "spa", "ita") else 11
             todo.append((rank, {"id": item["id"] if item and item.get("id") else cid, "name": item["n"] if item else name, "grp": kind, "lang": lang, "logo": c["logo"] if c["logo"].startswith("https://") else "", "link": c["url"], "upstream": f"{platform} ({cc.upper()})"}))
     todo.sort(key=lambda t: t[0])
     links = [t["link"] for _, t in todo if "jmp2.uk/stvp-" in t["link"] and t["link"] not in done]
@@ -253,7 +261,11 @@ def extra(db, label, until):
                 done[link] = url
                 streams.execute("insert or replace into resolved values(?,?,?)", (link, url, round(time.time())))
             streams.commit()
+    copies = collections.Counter()
     for rank, t in todo:
+        copies[t["id"]] += 1
+        if copies[t["id"]] > 3:  # the channel and two spares: enough to choose from
+            continue
         url = done.get(t["link"], "") if "jmp2.uk/stvp-" in t["link"] else t["link"] if ps.PLUTO_LINK.match(t["link"]) else bare(t["link"]) if not sources.CHANNEL.search(t["link"]) else re.sub(r"[?&][^=&]+=(?:\[|%5B|\{|%7B)[^&]*", "", t["link"])
         k = cs.url_key(url)
         if not url or provenance.key(url) in base.known and not sources.CHANNEL.search(url) or streams.execute("select 1 from streams where key=?", (k,)).fetchone():
@@ -382,7 +394,7 @@ def youtube(db, label, until, workers=3):
 
 # ---------------------------------------------------------------- sites whose player only speaks in a browser
 
-def browser(db, label, until, at_once=2):
+def browser(db, label, until, at_once=3):
     """Opens the live page of the channels a list knows a stream for but whose site said nothing in plain text, in a browser with an
     empty profile, as a visitor, and files the streams the page plays by itself."""
     streams, base, ctx, _ = lu.bench(label)
@@ -413,8 +425,8 @@ def browser(db, label, until, at_once=2):
         lot = list(by)[:at_once * 4]
         if not lot:
             break
-        while hv.room()[0] < 2 and time.monotonic() < until:
-            time.sleep(20)
+        while lu.idle() < 1.5 and time.monotonic() < until:
+            time.sleep(15)
         with concurrent.futures.ThreadPoolExecutor(at_once) as pool:
             for site, seen in zip(lot, pool.map(lambda s: cs_safe(one, s), lot)):
                 today, new = datetime.date.today().isoformat(), collections.Counter()
