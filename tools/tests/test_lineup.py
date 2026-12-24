@@ -109,15 +109,27 @@ class Matching(unittest.TestCase):
 
     def test_a_version_is_not_the_channel(self):
         chans = [channel("ABC.us", "ABC"), channel("POPTV.si", "POP TV"), channel("Pop.uk", "Pop"), channel("Channel24.ua", "Channel 24"), channel("France24.fr", "France 24"), channel("FuelTV.pt", "Fuel TV"), channel("CNN.us", "CNN"),
-                 channel("CNNInternational.us", "CNN International"), channel("PinkPanther.ca", "Pink Panther Show")]
+                 channel("CNNInternational.us", "CNN International"), channel("PinkPanther.ca", "Pink Panther Show"), channel("MoneyTV.us", "Money TV")]
         items = [("ABC KSTP-TV", "ABC.us@KSTPTV", "us"), ("Pop", "pop.fast", ""), ("Channel 24", "Channel24.ua", "ua"), ("France 24 Français", "France24.fr@French", "fr"), ("Fuel TV", "FuelTV.pt@EMEA", "pt"), ("CNN", "CNNInternational.us", "us"),
-                 ("Retro Racing", "retroracing.fast", "")]
+                 ("Retro Racing", "retroracing.fast", ""), ("Money TV +", "MoneyTV.us@Plus", "us"), ("Money TV Europe", "MoneyTV.us@Europe", "us")]
         base = hv.Base({"rows": [{"cat": "live", "row": "int", "items": [{"n": n, "u": f"https://x.example/{i}.m3u8", "id": cid, **({"c": c} if c else {})} for i, (n, cid, c) in enumerate(items)]}]})
         lands = COUNTRIES + [{"code": "SI", "name": "Slovenia"}, {"code": "UA", "name": "Ukraine"}]
         rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("AM | USA", "US – ABC"), ("EU | SLOVENIA", "POP TV"), ("AS | PAKISTAN", "PK – CHANNEL 24"), ("EU | FRANCE", "FR – FRANCE 24"), ("EU | PORTUGAL", "PT – FUEL TV HD"),
-                                                                            ("AM | USA", "US – CNN"), ("AM | USA", "US – RETRO RACING"))]
+                                                                            ("AM | USA", "US – CNN"), ("AM | USA", "US – RETRO RACING"), ("EU | PORTUGAL", "PT – MONEY TV"))]
         found = {m["name"]: m["state"] for m in lu.match(rows, lu.Names(chans, lands), base, {}, {}, {})}
-        self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE})
+        self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE, "Money TV": lu.FREE})
+
+    def test_free_elsewhere_is_not_a_pay_channel(self):
+        chans = [channel("TF1.fr", "TF1"), channel("M6.fr", "M6"), channel("SportTV1.pt", "Sport TV 1")]
+        rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("EU | FRANCE", "FR – TF1 FHD"), ("EU | FRANCE", "FR – M6"), ("EU | PORTUGAL", "PT – SPORT TV 1 HD"))]
+        found = lu.match(rows, lu.Names(chans, COUNTRIES), hv.Base({"rows": []}), {}, {}, {"TF1.fr": "GEO_RESTRICTED", "SportTV1.pt": "SUBSCRIPTION_REQUIRED", "M6.fr": "GEO_RESTRICTED"})
+        self.assertEqual([(m["name"], m["state"], m["reason"]) for m in found], [("TF1", lu.NONE, "GEO_RESTRICTED"), ("M6", lu.NONE, "GEO_RESTRICTED"), ("Sport TV 1", lu.PAY, "SUBSCRIPTION_REQUIRED")])
+
+    def test_brands(self):
+        for name in ("CARTOON NETWORK", "Canal+ Cinéma", "SKY CINEMA", "Eleven Sports 1", "MTV Hits", "GLOBO", "Star Sports 1", "TELEFOOT STADIUM 3"):
+            self.assertTrue(lu.BRANDS.match(name), name)
+        for name in ("Sky News", "MTV Lebanon", "Globovision", "Canal 11", "Star TV", "Foxtel Arena", "Canal 31", "Sport en France"):
+            self.assertFalse(lu.BRANDS.match(name), name)
 
     def test_portugal_and_sport_first(self):
         order = [{"country": "pt"}, {"country": "tr", "kinds": ["sports"]}, {"country": "br"}, {"country": "fr"}, {"country": "uk", "kinds": ["kids"]}, {"country": "in", "kinds": ["news"]}]
@@ -125,11 +137,19 @@ class Matching(unittest.TestCase):
 
 
 class Origin(unittest.TestCase):
+    def test_a_site_with_several_streams_names_none(self):
+        db = hv.database(":memory:")
+        for i, cid in enumerate(("AzTV.az", "AzTV.az@SD", "Azur.fr")):
+            db.execute("insert into streams(key, url, id, name, rights) values(?,?,?,?,'x')", (str(i), f"https://x.example/{i}.m3u8", cid, cid))
+        self.assertTrue(lu.crowded(db, {"id": "AzTV.az"}))
+        self.assertFalse(lu.crowded(db, {"id": "Azur.fr"}))
+
     def test_a_shared_cdn_proves_nothing(self):
         entry = lambda name, url, site="": {"name": name, "id": "X.in", "group": "General", "url": url, "site": site, "headers": False, "drm": False}  # noqa: E731
-        ok = [entry("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"), entry("Asianet News", "https://live.asianetnews.com/hls/live.m3u8", "https://www.asianetnews.com/")]
+        ok = [entry("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"), entry("Asianet News", "https://live.asianetnews.com/hls/live.m3u8", "https://www.asianetnews.com/"),
+              entry("NTV", "https://live.ntv.com.tr/ntv/playlist.m3u8", "https://www.ntv.com.tr/")]
         no = [entry("Star Jalsha", "https://d1abc.cloudfront.net/star/index.m3u8"), entry("Zee News", "https://zee.akamaized.net/zeenews/index.m3u8"), entry("RT France", "https://rt-fra.rttv.com/live/rtfrance/playlist.m3u8", "https://francais.rttv.com/"),
-              entry("TRT Spor", "https://tv.medya.trt.com.tr/master.m3u8?token=1"), entry("TRT Spor", "http://tv.medya.trt.com.tr/master.m3u8")]
+              entry("NTV", "https://cdn.ntv.ru/ntv1/playlist.m3u8", "https://www.ntv.ru/"), entry("TRT Spor", "https://tv.medya.trt.com.tr/master.m3u8?token=1"), entry("TRT Spor", "http://tv.medya.trt.com.tr/master.m3u8")]
         self.assertTrue(all(map(lu.GATE.authorised, ok)))
         self.assertFalse(any(map(lu.GATE.authorised, no)))
 

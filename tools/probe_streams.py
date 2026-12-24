@@ -686,7 +686,8 @@ def registrable(host):
 
 # EU Council Regulation 2022/350 and its extensions forbid broadcasting RT and Sputnik in the EU, the internet included
 SANCTIONED_NAME = re.compile(r"^(rt|russia today|sputnik)\b", re.I)
-SANCTIONED_HOST = re.compile(r"(^|\.)(rttv\.com|rt\.com|sputniknews\.com)$")
+# since 2022-06: RTR Planeta, Rossiya 24, TV Centre; since 2022-12: NTV, Rossiya 1, REN TV, Pervy Kanal. By their servers: Turkey has an NTV too
+SANCTIONED_HOST = re.compile(r"(^|\.)(rttv\.com|rt\.com|sputniknews\.com|ntv\.ru|smotrim\.ru|vgtrk\.com|ren\.tv|1tv\.(ru|com)|tvc\.ru)$")
 
 
 def sanctioned(name, url):
@@ -769,6 +770,21 @@ def group(entries):
             yield same[0], alts
 
 
+def keep_apart(items, address):
+    """Takes out of a channel's fallbacks what another channel plays first: after a failure DW in English must not become DW in
+    Spanish. address: what tells one stream from another (sources.address). Returns how many were taken out."""
+    first, out = {address(i["u"]): identity(i.get("id", "")) or i["n"] for i in items}, 0
+    for i in items:
+        me = identity(i.get("id", "")) or i["n"]
+        alts = [u for u in i.get("a", []) if first.get(address(u), me) == me]
+        out += len(i.get("a", [])) - len(alts)
+        if alts:
+            i["a"] = alts
+        else:
+            i.pop("a", None)
+    return out
+
+
 def label(name):
     """Display name without list markers, and whether a list flags it geo-blocked (iptv-org "[Geo-blocked]", Free-TV Ⓖ)."""
     clean = re.sub(r"\s*[ⓈⒼⓎⒹ]\s*|\s*\((?:\d{3,4}[pi]|[^)]*Geo-blocked[^)]*)\)|\s*\[(?:Geo-blocked|Not 24/7)\]", "", name).strip()
@@ -805,9 +821,15 @@ def categories(lists, cand):
                            | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
 
 
+# cartoons that are not for children, whatever "Animation" says: Pluto TV alone has two dozen South Park channels
+GROWN_UP = re.compile(r"(?i)\bsouth park\b|\badult\b|\bdeath note\b|\bbeavis\b|\bfamily guy\b|\bfuturama\b|\brick (?:and|&) morty\b")
+
+
 def row_of(c):
     """The catalog row of a candidate, by its kinds, its language and its country."""
     theme = next((THEMES[k] for k in c["cats"] if k in THEMES), None)
+    if not theme and any(LIVE_ROWS.get(k) == "kids" for k in c["cats"]) and GROWN_UP.search(c.get("name", "")):
+        theme = "series"  # the children's row is opened by children
     if theme:
         return theme, c["lang"] if c["lang"] in ("por", "fra") else "int"
     special = next((LIVE_ROWS[k] for k in c["cats"] if k in LIVE_ROWS), None)
@@ -947,6 +969,7 @@ def main():
         same[identity(c["id"]) or c["url"]].append(c)
     for c, alts in group([c for k, l in same.items() for c in choose(l, last.get(k), score)]):
         rows[row_of(c)].append(item_of(c, alts, geo_ids))
+    keep_apart([i for items in rows.values() for i in items], sources.address)
     today = datetime.date.today().isoformat()
     catalog = {"checked": today, "at": round(time.time()), "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in ROW_ORDER if rows[(t, r)]]}
     out.parent.mkdir(parents=True, exist_ok=True)

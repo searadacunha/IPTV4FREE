@@ -6,6 +6,7 @@ nobody has played yet, which are sold by subscription, which nobody knows.
     python3 tools/lineup.py read FILE [--label X]  # an M3U list, or JSON [{group, name, logo, epg}]
     python3 tools/lineup.py match [--label X]      # report.csv and matches.json in the state folder
     python3 tools/lineup.py sites|play [--label X] [--minutes 20]
+    python3 tools/lineup.py seen KEY [--wrong] [--id tvg-id]   # somebody looked at frames/KEY_*.jpg
     python3 tools/lineup.py check|deliver [--label X]
 
 Only names, groups, logos and guide ids are read and kept. No stream address of the line-up, no account and no password is
@@ -15,6 +16,7 @@ The line-ups stay in the state folder, outside the repository.
 """
 import argparse
 import collections
+import concurrent.futures
 import csv
 import json
 import os
@@ -56,17 +58,20 @@ SLOT = re.compile(r"^\W*$|#{3,}|^(?:ppv\b|(?:nfl|nba|mlb|nhl|ncaa\w*|mls|ufc|mma
                   r"(?:nfl|nba|mlb|nhl) teams?\b|corona ?virus|.*\bstats$|test\b|no event)", re.I)
 # renamed since the line-up was written, or known here under another name: (country, name without spaces) -> tvg-id
 RENAMED = {("fr", "equipe21"): "LEquipe.fr", ("fr", "planete"): "PlanetePlus.fr", ("fr", "planeteci"): "PlanetePlusCrime.fr", ("fr", "planeteaande"): "PlanetePlusAventure.fr", ("fr", "infosport"): "InfosportPlus.fr",
-           ("pt", "tvi24"): "CNNPortugal.pt", ("pt", "axnblack"): "AXNMovies.pt", ("pt", "tvei"): "TVEInternacional.es", ("pt", "tve24h"): "24Horas.es"}
+           ("pt", "tvi24"): "CNNPortugal.pt", ("pt", "axnblack"): "AXNMovies.pt", ("pt", "tvei"): "TVEInternacionalEurope.es", ("pt", "tve24h"): "24Horas.es", ("pt", "tvgalicia"): "GaliciaTVEuropa.es",
+           ("pt", "ftv"): "FashionTVEurope.fr", ("pt", "bloomberg"): "BloombergTV.us", ("pt", "tcvcabo"): "TCV.cv", ("pt", "afromusic"): "AfroMusicChannel.ao", ("fr", "neutical"): "NauticalChannel.it", ("fr", "djazz"): "StingrayDJAZZ.ca",
+           ("br", "sbt"): "SBTNacional.br"}
 # sold by subscription wherever they are, whatever the database knows of them: only said of a channel without a free source
 BRANDS = re.compile(r"^(?:canal ?\+|canal (?:cin[eé]ma|sport|family|decale|s[eé]ries|news)|cin[eé] ?\+|cine (?:premier|club|classic|emotion|frisson|famiz)|c more|cartoon ?network|boomerang|nick(?:elodeon|toons| jr| junior)?\b|"
                     r"disney|discovery|animal planet|nat(?:ional)? geo|investigation discovery|id investigation|hbo|cinemax|showtime|starz|telecine|fox (?:life|movies|crime|comedy|premium|cinema|action|classics?|family)|fox$|fx[xm]?$|"
                     r"axn|syfy|amc$|tnt|tbs|tcm|warner|paramount|comedy central|sony|star (?:sports|gold|plus|movies|world)|zee |colors |super ?sport|ten \d|willow|viasat|filmbox|extreme sports|bbc (?:earth|first|brit)|"
-                    r"tv ?cine|orange cinema|ocs|telefoot|rmc sport|be?in |bein|sky |polsat (?:sport|film)|eleven ?sports?|canal\+|digi (?:sport|film|gold|world|life)|arena ?sport|sport ?klub|match! |yes \d|osn|art (?:kino|sport)|"
-                    r"mtv|vh1|e!|tlc|dtx|h2$|history|a&e|lifetime|hallmark|sundance|espn|nfl|nba|nhl|mlb|tyc|win sports|goltv|premiere|combate|sportv|globo|gnt|multishow|megapix|play sports|voo ?sport|ziggo|movistar|vamos)", re.I)
+                    r"tv ?cine|orange cinema|ocs|telefoot|rmc sport|be?in |bein|sky (?!news)|polsat (?:sport|film)|eleven ?sports?|canal\+|digi (?:sport|film|gold|world|life)|arena ?sport|sport ?klub|match! |yes \d|osn|art (?:kino|sport)|"
+                    r"mtv(?! leban|3)|vh1|e!|tlc|dtx|h2$|history|a&e|lifetime|hallmark|sundance|espn|nfl|nba|nhl|mlb|tyc|win sports|goltv|premiere|combate|sportv|globo(?!vis)|gnt|multishow|megapix|play sports|voo ?sport|ziggo|movistar|vamos)", re.I)
 SPOKEN = {"fr": "french francais france", "pt": "portugal portugues", "br": "brasil brazil", "uk": "english uk", "us": "usa english", "de": "deutsch german deutschland", "es": "espanol espana spanish", "it": "italia italy",
           "tr": "turkiye turk turkce", "pl": "polska poland", "ro": "romania ro", "am": "armenia am", "in": "india", "pk": "pakistan", "bd": "bangla bangladesh", "ae": "arabic", "ru": "russia"}
 TAIL = re.compile(r"(?i)\s+(?:plus|europ[ae]|international|usa|uk|live|kurd|" + "|".join(sorted({w for v in SPOKEN.values() for w in v.split()} | {"ro", "am", "sat"})) + r")$")
 NUMBERS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "un": "1", "deux": "2", "trois": "3", "uno": "1", "dos": "2"}
+OPEN = ("GEO_RESTRICTED", "DRM_UNSUPPORTED")  # the registry's word for a channel that is free, but only in its country or in its own app: not a pay one
 FREE, VERSION, PLAYABLE, PAY, NONE, UNKNOWN = "free", "free in another version", "to play", "subscription", "no free source", "unknown name"
 EVERYWHERE = {"emea", "europe", "eu", "international", "world", "global", "row"}  # feeds made for abroad: the same channel for a viewer here
 GENERIC = re.compile(r"^(?:the )?(?:channel|canal|chaine|kanal|kanali|televisi\w+|tv|sports?|news|movies?|kids|music|prime|plus|gold|drama|cartoons?|cinema|big brother)(?: ?tv)? ?\d*$", re.I)
@@ -110,6 +115,8 @@ def account(conf, fetch=None):
         if not text.lstrip("\ufeff").startswith("#EXTM3U"):
             raise RuntimeError("the account's list is not an M3U")
         return rows_of({**c, "epg": c["id"], "server": server} for c in ps.parse_m3u(text, "line-up"))
+    if not (conf.get("server") and conf.get("username") and conf.get("password")):
+        raise RuntimeError("fill in server, username and password, or m3u")
     base = f"{conf['server'].rstrip('/')}/player_api.php?{urllib.parse.urlencode({'username': conf['username'], 'password': conf['password']})}"
     try:
         groups = {str(g["category_id"]): g["category_name"] for g in json.loads(fetch(base + "&action=get_live_categories"))}
@@ -220,7 +227,7 @@ def streams_of(ctx, refresh=False):
             c = {**c, "id": sources.SAME.get(c["id"], c["id"]), "lang": ctx["lang_of"].get(c["url"]) or "", "site": (ctx["site_of"].get(cid) or "").replace("http://", "https://", 1)}
             gate = GATE if a.name == "iptv-org" else a
             known[cid].append(c)
-            if gate.authorised(c) and not hv.pay(meta["name"]) and not BRANDS.match(meta["name"]):
+            if gate.authorised(c) and not hv.pay(meta["name"]):
                 may[cid].append(c)
     return known, may
 
@@ -228,13 +235,15 @@ def streams_of(ctx, refresh=False):
 def held(base, names, cid, name, where):
     """(the catalog's entry for a channel, whether it is another version of it): another town's station of an American network,
     another language, the same an hour later. A platform's channel, whose country nobody says, only counts when no other bears that name."""
+    spoken = {w for c in where for w in SPOKEN.get(c, "").split()} | set(where)
+    feeds = [i for i in base.items if cid and ps.base_id(i.get("id", "")).lower() == cid.lower()]
+    if feeds:
+        ours = [i for i in feeds if ps.identity(i["id"]) == cid.lower() or i["id"].partition("@")[2].lower() in EVERYWHERE | spoken]
+        return (ours or feeds)[0], not ours
     item, _ = base.find(cid or f"{hv.squeeze(name)}.{(where or [''])[0]}", name)
     if not item:
         return None, False
-    theirs, _, feed = item.get("id", "").partition("@")
-    if cid and theirs.lower() == cid.lower():
-        spoken = {w for c in where for w in SPOKEN.get(c, "").split()} | {c.lower() for c in where}
-        return item, not (ps.identity(item["id"]) == cid.lower() or feed.lower() in EVERYWHERE | spoken)
+    theirs = ps.base_id(item.get("id", ""))
     if item.get("c"):
         return (item, bool(cid) and theirs in names.meta) if item["c"] in ([ps.country(cid)] if cid else where) else (None, False)
     if re.match(r"(?i)(abc|nbc|cbs|fox|cw|pbs) ?\d", name):  # an American town's station: its free stream is its news desk's, not its broadcast
@@ -265,8 +274,8 @@ def match(rows, names, base, free, listed, reasons):
             state, reason = (VERSION, item["n"]) if version else (FREE, "")
         elif free.get(cid):
             state = PLAYABLE
-        elif hv.pay(meta.get("name") or name) or BRANDS.match(meta.get("name") or name) or BRANDS.match(name) or reasons.get(cid) in ("SUBSCRIPTION_REQUIRED", "DRM_UNSUPPORTED"):
-            state, reason = PAY, reasons.get(cid) or "SUBSCRIPTION_REQUIRED"
+        elif reasons.get(cid) == "SUBSCRIPTION_REQUIRED" or reasons.get(cid) not in OPEN and (hv.pay(meta.get("name") or name) or BRANDS.match(meta.get("name") or name) or BRANDS.match(name)):
+            state, reason = PAY, "SUBSCRIPTION_REQUIRED"
         elif cid:
             state, reason = NONE, "CLOSED" if meta.get("closed") else reasons.get(cid) or ("SOURCE_NOT_AUTHORIZED" if cid in listed else "NO_SOURCE")
         out[k] = {"name": meta.get("name") or name, "group": r["group"], "id": cid, "country": land, "state": state, "reason": reason, "copies": 1, "kinds": meta.get("categories") or [],
@@ -342,12 +351,77 @@ def seek(label, what, minutes):
                 new[hv.offer(db, base, ctx, c, "https://github.com/iptv-org/iptv" if c["source"] == "iptv-org" else c["source"])] += 1
         db.commit()
         hv.log(f"{len(wanted)} channels wanted; listed streams: {dict(new)}")
-    end, idle = time.monotonic() + minutes * 60, 0
+    end, idle, step = time.monotonic() + minutes * 60, 0, {"sites": hv.sites, "play": play}[what]
     while time.monotonic() < end and idle < 3:
-        n = getattr(hv, what)(db, base, ctx, round(time.time())) or 0
+        n = step(db, base, ctx, round(time.time())) or 0
         hv.log(f"{what}: {n}")
         idle = 0 if n else idle + 1
-        time.sleep(0 if n else 20)
+        time.sleep(0 if n else 60)
+
+
+def at_once():
+    """Streams to play at once: the harvest's count, or eight while two processors and a half are really free, for somebody waits
+    for this one. macOS's load average counts what waits for the network, and playing is mostly that."""
+    n = hv.room()[0]
+    busy = sum(float(x) for x in hv.run(["ps", "-axo", "pcpu="]).stdout.replace(",", ".").split()) / 100
+    return n and (8 if (os.cpu_count() or 4) - busy > 2.5 else max(n, 3))
+
+
+def play(db, base, ctx, now, most=60):
+    """The harvest's two minutes, its look and its record, but each reader goes on by itself: a slow server keeps one place, not
+    the whole lot. Returns how many streams were played."""
+    if not cs.local_network_ok() or hv.here() != "PT":
+        hv.log("not played: this line is down or does not come out in Portugal")
+        return 0
+    due = [dict(s) for s in db.execute("select * from streams where rights<>'' and identity not in ('wrong','other') and next<=? order by prio, r<>'', added limit ?", (now, most))]
+    fast, ready, running = ps.probe_all([s["url"] for s in due], 12), [], {}
+    for s in due:
+        r = fast[s["url"]]
+        ready.append(s) if r["status"] == "OK" else hv.record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
+
+    def one(s):
+        r = cs.run_deep([s["url"]], hv.SECONDS, 1, {s["url"]} if fast[s["url"]].get("detail", "").startswith("DASH") else frozenset())[s["url"]]
+        try:
+            return r, hv.look(s, r, base, ctx)
+        except Exception as e:  # recognised another time: what it played is kept
+            return r, {"text": f"not looked at: {type(e).__name__}"}
+    done = 0
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        while ready or running:
+            for _ in range(min(len(ready), max(0, at_once() - len(running)))):
+                s = ready.pop(0)
+                running[pool.submit(one, s)] = s
+            for f in concurrent.futures.wait(running, 10, concurrent.futures.FIRST_COMPLETED)[0]:
+                s, (r, seen) = running.pop(f), f.result()
+                if seen.get("identity") == "page" and crowded(db, s):
+                    seen = {**seen, "identity": ""}
+                if r["status"] != cs.LOCAL:
+                    hv.record(db, s, r, round(time.time()), seen)
+                    hv.log(f"{s['name']} ({s['id']}): {seen.get('status') or r['status']} {r.get('size', '')} {round(r.get('media') or 0)} s, {r.get('stalls', 0)} stall(s), channel: {seen.get('identity') or s['identity'] or '?'}")
+                    done += 1
+    return done or len(due)
+
+
+def crowded(db, s):
+    """The site shows several streams under one channel's name: they are its sister channels as well, and the page alone does not
+    say which is which (AzTV's shows its sport and culture channels too). Somebody has to look."""
+    return db.execute("select count(*) from streams where rights<>'' and lower(id||'@') like ?", (ps.base_id(s["id"]).lower() + "@%",)).fetchone()[0] > 1
+
+
+def seen(label, key, ok, cid=""):
+    """Files what somebody saw on the pictures of a stream (frames/KEY_*.jpg), under the right tvg-id when it is a sister channel."""
+    db, base, ctx, _ = bench(label)
+    s = db.execute("select * from streams where key=?", (key,)).fetchone()
+    if not s:
+        sys.exit("no such stream")
+    cid = cid or s["id"]
+    meta = ctx["channel_meta"].get(ps.base_id(cid)) or sys.exit(f"{cid}: not in the iptv-org database")
+    kinds = [k.title() for k in meta.get("categories") or []]
+    db.execute("update streams set id=?, name=?, logo=?, grp=?, lang=?, identity=?, valid=?, into_id='', first_valid=? where key=?",
+               (cid, meta["name"], ctx["logos"].get(ps.base_id(cid), s["logo"] if cid == s["id"] else ""), next((k for k in ("Sports", "Kids", "Animation") if k in kinds), kinds[0] if kinds else "General"),
+                hv.tongue(cid, meta["country"], s["url"], ctx), "seen" if ok else "wrong", int(ok and s["r"].endswith("1")), round(time.time()) if ok else 0, key))
+    db.commit()
+    return f"{meta['name']} ({cid}): {'ok' if ok else 'left out'}"
 
 
 def check(label, seconds, minutes):
@@ -366,7 +440,7 @@ def check(label, seconds, minutes):
             done[u] = {"at": round(time.time()), "status": cs.cause(fast[u]["status"], fast[u].get("detail", ""))}
     ready, end = [u for u in todo if u not in done], time.monotonic() + minutes * 60
     while ready and time.monotonic() < end:
-        n = hv.room()[0]
+        n = at_once()
         if not n:
             time.sleep(30)
             continue
@@ -393,14 +467,18 @@ def deliver(label):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("what", choices=["account", "read", "match", "sites", "play", "check", "deliver"])
-    p.add_argument("file", nargs="?")
+    p.add_argument("what", choices=["account", "read", "match", "sites", "play", "seen", "check", "deliver"])
+    p.add_argument("file", nargs="?", help="read: the list; seen: the key of a stream")
+    p.add_argument("--wrong", action="store_true", help="seen: not that channel, or not one to keep")
+    p.add_argument("--id", default="", help="seen: the tvg-id it really is")
     p.add_argument("--label", default="lineup")
     p.add_argument("--minutes", type=float, default=20)
     p.add_argument("--seconds", type=int, default=30, help="check: how long each source is played")
     a = p.parse_args(argv)
     if a.what in ("sites", "play"):
         return seek(a.label, a.what, a.minutes)
+    if a.what == "seen":
+        return print(seen(a.label, a.file, not a.wrong, a.id))
     if a.what == "check":
         return print(dict(check(a.label, a.seconds, a.minutes)))
     if a.what == "deliver":
