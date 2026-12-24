@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools import sport_watch as sw
+from tools import sport_grids as sg  # noqa: E402
+import sport_watch as sw
 
 NOW = 1797970000  # 2026-12-22 20:06 in Lisbon
 
@@ -169,6 +170,20 @@ class SitesTest(unittest.TestCase):
         self.assertEqual(len(sites), len({s["u"] for s in sites}))
         self.assertTrue(all(s["u"].startswith("https://") and s["n"] and s["l"] for s in sites))
 
+    def test_a_pay_match_is_looked_for_again_a_day_three_hours_half_an_hour_before_and_at_the_start(self):
+        start = NOW + 30 * sw.HOUR
+        paid = {"kind": "match", "title": "Sporting CP – FC Porto", "league": "Liga Portugal", "start": start, "stop": start + 7200, "tier": 1, "sides": [sg.phrases(["Sporting CP"], {}), sg.phrases(["FC Porto"], {})],
+                "sources": [{"k": "paid", "n": "SPORT TV1", "u": "x", "sure": True}]}
+        def st(): return {"grids": {"SPORT TV": {"at": NOW, "next": NOW + 9e6, "fails": 0, "l": []}, "RTP": {"at": NOW, "next": NOW + 9e6, "fails": 2, "l": []}}, "yt": {"porto": {"at": NOW}, "other": {"at": NOW}}}
+        s, names, asked = st(), {"porto": "FC Porto", "other": "UFC"}, []
+        for before in (30, 25, 24, 23, 4, 3, 2, 1, 0.5, 0.25, 0, -0.25):
+            if sw.look_again(s, [paid], start - before * sw.HOUR, names):
+                asked.append(before)
+        self.assertEqual([24, 3, 0.5, 0], asked)  # once each, whatever the number of passes
+        self.assertEqual((0, NOW), (s["yt"]["porto"]["at"], s["yt"]["other"]["at"]))  # the club's own account, not everybody's
+        self.assertEqual(NOW + 9e6, s["grids"]["RTP"]["next"])  # a site that fails keeps its own patience
+        shown = {**paid, "sources": paid["sources"] + [{"k": "youtube", "n": "FC Porto", "u": "y", "sure": True}]}
+        self.assertFalse(sw.look_again(st(), [shown], start, names))  # somebody already shows it for free
 
 if __name__ == "__main__":
     unittest.main()

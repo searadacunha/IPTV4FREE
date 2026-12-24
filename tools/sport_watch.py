@@ -46,6 +46,7 @@ LABEL = "com.local.iptv4free-sport"
 LISBON = zoneinfo.ZoneInfo("Europe/Lisbon")
 MIN, HOUR, DAY = 60, 3600, 86400
 AHEAD = 60 * MIN  # sources are checked from an hour before the event
+LOOKS = (24 * HOUR, 3 * HOUR, 30 * MIN, 0)  # before a match only pay channels announce: when everybody is asked again for a free broadcast
 PAGE = 4 << 20
 WEB = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 SPORTTV = "https://www.sporttv.pt/guia"
@@ -299,10 +300,14 @@ def video(page):
     return {"state": "waiting", "start": start}
 
 
+def official(st):
+    """The official accounts: those of the application, and those found on official sites."""
+    return {**st["found"], **{c["c"]: c for c in json.loads((ROOT / "hub/src/main/assets/youtube.json").read_text("utf-8"))["channels"] if c["g"] == "sport"}}
+
+
 def youtube(st, now, get=web, accounts=10, videos=20):
     """The accounts that already announced a match every hour, the others every six; a video again near its hour."""
-    known = {c["c"]: c for c in json.loads((ROOT / "hub/src/main/assets/youtube.json").read_text("utf-8"))["channels"] if c["g"] == "sport"}
-    known = {**st["found"], **known}
+    known = official(st)
     late = lambda c: now - st["yt"].get(c, {}).get("at", 0) - (HOUR if st["yt"].get(c, {}).get("match") else 6 * HOUR)
     for cid in sorted((c for c in known if late(c) >= 0), key=late, reverse=True)[:accounts]:
         y = st["yt"].setdefault(cid, {})
@@ -379,6 +384,27 @@ def events(airings, aliases, now):
     return sorted(out, key=lambda e: (e["start"], e["tier"]))
 
 
+def look_again(st, evs, now, names):
+    """The matches that matter (tier 3 at most) and that nobody shows for free yet: a day, three hours, half an hour before, and at the
+    start, every schedule is due again, with the YouTube accounts that show matches or bear a team's name. True when one was due."""
+    asked, due = st.setdefault("asked", {}), False
+    for e in evs:
+        if e["tier"] > 3 or free(e):
+            continue
+        k, step = f"{e['title']} {e['start'] // DAY}", sum(now >= e["start"] - t for t in LOOKS)
+        if step <= asked.get(k, {}).get("n", 0):
+            continue
+        asked[k], due = {"n": step, "at": now, "start": e["start"]}, True
+        for c, name in names.items():
+            if st["yt"].get(c, {}).get("match") or any(p in sg.key(name) for side in e["sides"] for p in side):
+                st["yt"].setdefault(c, {})["at"] = 0
+    if due:
+        for g in st["grids"].values():
+            g["next"] = min(g["next"], now) if not g["fails"] else g["next"]
+    st["asked"] = {k: a for k, a in asked.items() if a["start"] > now - DAY}
+    return due
+
+
 def check_stream(st, s, started, now, probe=ps.probe, deep=cs.deep):
     """The first address that works, the catalog's spares after it. Once the event is on, two minutes are played, once an hour."""
     for url in [s["u"], *s["alts"]]:
@@ -439,7 +465,7 @@ def bilan(st, evs, now):
             f"| {when(e['start'])} | {e['title'].replace('|', '/')} | {e['league'][:70].replace('|', '/')} | " + "; ".join(
                 f"{s['n']} ({words[s['k']]}, {states[s.get('state')] if s['sure'] else 'à confirmer'})" for s in e["sources"] if s["k"] != "paid") + " |" for e in l]
     any_ = lambda e, *k: any(s["k"] in k and usable(s) for s in e["sources"])
-    nothing = [e for e in evs if e["tier"] == 0 and not free(e) and not any_(e, "dazn")]
+    nothing = [e for e in evs if e["tier"] <= 3 and not free(e) and not any_(e, "dazn", "operators") and any(s["k"] == "paid" for s in e["sources"])]
     f = [e for e in evs if free(e)]
     d = [e for e in evs if not free(e) and any_(e, "dazn")]
     o = [e for e in evs if not free(e) and any_(e, "operators")]
@@ -448,7 +474,9 @@ def bilan(st, evs, now):
     out += ["## En direct", ""] + rows([e for e in f + d + o if e["start"] <= now]) + ["", "## Gratuit, sans compte", ""] + rows([e for e in f if e["start"] > now])
     out += ["", "## SPORT TV+ (sans abonnement SPORT TV, opérateur TV nécessaire)", ""] + rows([e for e in o if e["start"] > now])
     out += ["", "## Probable, à confirmer", ""] + rows(likely) + ["", "## Gratuit avec un compte DAZN, les plus importants d'abord", ""] + rows(sorted((e for e in d if e["start"] > now), key=lambda e: (e["tier"], e["start"]))[:25])
-    out += ["", "## Ronaldo et Portugal : rien de gratuit trouvé", ""] + [f"- {when(e['start'])} {e['title']} ({e['league'][:70]}) : " + (", ".join(s["n"] for s in e["sources"] if s["k"] == "paid") or "source à confirmer") for e in nothing]
+    looks = lambda e: st.get("asked", {}).get(f"{e['title']} {e['start'] // DAY}", {}).get("n", 0)
+    out += ["", "## Seulement sur une chaîne payante, rien de gratuit trouvé (cherché 24 h, 3 h, 30 min avant et au début)", ""] + [
+        f"- {when(e['start'])} {e['title']} ({e['league'][:70]}) : " + ", ".join(dict.fromkeys(s["n"] for s in e["sources"] if s["k"] == "paid")) + (f" ; {looks(e)} recherche{'s' * (looks(e) > 1)} sur 4" if looks(e) else "") for e in sorted(nothing, key=lambda e: (e["tier"] > 0, e["start"]))[:40]]
     bad = [f"- {k} : {g['error']} ({g['fails']} échecs)" for k, g in st["grids"].items() if g["fails"]] + [f"- YouTube {c} : {y['error']}" for c, y in st["yt"].items() if y.get("error")]
     out += ["", "## Lecture de deux minutes", ""] + [f"- {u} : {p['status']}, {p['size']}, {p['seconds']} s, coupures {p['stalls']}" for u, p in st["played"].items()]
     out += ["", f"## Relevés ({len(st['yt'])} comptes YouTube lus, {len(st['found'])} trouvés sur {len(st['sites'])} sites officiels)", ""] + (bad or ["- aucun échec"])
@@ -498,7 +526,10 @@ def one_pass():
     discover(st, now, json.loads((ROOT / "tools/sport_sites.json").read_text("utf-8"))["sites"])
     a += youtube(st, now)
     save()
-    evs = events(a, json.loads((ROOT / "tools/sport.json").read_text("utf-8"))["aliases"], now)
+    aliases = json.loads((ROOT / "tools/sport.json").read_text("utf-8"))["aliases"]
+    evs = events(a, aliases, now)
+    if look_again(st, evs, now, {c: f["n"] for c, f in official(st).items()}):
+        evs = events(grids(st, now) + youtube(st, now, accounts=40, videos=40), aliases, now)
     verify(st, evs, now)
     write(STATE / "BILAN.md", bilan(st, evs, now))
     save()
