@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+import json
 import sys
 import tempfile
 import unittest
@@ -210,6 +211,29 @@ class Matching(unittest.TestCase):
 
 
 class Origin(unittest.TestCase):
+    def test_platform_only_name_keeps_its_identity_after_review(self):
+        db = hv.database(":memory:")
+        self.addCleanup(db.close)
+        db.execute("insert into streams(key,id,name,rights,how,r) values('k','x.fast','X','platform','line-up','1')")
+        with patch.object(lu, "bench", return_value=(db, None, {}, {})):
+            lu.seen("test", "k", True)
+            self.assertEqual(tuple(db.execute("select id,identity,valid from streams").fetchone()), ("x.fast","seen",1))
+            lu.seen("test", "k", False)
+            self.assertEqual(tuple(db.execute("select identity,valid from streams").fetchone()), ("wrong",0))
+
+    def test_delivery_keeps_the_previous_manifest_and_requires_visual_review(self):
+        catalog = {"rows": []}
+        one = dict(name="One", id="One.fr", group="News", lang="fra", url="https://one.fr/x.m3u8", played={"seconds": 120})
+        row = dict(one, r="1", identity="seen", played=json.dumps(one["played"]))
+        with tempfile.TemporaryDirectory() as d, patch.object(lu, "CATALOG", Path(d)/"catalog.json"), \
+                patch.object(lu, "MANIFEST", Path(d)/"wanted.json"), patch.object(lu, "bench", return_value=(None, hv.Base(catalog), None, None)), \
+                patch.object(hv, "chosen", return_value=[dict(row, identity="line-up"), row]), patch.object(hv, "entry", return_value=one) as entry:
+            lu.CATALOG.write_text(json.dumps(catalog))
+            lu.MANIFEST.write_text('[{"url":"https://old.fr/live.m3u8"}]')
+            self.assertEqual(lu.deliver("test"), (1, 0))
+            entry.assert_called_once_with(row)
+            self.assertEqual(len(json.loads(lu.MANIFEST.read_text())), 2)
+
     def test_a_site_with_several_streams_names_none(self):
         db = hv.database(":memory:")
         for i, cid in enumerate(("AzTV.az", "AzTV.az@SD", "Azur.fr")):
@@ -231,6 +255,8 @@ class Origin(unittest.TestCase):
         def bein(url="https://cdn.example.net/xtra/live.m3u8", page="https://www.beinsports.com/live", how="browser", date=today):
             return {"name": "beIN SPORTS 1", "id": "beIN1.fr", "group": "Sports", "url": url, "site": "https://www.beinsports.com/", "headers": False, "drm": False, "proof": {"id": "beIN1.fr", "how": how, "page": page, "date": date}}
         self.assertTrue(lu.GATE.authorised(bein()))
+        self.assertFalse(lu.GATE.authorised(bein(page="https://fakebeinsports.com/live")))
+        self.assertFalse(lu.GATE.authorised(bein(date="2999-01-01")))
         for no in (bein(page="https://free-bein.example.com/live"), bein(how="host"), bein(url="https://cdn.example.net/xtra/live.m3u8?token=1"), bein(date="2026-01-01"), {**bein(), "proof": {}}, {**bein(), "drm": True}):
             self.assertFalse(lu.GATE.authorised(no), no)
 
@@ -241,6 +267,7 @@ class Origin(unittest.TestCase):
         no = (listed("RMC Découverte", "https://d1.cloudfront.net/v1/master/x.m3u8"), listed("TF1", "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-1.m3u8"), listed("DAZN 1", "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8"),
               listed("RMC Découverte", "https://jmp2.uk/stvp-FRBD41"), {**ok[0], "proof": {}})
         self.assertTrue(all(map(lu.GATE.authorised, ok)))
+        self.assertFalse(lu.GATE.authorised(listed("Sports", "https://live.samsungtv.plus/live.m3u8?token=test")))
         self.assertFalse(any(map(lu.GATE.authorised, no)))
 
 

@@ -628,12 +628,24 @@ class Wanted(Harvested):
         if found := super().rights(c):
             return found
         if (c.get("proof") or {}).get("how") == "line-up":  # a platform's own list of channels names it (tools/review.py extra)
+            url = urllib.parse.urlsplit(c["url"])
+            if url.fragment or url.username or url.password or c.get("headers"):
+                return ""
+            if url.query and not all(CHANNEL.fullmatch(field) for field in url.query.split("&")):
+                return ""
             return "official platform" if self.SERVED.search(c["url"]) and not ps.PROTECTED.match(c["name"].strip()) and not c.get("drm") else ""
         if brand := ps.PROTECTED.match(c["name"].strip()):
             proof, brand = c.get("proof") or {}, re.sub(r"[^a-z]", "", ps.plain_name(brand[0]).replace("+", "plus"))
-            fresh = proof.get("date", "") >= (datetime.date.today() - datetime.timedelta(days=provenance.MAX_AGE)).isoformat()
+            page = urllib.parse.urlsplit(proof.get("page", ""))
+            domain = ps.registrable(page.hostname)
+            if page.scheme != "https" or not domain or domain != ps.registrable(ps.host_of(c.get("site", ""))):
+                return ""
+            try:
+                fresh = 0 <= (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days < provenance.MAX_AGE
+            except (KeyError, ValueError, TypeError):
+                return ""
             return "given free by the brand's own site" if Doubo.plain_manifest({"headers": False, "drm": False, **c}) and proof.get("how") in ("stream", "browser") and fresh \
-                and ps.base_id(proof.get("id", "")) == ps.base_id(c["id"]) and len(brand) > 2 and brand in re.sub(r"[^a-z]", "", ps.registrable(ps.host_of(proof.get("page", "")))) else ""
+                and ps.identity(proof.get("id", "")) == ps.identity(c["id"]) and len(brand) > 2 and brand in re.sub(r"[^a-z]", "", domain) else ""
         plain = Doubo.plain_manifest({"headers": False, "drm": False, **c}) and provenance.allowed(c)
         return "own domain" if plain and not ps.FAST_HOSTS.search(ps.host_of(c["url"])) and ps.official(c["name"], c["url"]) else ""
 

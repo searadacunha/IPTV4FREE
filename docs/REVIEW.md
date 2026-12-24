@@ -37,3 +37,16 @@ made for adults is taken.
 **Starting again.** Each answer is written as it comes, in `review.db` (WAL, no long transaction). A step done for a channel is not done twice; a passing failure
 (time-out, HTTP 429) comes back after 1, 6, then 24 hours, five times at most. `run` starts again a step that fell, and starts none under 12 GB of free disk or
 when memory is short. Two channels of one name stay two rows.
+
+## Playback and delivery
+
+For the local reference profile, `python3 tools/review_priority.py` measures another ten minutes from Portugal on priority channels.
+Each completed check is saved in `priority.json` under the profile, keyed by the address hash. Repeat the command periodically.
+After a successful long test the next two-minute test becomes due 30 minutes later. A failed test backs off before retrying.
+The lock prevents overlapping passes. These measurements describe the Mac connection only.
+
+Review the frames before delivery. Use `python3 tools/lineup.py seen KEY --label reference` to confirm the exact feed,
+or add `--wrong` to exclude it. Leave an inconclusive stream pending. A platform listing, a logo shared across languages
+and a short simulcast cannot establish fallback equivalence. Run `python3 tools/lineup.py deliver --label reference`,
+then `python3 tools/registry.py`. Delivery keeps earlier manifest entries and requires a successful two-minute check and visual approval.
+Recheck the private health snapshot separately if it overrides the bundled one in a lab build.

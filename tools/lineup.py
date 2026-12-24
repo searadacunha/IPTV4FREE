@@ -547,6 +547,12 @@ def seen(label, key, ok, cid=""):
     s = db.execute("select * from streams where key=?", (key,)).fetchone()
     if not s:
         sys.exit("no such stream")
+    if not cid and (s["how"] == "line-up" or not ok):
+        valid = int(ok and s["r"].endswith("1") and bool(s["rights"]))
+        db.execute("update streams set identity=?, valid=?, first_valid=? where key=?",
+                   ("seen" if ok else "wrong", valid, s["first_valid"] or round(time.time()) if valid else 0, key))
+        db.commit()
+        return f"{s['name']} ({s['id']}): {'seen' if ok else 'left out'}"
     cid = cid or s["id"]
     meta = ctx["channel_meta"].get(ps.base_id(cid)) or sys.exit(f"{cid}: not in the iptv-org database")
     kinds = [k.title() for k in meta.get("categories") or []]
@@ -610,12 +616,31 @@ def check(label, seconds, minutes):
 
 
 def deliver(label):
-    """Writes the validated streams to the manifest and adds them to the catalog; nothing it holds is moved or replaced."""
+    """Keep earlier deliveries. A platform listing alone does not establish what is on screen."""
     db, base, ctx, _ = bench(label)
-    want = [hv.entry(s) for s in hv.chosen(db, base)]
-    MANIFEST.write_text(json.dumps(want, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    want = [hv.entry(s) for s in hv.chosen(db, base)
+            if sources.address(s["url"]) not in base.known and s["identity"] == "seen"
+            and s["r"].endswith("1") and json.loads(s["played"])["seconds"] >= 120]
     catalog = json.loads(CATALOG.read_text("utf-8"))
     new, spare = hv.merge(catalog, want)
+    if not new + spare:
+        return 0, 0
+    kept = {u for i in hv.Base(catalog).items for u in [i["u"], *i.get("a", [])]}
+    added = [e for e in want if e["url"] in kept]
+    if len(added) != new + spare:
+        raise ValueError("catalog and manifest changes disagree")
+    previous = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else []
+    manifest = {sources.address(e["url"]): e for e in previous + added}
+    MANIFEST.write_text(json.dumps(list(manifest.values()), ensure_ascii=False, indent=1) + "\n", "utf-8")
+    now = round(time.time())
+    catalog.update(checked=time.strftime("%Y-%m-%d"), at=now)
+    health = CATALOG.with_name("health-home.json")
+    if health.exists():
+        h = json.loads(health.read_text("utf-8"))
+        h["s"].update({cs.url_key(e["url"]): "PLAYS" for e in added})
+        h["s"] = dict(sorted(h["s"].items()))
+        h["checked"] = now * 1000
+        health.write_text(json.dumps(h, separators=(",", ":")) + "\n", "utf-8")
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
     return new, spare
 

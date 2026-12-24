@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import sources  # noqa: E402
+import harvest
 
 OTTERA = "https://stream.ads.ottera.tv/playlist.m3u8?network_id={}&avod=1&coppa=0&custom_4=lg_channels_pt"
 NEWID = "https://ads.its-newid.net/api/manifest.m3u8?tp=lg_channels&channel_name={}&channel_id={}&mpf=1"
@@ -14,6 +15,11 @@ XUMO = "https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId
 
 
 class Address(unittest.TestCase):
+    def test_delivery_recognises_the_channel_parameter(self):
+        base = harvest.Base({"rows": [{"items": [{"n": "one", "u": OTTERA.format(1)}]}]})
+        self.assertIn(sources.address(OTTERA.format(1)), base.known)
+        self.assertNotIn(sources.address(OTTERA.format(2)), base.known)
+
     def test_the_number_says_which_channel(self):
         self.assertNotEqual(sources.address(OTTERA.format(16658)), sources.address(OTTERA.format(13165)))
         self.assertNotEqual(sources.address(NEWID.format("a", "newid_001")), sources.address(NEWID.format("b", "newid_002")))

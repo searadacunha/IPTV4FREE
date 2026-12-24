@@ -161,7 +161,7 @@ class Base:
 
     def __init__(self, catalog):
         self.items = [i for r in catalog["rows"] for i in r["items"]]
-        self.known = {provenance.key(u) for i in self.items for u in [i["u"], *i.get("a", [])]}
+        self.known = {sources.address(u) for i in self.items for u in [i["u"], *i.get("a", [])]}
         self.identity, self.channel, self.name = {}, {}, {}
         for i in self.items:
             if i.get("id"):
@@ -323,7 +323,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
         return "relay"
     k = cs.url_key(url)
     old = db.execute("select rights from streams where key=?", (k,)).fetchone()
-    if provenance.key(url) in base.known or old and (old[0] or not proof):
+    if sources.address(url) in base.known or old and (old[0] or not proof):
         return "known"
     cid = resolve(c, ctx)
     meta = ctx["channel_meta"].get(ps.base_id(cid)) or platform_channel(c)
@@ -810,7 +810,9 @@ def chosen(db, base):
     out, count, rows = [], collections.Counter(), []
     for s in map(dict, db.execute("select * from streams where valid=1")):
         item, same_feed = base.find(s["id"], s["name"])
-        if not s["into_id"] and item and provenance.key(s["url"]) not in base.known:  # the catalog gained this channel since
+        if s["into_id"] and ps.identity(s["id"]) != ps.identity(s["into_id"]):
+            continue  # a simulcast or a shared logo is no proof of the same feed
+        if not s["into_id"] and item and sources.address(s["url"]) not in base.known:  # the catalog gained this channel since
             if not same_feed:
                 continue  # another feed of a channel it has: neither new nor spare
             s["into_id"] = item["id"]
@@ -819,8 +821,13 @@ def chosen(db, base):
     ours, taken = {s["url"] for s in rows}, collections.defaultdict(set)
     height = lambda s: int((json.loads(s["played"]).get("size") or "0x0").split("x")[1])  # noqa: E731
     for s in sorted(rows, key=lambda s: (s["prio"], ps.identity(s["into_id"] or s["id"]), -int(ps.reliability(s) * 4), -min(height(s), 1080), s["added"])):
-        if not s["into_id"]:  # one new channel under two names a letter apart
-            s["id"] = next((x["id"] for x in out if not x["into_id"] and alike(squeeze(x["name"]), squeeze(s["name"]))), s["id"])
+        if not s["into_id"]:
+            for x in out:
+                if x["into_id"] or x["lang"] != s["lang"] or not (s["id"].endswith(".fast") or x["id"].endswith(".fast")):
+                    continue
+                if alike(squeeze(x["name"]), squeeze(s["name"])):
+                    s["id"] = x["id"]
+                    break
         k = ps.identity(s["into_id"] or s["id"])
         item = base.identity.get(k) if s["into_id"] else None
         has = [u for u in [item["u"], *item.get("a", [])] if u not in ours] if item else []
@@ -845,7 +852,7 @@ def merge(catalog, entries):
     base, rows, new, spare = Base(catalog), {(r["cat"], r["row"]): r for r in catalog["rows"]}, 0, 0
     for e in entries:
         item = base.identity.get(ps.identity(e["id"]))
-        if provenance.key(e["url"]) in base.known:
+        if sources.address(e["url"]) in base.known:
             continue
         if item:
             if len(item.get("a", [])) >= 3 or ps.is_youtube(e["url"]):
@@ -861,7 +868,7 @@ def merge(catalog, entries):
             rows[where]["items"].append(item)
             base.identity[ps.identity(e["id"])] = item
             new += 1
-        base.known.add(provenance.key(e["url"]))
+        base.known.add(sources.address(e["url"]))
     return new, spare
 
 
