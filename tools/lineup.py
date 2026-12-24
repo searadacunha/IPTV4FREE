@@ -6,6 +6,7 @@ nobody has played yet, which are sold by subscription, which nobody knows.
     python3 tools/lineup.py read FILE [--label X]  # an M3U list, or JSON [{group, name, logo, epg}]
     python3 tools/lineup.py match [--label X]      # report.csv and matches.json in the state folder
     python3 tools/lineup.py sites|play [--label X] [--minutes 20]
+    python3 tools/lineup.py seen KEY [--wrong] [--id tvg-id]   # somebody looked at frames/KEY_*.jpg
     python3 tools/lineup.py check|deliver [--label X]
 
 Only names, groups, logos and guide ids are read and kept. No stream address of the line-up, no account and no password is
@@ -383,11 +384,35 @@ def play(db, base, ctx, now, most=60):
                 running[pool.submit(one, s)] = s
             for f in concurrent.futures.wait(running, 10, concurrent.futures.FIRST_COMPLETED)[0]:
                 s, (r, seen) = running.pop(f), f.result()
+                if seen.get("identity") == "page" and crowded(db, s):
+                    seen = {**seen, "identity": ""}
                 if r["status"] != cs.LOCAL:
                     hv.record(db, s, r, round(time.time()), seen)
                     hv.log(f"{s['name']} ({s['id']}): {seen.get('status') or r['status']} {r.get('size', '')} {round(r.get('media') or 0)} s, {r.get('stalls', 0)} stall(s), channel: {seen.get('identity') or s['identity'] or '?'}")
                     done += 1
     return done or len(due)
+
+
+def crowded(db, s):
+    """The site shows several streams under one channel's name: they are its sister channels as well, and the page alone does not
+    say which is which (AzTV's shows its sport and culture channels too). Somebody has to look."""
+    return db.execute("select count(*) from streams where rights<>'' and lower(id||'@') like ?", (ps.base_id(s["id"]).lower() + "@%",)).fetchone()[0] > 1
+
+
+def seen(label, key, ok, cid=""):
+    """Files what somebody saw on the pictures of a stream (frames/KEY_*.jpg), under the right tvg-id when it is a sister channel."""
+    db, base, ctx, _ = bench(label)
+    s = db.execute("select * from streams where key=?", (key,)).fetchone()
+    if not s:
+        sys.exit("no such stream")
+    cid = cid or s["id"]
+    meta = ctx["channel_meta"].get(ps.base_id(cid)) or sys.exit(f"{cid}: not in the iptv-org database")
+    kinds = [k.title() for k in meta.get("categories") or []]
+    db.execute("update streams set id=?, name=?, logo=?, grp=?, lang=?, identity=?, valid=?, into_id='', first_valid=? where key=?",
+               (cid, meta["name"], ctx["logos"].get(ps.base_id(cid), s["logo"] if cid == s["id"] else ""), next((k for k in ("Sports", "Kids", "Animation") if k in kinds), kinds[0] if kinds else "General"),
+                hv.tongue(cid, meta["country"], s["url"], ctx), "seen" if ok else "wrong", int(ok and s["r"].endswith("1")), round(time.time()) if ok else 0, key))
+    db.commit()
+    return f"{meta['name']} ({cid}): {'ok' if ok else 'left out'}"
 
 
 def check(label, seconds, minutes):
@@ -433,14 +458,18 @@ def deliver(label):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("what", choices=["account", "read", "match", "sites", "play", "check", "deliver"])
-    p.add_argument("file", nargs="?")
+    p.add_argument("what", choices=["account", "read", "match", "sites", "play", "seen", "check", "deliver"])
+    p.add_argument("file", nargs="?", help="read: the list; seen: the key of a stream")
+    p.add_argument("--wrong", action="store_true", help="seen: not that channel, or not one to keep")
+    p.add_argument("--id", default="", help="seen: the tvg-id it really is")
     p.add_argument("--label", default="lineup")
     p.add_argument("--minutes", type=float, default=20)
     p.add_argument("--seconds", type=int, default=30, help="check: how long each source is played")
     a = p.parse_args(argv)
     if a.what in ("sites", "play"):
         return seek(a.label, a.what, a.minutes)
+    if a.what == "seen":
+        return print(seen(a.label, a.file, not a.wrong, a.id))
     if a.what == "check":
         return print(dict(check(a.label, a.seconds, a.minutes)))
     if a.what == "deliver":

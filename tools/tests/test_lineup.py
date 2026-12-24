@@ -131,6 +131,13 @@ class Matching(unittest.TestCase):
 
 
 class Origin(unittest.TestCase):
+    def test_a_site_with_several_streams_names_none(self):
+        db = hv.database(":memory:")
+        for i, cid in enumerate(("AzTV.az", "AzTV.az@SD", "Azur.fr")):
+            db.execute("insert into streams(key, url, id, name, rights) values(?,?,?,?,'x')", (str(i), f"https://x.example/{i}.m3u8", cid, cid))
+        self.assertTrue(lu.crowded(db, {"id": "AzTV.az"}))
+        self.assertFalse(lu.crowded(db, {"id": "Azur.fr"}))
+
     def test_a_shared_cdn_proves_nothing(self):
         entry = lambda name, url, site="": {"name": name, "id": "X.in", "group": "General", "url": url, "site": site, "headers": False, "drm": False}  # noqa: E731
         ok = [entry("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"), entry("Asianet News", "https://live.asianetnews.com/hls/live.m3u8", "https://www.asianetnews.com/")]
