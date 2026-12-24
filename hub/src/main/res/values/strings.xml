@@ -345,6 +345,8 @@
     <string name="app_operator">live TV of your Portuguese TV package</string>
     <string name="row_live_int">General channels, other languages</string>
     <string name="yt_official">Official channels live now</string>
+    <string name="yt_channels">TV channels live round the clock</string>
+    <string name="yt_loops">Children: episodes round the clock</string>
     <string name="checked_answers">Answered on %1$s (%2$s), playback not checked</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">LIVE SPORT</string>

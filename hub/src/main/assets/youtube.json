@@ -1,6 +1,6 @@
 {
  "about": "Broadcasters' and federations' own YouTube channels. The app asks YouTube what each shows live or has scheduled, and in which countries it plays, and opens it in the YouTube app. proof: the official page that links to the channel, or YouTube's verified badge.",
- "checked": "2026-12-21",
+ "checked": "2026-12-24",
  "channels": [
   {
    "n": "Canal 11",
@@ -813,6 +813,97 @@
    "g": "kids",
    "l": "por",
    "proof": "https://www.rtp.pt/play/zigzag/"
+  },
+  {
+   "n": "Arryadia TV",
+   "c": "UCRN5ho3UGhUi7ZCBe2G2f2w",
+   "g": "sport",
+   "l": "ara",
+   "proof": "verified badge"
+  },
+  {
+   "n": "MVP - Most Valuable Promotions",
+   "c": "UCGJlZUB-7b5s1wFynzpYU7Q",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.mostvaluablepromotions.com/"
+  },
+  {
+   "n": "LFA Fights",
+   "c": "UCMssVoZVgjD4pyeG6Ic-_Nw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.lfa.com/"
+  },
+  {
+   "n": "ProBox TV",
+   "c": "UCT7Mm-aRWBZ1Zd2bIXIEsyg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://proboxtv.com/"
+  },
+  {
+   "n": "KSW",
+   "c": "UCv_fwQqff6zEFDxfJh_03fg",
+   "g": "sport",
+   "l": "pol",
+   "proof": "https://www.kswmma.com/"
+  },
+  {
+   "n": "IBA Boxing",
+   "c": "UCBdXQS3czTQsr_f_F5TZpww",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.iba.sport/"
+  },
+  {
+   "n": "WAKO Kickboxing",
+   "c": "UCs8SUNyjJqaUSEsxlaA8szw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://wako.sport/"
+  },
+  {
+   "n": "World Taekwondo",
+   "c": "UCHp-A--zKubjgaa5ZQClk9g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "ITTF World",
+   "c": "UC2ySPiV4DZp58qQ4KES2o1g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "European Volleyball (CEV)",
+   "c": "UC8XRC858pOERvclUDb_d7rg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "A-Leagues",
+   "c": "UCzRogd_oK3bzKvAW-4aLuPQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://aleagues.com.au/"
+  },
+  {
+   "n": "MLS",
+   "c": "UCSZbXT5TLLW_i-5W8FZpFsg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "BabyTV",
+   "c": "UCGxnmQJquvQwlV_ICDfAKNA",
+   "g": "kids",
+   "l": "eng",
+   "proof": "https://tv.disney.co.uk/"
   }
  ]
 }

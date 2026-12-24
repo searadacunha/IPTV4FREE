@@ -331,6 +331,8 @@
     <string name="app_operator">TV en direct de ton abonnement TV portugais</string>
     <string name="row_live_int">Généralistes, autres langues</string>
     <string name="yt_official">Chaînes officielles en direct</string>
+    <string name="yt_channels">Chaînes de télé en direct permanent</string>
+    <string name="yt_loops">Enfants : épisodes en continu</string>
     <string name="checked_answers">A répondu le %1$s (%2$s), lecture non vérifiée</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">SPORT EN DIRECT</string>

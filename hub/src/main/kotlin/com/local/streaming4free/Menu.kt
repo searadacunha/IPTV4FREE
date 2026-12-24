@@ -185,7 +185,13 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         val kids = listOfNotNull(
             leaf("st/sites", t(R.string.st_sites), label, APPS.filter { it.site != null }),
             Section("st/youtube", yt, label) {
+                val always = YouTubeLives.permanent(c)
+                val ui = uiLocale()
                 listOfNotNull(
+                    node("st/youtube/tv", t(R.string.yt_channels), yt, listOf(leaf("st/youtube/tv/loops", t(R.string.yt_loops), yt, always.filter { it.loop }.map { it.ch })) +
+                        always.filter { !it.loop }.groupBy { it.lang }.entries.sortedWith(compareBy({ listOf("pt", "fr").indexOf(it.key).let { i -> if (i < 0) 9 else i } }, { -it.value.size })).map { (lang, l) ->
+                            leaf("st/youtube/tv/$lang", Locale(lang).getDisplayLanguage(ui).replaceFirstChar { it.titlecase(ui) }, yt, l.map { it.ch })
+                        }),
                     live("st/youtube/official", t(R.string.yt_official), yt, true) { YouTubeLives.now(c, "sport", "news", "docs", "kids") },
                     Section("st/youtube/live", t(R.string.row_youtube_live), yt, slow = true) {
                         val freeTv = Playlists.SOURCES.first { it.name == "Free-TV" } // the only list with official YouTube live channels

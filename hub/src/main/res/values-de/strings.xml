@@ -331,6 +331,8 @@
     <string name="app_operator">Live-TV Ihres portugiesischen TV-Pakets</string>
     <string name="row_live_int">Vollprogramme, andere Sprachen</string>
     <string name="yt_official">Offizielle Kanäle, jetzt live</string>
+    <string name="yt_channels">TV-Sender rund um die Uhr live</string>
+    <string name="yt_loops">Kinder: Folgen rund um die Uhr</string>
     <string name="checked_answers">Hat am %1$s geantwortet (%2$s), Wiedergabe nicht geprüft</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">LIVE-SPORT</string>

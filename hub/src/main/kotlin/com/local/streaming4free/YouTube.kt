@@ -3,6 +3,7 @@ package com.local.streaming4free
 import android.content.Context
 import android.util.Log
 import org.json.JSONObject
+import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -30,6 +31,13 @@ object YouTubeLives {
 
     /** The id of the live a channel's page points to (on air or scheduled), or null when it has none. */
     internal fun video(page: String): String? = WATCH.find(page)?.groupValues?.get(1)
+
+    /** The watch page of the live an account's ".../live" address stands for now, or null when it has none. Blocking. */
+    fun current(url: String): String? = try {
+        video(httpText(url.replace("://www.", "://m."), head = HEAD))?.let { "https://www.youtube.com/watch?v=$it" }
+    } catch (e: IOException) {
+        null
+    }
 
     /** (title, start or 0 when on air) of the live a channel's page shows, or null when it cannot be watched from this country. */
     internal fun read(page: String): Pair<String, Long>? {
@@ -61,6 +69,16 @@ object YouTubeLives {
         }
         cache[key] = at to live
         return live
+    }
+
+    /** A broadcaster live round the clock on its own account: its antenna, or ([loop]) episodes one after the other, which is another programme. */
+    class Permanent(val ch: Channel, val lang: String, val loop: Boolean)
+
+    /** Those of youtube.json's "permanent". YouTube is asked nothing before one of them is opened ([openYouTube]). */
+    fun permanent(c: Context): List<Permanent> = permanent(JSONObject(c.assets.open("youtube.json").bufferedReader().use { it.readText() }))
+
+    internal fun permanent(o: JSONObject): List<Permanent> = o.optJSONArray("permanent")?.objects().orEmpty().map {
+        Permanent(Channel(it.getString("n"), "https://www.youtube.com/channel/${it.getString("c")}/live", it.optString("i"), "YouTube", "YouTube"), it.getString("l"), it.optBoolean("loop"))
     }
 
     /** On air now. */

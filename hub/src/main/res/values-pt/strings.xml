@@ -331,6 +331,8 @@
     <string name="app_operator">TV em direto do seu pacote de televisão</string>
     <string name="row_live_int">Generalistas, outras línguas</string>
     <string name="yt_official">Canais oficiais em direto</string>
+    <string name="yt_channels">Canais de TV sempre em direto</string>
+    <string name="yt_loops">Crianças: episódios sem parar</string>
     <string name="checked_answers">Respondeu a %1$s (%2$s), reprodução não verificada</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">DESPORTO AO VIVO</string>

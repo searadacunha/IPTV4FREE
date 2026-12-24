@@ -19,6 +19,7 @@ import coil.load
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.concurrent.thread
 
 private val CLOCK = SimpleDateFormat("HH:mm", Locale.ROOT)
 
@@ -148,7 +149,10 @@ fun openOfficial(a: Activity, app: App, ch: Channel) {
     }
 }
 
-/** YouTube pages go to SmartTube when installed (no ads), else to the YouTube app: Google allows no other player. */
+/**
+ * YouTube pages go to SmartTube when installed (no ads), else to the YouTube app: Google allows no other player. An account's
+ * ".../live" page becomes the video it shows at this moment: the apps play a video, not all of them open that page.
+ */
 fun openYouTube(a: Activity, ch: Channel) {
     val pm = a.packageManager
     val pkg = APPS.filter { it.id == "smarttube" || it.id == "youtube" }.firstNotNullOfOrNull { it.installedPackage(pm) }
@@ -157,9 +161,14 @@ fun openYouTube(a: Activity, ch: Channel) {
         return
     }
     if (!ch.url.contains("/results?")) Store.addHistory(ch)
-    try {
-        a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ch.url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun go(url: String) = try {
+        a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(a, R.string.no_youtube, Toast.LENGTH_LONG).show()
+    }
+    if (!ch.url.endsWith("/live")) return go(ch.url)
+    thread {
+        val video = YouTubeLives.current(ch.url)
+        a.runOnUiThread { if (!a.isFinishing) go(video ?: ch.url) }
     }
 }

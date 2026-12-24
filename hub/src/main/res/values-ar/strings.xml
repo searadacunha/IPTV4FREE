@@ -331,6 +331,8 @@
     <string name="app_operator">بث مباشر ضمن باقة التلفاز البرتغالية</string>
     <string name="row_live_int">قنوات عامة، لغات أخرى</string>
     <string name="yt_official">القنوات الرسمية مباشرة الآن</string>
+    <string name="yt_channels">قنوات تلفزيونية مباشرة على مدار الساعة</string>
+    <string name="yt_loops">للأطفال: حلقات متواصلة</string>
     <string name="checked_answers">استجابت في %1$s (%2$s)، لم يتم التحقق من التشغيل</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">رياضة مباشرة</string>
