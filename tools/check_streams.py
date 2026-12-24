@@ -132,10 +132,16 @@ def _attrs(s):
     return {k: v.strip('"') for k, v in re.findall(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)', s)}
 
 
+class PlutoUnavailable(OSError):
+    """The channel ID is never a fallback URL for FFmpeg."""
+
+
 def variant(url):
     """(video playlist, separate audio playlist or None, is HLS): the variant Media3 settles on with a good line, up to 1080p."""
     code, final, _, body = ps.fetch(url)
     if code != 200 or not body.lstrip(ps.WS).startswith(b"#EXTM3U"):
+        if ps.PLUTO_LINK.match(url):
+            raise PlutoUnavailable(f"HTTP{code}" if code >= 400 else "NOT_MEDIA" if code else "UNREACHABLE")
         return url, None, False
     text = ps.playlist(body)
     audio = {}
@@ -426,7 +432,10 @@ def deep_once(url, seconds=60, run=subprocess.Popen, pictures=None):
     folder that gets two frames, <url_key>_1.jpg and _2.jpg."""
     if not ps.public_url(url):  # FFmpeg connects by itself: no LAN or loopback address unless --allow-private
         return {"status": "PRIVATE", "detail": "non-public address (lab only: --allow-private)"}
-    video, audio, hls = variant(url)
+    try:
+        video, audio, hls = variant(url)
+    except PlutoUnavailable as error:
+        return {"status": str(error)}
     if hls and len(video) > FFMPEG_URL:
         return by_segments(url, video, audio, seconds, pictures)
     seen = {}

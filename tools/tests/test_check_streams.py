@@ -117,6 +117,11 @@ class CauseTest(unittest.TestCase):
 
 
 class DeepTest(unittest.TestCase):
+    def test_pluto_refusal_never_falls_back_to_the_list_redirector(self):
+        url = "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8"
+        with patch.object(cs.ps, "public_url", return_value=True), fetch_from({".m3u8": (403, "")}):
+            self.assertEqual(cs.deep_once(url, run=self.fail)["status"], "HTTP403")
+
     def test_variant_is_the_best_up_to_1080p_with_its_audio_rendition(self):
         with fetch_from({"/master.m3u8": (200, MASTER)}):
             self.assertEqual(("http://x/hd.m3u8", "http://x/audio.m3u8", True), cs.variant("http://x/master.m3u8"))
