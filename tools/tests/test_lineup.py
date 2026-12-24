@@ -1,0 +1,138 @@
+"""A line-up says what is wanted: nothing of the account it came from may be kept, and nothing plays without a proven origin."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import harvest as hv  # noqa: E402
+import lineup as lu  # noqa: E402
+
+COUNTRIES = [{"code": c, "name": n} for c, n in (("FR", "France"), ("PT", "Portugal"), ("UK", "United Kingdom"), ("TR", "Turkey"), ("CA", "Canada"), ("US", "United States"), ("HN", "Honduras"), ("SK", "Slovakia"), ("KR", "South Korea"), ("MX", "Mexico"), ("BE", "Belgium"), ("RO", "Romania"), ("MA", "Morocco"),
+                                                      ("PK", "Pakistan"), ("NO", "Norway"))]
+
+
+def channel(cid, name, *alt, closed=None, kinds=(), site=""):
+    return {"id": cid, "name": name, "alt_names": list(alt), "country": cid.split(".")[1].upper(), "categories": list(kinds), "closed": closed, "is_nsfw": False, "website": site}
+
+
+CHANNELS = [channel("CanalPlusSport.fr", "Canal+ Sport", kinds=["sports"]), channel("LEquipe.fr", "L'Equipe", "L'Équipe"), channel("C8.fr", "C8", closed="2025-02-28"), channel("RTP1.pt", "RTP 1"),
+            channel("Canal11.pt", "Canal 11", kinds=["sports"]), channel("Canal11.hn", "Canal 11"), channel("BBCOne.uk", "BBC One", "BBC1"), channel("TRTSpor.tr", "TRT Spor", kinds=["sports"]),
+            channel("AHaber.tr", "A Haber"), channel("SkyNews.uk", "Sky News"), channel("CNNPortugal.pt", "CNN Portugal"), channel("G1.kr", "G1"), channel("GlobalNews.ca", "Global News"), channel("CTVNews.ca", "CTV News")]
+
+
+class Reading(unittest.TestCase):
+    CONF = {"server": "http://tv.example.net:8080", "username": "bob", "password": "s3cret"}
+
+    def serve(self, live, groups=None):
+        asked = []
+
+        def fetch(url):
+            asked.append(url)
+            return json.dumps((groups or [{"category_id": "7", "category_name": "PT | DESPORTO"}]) if url.endswith("get_live_categories") else live)
+        return fetch, asked
+
+    def test_an_account_gives_names_only(self):
+        live = [{"num": 1, "name": "PT - CANAL 11 HD", "stream_id": 4242, "category_id": "7", "stream_icon": "http://tv.example.net:8080/logos/11.png?u=bob", "epg_channel_id": "Canal11.pt", "direct_source": "http://x/bob/s3cret/4242.ts"},
+                {"num": 2, "name": "PT - RTP 1", "stream_id": 4243, "category_id": 7, "stream_icon": "https://i.imgur.com/rtp1.png", "epg_channel_id": None}]
+        fetch, asked = self.serve(live)
+        rows = lu.account(self.CONF, fetch)
+        self.assertEqual([(r["group"], r["name"], r["epg"]) for r in rows], [("PT | DESPORTO", "PT - CANAL 11 HD", "Canal11.pt"), ("PT | DESPORTO", "PT - RTP 1", "")])
+        self.assertEqual([r["logo"] for r in rows], ["", "https://i.imgur.com/rtp1.png"])
+        kept = json.dumps(rows)
+        for secret in ("bob", "s3cret", "4242", "tv.example.net", "8080"):
+            self.assertNotIn(secret, kept)
+        self.assertEqual(len(asked), 2)  # never a stream
+
+    def test_a_list_gives_names_only(self):
+        text = '#EXTM3U\n#EXTINF:-1 tvg-id="RTP1.pt" tvg-logo="https://tv.example.net/l.png" group-title="PT",RTP 1\nhttp://tv.example.net:8080/bob/s3cret/1.ts\n'
+        rows = lu.account({"m3u": "http://tv.example.net:8080/get.php?username=bob&password=s3cret"}, lambda url: text)
+        self.assertEqual(rows, [{"group": "PT", "name": "RTP 1", "logo": "", "epg": "RTP1.pt"}])
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "a.m3u").write_text(text)
+            self.assertNotIn("s3cret", json.dumps(lu.read(Path(d, "a.m3u"))))
+
+    def test_an_error_never_repeats_the_address(self):
+        for answer in ("<html>bob s3cret</html>", '{"user_info": {"auth": 0, "username": "bob"}}'):
+            with self.assertRaises(RuntimeError) as e:
+                lu.account(self.CONF, lambda url: answer)
+            self.assertNotRegex(str(e.exception), "bob|s3cret|example")
+            self.assertTrue(e.exception.__suppress_context__)
+        real, lu.sources._get = lu.sources._get, lambda url, headers: (403, b"bob", {})
+        try:
+            with self.assertRaises(RuntimeError) as e:
+                lu.account(self.CONF)
+        finally:
+            lu.sources._get = real
+        self.assertEqual(str(e.exception), "the account's server answered 403")
+
+
+class Naming(unittest.TestCase):
+    names = lu.Names(CHANNELS, COUNTRIES)
+
+    def who(self, name, group=""):
+        n, where, prefix = lu.tidy({"name": name, "group": group}, self.names.known)
+        return self.names.find(n, where, prefix)
+
+    def test_decorations(self):
+        for written, name in (("FR – CANAL SPORT FHD", "CANAL SPORT"), ("MX – A PLUS | SD", "A PLUS"), ("PT – RTP 1 HEVC", "RTP 1"), ("BE – CANVAS HD [HEVC]", "CANVAS"), ("|RO| TVR 1", "TVR 1"), ("MA - AL OULA HD +6H", "AL OULA"),
+                              ("PK|EU – GEO TV", "GEO TV"), ("NO - NRK 1 HD (B)", "NRK 1"), ("UK: Sky News 1080p", "Sky News"), ("SPORT TV 4K UHD", "SPORT TV"), ("Canal 11", "Canal 11"), ("BBC 4", "BBC 4")):
+            self.assertEqual(lu.tidy({"name": written, "group": ""}, self.names.known)[0], name, written)
+
+    def test_channels(self):
+        for name, group, cid in (("FR – CANAL SPORT FHD", "EU | FRANCE", "CanalPlusSport.fr"), ("FR – Equipe 21 FHD", "EU | FRANCE", "LEquipe.fr"), ("PT – CANAL 11 HEVC", "EU | PORTUGAL", "Canal11.pt"), ("UK – BBC1", "", "BBCOne.uk"),
+                                 ("TR – A HABER PLUS HD", "AS | TURKEY", "AHaber.tr"), ("PT – SKY NEWS", "EU | PORTUGAL", "SkyNews.uk"), ("PT – TVI 24", "EU | PORTUGAL", "CNNPortugal.pt"), ("SK – G1", "AS | SOUTH KOREA", "G1.kr"), ("FR – C8 FHD", "EU | FRANCE", "C8.fr")):
+            self.assertEqual(self.who(name, group), cid, name)
+
+    def test_a_shared_name_is_nobody(self):
+        self.assertEqual(self.who("CANAL 11", ""), "")  # Portugal's or Honduras'?
+        self.assertEqual(self.who("XX NOBODY KNOWS", "EU | FRANCE"), "")
+
+    def test_events_are_not_channels(self):
+        for name in ("PPV: UFC 01", "NFL GAME 3", "ESPN PLUS 07", "PT – CORONA VIRUS INFO", "##### TR – COCUK #####", "NFL TEAMS – Bears | UHD", "MLB 12"):
+            self.assertTrue(lu.SLOT.match(name) or lu.SLOT.match(lu.tidy({"name": name, "group": ""}, self.names.known)[0]), name)
+        for name in ("NBA TV", "UFC", "Canal 11", "Match! Boets", "MLB Network", "24 Kitchen"):
+            self.assertFalse(lu.SLOT.match(name), name)
+
+
+class Matching(unittest.TestCase):
+    def test_states(self):
+        catalog = {"rows": [{"cat": "live", "row": "pt", "items": [{"n": "Canal 11 Internacional", "u": "https://a.pt/11.m3u8", "a": ["https://b.pt/11.m3u8"], "id": "Canal11.pt", "c": "pt"}]}]}
+        rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("EU | PORTUGAL", "PT – CANAL 11 HD"), ("EU | PORTUGAL", "PT – CANAL 11 HEVC"), ("EU | FRANCE", "FR – CANAL SPORT FHD"), ("EU | FRANCE", "FR – C8"), ("AS | TURKEY", "TR – TRT SPOR HD"),
+                                                                            ("EU | PORTUGAL", "PT – CARTOON NETWORK"), ("EU | PORTUGAL", "PT – RTP 1"), ("AM | USA", "PPV: UFC 01"), ("EU | FRANCE", "FR – PERSONNE"))]
+        found = lu.match(rows, lu.Names(CHANNELS, COUNTRIES), hv.Base(catalog), {"TRTSpor.tr": [{"url": "https://tv-trtspor.medya.trt.com.tr/master.m3u8"}]}, {"RTP1.pt": 1}, {})
+        self.assertEqual({m["name"]: (m["state"], m.get("reason", ""), m["copies"]) for m in found}, {
+            "Canal 11": (lu.FREE, "", 2), "Canal+ Sport": (lu.PAY, "SUBSCRIPTION_REQUIRED", 1), "C8": (lu.NONE, "CLOSED", 1), "TRT Spor": (lu.PLAYABLE, "", 1), "CARTOON NETWORK": (lu.PAY, "SUBSCRIPTION_REQUIRED", 1),
+            "RTP 1": (lu.NONE, "SOURCE_NOT_AUTHORIZED", 1), "UFC 01": ("", "", 1), "PERSONNE": (lu.UNKNOWN, "", 1)})
+        self.assertEqual({k: v for k, v in lu.summary(found).items() if k in ("rows", "slots", "channels", lu.FREE)}, {"rows": 9, "slots": 1, "channels": 7, lu.FREE: 1})
+
+    def test_a_version_is_not_the_channel(self):
+        chans = [channel("ABC.us", "ABC"), channel("POPTV.si", "POP TV"), channel("Pop.uk", "Pop"), channel("Channel24.ua", "Channel 24"), channel("France24.fr", "France 24"), channel("FuelTV.pt", "Fuel TV"), channel("CNN.us", "CNN"),
+                 channel("CNNInternational.us", "CNN International"), channel("PinkPanther.ca", "Pink Panther Show")]
+        items = [("ABC KSTP-TV", "ABC.us@KSTPTV", "us"), ("Pop", "pop.fast", ""), ("Channel 24", "Channel24.ua", "ua"), ("France 24 Français", "France24.fr@French", "fr"), ("Fuel TV", "FuelTV.pt@EMEA", "pt"), ("CNN", "CNNInternational.us", "us"),
+                 ("Retro Racing", "retroracing.fast", "")]
+        base = hv.Base({"rows": [{"cat": "live", "row": "int", "items": [{"n": n, "u": f"https://x.example/{i}.m3u8", "id": cid, **({"c": c} if c else {})} for i, (n, cid, c) in enumerate(items)]}]})
+        lands = COUNTRIES + [{"code": "SI", "name": "Slovenia"}, {"code": "UA", "name": "Ukraine"}]
+        rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("AM | USA", "US – ABC"), ("EU | SLOVENIA", "POP TV"), ("AS | PAKISTAN", "PK – CHANNEL 24"), ("EU | FRANCE", "FR – FRANCE 24"), ("EU | PORTUGAL", "PT – FUEL TV HD"),
+                                                                            ("AM | USA", "US – CNN"), ("AM | USA", "US – RETRO RACING"))]
+        found = {m["name"]: m["state"] for m in lu.match(rows, lu.Names(chans, lands), base, {}, {}, {})}
+        self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE})
+
+    def test_portugal_and_sport_first(self):
+        order = [{"country": "pt"}, {"country": "tr", "kinds": ["sports"]}, {"country": "br"}, {"country": "fr"}, {"country": "uk", "kinds": ["kids"]}, {"country": "in", "kinds": ["news"]}]
+        self.assertEqual([lu.rank(m) for m in order], [0, 1, 2, 3, 4, 5])
+
+
+class Origin(unittest.TestCase):
+    def test_a_shared_cdn_proves_nothing(self):
+        entry = lambda name, url, site="": {"name": name, "id": "X.in", "group": "General", "url": url, "site": site, "headers": False, "drm": False}  # noqa: E731
+        ok = [entry("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"), entry("Asianet News", "https://live.asianetnews.com/hls/live.m3u8", "https://www.asianetnews.com/")]
+        no = [entry("Star Jalsha", "https://d1abc.cloudfront.net/star/index.m3u8"), entry("Zee News", "https://zee.akamaized.net/zeenews/index.m3u8"), entry("RT France", "https://rt-fra.rttv.com/live/rtfrance/playlist.m3u8", "https://francais.rttv.com/"),
+              entry("TRT Spor", "https://tv.medya.trt.com.tr/master.m3u8?token=1"), entry("TRT Spor", "http://tv.medya.trt.com.tr/master.m3u8")]
+        self.assertTrue(all(map(lu.GATE.authorised, ok)))
+        self.assertFalse(any(map(lu.GATE.authorised, no)))
+
+
+if __name__ == "__main__":
+    unittest.main()

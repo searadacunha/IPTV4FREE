@@ -22,6 +22,7 @@ objects with a name and an address) or TDTChannels' Markdown table. Names, tvg-i
 | `Plex` | Plex's free live channels, in the line-up its server gives a visitor from Portugal | yes, unless its line-up says DRM |
 | `Lineup` | the free line-ups of LG Channels (Portugal, France, Brazil), Samsung TV Plus (Brazil) and Free Live Sports; the sport channels of Xiaomi TV+ and TCL TV+; as apsattv.com lists them | only from the hosts such platforms use, never under a pay channel's name; advertisers' blanks (`[DEVICE_ID]`...) are taken out of the address |
 | `Free-TV` | no licence stated | never (report only; the TV downloads that list itself) |
+| `Harvested`, `Wanted` | what `tools/harvest.py` and `tools/lineup.py` found and played two minutes ([HARVEST.md](HARVEST.md), [LINEUP.md](LINEUP.md)) | yes, when the origin still holds |
 | `LabLists` | the owner's personal lists (lab folder) | never in the public catalog; lab build only |
 
 Lists are downloaded conditionally (ETag, Last-Modified) into `tools/.cache/sources/`; the previous copy is kept when

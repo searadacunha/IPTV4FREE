@@ -602,8 +602,22 @@ class Harvested(AuditedPublic):
         return super().entries(refresh) if self.manifest.is_file() else []
 
 
+class Wanted(Harvested):
+    """What tools/lineup.py found for the channels of a line-up: same origin rule, same two minutes, whatever the language."""
+    name = "Wanted"
+    scope = "validated by tools/lineup.py: shown by the broadcaster or on an official platform, played two minutes from the home line"
+    manifest = Path(__file__).resolve().parent / "wanted_sources.json"
+
+    def rights(self, c):
+        """The harvest's rule, or a domain that carries the channel's name (tv-trt1.medya.trt.com.tr); a shared CDN never does."""
+        if found := super().rights(c):
+            return found
+        plain = Doubo.plain_manifest({"headers": False, "drm": False, **c}) and provenance.allowed(c)
+        return "own domain" if plain and not ps.FAST_HOSTS.search(ps.host_of(c["url"])) and ps.official(c["name"], c["url"]) else ""
+
+
 # AuditedPublic and Doubo only feed tools/harvest.py: nothing they list reaches the catalog before it was played and looked at
-PUBLIC += [Harvested()]
+PUBLIC += [Harvested(), Wanted()]
 
 
 def language_index(refresh=False):
