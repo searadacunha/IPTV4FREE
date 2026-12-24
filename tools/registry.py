@@ -103,6 +103,8 @@ def build(seed, channels, feeds, catalog, listed, today):
             seen.add(ch["id"])
             over = seed.get("overrides", {}).get(ch["id"], {})
             vs = variants(ch, by_channel.get(ch["id"], []), set(g.get("countries", [])))
+            for country in over.get("discontinued", {}):
+                vs.pop(country, None)
             by_feed = {}  # one entry per variant: a feed broadcast in several countries stays one channel
             for cc, f in sorted(vs.items()):
                 by_feed.setdefault(f["id"] if f else "", (f, []))[1].append(cc)

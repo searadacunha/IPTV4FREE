@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.2 (versionCode 10), 2026-12-24 · candidate
+
+- 2,595 catalog channels including 287 sports channels. The 57 additions and one extra TV9 Telugu fallback each passed a two-minute home playback check in Portugal and a visual review. The previous 2,538 entries retain their primary addresses.
+- The sports additions include DAZN TV on Pluto TV Canada, After Foot TV, So Foot+ and TNA Wrestling. The DAZN feed has its own schedule. DAZN 6 is [discontinued in Portugal](https://forum.nos.pt/televisao-nos-5/canais-de-desporto-premium-bilhete-anual-dazn-45466?postid=387099).
+- A separate YouTube row opens 44 broadcaster live pages and identifies 14 children's episode loops. The checks cover the official accounts and live pages from Portugal. Playback depends on the YouTube app.
+- The sport watcher revisits pay-only events 24 hours, three hours and 30 minutes before kickoff and at kickoff. Its watchlist includes the sports accounts from PR #24.
+- [Private line-up review](docs/REVIEW.md) keeps research and playback evidence across restarts. A brand name alone no longer ends a search. Local news streams are labelled separately from full US stations. National versions remain separate even when their names match.
+- Candidate validation on Android TV and Fire TV is pending.
+
 ## 4.1 (versionCode 9), 2026-12-24
 
 - **Channels asked for by name** (`tools/lineup.py`, [docs/LINEUP.md](docs/LINEUP.md)). Give it the names of a TV line-up: it says which of its

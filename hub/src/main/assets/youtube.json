@@ -1115,5 +1115,413 @@
    "l": "eng",
    "proof": "https://tv.disney.co.uk/"
   }
+ ],
+ "permanent": [
+  {
+   "n": "Al Araby TV",
+   "c": "UC65i3Fyq91uiUkIS0i5GLNQ",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Ekhbariya",
+   "c": "UCV01ajGl6nt09h40iDoHDNg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Ghad",
+   "c": "UCH4UNKBHSNwstan99YDoCVg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Hadath",
+   "c": "UCrj5BGAhtWxDfqbza9T9hqA",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Hiwar",
+   "c": "UC_fNP2ettM5ius4BZ6G7MOg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Jazeera (arabe)",
+   "c": "UCfiwzLy-8yKzIbsmZTzxDgw",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Sunnah TV (KSA)",
+   "c": "UCROKYPep-UuODNwyipe6JMw",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Palestine TV",
+   "c": "UC1xAKR0vwwrHeorDesok6vw",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Quran TV (KSA)",
+   "c": "UCos52azQNBgW63_9uDJoPDA",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TRT Arabi",
+   "c": "UC5GvVahlgulCyo4cshSmbcg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Channel 24 (Bangladesh)",
+   "c": "UCHLqIOMPk20w-6cFgkA90jw",
+   "l": "bn",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Independent TV",
+   "c": "UCATUkaOHwO9EP_W87zCiPbA",
+   "l": "bn",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Jazeera English",
+   "c": "UCNye-wNBqNL5ZzHSJj3l8Bg",
+   "l": "en",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "FRANCE 24 English",
+   "c": "UCQfwfsi5VrQ8yKZ-UWmAEFg",
+   "l": "en",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "The Weather Network",
+   "c": "UClQK9j4uUAnrZamq1_FhtcQ",
+   "l": "en",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "C5N",
+   "c": "UCFgk2Q2mVO1BklRQhSv6p0w",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Canal Once",
+   "c": "UCqaOSuXiGdnuoqXBda-XD2A",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Citytv Bogotá",
+   "c": "UCv5Oy_TJFvGKXjeNzzJE_PQ",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "El Nueve",
+   "c": "UCUT4NmGqjrVpKf2JyiS_bbA",
+   "l": "es",
+   "loop": false,
+   "proof": "https://www.elnueve.com.ar/"
+  },
+  {
+   "n": "Telefe",
+   "c": "UCHc3el42hXKKhjs_1vzWk9A",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "BFM 2",
+   "c": "UCXwDLMDV86ldKoFVc_g8P0g",
+   "l": "fr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "i24NEWS Français",
+   "c": "UCgPYsPyGhhQJQ9zOUQDWDMA",
+   "l": "fr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Now 14",
+   "c": "UCKEImtWikw9usC1pl_9m1nQ",
+   "l": "he",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Abai TV",
+   "c": "UCMDbxZzSQtV05DX6j9bg4ew",
+   "l": "kk",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Kurdistan 24",
+   "c": "UC3RHl2mbrQbHeXdY15NmXZw",
+   "l": "ku",
+   "loop": false,
+   "proof": "https://www.kurdistan24.net/ckb/live"
+  },
+  {
+   "n": "TV Republika",
+   "c": "UCc282c_TN8xIba_Z6GaDnQw",
+   "l": "pl",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TVP Info",
+   "c": "UCzQZbOb86WvhOPoR7jgAfsA",
+   "l": "pl",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "News7 Tamil",
+   "c": "UCGyZswzm4G-wEfRQHgMSAuw",
+   "l": "ta",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "24 TV",
+   "c": "UCN7VYCsI4Lx1-J4_BtjoWUA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "A Haber",
+   "c": "UCKQhfw-lzz0uKnE1fY1PsAA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "A Para",
+   "c": "UCzrGg6iyRDuUSnO0cQ5oLcA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "A Spor",
+   "c": "UCJElRTCNEmLemgirqvsW63Q",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "a2",
+   "c": "UCNcexIxh3KbJUQYeh9FeSUA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "atv",
+   "c": "UCUVZ7T_kwkxDOGFcDlFI-hg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "beIN SPORTS HABER",
+   "c": "UCPe9vNjHF1kEExT5kHwc7aw",
+   "l": "tr",
+   "loop": false,
+   "proof": "https://beinsports.com.tr/canli-yayin"
+  },
+  {
+   "n": "Bloomberg HT",
+   "c": "UCApLxl6oYQafxvykuoC2uxQ",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Diyanet TV",
+   "c": "UC3d1AdmvAP6Jq16-WpD086g",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Haber Global",
+   "c": "UCtc-a9ZUIg0_5HpsPxEO7Qg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "teve2",
+   "c": "UCFJBVnqU3i74W3HeIcGFmYQ",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TV100",
+   "c": "UCndsdUW_oPLqpQJY9J8oIRg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TVNET",
+   "c": "UC8rh34IlJTN0lDZlTwzWzjg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Ülke TV",
+   "c": "UCi65FGbYYj-OzJm2luB_fNQ",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "1+1 · Спільний телемарафон",
+   "c": "UCVEaAWKfv7fE1c-ZuBs7TKQ",
+   "l": "uk",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "PTV News",
+   "c": "UC5RvV_LtR1dxPCVFGw6dxXA",
+   "l": "ur",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoon Network Arabic",
+   "c": "UCV_UnXMvco4uaqeMMBMWcxA",
+   "l": "ar",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Kids Bulgaria",
+   "c": "UCf7TPvTnL6aN4pGNxEfZwGA",
+   "l": "bg",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Fix & Foxi",
+   "c": "UCVsBlLxhT3mtuBX7NZvvXjw",
+   "l": "de",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "BabyTV",
+   "c": "UCGxnmQJquvQwlV_ICDfAKNA",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Boomerang UK",
+   "c": "UCmst562fALOY2cKb4IFgqEg",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoon Cartoons",
+   "c": "UCx8nU9xWEyden60hkKBaAvg",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoon Network UK",
+   "c": "UCGydrkfIhUDNCotYQI8TJhA",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Channel",
+   "c": "UCktaw9L-f65LzUUdjmCFkbQ",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Jr.",
+   "c": "UCNcdbMyA59zE-Vk668bKWOg",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Boomerang France",
+   "c": "UCJZ35DzvSPelEvLtFMQiOpw",
+   "l": "fr",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoonito France",
+   "c": "UCjSg0PDVShgNIfEC8FEdXzA",
+   "l": "fr",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Junior Polska",
+   "c": "UCTlR8daOC4BwegqNosXim6A",
+   "l": "pl",
+   "loop": true,
+   "proof": "https://tv.disney.pl/"
+  },
+  {
+   "n": "Cartoon Network Türkiye",
+   "c": "UCehmwSZGPod7JFbHJspmxzQ",
+   "l": "tr",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoonito Türkiye",
+   "c": "UCai9a-7GjCkWiaV7cCkIMJg",
+   "l": "tr",
+   "loop": true,
+   "proof": "verified badge"
+  }
  ]
 }

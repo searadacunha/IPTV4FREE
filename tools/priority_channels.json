@@ -358,6 +358,11 @@
     }
   ],
   "overrides": {
+    "DAZN6.uk": {
+      "discontinued": {
+        "PT": "https://forum.nos.pt/televisao-nos-5/canais-de-desporto-premium-bilhete-anual-dazn-45466?postid=387099"
+      }
+    },
     "SportTV1.pt": {
       "page": "https://sporttv.pt/live/canal/727/SPORT.TV1",
       "epg": "SPORT.TV1.HD.pt",

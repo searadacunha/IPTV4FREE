@@ -1872,5 +1872,1485 @@
    "ttff": 1.5,
    "stalls": 0
   }
+ },
+ {
+  "name": "DAZN TV (Pluto TV Canada)",
+  "id": "dazn.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-647f07e74cfc2c0008a2e557.m3u8",
+  "logo": "https://images.pluto.tv/channels/647f07e74cfc2c0008a2e557/colorLogoPNG.png",
+  "upstream": "Pluto TV (CA)",
+  "proof": {
+   "id": "dazn.fast",
+   "how": "line-up",
+   "page": "Pluto TV (CA)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114965,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2507,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Claro Sports FAST",
+  "id": "clarosportsfast.fast",
+  "group": "Sports",
+  "lang": "spa",
+  "url": "https://jmp2.uk/plu-6320d2755e54db000783fd87.m3u8",
+  "logo": "https://images.pluto.tv/channels/6320d2755e54db000783fd87/colorLogoPNG_1791496367503.png",
+  "upstream": "Pluto TV (AR)",
+  "proof": {
+   "id": "clarosportsfast.fast",
+   "how": "line-up",
+   "page": "Pluto TV (AR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114975,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2510,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Journal du Golf TV",
+  "id": "JournalDuGolf.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-ek5my6v71jmfv.m3u8",
+  "logo": "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR2000005YM_20260901T054500SQUARE.png",
+  "upstream": "Samsung TV Plus (FR)",
+  "proof": {
+   "id": "JournalDuGolf.fr",
+   "how": "line-up",
+   "page": "Samsung TV Plus (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114619,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6448,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Manchester City 24/7",
+  "id": "manchestercity.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://a4df3bcf.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1mcl9NYW5DaXR5MjQ3X0hMUw/playlist.m3u8",
+  "logo": "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR17000038V_20261208T061442SQUARE.png",
+  "upstream": "Samsung TV Plus (FR)",
+  "proof": {
+   "id": "manchestercity.fr",
+   "how": "line-up",
+   "page": "Samsung TV Plus (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114618,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1419,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "MODUS Super Series Darts",
+  "id": "modussuperseriesdarts.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://jmp2.uk/plu-671643fc5534bb00089187ad.m3u8",
+  "logo": "https://images.pluto.tv/channels/671643fc5534bb00089187ad/colorLogoPNG_1732094996069.png",
+  "upstream": "Pluto TV (FR)",
+  "proof": {
+   "id": "modussuperseriesdarts.fr",
+   "how": "line-up",
+   "page": "Pluto TV (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114485,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2512,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pickleball Now",
+  "id": "PickleballNow.in",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg00790-amg00790c3-amgplt0173.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg00790-amg00790c3-amgplt0173/playlist.m3u8",
+  "logo": "https://d3bd0tgyk368z1.cloudfront.net/timesgroup/Pickleball400x200.png",
+  "upstream": "LG Channels (IN)",
+  "proof": {
+   "id": "PickleballNow.in",
+   "how": "line-up",
+   "page": "LG Channels (IN)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114810,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5176,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pluto TV Snooker 900 (FR)",
+  "id": "plutosnooker900.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://jmp2.uk/plu-66fd35e44ca31f0008060b77.m3u8",
+  "logo": "https://images.pluto.tv/channels/66fd35e44ca31f0008060b77/colorLogoPNG_1762954633607.png",
+  "upstream": "Pluto TV (FR)",
+  "proof": {
+   "id": "plutosnooker900.fr",
+   "how": "line-up",
+   "page": "Pluto TV (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114492,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 3.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "AFTER FOOT TV",
+  "id": "RMCAfterFootTV.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-5d2kqf820ui37.m3u8",
+  "logo": "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR1100002RF_20261201T053245SQUARE.png",
+  "upstream": "Samsung TV Plus (FR)",
+  "proof": {
+   "id": "RMCAfterFootTV.fr",
+   "how": "line-up",
+   "page": "Samsung TV Plus (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114626,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6674,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RMC MECANIC",
+  "id": "RMCMecanic.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-qocb056cq5mr7.m3u8",
+  "logo": "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR300003ZB_20261201T053308SQUARE.png",
+  "upstream": "Samsung TV Plus (FR)",
+  "proof": {
+   "id": "RMCMecanic.fr",
+   "how": "line-up",
+   "page": "Samsung TV Plus (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114625,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6684,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Sports Illustrated TV",
+  "id": "si.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-6a8d96aa2cfd341eb5809214.m3u8",
+  "logo": "https://images.pluto.tv/channels/6a8d96aa2cfd341eb5809214/colorLogoPNG_1790272809808.png",
+  "upstream": "Pluto TV (CA)",
+  "proof": {
+   "id": "si.fast",
+   "how": "line-up",
+   "page": "Pluto TV (CA)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114972,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2511,
+   "ttff": 3.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "So Foot+",
+  "id": "sofoot+.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-nugrpyw3p92ey.m3u8",
+  "logo": "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR12000040D_20261208T061515SQUARE.png",
+  "upstream": "Samsung TV Plus (FR)",
+  "proof": {
+   "id": "sofoot+.fr",
+   "how": "line-up",
+   "page": "Samsung TV Plus (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114624,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5221,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "SportyNet",
+  "id": "sportynet.br",
+  "group": "Sports",
+  "lang": "por",
+  "url": "https://jmp2.uk/plu-68ee7a1c177d2e7dd453b5fa.m3u8",
+  "logo": "https://images.pluto.tv/channels/68ee7a1c177d2e7dd453b5fa/colorLogoPNG_1792165420295.png",
+  "upstream": "Pluto TV (BR)",
+  "proof": {
+   "id": "sportynet.br",
+   "how": "line-up",
+   "page": "Pluto TV (BR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114492,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2512,
+   "ttff": 3.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Surf Channel TV",
+  "id": "surfchannel.fast",
+  "group": "Sports",
+  "lang": "spa",
+  "url": "https://daiconnect.com/live/hls/tvup/lg-surf/.m3u8",
+  "logo": "https://media.tvup.cloud/canales/generic_cd_668ba8e17950398e7aac55e3_1731408353575.png?width=200&height=200",
+  "upstream": "LG Channels (ES)",
+  "proof": {
+   "id": "surfchannel.fast",
+   "how": "line-up",
+   "page": "LG Channels (ES)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114813,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5328,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Tennis Channel Deutschland",
+  "id": "tennischanneldeutschland.fast",
+  "group": "Sports",
+  "lang": "deu",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischannelde-lgat/playlist.m3u8",
+  "logo": "https://d3bd0tgyk368z1.cloudfront.net/feeds/images/tennischannel/400%20x%20200%20px%20Logo2%20(1).png",
+  "upstream": "LG Channels (AT)",
+  "proof": {
+   "id": "tennischanneldeutschland.fast",
+   "how": "line-up",
+   "page": "LG Channels (AT)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114703,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4656,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "World Poker Tour (FR)",
+  "id": "worldpokertour.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00477-samsungelectron-worldpokertour-samsungfr/playlist.m3u8",
+  "logo": "https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBD2900001M3_20241015T040416SQUARE.png",
+  "upstream": "Samsung TV Plus (FR)",
+  "proof": {
+   "id": "worldpokertour.fr",
+   "how": "line-up",
+   "page": "Samsung TV Plus (FR)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114620,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4358,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "A2 CNN",
+  "id": "A2CNN.al@SD",
+  "group": "News",
+  "lang": "sqi",
+  "url": "https://livea2cnn.digicom.al/live/smil:a2cnnweb.stream.smil/playlist.m3u8",
+  "site": "https://a2news.com/",
+  "logo": "https://i.imgur.com/TgO3Lzi.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "A2CNN.al@SD",
+   "how": "stream",
+   "page": "https://a2news.com/live.php",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114048,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2344,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Al Hiwar TV",
+  "id": "AlHiwarTV.uk@SD",
+  "group": "Education",
+  "lang": "ara",
+  "url": "https://mn-nl.mncdn.com/alhiwar_live/smil:alhiwar.smil/playlist.m3u8",
+  "site": "https://www.alhiwar.tv/",
+  "logo": "https://i.imgur.com/UjOxwdd.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AlHiwarTV.uk@SD",
+   "how": "stream",
+   "page": "https://www.alhiwar.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114039,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3625,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BeitolAbbas TV Channel",
+  "id": "BeitolAbbasTVChannel.iq@SD",
+  "group": "Religious",
+  "lang": "ara",
+  "url": "https://live.beitolabbas.tv/live/beitolabbastv.m3u8",
+  "site": "https://beitolabbas.tv/",
+  "logo": "https://i.imgur.com/s8PfUQy.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798113630,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2146,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "CBS TV",
+  "id": "CBSTV.kr",
+  "group": "General",
+  "lang": "kor",
+  "url": "https://cbs-live.cbs.co.kr/cbs-live/_definst_/cbs-live.stream/playlist.m3u8",
+  "site": "https://www.cbs.co.kr/tv/",
+  "logo": "https://i.imgur.com/WHDU8F3.png",
+  "upstream": "https://www.cbs.co.kr/tv/",
+  "proof": {
+   "id": "CBSTV.kr",
+   "how": "stream",
+   "page": "https://www.cbs.co.kr/tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798111443,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4218,
+   "ttff": 5.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "CMC TV",
+  "id": "CMCTV.hr@SD",
+  "group": "Music",
+  "lang": "hrv",
+  "url": "https://stream.cmctv.hr:49998/cmc/live.m3u8",
+  "site": "https://cmc.com.hr/",
+  "logo": "https://i.imgur.com/FCb7Ag2.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798113619,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3254,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "CVTV",
+  "id": "CVTV.us",
+  "group": "Legislative",
+  "lang": "eng",
+  "url": "https://api.v3.invintus.com/StreamURI/persis/2917038973/cvtv23.stream/media.m3u8",
+  "site": "https://www.cvtv.org/livefeed/23",
+  "logo": "https://i.imgur.com/1G0kBMw.png",
+  "upstream": "https://www.cvtv.org/livefeed/23",
+  "proof": {
+   "id": "CVTV.us",
+   "how": "stream",
+   "page": "https://www.cvtv.org/livefeed/23",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798111429,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2149,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "History TV18",
+  "id": "HistoryTV18.in",
+  "group": "Documentary",
+  "lang": "eng",
+  "url": "https://amg30820-amg30820c3-amgplt0173.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30820-amg30820c3-amgplt0173/playlist.m3u8",
+  "site": "https://www.historyindia.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s143133_ld_h15_aa.png?lock=720x540",
+  "upstream": "LG Channels (IN)",
+  "proof": {
+   "id": "HistoryTV18.in",
+   "how": "line-up",
+   "page": "LG Channels (IN)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113635,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2102,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Kanal D",
+  "id": "KanalD.ro",
+  "group": "General",
+  "lang": "ron",
+  "url": "https://stream2.kanald.ro/kanald/master.m3u8",
+  "site": "https://www.kanald.ro/",
+  "logo": "https://i.imgur.com/15ILp0P.png",
+  "upstream": "https://www.kanald.ro/",
+  "proof": {
+   "id": "KanalD.ro",
+   "how": "stream",
+   "page": "https://www.kanald.ro/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798111562,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x404",
+   "kbps": 1015,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Makkah TV",
+  "id": "MakkahTV.sa@SD",
+  "group": "Religious",
+  "lang": "ara",
+  "url": "https://media2.streambrothers.com:1936/8122/8122/playlist.m3u8",
+  "site": "https://makkahtv.tv/",
+  "logo": "https://i.ibb.co/r2k71w5N/download.png",
+  "upstream": "https://makkahtv.tv/",
+  "proof": {
+   "id": "MakkahTV.sa@SD",
+   "how": "stream",
+   "page": "https://makkahtv.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114202,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "854x480",
+   "kbps": 615,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Noursat",
+  "id": "Noursat.lb@SD",
+  "group": "Religious",
+  "lang": "ara",
+  "url": "https://svs.itworkscdn.net/nour4satlive/livestream/playlist.m3u8",
+  "site": "https://noursat.tv/",
+  "logo": "https://i.imgur.com/6Zs5rx4.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Noursat.lb@SD",
+   "how": "stream",
+   "page": "https://noursat.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114063,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1024x576",
+   "kbps": 2141,
+   "ttff": 0.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "PowerTurk TV",
+  "id": "PowerTurkTV.tr",
+  "group": "General",
+  "lang": "tur",
+  "url": "https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playlist.m3u8",
+  "site": "https://www.powerapp.com.tr/powerturk/",
+  "logo": "https://i.imgur.com/9OPoXQG.png",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "seen",
+  "played": {
+   "at": 1798114191,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 7528,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KDFW News",
+  "id": "Q6327814.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-kdfw-lgus/playlist.m3u8",
+  "site": "https://www.myfoxdfw.com/",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "seen",
+  "played": {
+   "at": 1798114280,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5042,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KJRH-TV News",
+  "id": "Q6331601.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-kjrh-tablo/playlist.m3u8",
+  "site": "https://www.kjrh.com/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6331601.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114061,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4154,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KMGH-TV News",
+  "id": "Q6333529.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-kmgh-tablo/playlist.m3u8",
+  "site": "https://thedenverchannel.com",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6333529.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113779,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4148,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KNXV-TV News",
+  "id": "Q6334700.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-knxv-tablo/playlist.m3u8",
+  "site": "https://www.abc15.com",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6334700.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113752,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4167,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KOAA-TV News",
+  "id": "Q6334726.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-koaa-tablo/playlist.m3u8",
+  "site": "https://www.koaa.com/home/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6334726.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114083,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4161,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KRIS-TV News",
+  "id": "Q6336737.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-kris-tablo/playlist.m3u8",
+  "site": "https://www.kristv.com/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6336737.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114083,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4164,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KSBY News",
+  "id": "Q6337512.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-ksby-tablo/playlist.m3u8",
+  "site": "https://www.ksby.com/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6337512.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114080,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4155,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KSHB-TV News",
+  "id": "Q6337714.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-kshb-tablo/playlist.m3u8",
+  "site": "https://www.kshb.com/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6337714.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114082,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4156,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KSTU News",
+  "id": "Q6338271.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-kstu-tablo/playlist.m3u8",
+  "site": "https://fox13now.com",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q6338271.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114065,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4179,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "WFTS-TV News",
+  "id": "Q7949547.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-wfts-tablo/playlist.m3u8",
+  "site": "https://www.abcactionnews.com",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q7949547.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113750,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4153,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "WGBA-TV News",
+  "id": "Q7949658.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-wgba-tablo/playlist.m3u8",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q7949658.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114061,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4152,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "WLEX-TV News",
+  "id": "Q7952194.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-wlex-tablo/playlist.m3u8",
+  "site": "https://lex18.com",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q7952194.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114060,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4153,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "WMAR-TV News",
+  "id": "Q7952640.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-wmar-tablo/playlist.m3u8",
+  "site": "https://www.wmar2news.com/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q7952640.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113754,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4128,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "WTMJ-TV News",
+  "id": "Q7956281.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-wtmj-tablo/playlist.m3u8",
+  "site": "https://www.tmj4.com/",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q7956281.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114089,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4134,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "WTVF News",
+  "id": "Q7956467.us@News",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ewscripps-wtvf-tablo/playlist.m3u8",
+  "site": "https://newschannel5.com",
+  "upstream": "Tablo (US)",
+  "proof": {
+   "id": "Q7956467.us@News",
+   "how": "line-up",
+   "page": "Tablo (US)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113779,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4135,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Radio Farda TV",
+  "id": "RadioFardaTV.us",
+  "group": "News",
+  "lang": "fas",
+  "url": "https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8",
+  "site": "https://www.radiofarda.com/",
+  "logo": "https://i.imgur.com/t3MpSaP.png",
+  "upstream": "https://www.radiofarda.com/live/video/97",
+  "proof": {
+   "id": "RadioFardaTV.us",
+   "how": "stream",
+   "page": "https://www.radiofarda.com/live/video/97",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113235,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1024x576",
+   "kbps": 2109,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RTS",
+  "id": "RTS.ec",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://ddycmnicl95kp.cloudfront.net/live/8v2lejdra382/master.m3u8",
+  "site": "https://www.rts.com.ec/",
+  "logo": "https://i.imgur.com/PML8cJA.png",
+  "upstream": "https://www.rts.com.ec/envivo/",
+  "proof": {
+   "id": "RTS.ec",
+   "how": "stream",
+   "page": "https://www.rts.com.ec/envivo/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113243,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2972,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RTV Novi Pazar",
+  "id": "RTVNoviPazar.rs@SD",
+  "group": "General",
+  "lang": "srp",
+  "url": "https://tv.rtvnp.rs/stream.m3u8",
+  "site": "https://rtvnp.rs/",
+  "logo": "https://i.imgur.com/NpyRVyC.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798113641,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2784,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Safari TV",
+  "id": "SafariTV.in",
+  "group": "Documentary",
+  "lang": "mal",
+  "url": "https://j78dp346yq5r-hls-live.5centscdn.com/safari/live.stream/playlist.m3u8",
+  "site": "https://www.safaritvchannel.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s143739_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://www.safaritvchannel.com/",
+  "proof": {
+   "id": "SafariTV.in",
+   "how": "stream",
+   "page": "https://www.safaritvchannel.com/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113244,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "640x360",
+   "kbps": 774,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Samarra TV",
+  "id": "SamarraTV.iq@SD",
+  "group": "General",
+  "lang": "ara",
+  "url": "https://live.samarra.tv/samarra/ngrp:live_abr/playlist.m3u8",
+  "site": "https://www.samarra.tv/",
+  "logo": "https://i.imgur.com/7uQoIXi.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798113619,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1048x576",
+   "kbps": 1755,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "The Weather Network",
+  "id": "TheWeatherNetwork.ca",
+  "group": "Weather",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01442-pelmorexcorp-theweathernetwork-lgca/playlist.m3u8",
+  "site": "https://www.theweathernetwork.com/",
+  "logo": "https://i.imgur.com/V6ZUwUY.png",
+  "upstream": "LG Channels (CA)",
+  "proof": {
+   "id": "TheWeatherNetwork.ca",
+   "how": "line-up",
+   "page": "LG Channels (CA)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113250,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5660,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV9 Telugu",
+  "id": "TV9Telugu.in@SD",
+  "group": "News",
+  "lang": "tel",
+  "url": "https://amg01106-amg01106c4-amgplt0747.playout.now3.amagi.tv/amg01106c4/hls.m3u8",
+  "site": "https://tv9telugu.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s144031_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798113611,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4456,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV9 Telugu",
+  "id": "TV9Telugu.in",
+  "group": "News",
+  "lang": "tel",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01106-associatedbroad-tv9telugu-lgin/playlist.m3u8",
+  "site": "https://tv9telugu.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s144031_ld_h15_aa.png?lock=720x540",
+  "upstream": "LG Channels (IN)",
+  "proof": {
+   "id": "TV9Telugu.in",
+   "how": "line-up",
+   "page": "LG Channels (IN)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113619,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4468,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Zee 24 Ghanta",
+  "id": "Zee24Ghanta.in",
+  "group": "News",
+  "lang": "ben",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-zee24ghantaa-xiaomi/playlist.m3u8",
+  "site": "https://zeenews.india.com/bengali/",
+  "logo": "https://dtil.tmsimg.com/assets/GNLZZGG0022KGXP.png?lock=720x540",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "seen",
+  "played": {
+   "at": 1798114240,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2327,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Zee Telugu News",
+  "id": "ZeeTeluguNews.in",
+  "group": "News",
+  "lang": "tel",
+  "url": "https://amg02481-amg02481c9-amgplt0173.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg02481-amg02481c9-amgplt0173/playlist.m3u8",
+  "site": "https://zeetelugu.zee5.com/",
+  "logo": "https://dtil.tmsimg.com/assets/GNLZZGG0023178R.png?lock=720x540",
+  "upstream": "LG Channels (IN)",
+  "proof": {
+   "id": "ZeeTeluguNews.in",
+   "how": "line-up",
+   "page": "LG Channels (IN)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798113261,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4324,
+   "ttff": 3.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Auto Motor Sport",
+  "id": "automotorsport.fast",
+  "group": "Sports",
+  "lang": "deu",
+  "url": "https://jmp2.uk/plu-5f760c3d41aa2d0007bfde19.m3u8",
+  "logo": "https://images.pluto.tv/channels/5f760c3d41aa2d0007bfde19/colorLogoPNG.png",
+  "upstream": "Pluto TV (DE)",
+  "proof": {
+   "id": "automotorsport.fast",
+   "how": "line-up",
+   "page": "Pluto TV (DE)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798115076,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2278,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "AWSN",
+  "id": "awsn.fast",
+  "group": "Sports",
+  "lang": "dan",
+  "url": "https://jmp2.uk/plu-660e7404e8fba8000853abc0.m3u8",
+  "logo": "https://images.pluto.tv/channels/660e7404e8fba8000853abc0/colorLogoPNG_1748590816382.png",
+  "upstream": "Pluto TV (DK)",
+  "proof": {
+   "id": "awsn.fast",
+   "how": "line-up",
+   "page": "Pluto TV (DK)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798115175,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2516,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BBC Top Gear",
+  "id": "bbctopgear.fast",
+  "group": "Entertainment",
+  "lang": "dan",
+  "url": "https://jmp2.uk/plu-620234d766314700075cac86.m3u8",
+  "logo": "https://images.pluto.tv/channels/620234d766314700075cac86/colorLogoPNG.png",
+  "upstream": "Pluto TV (DK)",
+  "proof": {
+   "id": "bbctopgear.fast",
+   "how": "line-up",
+   "page": "Pluto TV (DK)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798115177,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2511,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BVB-Frauen",
+  "id": "bvbfrauen.fast",
+  "group": "Sports",
+  "lang": "deu",
+  "url": "https://jmp2.uk/plu-66337ea1307fa300082c28a0.m3u8",
+  "logo": "https://images.pluto.tv/channels/66337ea1307fa300082c28a0/colorLogoPNG_1755794338808.png",
+  "upstream": "Pluto TV (DE)",
+  "proof": {
+   "id": "bvbfrauen.fast",
+   "how": "line-up",
+   "page": "Pluto TV (DE)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798115115,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1216x684",
+   "kbps": 2363,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Dyn Sport Mix",
+  "id": "dynsportmix.fast",
+  "group": "Sports",
+  "lang": "deu",
+  "url": "https://jmp2.uk/plu-6866525c8a412a0e95c438b4.m3u8",
+  "logo": "https://images.pluto.tv/channels/6866525c8a412a0e95c438b4/colorLogoPNG_1753770799796.png",
+  "upstream": "Pluto TV (DE)",
+  "proof": {
+   "id": "dynsportmix.fast",
+   "how": "line-up",
+   "page": "Pluto TV (DE)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798115119,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2515,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "FloHockey 24/7",
+  "id": "flohockey247.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-6a67825875fd5e3828e83703.m3u8",
+  "logo": "https://images.pluto.tv/channels/6a67825875fd5e3828e83703/colorLogoPNG_1785780851784.png",
+  "upstream": "Pluto TV (CA)",
+  "proof": {
+   "id": "flohockey247.fast",
+   "how": "line-up",
+   "page": "Pluto TV (CA)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798115158,
+   "seconds": 121,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 3.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TNA Wrestling",
+  "id": "tnawrestling.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-62ea4dadce395f0007086df2.m3u8",
+  "logo": "https://images.pluto.tv/channels/62ea4dadce395f0007086df2/colorLogoPNG.png",
+  "upstream": "Pluto TV (CA)",
+  "proof": {
+   "id": "tnawrestling.fast",
+   "how": "line-up",
+   "page": "Pluto TV (CA)",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798114977,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 3.8,
+   "stalls": 0
+  }
  }
 ]
