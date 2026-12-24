@@ -9,7 +9,7 @@
         "PROVIDER_INTEGRATION_UNAVAILABLE"
       ],
       "checked": "2026-12-13",
-      "evidence": "sporttv.pt lists 8 live channels, all for subscribers (official app or MEO, NOS, Vodafone, NOWO), Widevine DRM, no API or licence offered to third-party players",
+      "evidence": "SPORT TV 1-7 require a subscription. SPORT TV+ is open on operator TV packages, with sign-in on the official web player. See the separate SportTVPlus.pt override and https://www.sporttv.pt/perguntas-frequentes/",
       "operators": true
     },
     "dazn": {
@@ -20,7 +20,7 @@
         "PROVIDER_INTEGRATION_UNAVAILABLE"
       ],
       "checked": "2026-12-14",
-      "evidence": "DAZN linear channels are for subscribers of DAZN or of a TV operator; no integration offered to third-party players",
+      "evidence": "DAZN premium channels require a subscription. Selected events are free in the official player, sometimes with a free account. FAST editions and individual events are separate from the premium feeds.",
       "operators": true
     },
     "bein": {

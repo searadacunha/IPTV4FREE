@@ -299,12 +299,23 @@ def video(page):
     return {"state": "waiting", "start": start}
 
 
+def due_accounts(known, history, now, limit):
+    """Reserve half the pass for priority broadcasters, then give the oldest due accounts a turn."""
+    def late(cid):
+        previous = history.get(cid, {})
+        return now - previous.get("at", 0) - (HOUR if previous.get("match") else 6 * HOUR)
+
+    ordered = sorted((cid for cid in known if late(cid) >= 0), key=late, reverse=True)
+    brands = [cid for cid in ordered if cs.priority_brand(known[cid]["n"]) or known[cid]["n"] == "LiveModeTV"]
+    first = brands[:(limit + 1) // 2]
+    return (first + [cid for cid in ordered if cid not in first])[:limit]
+
+
 def youtube(st, now, get=web, accounts=10, videos=20):
     """The accounts that already announced a match every hour, the others every six; a video again near its hour."""
     known = {c["c"]: c for c in json.loads((ROOT / "hub/src/main/assets/youtube.json").read_text("utf-8"))["channels"] if c["g"] == "sport"}
     known = {**st["found"], **known}
-    late = lambda c: now - st["yt"].get(c, {}).get("at", 0) - (HOUR if st["yt"].get(c, {}).get("match") else 6 * HOUR)
-    for cid in sorted((c for c in known if late(c) >= 0), key=late, reverse=True)[:accounts]:
+    for cid in due_accounts(known, st["yt"], now, accounts):
         y = st["yt"].setdefault(cid, {})
         y["at"] = now
         try:

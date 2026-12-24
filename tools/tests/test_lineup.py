@@ -1,9 +1,13 @@
 """A line-up says what is wanted: nothing of the account it came from may be kept, and nothing plays without a proven origin."""
+import csv
+import io
 import json
 import sys
 import tempfile
 import unittest
+import urllib.response
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import harvest as hv  # noqa: E402
@@ -23,7 +27,7 @@ CHANNELS = [channel("CanalPlusSport.fr", "Canal+ Sport", kinds=["sports"]), chan
 
 
 class Reading(unittest.TestCase):
-    CONF = {"server": "http://tv.example.net:8080", "username": "bob", "password": "s3cret"}
+    CONF = {"server": "https://tv.example.net:8080", "username": "bob", "password": "s3cret"}
 
     def serve(self, live, groups=None):
         asked = []
@@ -47,7 +51,7 @@ class Reading(unittest.TestCase):
 
     def test_a_list_gives_names_only(self):
         text = '#EXTM3U\n#EXTINF:-1 tvg-id="RTP1.pt" tvg-logo="https://tv.example.net/l.png" group-title="PT",RTP 1\nhttp://tv.example.net:8080/bob/s3cret/1.ts\n'
-        rows = lu.account({"m3u": "http://tv.example.net:8080/get.php?username=bob&password=s3cret"}, lambda url: text)
+        rows = lu.account({"m3u": "https://tv.example.net:8080/get.php?username=bob&password=s3cret"}, lambda url: text)
         self.assertEqual(rows, [{"group": "PT", "name": "RTP 1", "logo": "", "epg": "RTP1.pt"}])
         with tempfile.TemporaryDirectory() as d:
             Path(d, "a.m3u").write_text(text)
@@ -59,13 +63,60 @@ class Reading(unittest.TestCase):
                 lu.account(self.CONF, lambda url: answer)
             self.assertNotRegex(str(e.exception), "bob|s3cret|example")
             self.assertTrue(e.exception.__suppress_context__)
-        real, lu.sources._get = lu.sources._get, lambda url, headers: (403, b"bob", {})
-        try:
+        for conf in (self.CONF, {"m3u": "https://tv.example.net/?key=s3cret"}):
             with self.assertRaises(RuntimeError) as e:
+                lu.account(conf, Mock(side_effect=OSError("bob s3cret example")))
+            self.assertNotRegex(str(e.exception), "bob|s3cret|example")
+            self.assertTrue(e.exception.__suppress_context__)
+
+    def test_only_direct_https_before_fetch(self):
+        fetch = Mock()
+        for url in ("http://tv.example.net", "file:///list", "https://bob:s3cret@tv.example.net", "https://tv.example.net:s3cret"):
+            for conf in ({"m3u": url}, {**self.CONF, "server": url}):
+                with self.subTest(url=url), self.assertRaisesRegex(RuntimeError, "HTTPS") as e:
+                    lu.account(conf, fetch)
+                self.assertNotRegex(str(e.exception), "bob|s3cret|example")
+        fetch.assert_not_called()
+
+    def test_redirects_and_failures_stop_after_one_request(self):
+        for code, destination in ((302, "http://tv.example.net"), (307, "https://other.example.net"), (403, "")):
+            reply = urllib.response.addinfourl(io.BytesIO(b"bob s3cret"), {"location": destination}, self.CONF["server"], code)
+            reply.msg = "secret error"
+            with patch.object(lu._ACCOUNT_OPENER, "_open", return_value=reply) as send, self.assertRaises(RuntimeError) as e:
                 lu.account(self.CONF)
-        finally:
-            lu.sources._get = real
-        self.assertEqual(str(e.exception), "the account's server answered 403")
+            send.assert_called_once()
+            self.assertEqual(str(e.exception), f"the account's server answered {code}")
+            self.assertTrue(reply.closed)
+
+    def test_private_addresses_never_connect(self):
+        with patch("socket.getaddrinfo", return_value=[(None, None, None, None, ("127.0.0.1", 443))]) as resolve, \
+                patch("socket.create_connection") as connect, self.assertRaises(RuntimeError):
+            lu.account(self.CONF)
+        resolve.assert_called_once()
+        connect.assert_not_called()
+
+    def test_https_list_reads_metadata_and_checks_size(self):
+        body = b'#EXTM3U\n#EXTINF:-1 tvg-logo="https://images.example.net/a#s3cret",RTP 1\nhttps://tv.example.net/s3cret\n'
+        url = "https://tv.example.net/list"
+        with patch.object(lu._ACCOUNT_OPENER, "_open", side_effect=lambda *args: urllib.response.addinfourl(io.BytesIO(body), {}, url, 200)):
+            self.assertEqual(lu.account({"m3u": url}), [{"name": "RTP 1", "group": "", "epg": "", "logo": ""}])
+            with patch.object(lu.sources, "MAX_LIST", len(body) - 1), self.assertRaisesRegex(RuntimeError, "too large"):
+                lu.account({"m3u": url})
+
+    def test_private_csv_preserves_original_data(self):
+        entry = {"name": "  =1", "group": "+Group; HD", "country": "pt", "state": "free", "reason": "@name",
+                 "catalog": "-Channel", "id": "\tStation", "sources": 2, "copies": 1}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d, "report.csv")
+            path.touch(mode=0o644)
+            path.chmod(0o644)
+            lu.write_report(path, [entry])
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            with path.open(encoding="utf-8-sig", newline="") as f:
+                header, row = csv.reader(f, delimiter=";")
+            self.assertEqual(header[0], "channel")
+            self.assertEqual(row, ["'  =1", "PT", "'+Group; HD", "free", "'@name", "2", "'-Channel", "'\tStation", "1"])
+            self.assertEqual(entry["name"], "  =1")
 
 
 class Naming(unittest.TestCase):
@@ -105,9 +156,9 @@ class Matching(unittest.TestCase):
                                                                             ("EU | PORTUGAL", "PT – CARTOON NETWORK"), ("EU | PORTUGAL", "PT – RTP 1"), ("AM | USA", "PPV: UFC 01"), ("EU | FRANCE", "FR – PERSONNE"))]
         found = lu.match(rows, lu.Names(CHANNELS, COUNTRIES), hv.Base(catalog), {"TRTSpor.tr": [{"url": "https://tv-trtspor.medya.trt.com.tr/master.m3u8"}]}, {"RTP1.pt": 1}, {})
         self.assertEqual({m["name"]: (m["state"], m.get("reason", ""), m["copies"]) for m in found}, {
-            "Canal 11": (lu.FREE, "", 2), "Canal+ Sport": (lu.PAY, "SUBSCRIPTION_REQUIRED", 1), "C8": (lu.NONE, "CLOSED", 1), "TRT Spor": (lu.PLAYABLE, "", 1), "CARTOON NETWORK": (lu.PAY, "SUBSCRIPTION_REQUIRED", 1),
+            "Canal 11": (lu.VERSION, "Canal 11 Internacional", 2), "Canal+ Sport": (lu.PAY, "SUBSCRIPTION_REQUIRED", 1), "C8": (lu.NONE, "CLOSED", 1), "TRT Spor": (lu.PLAYABLE, "", 1), "CARTOON NETWORK": (lu.PAY, "SUBSCRIPTION_REQUIRED", 1),
             "RTP 1": (lu.NONE, "SOURCE_NOT_AUTHORIZED", 1), "UFC 01": ("", "", 1), "PERSONNE": (lu.UNKNOWN, "", 1)})
-        self.assertEqual({k: v for k, v in lu.summary(found).items() if k in ("rows", "slots", "channels", lu.FREE)}, {"rows": 9, "slots": 1, "channels": 7, lu.FREE: 1})
+        self.assertEqual({k: v for k, v in lu.summary(found).items() if k in ("rows", "slots", "channels", lu.FREE)}, {"rows": 9, "slots": 1, "channels": 7, lu.FREE: 0})
 
     def test_a_version_is_not_the_channel(self):
         chans = [channel("ABC.us", "ABC"), channel("POPTV.si", "POP TV"), channel("Pop.uk", "Pop"), channel("Channel24.ua", "Channel 24"), channel("France24.fr", "France 24"), channel("FuelTV.pt", "Fuel TV"), channel("CNN.us", "CNN"),
