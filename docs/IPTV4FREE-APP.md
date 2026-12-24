@@ -9,7 +9,7 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 |---|---|
 | Project | [`hub/`](../hub/) (Gradle, Kotlin, Media3) — one APK, one entry point (`MainActivity`) |
 | Package | `com.local.streaming4free`, kept on purpose: the update installs over the hub and keeps its favorites, history, resume positions and settings |
-| Version | 4.0 (versionCode 8); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
+| Version | 4.1 (versionCode 9); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
 
 ## What 4.1 adds (2026-12-24)
@@ -103,7 +103,7 @@ in the preview box; OK on that channel (or PLAY) goes back to full screen. CH+/C
 
 | Source | In the app | Notes |
 |---|---|---|
-| Checked catalog | `hub/src/main/assets/catalog.json`, 2 300 channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
+| Checked catalog | `hub/src/main/assets/catalog.json`, 2 481 channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
 | The owner's lists (France, Portugal) | the lab folder `~/.local/state/iptv4free/lab/`, outside the repository ([lab](LAB.md)) | **Lab build only**: some are relays the public catalog excludes. `tools/clean_lists.py` keeps what was seen playing; the public build never reads them, and `tools/check_apk.py` fails a public APK that holds any |
 | M3UPT, Free-TV, iptv-org | CHAÎNES → Public lists, not checked. Downloaded by the TV, kept 12 h | As their authors publish them, relays included |
 
