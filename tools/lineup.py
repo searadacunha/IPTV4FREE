@@ -360,9 +360,11 @@ def seek(label, what, minutes):
 
 
 def at_once():
-    """Streams to play at once: the harvest's count, and up to six while the processors have time, for somebody waits for this one."""
+    """Streams to play at once: the harvest's count, or eight while two processors and a half are really free, for somebody waits
+    for this one. macOS's load average counts what waits for the network, and playing is mostly that."""
     n = hv.room()[0]
-    return n and max(n, min(6, int((os.cpu_count() or 4) + 2 - os.getloadavg()[0])))
+    busy = sum(float(x) for x in hv.run(["ps", "-axo", "pcpu="]).stdout.replace(",", ".").split()) / 100
+    return n and (8 if (os.cpu_count() or 4) - busy > 2.5 else max(n, 3))
 
 
 def play(db, base, ctx, now, most=60):
@@ -384,7 +386,7 @@ def play(db, base, ctx, now, most=60):
         except Exception as e:  # recognised another time: what it played is kept
             return r, {"text": f"not looked at: {type(e).__name__}"}
     done = 0
-    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
         while ready or running:
             for _ in range(min(len(ready), max(0, at_once() - len(running)))):
                 s = ready.pop(0)
