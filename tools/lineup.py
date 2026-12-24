@@ -58,7 +58,9 @@ SLOT = re.compile(r"^\W*$|#{3,}|^(?:ppv\b|(?:nfl|nba|mlb|nhl|ncaa\w*|mls|ufc|mma
                   r"(?:nfl|nba|mlb|nhl) teams?\b|corona ?virus|.*\bstats$|test\b|no event)", re.I)
 # renamed since the line-up was written, or known here under another name: (country, name without spaces) -> tvg-id
 RENAMED = {("fr", "equipe21"): "LEquipe.fr", ("fr", "planete"): "PlanetePlus.fr", ("fr", "planeteci"): "PlanetePlusCrime.fr", ("fr", "planeteaande"): "PlanetePlusAventure.fr", ("fr", "infosport"): "InfosportPlus.fr",
-           ("pt", "tvi24"): "CNNPortugal.pt", ("pt", "axnblack"): "AXNMovies.pt", ("pt", "tvei"): "TVEInternacional.es", ("pt", "tve24h"): "24Horas.es"}
+           ("pt", "tvi24"): "CNNPortugal.pt", ("pt", "axnblack"): "AXNMovies.pt", ("pt", "tvei"): "TVEInternacionalEurope.es", ("pt", "tve24h"): "24Horas.es", ("pt", "tvgalicia"): "GaliciaTVEuropa.es",
+           ("pt", "ftv"): "FashionTVEurope.fr", ("pt", "bloomberg"): "BloombergTV.us", ("pt", "tcvcabo"): "TCV.cv", ("pt", "afromusic"): "AfroMusicChannel.ao", ("fr", "neutical"): "NauticalChannel.it", ("fr", "djazz"): "StingrayDJAZZ.ca",
+           ("br", "sbt"): "SBTNacional.br"}
 # sold by subscription wherever they are, whatever the database knows of them: only said of a channel without a free source
 BRANDS = re.compile(r"^(?:canal ?\+|canal (?:cin[eé]ma|sport|family|decale|s[eé]ries|news)|cin[eé] ?\+|cine (?:premier|club|classic|emotion|frisson|famiz)|c more|cartoon ?network|boomerang|nick(?:elodeon|toons| jr| junior)?\b|"
                     r"disney|discovery|animal planet|nat(?:ional)? geo|investigation discovery|id investigation|hbo|cinemax|showtime|starz|telecine|fox (?:life|movies|crime|comedy|premium|cinema|action|classics?|family)|fox$|fx[xm]?$|"
@@ -232,13 +234,15 @@ def streams_of(ctx, refresh=False):
 def held(base, names, cid, name, where):
     """(the catalog's entry for a channel, whether it is another version of it): another town's station of an American network,
     another language, the same an hour later. A platform's channel, whose country nobody says, only counts when no other bears that name."""
+    spoken = {w for c in where for w in SPOKEN.get(c, "").split()} | set(where)
+    feeds = [i for i in base.items if cid and ps.base_id(i.get("id", "")).lower() == cid.lower()]
+    if feeds:
+        ours = [i for i in feeds if ps.identity(i["id"]) == cid.lower() or i["id"].partition("@")[2].lower() in EVERYWHERE | spoken]
+        return (ours or feeds)[0], not ours
     item, _ = base.find(cid or f"{hv.squeeze(name)}.{(where or [''])[0]}", name)
     if not item:
         return None, False
-    theirs, _, feed = item.get("id", "").partition("@")
-    if cid and theirs.lower() == cid.lower():
-        spoken = {w for c in where for w in SPOKEN.get(c, "").split()} | {c.lower() for c in where}
-        return item, not (ps.identity(item["id"]) == cid.lower() or feed.lower() in EVERYWHERE | spoken)
+    theirs = ps.base_id(item.get("id", ""))
     if item.get("c"):
         return (item, bool(cid) and theirs in names.meta) if item["c"] in ([ps.country(cid)] if cid else where) else (None, False)
     if re.match(r"(?i)(abc|nbc|cbs|fox|cw|pbs) ?\d", name):  # an American town's station: its free stream is its news desk's, not its broadcast

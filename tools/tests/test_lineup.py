@@ -109,15 +109,15 @@ class Matching(unittest.TestCase):
 
     def test_a_version_is_not_the_channel(self):
         chans = [channel("ABC.us", "ABC"), channel("POPTV.si", "POP TV"), channel("Pop.uk", "Pop"), channel("Channel24.ua", "Channel 24"), channel("France24.fr", "France 24"), channel("FuelTV.pt", "Fuel TV"), channel("CNN.us", "CNN"),
-                 channel("CNNInternational.us", "CNN International"), channel("PinkPanther.ca", "Pink Panther Show")]
+                 channel("CNNInternational.us", "CNN International"), channel("PinkPanther.ca", "Pink Panther Show"), channel("MoneyTV.us", "Money TV")]
         items = [("ABC KSTP-TV", "ABC.us@KSTPTV", "us"), ("Pop", "pop.fast", ""), ("Channel 24", "Channel24.ua", "ua"), ("France 24 Français", "France24.fr@French", "fr"), ("Fuel TV", "FuelTV.pt@EMEA", "pt"), ("CNN", "CNNInternational.us", "us"),
-                 ("Retro Racing", "retroracing.fast", "")]
+                 ("Retro Racing", "retroracing.fast", ""), ("Money TV +", "MoneyTV.us@Plus", "us"), ("Money TV Europe", "MoneyTV.us@Europe", "us")]
         base = hv.Base({"rows": [{"cat": "live", "row": "int", "items": [{"n": n, "u": f"https://x.example/{i}.m3u8", "id": cid, **({"c": c} if c else {})} for i, (n, cid, c) in enumerate(items)]}]})
         lands = COUNTRIES + [{"code": "SI", "name": "Slovenia"}, {"code": "UA", "name": "Ukraine"}]
         rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("AM | USA", "US – ABC"), ("EU | SLOVENIA", "POP TV"), ("AS | PAKISTAN", "PK – CHANNEL 24"), ("EU | FRANCE", "FR – FRANCE 24"), ("EU | PORTUGAL", "PT – FUEL TV HD"),
-                                                                            ("AM | USA", "US – CNN"), ("AM | USA", "US – RETRO RACING"))]
+                                                                            ("AM | USA", "US – CNN"), ("AM | USA", "US – RETRO RACING"), ("EU | PORTUGAL", "PT – MONEY TV"))]
         found = {m["name"]: m["state"] for m in lu.match(rows, lu.Names(chans, lands), base, {}, {}, {})}
-        self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE})
+        self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE, "Money TV": lu.FREE})
 
     def test_brands(self):
         for name in ("CARTOON NETWORK", "Canal+ Cinéma", "SKY CINEMA", "Eleven Sports 1", "MTV Hits", "GLOBO", "Star Sports 1", "TELEFOOT STADIUM 3"):
