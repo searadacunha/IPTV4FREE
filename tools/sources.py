@@ -52,6 +52,17 @@ SAME = {
 MAX_LIST = 64 * 1024 * 1024
 
 
+# servers where one path gives every channel: the parameter that says which one (Ottera and Publica, NEW ID, Xumo)
+CHANNEL = re.compile(r"(?:^|&)((?:ads\.)?(?:network_id|channel_id|xumo_channelId))=([^&]+)")
+
+
+def address(url):
+    """What tells one stream from another: provenance.key(), plus the channel's number where the path alone names nobody. Without it
+    every channel of such a server took the identity of the first one a list named, and served as the others' fallback."""
+    m = CHANNEL.search(urllib.parse.urlsplit(url).query)
+    return provenance.key(url) + (f"?{m[1]}={m[2]}" if m else "")
+
+
 def _get(url, headers):
     req = urllib.request.Request(url, headers={"User-Agent": ps.UA, **headers})
     try:
@@ -143,7 +154,7 @@ class M3UPT(SourceAdapter):
     scope = "Portuguese and lusophone broadcasters' own streams, listed by M3UPT"
 
     def select(self, c, ctx):
-        known = ctx["id_of"].get(provenance.key(c["url"]), "")
+        known = ctx["id_of"].get(address(c["url"]), "")
         if known and ps.country(known) not in (ps.country(c["id"]), *LUSO):  # "TVE24h.pt" is Spain's 24 Horas: the address tells which channel it is
             c["id"] = known
         # TVI's group comes from its own site (tools/official.m3u): the passes M3UPT republishes in files of its own are refused once old
@@ -226,7 +237,7 @@ class TDTChannels(SourceAdapter):
     def select(self, c, ctx):
         # the tvg-id iptv-org gives this very address, else this very name in this country: for the guide and the fallbacks
         # else one of its own: the addresses of a row of the table are one channel and its fallbacks, not as many channels
-        c["id"] = ctx["id_of"].get(provenance.key(c["url"])) or ctx["id_named"].get((ps.plain_name(c["name"]), c["cc"])) or ps.plain_name(c["name"]) + ".tdt"
+        c["id"] = ctx["id_of"].get(address(c["url"])) or ctx["id_named"].get((ps.plain_name(c["name"]), c["cc"])) or ps.plain_name(c["name"]) + ".tdt"
         return c["group"] != "Music"
 
     def lang(self, c, ctx):
@@ -394,7 +405,7 @@ class Lineup(SourceAdapter):
     def select(self, c, ctx):
         """Its tvg-id: the one the lists give that very address, else the listed channel of its name. In a country's own
         language, that channel must speak it too: "TV Flow" of Brazil is not Britain's, nor a dubbed series its original."""
-        c["id"] = ctx.get("id_of", {}).get(provenance.key(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
+        c["id"] = ctx.get("id_of", {}).get(address(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
         base = ps.base_id(c["id"])
         c["said"], known = self.speaks(c), ctx.get("langs_of", {}).get(base, ())
         if c["group"] == "Sports" and known and c["said"] not in known:
@@ -646,7 +657,7 @@ def context(refresh=False):
     for c in index:
         if c["id"] and c["url"] in lang_of:
             langs_of.setdefault(ps.base_id(c["id"]), set()).add(lang_of[c["url"]])
-    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {provenance.key(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
+    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {address(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
             "id_index": {n: next(iter(ids.values())) for n, ids in by_name.items() if len(ids) == 1},
             "site_of": {c["id"]: c["website"] for c in database if c.get("website")},
             "channel_meta": {c["id"]: c for c in database}}
