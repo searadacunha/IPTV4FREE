@@ -95,6 +95,7 @@ create table if not exists repos(name text primary key, branch text, licence tex
 create table if not exists blobs(sha text primary key);
 create table if not exists asked(q text primary key, at int);
 create table if not exists sites(site text primary key, at int, shown int);
+create table if not exists accounts(site text, account text, page text, at int, primary key(site, account));
 create table if not exists kv(k text primary key, v text);
 create table if not exists checks(key text, at int, status text, seconds real, stalls int, stalled real, size text, kbps int, ttff real);
 create table if not exists streams(key text primary key, url text, id text, name text, grp text, lang text, site text, logo text, upstream text, prio int, added int, geo int default 0,
@@ -126,7 +127,7 @@ def git(*args, timeout=120, check=True):
 def database(path=None):
     if path is None:
         STATE.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path or STATE / "harvest.db", timeout=30)
+    db = sqlite3.connect(path or STATE / "harvest.db", timeout=120)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
     return db
@@ -333,7 +334,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
     prio = focus(meta, lang)
     if prio is None:
         return "off topic"
-    if pay(c["name"]) or pay(meta["name"]):
+    if not proof and (pay(c["name"]) or pay(meta["name"])):  # a list's word is worth nothing here; what the channel's own site plays goes on to the gate
         return "pay channel"
     item, _ = base.find(cid, meta["name"])
     mates = [u for (u,) in db.execute("select url from streams where key<>? and lower(id||'@') like ?", (k, ps.base_id(cid).lower() + "@%"))] + ([item["u"], *item.get("a", [])] if item else [])
@@ -451,28 +452,36 @@ def github(db, base, ctx, now):
 
 # ---------------------------------------------------------------- (3) official sites
 
-def read_site(site, wanted):
-    """({wanted address: page that shows it}, {plain stream address: page}) of an official site, read as a visitor."""
+ACCOUNT = re.compile(r"youtube\.com/(?:embed/live_stream\?channel=)?(channel/UC[\w-]{22}|UC[\w-]{22}|@[\w.-]{3,}|(?:user|c)/[\w.-]{3,})")
+
+
+def read_site(site, wanted, accounts=None):
+    """({wanted address: page that shows it}, {plain stream address: page}) of an official site, read as a visitor. [accounts]
+    receives the YouTube accounts it links to, each with the page."""
     shown = {}
 
     def reading(url, limit):
         code, final, kind, body = ps.fetch(url, limit)
         body = re.sub(rb":443(?=\\?/)", b"", body)  # the same address, written in full
-        for a in ADDRESS.findall(provenance.plain(body.decode("utf-8", "replace"))):
+        text = provenance.plain(body.decode("utf-8", "replace"))
+        for a in ADDRESS.findall(text):
             shown.setdefault(a, url)
+        for a in ACCOUNT.findall(text) if accounts is not None else ():
+            accounts.setdefault("channel/" + a if a.startswith("UC") else a, url)
         return code, final, kind, body
     hits = provenance.search(site, wanted or ["https://none.invalid/-"], reading)
     return {u: page for u, (page, how) in hits.items() if how == "stream"}, shown
 
 
-def sites(db, base, ctx, now):
-    """Looks for the candidates on their channels' sites, then reads the sites of channels the catalog lacks. A few at a time."""
+def sites(db, base, ctx, now, asked=None):
+    """Looks for the candidates on their channels' sites, then reads the sites of channels the catalog lacks. A few at a time;
+    [asked]: these sites instead (tools/review.py)."""
     at = dict(db.execute("select site, at from sites"))
     waiting = collections.defaultdict(list)
     for s in db.execute("select * from streams where site<>'' and identity not in ('wrong','other') and (rights='' or how<>'' and proved<?) order by prio", ((datetime.date.today() - datetime.timedelta(days=20)).isoformat(),)):
         waiting[s["site"]].append(s)
-    todo = [u for u in waiting if now - at.get(u, 0) > 14 * DAY]
-    if len(todo) < 40:
+    todo = [u for u in waiting if now - at.get(u, 0) > 14 * DAY] if asked is None else asked
+    if len(todo) < 40 and asked is None:
         lacking = []
         for m in ctx["channel_meta"].values():
             site = (m.get("website") or "").replace("http://", "https://", 1)
@@ -481,16 +490,17 @@ def sites(db, base, ctx, now):
                 lacking.append((prio, site))
         todo += [u for _, u in sorted(set(lacking))]
     todo = [u for u in dict.fromkeys(todo) if not provenance.SHARED.search(u)][:40]
-    chrome = next((c for c in provenance.CHROMES if shutil.which(c)), None)
+    chrome, accounts = next((c for c in provenance.CHROMES if shutil.which(c)), None), collections.defaultdict(dict)
 
     def one(site):
         try:
-            return read_site(site, [s["url"] for s in waiting.get(site, [])])
+            return read_site(site, [s["url"] for s in waiting.get(site, [])], accounts[site])
         except Exception as e:  # one broken site must not stop the others
             log(f"{site}: {type(e).__name__}")
             return {}, {}
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(8 if asked is None else 48) as pool:
         found = dict(zip(todo, pool.map(one, todo)))
+    db.executemany("insert or ignore into accounts values(?,?,?,?)", [(site, a, page, now) for site, l in accounts.items() for a, page in l.items()])
     silent = [u for u in todo if not found[u][0] and not found[u][1]]
     today, browsed = datetime.date.today().isoformat(), 0
     for site in todo:

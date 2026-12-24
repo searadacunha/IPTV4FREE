@@ -34,6 +34,7 @@ import probe_streams as ps  # noqa: E402
 import provenance  # noqa: E402
 import registry  # noqa: E402
 import sources  # noqa: E402
+import wikidata  # noqa: E402
 
 STATE = hv.STATE.parent / "lineup"
 CATALOG, MANIFEST = ps.ROOT / "hub/src/main/assets/catalog.json", sources.Wanted.manifest
@@ -158,21 +159,22 @@ def tidy(row, known):
 
 
 def spellings(name):
-    """Keys of a name, the closest first: as written, without "TV", with figures for numbers."""
+    """Keys of a name, the closest first: as written, with figures for numbers, without "TV", in the singular ("BT Sports 1")."""
     plain = re.sub(r"[^a-z0-9+&]+", " ", ascii_words(name).replace("&", " and ")).split()
     figures = [NUMBERS.get(w, w) for w in plain]
     bare = [w for w in figures if w not in ("tv", "the", "channel", "la", "le", "television")]
-    return list(dict.fromkeys(k for k in ("".join(plain), "".join(figures), "".join(bare), "".join(bare).replace("+", "")) if len(k) > 1))
+    single = "".join(re.sub(r"(?<=[a-z]{4})s$", "", w) for w in bare).replace("+", "")
+    return list(dict.fromkeys(k for k in ("".join(plain), "".join(figures), "".join(bare), "".join(bare).replace("+", ""), single) if len(k) > 1))
 
 
 class Names:
     """The channels of the iptv-org database by name; closed and adult ones are known, never wanted."""
 
-    def __init__(self, channels, countries=(), prefer=()):
-        self.meta, self.prefer = {c["id"]: c for c in channels}, prefer  # prefer: between two channels of one name, one that has a free stream
+    def __init__(self, channels, countries=(), prefer=(), more=None):
+        self.meta, self.prefer, self.more = {**{c["id"]: c for c in channels}, **(more.meta if more else {})}, prefer, more  # prefer: between two channels of one name, one that has a free stream; more: the names tried after these
         self.known = {c["code"].lower(): [c["code"].lower()] for c in countries} | {re.sub(r"[^a-z]", "", ascii_words(c["name"])): [c["code"].lower()] for c in countries}
         self.land = {c["code"].lower(): c["name"] for c in countries}
-        self.by = [collections.defaultdict(set) for _ in range(4)]
+        self.by = [collections.defaultdict(set) for _ in range(5)]
         for c in channels:
             for n in hv.names(c):
                 for level, k in enumerate(spellings(hv.clean(n) or n)):
@@ -180,27 +182,37 @@ class Names:
 
     def find(self, name, *lands):
         """The one channel of that name: in the group's countries, then the prefix's, else anywhere when only one bears it. Tried
-        as written, then without what follows (a town, "Plus", a language), then with the country's language."""
+        as written, then without what follows (a town, "Plus", a language), then with the country's language. The second list
+        (Wikidata's, tools/wikidata.py) is asked last, in these countries only, as its aliases are those of whole networks, and never
+        without the town: "NBC 10 (Knoxville)" is not the NBC 10 it knows."""
+        return self.here(name, *lands) or self.abroad(name, *lands) or (self.more.among(name, next(filter(None, lands)), 0) if self.more and any(lands) and "(" not in name else "")
+
+    def here(self, name, *lands):
         short = re.sub(r"\s*\([^)]*\)", "", name).strip()
         for n in dict.fromkeys(filter(None, (name, short, TAIL.sub("", short)))):
             for where in filter(None, lands):
                 if found := RENAMED.get((where[0], "".join(spellings(n)[:1]))) or self.among(n, where) \
                         or next((i for w in SPOKEN.get(where[0], "").split() if (i := self.among(f"{n} {w}", where) or self.anywhere(f"{n} {w}"))), ""):
                     return found
+        return ""
+
+    def abroad(self, name, *lands):
+        short = re.sub(r"\s*\([^)]*\)", "", name).strip()
         if any((c, k) in HOMONYMS for where in lands for c in where[:1] for k in spellings(short)):
             return ""
         return self.anywhere(name) or self.anywhere(short)
 
-    def among(self, name, where):
+    def among(self, name, where, sure=4):
+        """[sure]: how many of the spellings are enough by themselves; with the others, a short name counts in the group's own country only."""
         keys = spellings(name)
-        for k in keys:
+        for n, k in enumerate(keys):
             for by in self.by:
                 hit = [i for i in by.get(k, ()) if self.meta[i]["country"].lower() in where]
                 hit = [i for i in hit if not self.meta[i].get("closed")] or hit
                 for better in (lambda i: self.meta[i]["country"].lower() == where[0], lambda i: spellings(self.meta[i]["name"])[:1] == keys[:1], lambda i: i in self.prefer):
                     if len(hit) > 1:
                         hit = [i for i in hit if better(i)] or hit
-                if len(hit) == 1:
+                if len(hit) == 1 and (n < sure or len(k) >= 8 or self.meta[hit[0]]["country"].lower() == where[0]):
                     return hit[0]
         return ""
 
@@ -210,6 +222,18 @@ class Names:
         hit = [i for i in self.by[0].get(keys[0], ()) if not self.meta[i].get("closed")] if keys and len(keys[0]) >= 5 else []
         hit = [i for i in hit if i in self.prefer] or hit if len(hit) > 1 else hit
         return hit[0] if len(hit) == 1 else ""
+
+
+def who(prefer):
+    """Every channel by name: iptv-org's, then Wikidata's."""
+    base, countries = registry.download("channels", False), registry.download("countries", False)
+    return Names(base, countries, prefer, Names(wikidata.merged(base, spellings), countries, prefer))
+
+
+def told(label):
+    """{group|name: tvg-id} of the rows somebody recognised (tools/review.py answers), next to the line-up; "" says it is no channel."""
+    path = folder(label) / "names.json"
+    return json.loads(path.read_text("utf-8")) if path.is_file() else {}
 
 
 # ---------------------------------------------------------------- what is free of it
@@ -230,7 +254,7 @@ def streams_of(ctx, refresh=False):
             c = {**c, "id": sources.SAME.get(c["id"], c["id"]), "lang": ctx["lang_of"].get(c["url"]) or "", "site": (ctx["site_of"].get(cid) or "").replace("http://", "https://", 1)}
             gate = GATE if a.name == "iptv-org" else a
             known[cid].append(c)
-            if gate.authorised(c) and not hv.pay(meta["name"]):
+            if gate.authorised(c):  # a pay brand's name alone refuses nothing: the gate asks its own site for a proof
                 may[cid].append(c)
     return known, may
 
@@ -256,15 +280,16 @@ def held(base, names, cid, name, where):
     return item, False
 
 
-def match(rows, names, base, free, listed, reasons):
-    """One line per channel of the line-up: what it is, and what of it is free. Copies in several qualities count once."""
+def match(rows, names, base, free, listed, reasons, told=None):
+    """One line per channel of the line-up: what it is, and what of it is free. Copies in several qualities count once. PAY says how
+    the channel is sold, not that nothing of it is free: sites() and play() look for it like for the others."""
     out = collections.OrderedDict()
     for r in rows:
         name, group, prefix = tidy(r, names.known)
         if SLOT.match(name) or SLOT.match(r["name"]):
             out.setdefault(("slot", name.lower(), r["group"]), {"name": name or r["name"], "group": r["group"], "id": "", "state": "", "copies": 0})["copies"] += 1
             continue
-        cid = names.find(name, group, prefix)
+        cid = (told or {}).get(f"{r['group']}|{name}") or names.find(name, group, prefix)
         meta = names.meta.get(cid) or {}
         land = meta.get("country", "").lower() or (prefix or group or [""])[0]
         k = (cid,) if cid else (hv.squeeze(name) or name, land)
@@ -293,8 +318,10 @@ def played(found, streams):
     for cid, status, r, valid in streams:
         by[ps.base_id(cid)].append((valid or r.endswith("1"), status))
     for m in found:
-        if m["state"] in (PLAYABLE, NONE) and by.get(m["id"]):
+        if m["state"] in (PLAYABLE, NONE, PAY) and by.get(m["id"]):
             good = any(ok for ok, _ in by[m["id"]])
+            if m["state"] == PAY and not good:
+                continue
             m.update(state=PLAYABLE if good else NONE, reason="" if good else by[m["id"]][0][1])
     return found
 
@@ -326,9 +353,9 @@ def compare(label):
     rows = json.loads((folder(label) / "lineup.json").read_text("utf-8"))
     ctx = sources.context(False)
     base, (listed, free) = hv.Base(json.loads(CATALOG.read_text("utf-8"))), streams_of(ctx)
-    names = Names(registry.download("channels", False), registry.download("countries", False), {ps.base_id(i["id"]) for i in base.items if i.get("id")} | set(free))
+    names = who({ps.base_id(i["id"]) for i in base.items if i.get("id")} | set(free))
     reasons = {c["id"]: c["status"] for c in json.loads((ps.ROOT / "hub/src/main/assets/registry.json").read_text("utf-8"))["channels"]}
-    found = match(rows, names, base, free, listed, reasons)
+    found = match(rows, names, base, free, listed, reasons, told(label))
     if (folder(label) / "harvest.db").is_file():
         db = hv.database(folder(label) / "harvest.db")
         found = played(found, db.execute("select id, status, r, valid from streams where rights<>'' and r<>'' and identity not in ('wrong','other')").fetchall())
@@ -345,10 +372,43 @@ def compare(label):
 
 def bench(label):
     """The harvest's own steps (tools/harvest.py) on a database of this line-up, for its channels only."""
-    wanted = {m["id"]: rank(m) for m in json.loads((folder(label) / "matches.json").read_text("utf-8")) if m["id"] and m["state"] in (PLAYABLE, NONE) and m["reason"] != "CLOSED"}
+    wanted = {m["id"]: rank(m) for m in json.loads((folder(label) / "matches.json").read_text("utf-8")) if m["id"] and m["state"] in (PLAYABLE, NONE, PAY) and m["reason"] != "CLOSED"}
     hv.STATE, hv.FRAMES, hv.GATE = folder(label), folder(label) / "frames", GATE
     hv.focus = lambda meta, lang: None if {"xxx", "shop"} & set(meta.get("categories") or []) else wanted.get(meta["id"])  # instead of the harvest's own subjects
-    return hv.database(folder(label) / "harvest.db"), hv.Base(json.loads(CATALOG.read_text("utf-8"))), hv.context(False), wanted
+    return shared(hv.database(folder(label) / "harvest.db")), hv.Base(json.loads(CATALOG.read_text("utf-8"))), complete(hv.context(False), wanted), wanted
+
+
+def shared(db):
+    """Several steps write to this database at once: each statement is kept by itself, so none waits for another's network."""
+    db.execute("pragma journal_mode=wal")
+    db.isolation_level = None
+    return db
+
+
+def complete(ctx, wanted):
+    """What the harvest's steps read, plus the wanted channels only Wikidata knows, under their country's usual language."""
+    common = collections.defaultdict(collections.Counter)
+    for cid, lang in ctx["speaks"].items():
+        if cid in ctx["channel_meta"]:
+            common[ctx["channel_meta"][cid]["country"]][lang] += 1
+    for m in wikidata.merged(registry.download("channels", False), spellings):
+        cid = m["id"]
+        if cid not in wanted:
+            continue
+        site = m.get("website") or ""
+        if cid not in ctx["channel_meta"]:
+            m = {**m, "alt_names": [n for n in m["alt_names"] if len(hv.squeeze(n)) > 3]}
+            ctx["written"][cid] = {hv.squeeze(n) for n in hv.names(m)}
+            for n in hv.names(m):
+                ctx["bearers"][hv.squeeze(hv.clean(n))].add(cid)
+            ctx["speaks"][cid] = next((lang for lang, _ in common[m["country"]].most_common(1)), "")
+        elif ctx["channel_meta"][cid].get("website") or not site:
+            continue
+        ctx["channel_meta"][cid] = m if cid not in ctx["channel_meta"] else {**ctx["channel_meta"][cid], "website": site}
+        if site and cid not in ctx["tenants"][ps.registrable(ps.host_of(site))]:
+            ctx["tenants"][ps.registrable(ps.host_of(site))].append(cid)
+            ctx["site_of"][cid] = site
+    return ctx
 
 
 def seek(label, what, minutes):
@@ -379,11 +439,11 @@ def seek(label, what, minutes):
 
 
 def at_once():
-    """Streams to play at once: the harvest's count, or eight while two processors and a half are really free, for somebody waits
-    for this one. macOS's load average counts what waits for the network, and playing is mostly that."""
+    """Streams to play at once: the harvest's count, or eight while two processors and a half are really free, fourteen while four
+    are, for somebody waits for this one. macOS's load average counts what waits for the network, and playing is mostly that."""
     n = hv.room()[0]
-    busy = sum(float(x) for x in hv.run(["ps", "-axo", "pcpu="]).stdout.replace(",", ".").split()) / 100
-    return n and (8 if (os.cpu_count() or 4) - busy > 2.5 else max(n, 3))
+    free = (os.cpu_count() or 4) - sum(float(x) for x in hv.run(["ps", "-axo", "pcpu="]).stdout.replace(",", ".").split()) / 100
+    return n and (14 if free > 4 else 8 if free > 2.5 else max(n, 3))
 
 
 def play(db, base, ctx, now, most=60):
@@ -405,7 +465,7 @@ def play(db, base, ctx, now, most=60):
         except Exception as e:  # recognised another time: what it played is kept
             return r, {"text": f"not looked at: {type(e).__name__}"}
     done = 0
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(14) as pool:
         while ready or running:
             for _ in range(min(len(ready), max(0, at_once() - len(running)))):
                 s = ready.pop(0)
@@ -414,6 +474,8 @@ def play(db, base, ctx, now, most=60):
                 s, (r, seen) = running.pop(f), f.result()
                 if seen.get("identity") == "page" and crowded(db, s):
                     seen = {**seen, "identity": ""}
+                if s["how"] == "line-up" and hv.passes(r) and not seen.get("status") and not seen.get("identity") and not base.find(s["id"], s["name"])[0]:
+                    seen = {**seen, "identity": "line-up"}  # the platform's own list says which channel it is, as for Plex and Rakuten TV
                 if r["status"] != cs.LOCAL:
                     hv.record(db, s, r, round(time.time()), seen)
                     hv.log(f"{s['name']} ({s['id']}): {seen.get('status') or r['status']} {r.get('size', '')} {round(r.get('media') or 0)} s, {r.get('stalls', 0)} stall(s), channel: {seen.get('identity') or s['identity'] or '?'}")

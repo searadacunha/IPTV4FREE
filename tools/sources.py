@@ -618,11 +618,22 @@ class Wanted(Harvested):
     name = "Wanted"
     scope = "validated by tools/lineup.py: shown by the broadcaster or on an official platform, played two minutes from the home line"
     manifest = Path(__file__).resolve().parent / "wanted_sources.json"
+    # where the platforms themselves serve the channels of their line-ups; Pluto TV's link is only its channel's number (ps.pluto_url)
+    SERVED = re.compile(r"^https://(?:[\w.-]+\.)?(?:samsungtv\.plus|amagi\.tv|wurl\.(?:com|tv)|frequency\.stream|otteravision\.com|ottera\.tv|transmit\.live|getpublica\.com|its-newid\.net|daiconnect\.com|sofast\.tv|"
+                        r"fast\.rakuten\.tv|mediatailor\.[\w-]+\.amazonaws\.com)/|^https://jmp2\.uk/plu-[0-9a-f]{24}\.m3u8$")
 
     def rights(self, c):
-        """The harvest's rule, or a domain that carries the channel's name (tv-trt1.medya.trt.com.tr); a shared CDN never does."""
+        """The harvest's rule, or a domain that carries the channel's name (tv-trt1.medya.trt.com.tr); a shared CDN never does. A pay
+        brand is not refused by its name: what its own site plays for any visitor is free (an open day, a free version of it)."""
         if found := super().rights(c):
             return found
+        if (c.get("proof") or {}).get("how") == "line-up":  # a platform's own list of channels names it (tools/review.py extra)
+            return "official platform" if self.SERVED.search(c["url"]) and not ps.PROTECTED.match(c["name"].strip()) and not c.get("drm") else ""
+        if brand := ps.PROTECTED.match(c["name"].strip()):
+            proof, brand = c.get("proof") or {}, re.sub(r"[^a-z]", "", ps.plain_name(brand[0]).replace("+", "plus"))
+            fresh = proof.get("date", "") >= (datetime.date.today() - datetime.timedelta(days=provenance.MAX_AGE)).isoformat()
+            return "given free by the brand's own site" if Doubo.plain_manifest({"headers": False, "drm": False, **c}) and proof.get("how") in ("stream", "browser") and fresh \
+                and ps.base_id(proof.get("id", "")) == ps.base_id(c["id"]) and len(brand) > 2 and brand in re.sub(r"[^a-z]", "", ps.registrable(ps.host_of(proof.get("page", "")))) else ""
         plain = Doubo.plain_manifest({"headers": False, "drm": False, **c}) and provenance.allowed(c)
         return "own domain" if plain and not ps.FAST_HOSTS.search(ps.host_of(c["url"])) and ps.official(c["name"], c["url"]) else ""
 

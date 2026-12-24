@@ -91,6 +91,19 @@ class Naming(unittest.TestCase):
         names = lu.Names([*CHANNELS, channel("ABCNews.au", "ABC News"), channel("WatanTV.eg", "Watan TV")], [*COUNTRIES, {"code": "AF", "name": "Afghanistan"}])
         self.assertEqual([names.find(n, where) for n, where in (("ABC NEWS", ["us"]), ("WATAN TV", ["af"]), ("ABC NEWS", ["pt"]))], ["", "", "ABCNews.au"])
 
+    def test_a_second_list_is_asked_last_and_in_the_group_s_countries_only(self):
+        more = [channel("Q1.fr", "Comédie", "Sky News"), channel("Q2.us", "NBC 10 Providence", "NBC 10"), channel("Q3.us", "MyNetworkTV", "My TV")]
+        names = lu.Names(CHANNELS, COUNTRIES, more=lu.Names(more, COUNTRIES))
+        self.assertEqual(names.find("COMEDIE", ["fr"]), "Q1.fr")
+        self.assertEqual(names.find("SKY NEWS", ["fr"]), "SkyNews.uk")  # the first list knows it, elsewhere
+        self.assertEqual(names.find("COMEDIE", ["pt"]), "")  # an alias counts at home only
+        self.assertEqual(names.find("NBC 10 (Knoxville TN)", ["us"]), "")  # another town's
+        self.assertEqual(names.find("MY TV", ["mx", "us"]), "")  # too short a name to cross a border
+
+    def test_a_plural_is_the_same_name(self):
+        names = lu.Names([channel("TNTSports1.uk", "TNT Sports 1", "BT Sport 1")], COUNTRIES)
+        self.assertEqual(names.find("BT SPORTS 1", ["uk"]), "TNTSports1.uk")
+
     def test_events_are_not_channels(self):
         for name in ("PPV: UFC 01", "NFL GAME 3", "ESPN PLUS 07", "PT – CORONA VIRUS INFO", "##### TR – COCUK #####", "NFL TEAMS – Bears | UHD", "MLB 12"):
             self.assertTrue(lu.SLOT.match(name) or lu.SLOT.match(lu.tidy({"name": name, "group": ""}, self.names.known)[0]), name)
@@ -159,6 +172,23 @@ class Origin(unittest.TestCase):
               entry("NTV", "https://live.ntv.com.tr/ntv/playlist.m3u8", "https://www.ntv.com.tr/")]
         no = [entry("Star Jalsha", "https://d1abc.cloudfront.net/star/index.m3u8"), entry("Zee News", "https://zee.akamaized.net/zeenews/index.m3u8"), entry("RT France", "https://rt-fra.rttv.com/live/rtfrance/playlist.m3u8", "https://francais.rttv.com/"),
               entry("NTV", "https://cdn.ntv.ru/ntv1/playlist.m3u8", "https://www.ntv.ru/"), entry("TRT Spor", "https://tv.medya.trt.com.tr/master.m3u8?token=1"), entry("TRT Spor", "http://tv.medya.trt.com.tr/master.m3u8")]
+        self.assertTrue(all(map(lu.GATE.authorised, ok)))
+        self.assertFalse(any(map(lu.GATE.authorised, no)))
+
+    def test_a_pay_brand_is_free_where_its_own_site_plays_it(self):
+        today = lu.sources.datetime.date.today().isoformat()
+        def bein(url="https://cdn.example.net/xtra/live.m3u8", page="https://www.beinsports.com/live", how="browser", date=today):
+            return {"name": "beIN SPORTS 1", "id": "beIN1.fr", "group": "Sports", "url": url, "site": "https://www.beinsports.com/", "headers": False, "drm": False, "proof": {"id": "beIN1.fr", "how": how, "page": page, "date": date}}
+        self.assertTrue(lu.GATE.authorised(bein()))
+        for no in (bein(page="https://free-bein.example.com/live"), bein(how="host"), bein(url="https://cdn.example.net/xtra/live.m3u8?token=1"), bein(date="2026-01-01"), {**bein(), "proof": {}}, {**bein(), "drm": True}):
+            self.assertFalse(lu.GATE.authorised(no), no)
+
+    def test_a_platform_s_own_line_up_names_its_channels(self):
+        def listed(name, url):
+            return {"name": name, "id": "x.fr", "group": "General", "url": url, "site": "", "headers": False, "drm": False, "proof": {"id": "x.fr", "how": "line-up", "page": "Samsung TV Plus (FR)", "date": "2026-12-24"}}
+        ok = listed("RMC Découverte", "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-1.m3u8"), listed("DAZN Ringside", "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8")
+        no = (listed("RMC Découverte", "https://d1.cloudfront.net/v1/master/x.m3u8"), listed("TF1", "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-1.m3u8"), listed("DAZN 1", "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8"),
+              listed("RMC Découverte", "https://jmp2.uk/stvp-FRBD41"), {**ok[0], "proof": {}})
         self.assertTrue(all(map(lu.GATE.authorised, ok)))
         self.assertFalse(any(map(lu.GATE.authorised, no)))
 
