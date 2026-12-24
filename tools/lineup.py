@@ -15,6 +15,7 @@ The line-ups stay in the state folder, outside the repository.
 """
 import argparse
 import collections
+import concurrent.futures
 import csv
 import json
 import os
@@ -61,8 +62,8 @@ RENAMED = {("fr", "equipe21"): "LEquipe.fr", ("fr", "planete"): "PlanetePlus.fr"
 BRANDS = re.compile(r"^(?:canal ?\+|canal (?:cin[eé]ma|sport|family|decale|s[eé]ries|news)|cin[eé] ?\+|cine (?:premier|club|classic|emotion|frisson|famiz)|c more|cartoon ?network|boomerang|nick(?:elodeon|toons| jr| junior)?\b|"
                     r"disney|discovery|animal planet|nat(?:ional)? geo|investigation discovery|id investigation|hbo|cinemax|showtime|starz|telecine|fox (?:life|movies|crime|comedy|premium|cinema|action|classics?|family)|fox$|fx[xm]?$|"
                     r"axn|syfy|amc$|tnt|tbs|tcm|warner|paramount|comedy central|sony|star (?:sports|gold|plus|movies|world)|zee |colors |super ?sport|ten \d|willow|viasat|filmbox|extreme sports|bbc (?:earth|first|brit)|"
-                    r"tv ?cine|orange cinema|ocs|telefoot|rmc sport|be?in |bein|sky |polsat (?:sport|film)|eleven ?sports?|canal\+|digi (?:sport|film|gold|world|life)|arena ?sport|sport ?klub|match! |yes \d|osn|art (?:kino|sport)|"
-                    r"mtv|vh1|e!|tlc|dtx|h2$|history|a&e|lifetime|hallmark|sundance|espn|nfl|nba|nhl|mlb|tyc|win sports|goltv|premiere|combate|sportv|globo|gnt|multishow|megapix|play sports|voo ?sport|ziggo|movistar|vamos)", re.I)
+                    r"tv ?cine|orange cinema|ocs|telefoot|rmc sport|be?in |bein|sky (?!news)|polsat (?:sport|film)|eleven ?sports?|canal\+|digi (?:sport|film|gold|world|life)|arena ?sport|sport ?klub|match! |yes \d|osn|art (?:kino|sport)|"
+                    r"mtv(?! leban|3)|vh1|e!|tlc|dtx|h2$|history|a&e|lifetime|hallmark|sundance|espn|nfl|nba|nhl|mlb|tyc|win sports|goltv|premiere|combate|sportv|globo(?!vis)|gnt|multishow|megapix|play sports|voo ?sport|ziggo|movistar|vamos)", re.I)
 SPOKEN = {"fr": "french francais france", "pt": "portugal portugues", "br": "brasil brazil", "uk": "english uk", "us": "usa english", "de": "deutsch german deutschland", "es": "espanol espana spanish", "it": "italia italy",
           "tr": "turkiye turk turkce", "pl": "polska poland", "ro": "romania ro", "am": "armenia am", "in": "india", "pk": "pakistan", "bd": "bangla bangladesh", "ae": "arabic", "ru": "russia"}
 TAIL = re.compile(r"(?i)\s+(?:plus|europ[ae]|international|usa|uk|live|kurd|" + "|".join(sorted({w for v in SPOKEN.values() for w in v.split()} | {"ro", "am", "sat"})) + r")$")
@@ -220,7 +221,7 @@ def streams_of(ctx, refresh=False):
             c = {**c, "id": sources.SAME.get(c["id"], c["id"]), "lang": ctx["lang_of"].get(c["url"]) or "", "site": (ctx["site_of"].get(cid) or "").replace("http://", "https://", 1)}
             gate = GATE if a.name == "iptv-org" else a
             known[cid].append(c)
-            if gate.authorised(c) and not hv.pay(meta["name"]) and not BRANDS.match(meta["name"]):
+            if gate.authorised(c) and not hv.pay(meta["name"]):
                 may[cid].append(c)
     return known, may
 
@@ -342,12 +343,45 @@ def seek(label, what, minutes):
                 new[hv.offer(db, base, ctx, c, "https://github.com/iptv-org/iptv" if c["source"] == "iptv-org" else c["source"])] += 1
         db.commit()
         hv.log(f"{len(wanted)} channels wanted; listed streams: {dict(new)}")
-    end, idle = time.monotonic() + minutes * 60, 0
+    end, idle, step = time.monotonic() + minutes * 60, 0, {"sites": hv.sites, "play": play}[what]
     while time.monotonic() < end and idle < 3:
-        n = getattr(hv, what)(db, base, ctx, round(time.time())) or 0
+        n = step(db, base, ctx, round(time.time())) or 0
         hv.log(f"{what}: {n}")
         idle = 0 if n else idle + 1
-        time.sleep(0 if n else 20)
+        time.sleep(0 if n else 60)
+
+
+def play(db, base, ctx, now, most=60):
+    """The harvest's two minutes, its look and its record, but each reader goes on by itself: a slow server keeps one place, not
+    the whole lot. Returns how many streams were played."""
+    if not cs.local_network_ok() or hv.here() != "PT":
+        hv.log("not played: this line is down or does not come out in Portugal")
+        return 0
+    due = [dict(s) for s in db.execute("select * from streams where rights<>'' and identity not in ('wrong','other') and next<=? order by prio, r<>'', added limit ?", (now, most))]
+    fast, ready, running = ps.probe_all([s["url"] for s in due], 12), [], {}
+    for s in due:
+        r = fast[s["url"]]
+        ready.append(s) if r["status"] == "OK" else hv.record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
+
+    def one(s):
+        r = cs.run_deep([s["url"]], hv.SECONDS, 1, {s["url"]} if fast[s["url"]].get("detail", "").startswith("DASH") else frozenset())[s["url"]]
+        try:
+            return r, hv.look(s, r, base, ctx)
+        except Exception as e:  # recognised another time: what it played is kept
+            return r, {"text": f"not looked at: {type(e).__name__}"}
+    done = 0
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        while ready or running:
+            for _ in range(min(len(ready), max(0, hv.room()[0] - len(running)))):
+                s = ready.pop(0)
+                running[pool.submit(one, s)] = s
+            for f in concurrent.futures.wait(running, 10, concurrent.futures.FIRST_COMPLETED)[0]:
+                s, (r, seen) = running.pop(f), f.result()
+                if r["status"] != cs.LOCAL:
+                    hv.record(db, s, r, round(time.time()), seen)
+                    hv.log(f"{s['name']} ({s['id']}): {seen.get('status') or r['status']} {r.get('size', '')} {round(r.get('media') or 0)} s, {r.get('stalls', 0)} stall(s), channel: {seen.get('identity') or s['identity'] or '?'}")
+                    done += 1
+    return done or len(due)
 
 
 def check(label, seconds, minutes):

@@ -119,6 +119,12 @@ class Matching(unittest.TestCase):
         found = {m["name"]: m["state"] for m in lu.match(rows, lu.Names(chans, lands), base, {}, {}, {})}
         self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE})
 
+    def test_brands(self):
+        for name in ("CARTOON NETWORK", "Canal+ Cinéma", "SKY CINEMA", "Eleven Sports 1", "MTV Hits", "GLOBO", "Star Sports 1", "TELEFOOT STADIUM 3"):
+            self.assertTrue(lu.BRANDS.match(name), name)
+        for name in ("Sky News", "MTV Lebanon", "Globovision", "Canal 11", "Star TV", "Foxtel Arena", "Canal 31", "Sport en France"):
+            self.assertFalse(lu.BRANDS.match(name), name)
+
     def test_portugal_and_sport_first(self):
         order = [{"country": "pt"}, {"country": "tr", "kinds": ["sports"]}, {"country": "br"}, {"country": "fr"}, {"country": "uk", "kinds": ["kids"]}, {"country": "in", "kinds": ["news"]}]
         self.assertEqual([lu.rank(m) for m in order], [0, 1, 2, 3, 4, 5])
