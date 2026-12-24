@@ -686,7 +686,8 @@ def registrable(host):
 
 # EU Council Regulation 2022/350 and its extensions forbid broadcasting RT and Sputnik in the EU, the internet included
 SANCTIONED_NAME = re.compile(r"^(rt|russia today|sputnik)\b", re.I)
-SANCTIONED_HOST = re.compile(r"(^|\.)(rttv\.com|rt\.com|sputniknews\.com)$")
+# since 2022-06: RTR Planeta, Rossiya 24, TV Centre; since 2022-12: NTV, Rossiya 1, REN TV, Pervy Kanal. By their servers: Turkey has an NTV too
+SANCTIONED_HOST = re.compile(r"(^|\.)(rttv\.com|rt\.com|sputniknews\.com|ntv\.ru|smotrim\.ru|vgtrk\.com|ren\.tv|1tv\.(ru|com)|tvc\.ru)$")
 
 
 def sanctioned(name, url):

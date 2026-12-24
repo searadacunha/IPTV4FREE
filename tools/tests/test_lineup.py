@@ -146,9 +146,10 @@ class Origin(unittest.TestCase):
 
     def test_a_shared_cdn_proves_nothing(self):
         entry = lambda name, url, site="": {"name": name, "id": "X.in", "group": "General", "url": url, "site": site, "headers": False, "drm": False}  # noqa: E731
-        ok = [entry("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"), entry("Asianet News", "https://live.asianetnews.com/hls/live.m3u8", "https://www.asianetnews.com/")]
+        ok = [entry("TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8"), entry("Asianet News", "https://live.asianetnews.com/hls/live.m3u8", "https://www.asianetnews.com/"),
+              entry("NTV", "https://live.ntv.com.tr/ntv/playlist.m3u8", "https://www.ntv.com.tr/")]
         no = [entry("Star Jalsha", "https://d1abc.cloudfront.net/star/index.m3u8"), entry("Zee News", "https://zee.akamaized.net/zeenews/index.m3u8"), entry("RT France", "https://rt-fra.rttv.com/live/rtfrance/playlist.m3u8", "https://francais.rttv.com/"),
-              entry("TRT Spor", "https://tv.medya.trt.com.tr/master.m3u8?token=1"), entry("TRT Spor", "http://tv.medya.trt.com.tr/master.m3u8")]
+              entry("NTV", "https://cdn.ntv.ru/ntv1/playlist.m3u8", "https://www.ntv.ru/"), entry("TRT Spor", "https://tv.medya.trt.com.tr/master.m3u8?token=1"), entry("TRT Spor", "http://tv.medya.trt.com.tr/master.m3u8")]
         self.assertTrue(all(map(lu.GATE.authorised, ok)))
         self.assertFalse(any(map(lu.GATE.authorised, no)))
 
