@@ -47,5 +47,30 @@ class Apart(unittest.TestCase):
         self.assertEqual(sources.ps.keep_apart([i for r in catalog["rows"] for i in r["items"]], sources.address), 0)
 
 
+class Family(unittest.TestCase):
+    def test_a_fans_channel_is_refused_whatever_the_list(self):
+        c = {"name": "Toonami Aftermath", "id": "x.tdt", "url": "http://api.toonamiaftermath.com:3000/est/playlist.m3u8", "group": "Kids"}
+        self.assertFalse(sources.TDTChannels().authorised(c))
+        self.assertTrue(sources.TDTChannels().authorised({**c, "url": "https://live.example.es/kids/playlist.m3u8"}))
+
+    def test_no_adult_channel(self):
+        db = [{"name": "Miami TV Gold", "is_nsfw": True}, {"name": "Extreme", "is_nsfw": True}, {"name": "Red Light TV", "alt_names": ["Red Light"], "is_nsfw": True}, {"name": "Red Light", "is_nsfw": False}]
+        self.assertEqual(sources.adult_names(db), {"miamigold"})  # one word, or a name somebody else has too, says nothing
+
+    def test_a_grown_ups_cartoon_is_not_for_children(self):
+        row = lambda name, lang="eng", cats=("Animation",): sources.ps.row_of({"name": name, "lang": lang, "cats": list(cats), "id": "x.us"})  # noqa: E731
+        self.assertEqual(row("South Park: Colecao Cartman", "por"), ("series", "por"))
+        self.assertEqual(row("South Park En Francais", "fra", ("Kids",)), ("series", "fra"))
+        self.assertEqual(row("Pluto TV Adult Animation"), ("series", "int"))
+        self.assertEqual(row("Peppa Pig"), ("live", "kids_int"))
+        self.assertEqual(row("Stingray Pop Adult", cats=("Music",)), ("live", "int"))
+
+    def test_the_catalog_is_fit_for_the_family(self):
+        catalog = json.loads((sources.ps.ROOT / "hub/src/main/assets/catalog.json").read_text("utf-8"))
+        kids = [i["n"] for r in catalog["rows"] if r["row"].startswith("kids") for i in r["items"]]
+        self.assertEqual([n for n in kids if sources.ps.GROWN_UP.search(n)], [])
+        self.assertEqual([i["n"] for r in catalog["rows"] for i in r["items"] if i["n"].lower().startswith("miami tv")], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -133,7 +133,7 @@ class SourceAdapter:
 
     def authorised(self, c):
         """Provenance gate, applied before any ranking: a stream that fails it never reaches the app."""
-        return not self.report_only and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) \
+        return not self.report_only and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) and ps.registrable(ps.host_of(c["url"])) not in ps.UNLICENSED | ps.SUBSCRIBERS \
             and not ps.sanctioned(c["name"], c["url"]) and provenance.key(c["url"]) not in WRONG and bool(self.rights(c))
 
     def discover(self, ctx, refresh=False):
@@ -663,13 +663,24 @@ def context(refresh=False):
             "channel_meta": {c["id"]: c for c in database}}
 
 
+def adult_names(database):
+    """Names, of two words at least, that only channels the iptv-org database marks as adult bear."""
+    names = lambda c: {ps.plain_name(n) for n in (c["name"], *(c.get("alt_names") or [])) if len(n.split()) > 1}  # noqa: E731
+    adult, others = set(), set()
+    for c in database:
+        (adult if c.get("is_nsfw") else others).update(names(c))
+    return adult - others
+
+
 def discover_all(refresh=False, adapters=PUBLIC):
-    """(entries per source, candidates) of every adapter; candidates carry lang, scope, site, rights and authorised."""
+    """(entries per source, candidates) of every adapter; candidates carry lang, scope, site, rights and authorised. No adult
+    channel, whatever id a list gives it: Miami TV came in under TDTChannels' own."""
     ctx = context(refresh)
+    adult = adult_names(ctx["channel_meta"].values())
     lists, cand = {}, []
     for a in adapters:
         lists[a.name], found = a.discover(ctx, refresh)
-        cand += found
+        cand += [c for c in found if ps.plain_name(c["name"]) not in adult and not re.match(r"(?i)miami ?tv\b", c["name"]) and not (ctx["channel_meta"].get(ps.base_id(c["id"])) or {}).get("is_nsfw")]
     return lists, cand
 
 

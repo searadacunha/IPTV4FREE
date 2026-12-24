@@ -428,7 +428,7 @@ class NewcomerTest(unittest.TestCase):
             (d / "probe.json").write_text(json.dumps({c["url"]: {"status": "OK", "detail": "HLS TS", "t": 1, "ok": 1} for c in cand}))
             (d / "old.json").write_text(json.dumps({"checked": "2026-12-20", "rows": [{"cat": "live", "row": "pt", "items": [{"n": "Known", "id": "Known.pt", "u": cand[0]["url"]}]}]}))
             (d / "history.json").write_text(json.dumps({c["url"]: {"r": "0", "played": {"status": s}} for c, s in zip(cand, ("ENDED", "PLAYS", "ENDED"))}))
-            engine = types.SimpleNamespace(discover_all=lambda refresh: ({"M3UPT": cand, "iptv-org": []}, cand))
+            engine = types.SimpleNamespace(discover_all=lambda refresh: ({"M3UPT": cand, "iptv-org": []}, cand), address=lambda url: url)
             argv = ["probe_streams.py", "--reuse", "--out", str(d / "out"), "--previous", str(d / "old.json"), "--history", str(d / "history.json")]
             with patch.object(probe_streams, "CACHE", d), patch.dict(sys.modules, sources=engine), patch.object(sys, "argv", argv):
                 probe_streams.main()

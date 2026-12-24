@@ -820,9 +820,15 @@ def categories(lists, cand):
                            | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
 
 
+# cartoons that are not for children, whatever "Animation" says: Pluto TV alone has two dozen South Park channels
+GROWN_UP = re.compile(r"(?i)\bsouth park\b|\badult\b|\bdeath note\b|\bbeavis\b|\bfamily guy\b|\bfuturama\b|\brick (?:and|&) morty\b")
+
+
 def row_of(c):
     """The catalog row of a candidate, by its kinds, its language and its country."""
     theme = next((THEMES[k] for k in c["cats"] if k in THEMES), None)
+    if not theme and any(LIVE_ROWS.get(k) == "kids" for k in c["cats"]) and GROWN_UP.search(c.get("name", "")):
+        theme = "series"  # the children's row is opened by children
     if theme:
         return theme, c["lang"] if c["lang"] in ("por", "fra") else "int"
     special = next((LIVE_ROWS[k] for k in c["cats"] if k in LIVE_ROWS), None)
