@@ -1,4 +1,5 @@
 """On some servers one address gives every channel and a number says which: DW must not be El Rey, nor fall back on a children's channel."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,18 @@ class Address(unittest.TestCase):
             ids.append(c["id"])
         self.assertEqual(len(set(ids)), 4)
         self.assertEqual(ids[3], "ElRey.us@SD")
+
+
+class Apart(unittest.TestCase):
+    def test_a_fallback_is_not_another_channel(self):
+        items = [{"n": "DW English", "id": "DW.de@English", "u": "https://dw/en.m3u8", "a": ["https://dw/es.m3u8", "https://dw/en2.m3u8"]}, {"n": "DW Español", "id": "DW.de@Espanol", "u": "https://dw/es.m3u8?x=1"},
+                 {"n": "DW", "id": "dwpt.fast", "u": OTTERA.format(16658), "a": [OTTERA.format(13165)]}, {"n": "ducktv", "id": "ducktv.sk", "u": OTTERA.format(13165)}, {"n": "RTP 1", "id": "RTP1.pt", "u": "https://rtp/1.m3u8", "a": ["https://rtp/1.m3u8?b"]}]
+        self.assertEqual(sources.ps.keep_apart(items, sources.address), 2)
+        self.assertEqual([i.get("a") for i in items], [["https://dw/en2.m3u8"], None, None, None, ["https://rtp/1.m3u8?b"]])
+
+    def test_the_catalog_keeps_its_channels_apart(self):
+        catalog = json.loads((sources.ps.ROOT / "hub/src/main/assets/catalog.json").read_text("utf-8"))
+        self.assertEqual(sources.ps.keep_apart([i for r in catalog["rows"] for i in r["items"]], sources.address), 0)
 
 
 if __name__ == "__main__":

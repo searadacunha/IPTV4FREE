@@ -769,6 +769,21 @@ def group(entries):
             yield same[0], alts
 
 
+def keep_apart(items, address):
+    """Takes out of a channel's fallbacks what another channel plays first: after a failure DW in English must not become DW in
+    Spanish. address: what tells one stream from another (sources.address). Returns how many were taken out."""
+    first, out = {address(i["u"]): identity(i.get("id", "")) or i["n"] for i in items}, 0
+    for i in items:
+        me = identity(i.get("id", "")) or i["n"]
+        alts = [u for u in i.get("a", []) if first.get(address(u), me) == me]
+        out += len(i.get("a", [])) - len(alts)
+        if alts:
+            i["a"] = alts
+        else:
+            i.pop("a", None)
+    return out
+
+
 def label(name):
     """Display name without list markers, and whether a list flags it geo-blocked (iptv-org "[Geo-blocked]", Free-TV Ⓖ)."""
     clean = re.sub(r"\s*[ⓈⒼⓎⒹ]\s*|\s*\((?:\d{3,4}[pi]|[^)]*Geo-blocked[^)]*)\)|\s*\[(?:Geo-blocked|Not 24/7)\]", "", name).strip()
@@ -947,6 +962,7 @@ def main():
         same[identity(c["id"]) or c["url"]].append(c)
     for c, alts in group([c for k, l in same.items() for c in choose(l, last.get(k), score)]):
         rows[row_of(c)].append(item_of(c, alts, geo_ids))
+    keep_apart([i for items in rows.values() for i in items], sources.address)
     today = datetime.date.today().isoformat()
     catalog = {"checked": today, "at": round(time.time()), "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in ROW_ORDER if rows[(t, r)]]}
     out.parent.mkdir(parents=True, exist_ok=True)
