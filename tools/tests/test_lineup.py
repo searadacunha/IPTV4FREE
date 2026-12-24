@@ -133,6 +133,11 @@ class Matching(unittest.TestCase):
         for name in ("Sky News", "MTV Lebanon", "Globovision", "Canal 11", "Star TV", "Foxtel Arena", "Canal 31", "Sport en France"):
             self.assertFalse(lu.BRANDS.match(name), name)
 
+    def test_what_refuses_here_is_no_source(self):
+        found = [{"id": "TRTSpor.tr", "state": lu.PLAYABLE, "reason": ""}, {"id": "Rudaw.iq", "state": lu.NONE, "reason": "NO_SOURCE"}, {"id": "Free.pt", "state": lu.FREE, "reason": ""}, {"id": "New.fr", "state": lu.PLAYABLE, "reason": ""}]
+        lu.played(found, [("TRTSpor.tr@SD", "HTTP403", "0", 0), ("Rudaw.iq", "HTTP404", "0", 0), ("Rudaw.iq@HD", "PLAYS", "1", 1), ("Free.pt", "HTTP403", "0", 0)])
+        self.assertEqual([(m["state"], m["reason"]) for m in found], [(lu.NONE, "HTTP403"), (lu.PLAYABLE, ""), (lu.FREE, ""), (lu.PLAYABLE, "")])
+
     def test_portugal_and_sport_first(self):
         order = [{"country": "pt"}, {"country": "tr", "kinds": ["sports"]}, {"country": "br"}, {"country": "fr"}, {"country": "uk", "kinds": ["kids"]}, {"country": "in", "kinds": ["news"]}]
         self.assertEqual([lu.rank(m) for m in order], [0, 1, 2, 3, 4, 5])

@@ -26,7 +26,7 @@ password is written anywhere, errors included; `tools/tests/test_lineup.py` hold
 | `free in another version` | another language, another town's station of the same network, the same an hour later: not counted as the channel |
 | `to play` | a stream passes the origin rule and was not played yet |
 | `subscription` | a pay channel; no free source exists by definition, and none is looked for |
-| `no free source` | known, but closed, without any stream, or only with streams nobody proves (`SOURCE_NOT_AUTHORIZED`) |
+| `no free source` | known, but closed, without any stream, only with streams nobody proves (`SOURCE_NOT_AUTHORIZED`), or with one that refuses here (`HTTP403`...) |
 | `unknown name` | the iptv-org database has no channel of that name in that country, or several |
 
 Slots for events ("PPV 03", "NFL GAME 7") are not channels and are counted apart; copies in several qualities count once.

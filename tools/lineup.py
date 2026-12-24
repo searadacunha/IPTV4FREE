@@ -283,6 +283,19 @@ def match(rows, names, base, free, listed, reasons):
     return list(out.values())
 
 
+def played(found, streams):
+    """What playing said of the channels without a source in the catalog: a stream that passed the origin rule and refuses here is
+    no source, and its answer is the reason. streams: (tvg-id, status, results, valid) of each one opened."""
+    by = collections.defaultdict(list)
+    for cid, status, r, valid in streams:
+        by[ps.base_id(cid)].append((valid or r.endswith("1"), status))
+    for m in found:
+        if m["state"] in (PLAYABLE, NONE) and by.get(m["id"]):
+            good = any(ok for ok, _ in by[m["id"]])
+            m.update(state=PLAYABLE if good else NONE, reason="" if good else by[m["id"]][0][1])
+    return found
+
+
 def rank(m):
     """Who comes first: Portugal and Canal 11, sport, Portuguese, French, children; then the rest."""
     kinds, land = set(m.get("kinds") or []), m.get("country", "")
@@ -313,6 +326,9 @@ def compare(label):
     names = Names(registry.download("channels", False), registry.download("countries", False), {ps.base_id(i["id"]) for i in base.items if i.get("id")} | set(free))
     reasons = {c["id"]: c["status"] for c in json.loads((ps.ROOT / "hub/src/main/assets/registry.json").read_text("utf-8"))["channels"]}
     found = match(rows, names, base, free, listed, reasons)
+    if (folder(label) / "harvest.db").is_file():
+        db = hv.database(folder(label) / "harvest.db")
+        found = played(found, db.execute("select id, status, r, valid from streams where rights<>'' and r<>'' and identity not in ('wrong','other')").fetchall())
     found.sort(key=lambda m: (not m["state"], rank(m), m.get("country", ""), m["name"].lower()))
     save(label, "matches.json", found)
     with (folder(label) / "report.csv").open("w", encoding="utf-8-sig", newline="") as f:
