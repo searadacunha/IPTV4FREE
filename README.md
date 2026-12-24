@@ -2,7 +2,7 @@
 
 <img src="iptv-tv-preview/assets/branding/IPTV4FREE-original.png" width="420" alt="IPTV4FREE — official visual identity" />
 
-# IPTVnSTREAMING4FREE
+# IPTV4FREE
 
 **YOUR CHANNELS. YOUR SCREEN. YOUR CONTROL.**
 
