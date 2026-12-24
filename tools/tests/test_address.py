@@ -51,6 +51,7 @@ class Family(unittest.TestCase):
     def test_a_fans_channel_is_refused_whatever_the_list(self):
         c = {"name": "Toonami Aftermath", "id": "x.tdt", "url": "http://api.toonamiaftermath.com:3000/est/playlist.m3u8", "group": "Kids"}
         self.assertFalse(sources.TDTChannels().authorised(c))
+        self.assertFalse(sources.Harvested().authorised({"name": "NickOnline", "id": "NickOnline.br@HD", "url": "https://x1colegal.com/hls/0/stream.m3u8", "site": "https://x1colegal.com/", "group": "Kids"}))
         self.assertTrue(sources.TDTChannels().authorised({**c, "url": "https://live.example.es/kids/playlist.m3u8"}))
 
     def test_no_adult_channel(self):

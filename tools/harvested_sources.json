@@ -2034,27 +2034,6 @@
   }
  },
  {
-  "name": "NickOnline",
-  "id": "NickOnline.br@HD",
-  "group": "Kids",
-  "lang": "por",
-  "url": "https://x1colegal.com/hls/0/stream.m3u8",
-  "site": "https://x1colegal.com",
-  "logo": "https://x1colegal.com/logo.png",
-  "upstream": "https://github.com/ItaloQroz/lista-SAIMO",
-  "recognised": "sound",
-  "played": {
-   "at": 1798013007,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1280x720",
-   "kbps": 5339,
-   "ttff": 2.6,
-   "stalls": 0
-  }
- },
- {
   "name": "Outside TV 🇺🇸",
   "id": "OutsideTV.us@SD",
   "group": "General",
@@ -2826,33 +2805,6 @@
    "size": "1920x1080",
    "kbps": 2957,
    "ttff": 1.7,
-   "stalls": 0
-  }
- },
- {
-  "name": "Tabii Spor 6",
-  "id": "TabiiSpor6.tr",
-  "group": "Sports",
-  "lang": "tur",
-  "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8",
-  "site": "https://www.tabii.com/tr/watch/live/tabiispor6",
-  "logo": "https://cms-tabii-public-image.tabii.com/int/w300/43020.jpeg",
-  "upstream": "https://www.tabii.com/tr/watch/live/tabiispor6",
-  "proof": {
-   "id": "TabiiSpor6.tr",
-   "how": "stream",
-   "page": "https://www.tabii.com/tr/watch/live/tabiispor6",
-   "date": "2026-12-23"
-  },
-  "recognised": "page",
-  "played": {
-   "at": 1798020154,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1920x1080",
-   "kbps": 7150,
-   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -4725,48 +4677,6 @@
    "size": "1920x1080",
    "kbps": 5142,
    "ttff": 0.8,
-   "stalls": 0
-  }
- },
- {
-  "name": "France 24",
-  "id": "France24.fr@Arabic",
-  "group": "News",
-  "lang": "fra",
-  "url": "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8",
-  "site": "https://www.france24.com/",
-  "logo": "https://dtil.tmsimg.com/assets/s159111_ld_h15_aa.png?lock=720x540",
-  "upstream": "https://github.com/melocalex/lighteye",
-  "recognised": "picture",
-  "played": {
-   "at": 1798010312,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1280x720",
-   "kbps": 2423,
-   "ttff": 0.9,
-   "stalls": 0
-  }
- },
- {
-  "name": "France 24",
-  "id": "France24.fr@Arabic",
-  "group": "News",
-  "lang": "fra",
-  "url": "https://live.france24.com/hls/live/2037179/F24_FR_HI_HLS/master_2300.m3u8",
-  "site": "https://www.france24.com/",
-  "logo": "https://dtil.tmsimg.com/assets/s159111_ld_h15_aa.png?lock=720x540",
-  "upstream": "https://github.com/melocalex/lighteye",
-  "recognised": "picture",
-  "played": {
-   "at": 1798010312,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1280x720",
-   "kbps": 2418,
-   "ttff": 0.9,
    "stalls": 0
   }
  },
