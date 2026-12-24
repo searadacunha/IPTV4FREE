@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import shlex
 import shutil
 import tempfile
@@ -110,21 +111,51 @@ def summary(p: Plan) -> str:
     return "\n".join(lines)
 
 
+def _backup_key(path: Path) -> tuple[str, int]:
+    # Suffixes are sequence numbers. Alphabetical sorting puts -10 before -2.
+    return path.name[:15], int(path.name[16:] or 1)
+
+
+def _backup_members(path: Path) -> list[Path]:
+    """Recognize only the playlist directories created by this deployment tool."""
+    if (not re.fullmatch(r"[0-9]{8}-[0-9]{6}(?:-[1-9][0-9]*)?", path.name)
+            or path.is_symlink() or not path.is_dir()):
+        return []
+    files = list(path.iterdir())
+    if any(f.is_symlink() or not f.is_file() or
+           not re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.m3u", f.name) for f in files):
+        return []
+    return files
+
+
 def _backup(config: Config, p: Plan) -> Path | None:
     existing = {lid: path for lid, path in p.current.items() if path and lid in p.changes}
     if not existing:
         return None
     root = config.state_dir / "backups"
-    dest = root / time.strftime("%Y%m%d-%H%M%S")
-    n = 1
-    while dest.exists():
+    root.mkdir(parents=True, exist_ok=True)
+    previous = backups(config)
+    stamp, n = time.strftime("%Y%m%d-%H%M%S"), 1
+    if previous:
+        # Never reuse a pruned sequence number, even after a clock adjustment.
+        latest, suffix = _backup_key(previous[-1])
+        if latest >= stamp:
+            stamp, n = latest, suffix + 1
+    dest = root / (stamp if n == 1 else f"{stamp}-{n}")
+    while dest.exists() or dest.is_symlink():
         n += 1
-        dest = root / f"{time.strftime('%Y%m%d-%H%M%S')}-{n}"
-    dest.mkdir(parents=True)
-    for lid, path in existing.items():
-        shutil.copy2(path, dest / f"{lid}.m3u")
-    for old in sorted(d for d in root.iterdir() if d.is_dir())[:-config.backups]:
-        shutil.rmtree(old)
+        dest = root / f"{stamp}-{n}"
+    # Publish only a complete snapshot, by renaming on the same filesystem.
+    with tempfile.TemporaryDirectory(dir=root, prefix=".pending-") as tmp:
+        for lid, path in existing.items():
+            shutil.copy2(path, Path(tmp) / f"{lid}.m3u")
+        Path(tmp).rename(dest)
+    for old in [*previous, dest][:-config.backups]:
+        members = _backup_members(old)
+        if members:
+            for member in members:
+                member.unlink()
+            old.rmdir()
     return dest
 
 
@@ -173,7 +204,9 @@ def apply(config: Config, adb: Adb, files: dict[str, Path], *, dry_run: bool = F
 
 def backups(config: Config) -> list[Path]:
     root = config.state_dir / "backups"
-    return sorted(d for d in root.iterdir() if d.is_dir()) if root.exists() else []
+    if not root.exists():
+        return []
+    return sorted((d for d in root.iterdir() if _backup_members(d)), key=_backup_key)
 
 
 def rollback(config: Config, adb: Adb, name: str | None = None, *, dry_run: bool = False,
