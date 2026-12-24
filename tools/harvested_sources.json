@@ -451,6 +451,27 @@
   "id": "SwerveCombat.us@SD",
   "group": "Sports",
   "lang": "eng",
+  "url": "https://linear-253.frequency.stream/dist/localnow/253/hls/master/playlist.m3u8",
+  "site": "https://www.swerve.tv/",
+  "logo": "https://i.imgur.com/eFZh7aG.png",
+  "upstream": "https://github.com/rafa00001/prueba-3",
+  "recognised": "sound",
+  "played": {
+   "at": 1798127342,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4337,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Swerve Combat",
+  "id": "SwerveCombat.us@SD",
+  "group": "Sports",
+  "lang": "eng",
   "url": "https://linear-253.frequency.stream/dist/xumo/253/hls/master/playlist.m3u8",
   "site": "https://www.swerve.tv/",
   "logo": "https://i.imgur.com/eFZh7aG.png",
@@ -886,6 +907,25 @@
   }
  },
  {
+  "name": "Billboard Español TV",
+  "id": "billboardespanol.fast",
+  "group": "Music",
+  "lang": "eng",
+  "url": "https://amg00375-fusemedia-backstageespanol-ono-espoe.amagi.tv/playlist/amg00375-fusemedia-backstageespanol-ono/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "picture",
+  "played": {
+   "at": 1798128050,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3878,
+   "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Billiards+",
   "id": "billiards+.fast",
   "group": "Sports",
@@ -1222,6 +1262,25 @@
    "size": "1280x720",
    "kbps": 1645,
    "ttff": 3.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "DraftKings Network",
+  "id": "DraftKingsNetwork.us@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00697-draftkings-draftkings-tablo/playlist.m3u8",
+  "upstream": "https://github.com/demonlive-SAS/Private-m3u-2",
+  "recognised": "picture",
+  "played": {
+   "at": 1798128255,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5151,
+   "ttff": 2.1,
    "stalls": 0
   }
  },
@@ -1567,6 +1626,25 @@
   }
  },
  {
+  "name": "HBCU-GO Sports",
+  "id": "HBCUGOSports.us@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg00876-allenmedia-hbcugo-localnow-v0547.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
+  "recognised": "sound",
+  "played": {
+   "at": 1798127589,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4545,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "History Hunters",
   "id": "historyhunters.fast",
   "group": "Documentary",
@@ -1786,6 +1864,25 @@
    "size": "1920x1080",
    "kbps": 3979,
    "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Juventus Play",
+  "id": "juventusplay.fast",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://amg27604-amg27604c3-amgplt0148.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg27604-amg27604c3-amgplt0148/playlist.m3u8",
+  "upstream": "https://github.com/cavannastefano-sudo/lista.m3u",
+  "recognised": "picture",
+  "played": {
+   "at": 1798132653,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4454,
+   "ttff": 2.2,
    "stalls": 0
   }
  },
@@ -2110,6 +2207,25 @@
   }
  },
  {
+  "name": "Outside TV",
+  "id": "OutsideTV.us@SD",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://cdn-ue1-prod.tsv2.amagi.tv/linear/outsidetv-outsidetvplus-oando/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "sound",
+  "played": {
+   "at": 1798127780,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3915,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Pac-12 Insider",
   "id": "Pac12Insider.us@SD",
   "group": "Sports",
@@ -2148,6 +2264,25 @@
    "size": "1920x1080",
    "kbps": 4326,
    "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pickleball TV",
+  "id": "PickleballTV.us",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg01444-tennischannel-amg01444c3-tennischannel-us-1912.playouts.now.amagi.tv/playlist/amg01444-tennischannelfast-pickleball-tennischannelus/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "sound",
+  "played": {
+   "at": 1798128050,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4454,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -2213,6 +2348,25 @@
   }
  },
  {
+  "name": "Poker Night",
+  "id": "pokernight.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://linear-1068.frequency.stream/mt/freelivesports/1068/hls/master/playlist.m3u8",
+  "upstream": "https://github.com/merihfiliz/m3u-tv-list",
+  "recognised": "sound",
+  "played": {
+   "at": 1798128255,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4322,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Racer Brasil",
   "id": "RacerBrasil.br",
   "group": "Sports",
@@ -2229,6 +2383,25 @@
    "size": "1920x1080",
    "kbps": 5213,
    "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Racer Brasil",
+  "id": "RacerBrasil.br",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg16379-sports7-amg16379c2-tcl-us-4436.playouts.now.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
+  "recognised": "sound",
+  "played": {
+   "at": 1798127589,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5239,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -2271,6 +2444,27 @@
    "size": "1920x1080",
    "kbps": 4154,
    "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Racer Select",
+  "id": "RacerSelect.us@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00378-maverickenterta-mavtv-vizious/playlist.m3u8",
+  "site": "https://www.mavtv.com/platforms/",
+  "logo": "https://i.imgur.com/CurtYvn.png",
+  "upstream": "https://github.com/proefem/titel1",
+  "recognised": "logo",
+  "played": {
+   "at": 1798129929,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4154,
+   "ttff": 2.3,
    "stalls": 0
   }
  },
@@ -2378,6 +2572,25 @@
    "size": "1280x720",
    "kbps": 2336,
    "ttff": 4.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Republic TV",
+  "id": "RepublicTV.in@SD",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://amg01218-amg01218c6-amgplt0915.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg01218-amg01218c6-amgplt0915/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "sound",
+  "played": {
+   "at": 1798128050,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4469,
+   "ttff": 2.2,
    "stalls": 0
   }
  },
@@ -2855,13 +3068,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798020005,
+   "at": 1798131745,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2957,
-   "ttff": 1.7,
+   "kbps": 3008,
+   "ttff": 2.4,
    "stalls": 0
   }
  },
@@ -3009,6 +3222,25 @@
   }
  },
  {
+  "name": "Tennis Channel T2",
+  "id": "tennischannelt2.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg01444-tennischannel-amg01444c2-lg-us-959.playouts.now.amagi.tv/playlist/amg01444-tennischannelfast-tennischannelus-lgus/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "sound",
+  "played": {
+   "at": 1798127589,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4353,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Tennis TV Classics",
   "id": "tennisclassics.fast",
   "group": "Sports",
@@ -3082,6 +3314,25 @@
    "size": "1920x1080",
    "kbps": 5742,
    "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TheGrio TV",
+  "id": "TheGrioTV.us@SD",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://blacknewschannel-vizio.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "picture",
+  "played": {
+   "at": 1798127780,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4121,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -3485,6 +3736,33 @@
    "size": "1920x1080",
    "kbps": 9775,
    "ttff": 4.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TVE RS",
+  "id": "TVERS.br@SD",
+  "group": "Culture",
+  "lang": "por",
+  "url": "https://streaming.procergs.com.br:8443/tve/smil:tve-s.smil/playlist.m3u8",
+  "site": "https://www.tve.com.br/",
+  "logo": "https://i.imgur.com/MQ6lJpS.png",
+  "upstream": "https://www.tve.com.br/",
+  "proof": {
+   "id": "TVERS.br@SD",
+   "how": "stream",
+   "page": "https://www.tve.com.br/",
+   "date": "2026-12-23"
+  },
+  "recognised": "sound",
+  "played": {
+   "at": 1798128788,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4507,
+   "ttff": 3.4,
    "stalls": 0
   }
  },
@@ -4112,6 +4390,25 @@
   }
  },
  {
+  "name": "Women's Sports Network",
+  "id": "WomensSportsNetwork.us",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://womensnetwork-vizio.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/arevalosfermin560-pixel/Mi-IPTV",
+  "recognised": "sound",
+  "played": {
+   "at": 1798128255,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4624,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
   "name": "WooHoo",
   "id": "WooHoo.br",
   "group": "General",
@@ -4458,6 +4755,48 @@
   }
  },
  {
+  "name": "Baby Shark TV",
+  "id": "BabySharkTV.us@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://newidco-babysharktv-1-gb.lg.wurl.tv/playlist.m3u8",
+  "site": "https://pluto.tv/en/live-tv/baby-shark-tv",
+  "logo": "https://i.imgur.com/SbBKr8L.png",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "picture",
+  "played": {
+   "at": 1798131878,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2881,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Baby Shark TV",
+  "id": "BabySharkTV.us@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://newidco-babysharktv-1-us.lg.wurl.tv/playlist.m3u8",
+  "site": "https://pluto.tv/en/live-tv/baby-shark-tv",
+  "logo": "https://i.imgur.com/SbBKr8L.png",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "recognised": "picture",
+  "played": {
+   "at": 1798131878,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2854,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Bel RTL",
   "id": "BelRTL.be",
   "group": "Music",
@@ -4523,6 +4862,87 @@
   }
  },
  {
+  "name": "BFM2",
+  "id": "BFM2.fr@HD",
+  "group": "News",
+  "lang": "fra",
+  "url": "https://live-cdn-bfm2-euw1.bfmtv.bct.nextradiotv.com/master.m3u8",
+  "site": "https://www.bfmtv.com/",
+  "logo": "https://alloforfait.fr/wp-content/uploads/2024/03/logo-bfm2-300x200.jpg",
+  "upstream": "https://www.bfmtv.com/en-direct/bfm2/",
+  "proof": {
+   "id": "BFM2.fr@HD",
+   "how": "stream",
+   "page": "https://www.bfmtv.com/en-direct/bfm2/",
+   "date": "2026-12-23"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798129162,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "960x540",
+   "kbps": 1678,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BFM Business",
+  "id": "BFMBusiness.fr@SD",
+  "group": "Business",
+  "lang": "fra",
+  "url": "https://live-cdn-stream-euw1.bfmb.bct.nextradiotv.com/master.m3u8",
+  "site": "https://www.bfmtv.com/economie/",
+  "logo": "https://i.imgur.com/psqIHn4.png",
+  "upstream": "https://github.com/levi-45/iptvstream",
+  "proof": {
+   "id": "BFMBusiness.fr@SD",
+   "how": "stream",
+   "page": "https://www.bfmtv.com/economie/en-direct/",
+   "date": "2026-12-23"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798128788,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "960x540",
+   "kbps": 1725,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BFM Lyon",
+  "id": "BFMLyon.fr@SD",
+  "group": "News",
+  "lang": "fra",
+  "url": "https://live-cdn-bfmtvlyo-euw1.bfmtv.bct.nextradiotv.com/master.m3u8",
+  "site": "https://www.bfmtv.com/lyon/",
+  "logo": "https://i.imgur.com/0uiiZRo.png",
+  "upstream": "https://github.com/levi-45/iptvstream",
+  "proof": {
+   "id": "BFMLyon.fr@SD",
+   "how": "stream",
+   "page": "https://www.bfmtv.com/lyon/en-direct/",
+   "date": "2026-12-23"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798128788,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "960x540",
+   "kbps": 1763,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Brat TV",
   "id": "BratTV.us@SD",
   "group": "Kids",
@@ -4559,13 +4979,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798021349,
+   "at": 1798131745,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 18185,
-   "ttff": 1.5,
+   "kbps": 17384,
+   "ttff": 1.8,
    "stalls": 0
   }
  },
@@ -4778,6 +5198,27 @@
  },
  {
   "name": "France 24",
+  "id": "France24.fr@Arabic",
+  "group": "News",
+  "lang": "fra",
+  "url": "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_2300.m3u8",
+  "site": "https://www.france24.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s159111_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/melocalex/lighteye",
+  "recognised": "picture",
+  "played": {
+   "at": 1798128974,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2416,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "France 24",
   "id": "France24.fr@English",
   "group": "News",
   "lang": "fra",
@@ -4815,6 +5256,25 @@
    "size": "1920x1080",
    "kbps": 5141,
    "ttff": 0.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Just For Laughs Gags",
+  "id": "JustforLaughsGags.us",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://distributionsjustepourrire-justforlaughsgags-1-be.samsung.wurl.tv/playlist.m3u8",
+  "upstream": "https://github.com/Raisanbd/moive-rplex",
+  "recognised": "sound",
+  "played": {
+   "at": 1798131567,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2437,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -5007,6 +5467,33 @@
   }
  },
  {
+  "name": "Monaco Info",
+  "id": "MonacoInfo.mc@SD",
+  "group": "News",
+  "lang": "fra",
+  "url": "https://webtv.monacoinfo.com/live/master.m3u8",
+  "site": "https://monacoinfo.com/",
+  "logo": "https://i.imgur.com/dIrKYH7.png",
+  "upstream": "https://webtv.monacoinfo.com/live/lecteur.js",
+  "proof": {
+   "id": "MonacoInfo.mc@SD",
+   "how": "stream",
+   "page": "https://webtv.monacoinfo.com/live/lecteur.js",
+   "date": "2026-12-23"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798129492,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4481,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Moonbug",
   "id": "moonbug.fast",
   "group": "Kids",
@@ -5042,6 +5529,46 @@
    "size": "1920x1080",
    "kbps": 3951,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Mr Bean Animated",
+  "id": "MrBeanAnimated.uk@FR",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb573e1e657b6c9098c93878d1f14682a07b3dcb0e6c886470af4a9765d9775884b7e1bfb415aa204cd717d80e0c69484d168b59822966928c01f1152b791473849bb46baac15056ef8d102b28b36a7d00a85f57893a56218ea7495ec779b6780016ed5f3e507f88b85fae6b53c4d60b9677218dfbc0653f2c5c09975559e3f35faa9daa676de0bd5a7c2e62a74a26f5bf27978d58eed4c438da12c223b236b5a8c2f5a2301f525c51836acc3b1b4c2a3db88d7c81c05eb7a0fa2b4cf4cebec47c278494b284240b87544b55f6f8dfb06bb5739cc34d090746de54e919d89dad4bd3c771e3511958857f083218a9c1496824a1aa8c85e80a12b361feaeecce497df3dd39775dc061d423646ddead8b5cbc9244cdf60f8cba7c0578d8c913a4cbe6caaf919d5a9020fdc2f6b3345601365755c80ef4da4ed33bd275ad8142730c0d77ac9c54d68f960b633501d5d62cb3797e95d28596c7745288073f5ffb6bcd541566af65392e054c12149cd4ef0898a8d2c3e370b12714c2da749b05f8/152/1920x1080_6046040/index.m3u8",
+  "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png",
+  "upstream": "https://github.com/tunnabri-ops/bdstreamhub-admin",
+  "recognised": "sound",
+  "played": {
+   "at": 1798129929,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3934,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Mr Bean Animated",
+  "id": "MrBeanAnimated.uk@FR",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb513f007f707b8f9fcd2164d5d33bdd844c3bdd0b61cb3071aa448f1dc01e5295c0a89da803ff20549970d865137d201d27974cb92953bc873eb754377b09779c88c1239bc64f5cadd90d2a3ad02b4800bc570ad526543c8abf584cd66bb77a5712b90d235334d8ee44ac7704c49d588c762996ffdb613178580ccb0c0ce3f43cf3c5c9659423a1939b2e2df63d7882dc1b8d8148abe3900ada16c554d92eafec81ab4ec44fb4bb5ed708f020011803709c927090c827d690fa3b7ff4f94f379d901d07d37e6c1cffdf70df3d04df87c5b57cef8420936934ba4fbb478d338b6ca533a68b658da2a1d64e4d38eb91153167e8ddf1dba0751fb468eebaa9c52b2aa6a0403107e87dc82e2e0f95ffe01d908c40c5e16dd6e2293e30d29e489ed2e3d1bff0be4b9a24d8cebbcd6e1500305270e137c7b664d53cc502c18c7405595e4fb99545cee5880a60822e5c71f96c7557c91b5ca5fe61a4c21c655a5713560e/140/1280x720_3329040/index.m3u8",
+  "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png",
+  "upstream": "https://github.com/tunnabri-ops/bdstreamhub-admin",
+  "recognised": "sound",
+  "played": {
+   "at": 1798129929,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2161,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -5093,6 +5620,27 @@
   }
  },
  {
+  "name": "Ninja Kidz TV",
+  "id": "NinjaKidzTV.us@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://playworksdigital-ninjakidztv-1-us.xumo.wurl.tv/playlist.m3u8",
+  "site": "https://www.ninja-kidz.com/",
+  "logo": "https://i.imgur.com/7EngqUi.png",
+  "upstream": "https://github.com/YueZhiFengMing/iptv_33333",
+  "recognised": "sound",
+  "played": {
+   "at": 1798129684,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4391,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Novocomedy",
   "id": "Novocomedy.fr",
   "group": "Comedy",
@@ -5116,6 +5664,96 @@
    "size": "1920x1080",
    "kbps": 4099,
    "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "ORTB TV",
+  "id": "ORTBTV.bj@SD",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://srtblive.streamakaci.tv/ortb/ortb1-multi/playlist.m3u8",
+  "site": "https://srtb.bj/directbenintvjuniors/",
+  "logo": "https://i.imgur.com/o6zAR88.png",
+  "upstream": "https://webcast.streamakaci.com/ortb/1/",
+  "proof": {
+   "id": "ORTBTV.bj@SD",
+   "how": "stream",
+   "page": "https://webcast.streamakaci.com/ortb/1/",
+   "date": "2026-12-23"
+  },
+  "recognised": "sound",
+  "played": {
+   "at": 1798129162,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2218,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "PBS Kids",
+  "id": "PBSKids.us@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://livestream.pbskids.org/out/v1/11f2e6b73eaa4887b3746cb863960e79/pst_2.m3u8",
+  "site": "https://pbskids.org/",
+  "logo": "https://i.imgur.com/fg8c9WK.png",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "logo",
+  "played": {
+   "at": 1798130747,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2874,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "PBS Kids",
+  "id": "PBSKids.us@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://livestream.pbskids.org/out/v1/3fe3030a2c8045a3932f4289d9eba3e6/mst_2.m3u8",
+  "site": "https://pbskids.org/",
+  "logo": "https://i.imgur.com/fg8c9WK.png",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "logo",
+  "played": {
+   "at": 1798131177,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3165,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "PBS Kids",
+  "id": "PBSKids.us@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://livestream.pbskids.org/out/v1/aa31792fee094b24b09045483f04d150/hast_2.m3u8",
+  "site": "https://pbskids.org/",
+  "logo": "https://i.imgur.com/fg8c9WK.png",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "logo",
+  "played": {
+   "at": 1798131878,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2389,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5679,6 +6317,25 @@
    "size": "1920x1080",
    "kbps": 4266,
    "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "ZooMoo",
+  "id": "ZooMoo.sg@SD",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://amg01553-blueantmediaasi-zoomoonz-samsungnz-rdufn.amagi.tv/playlist/amg01553-blueantmediaasi-zoomoonz-samsungnz/playlist.m3u8",
+  "upstream": "https://github.com/barbosa-a/IPTV",
+  "recognised": "sound",
+  "played": {
+   "at": 1798129492,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4153,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
