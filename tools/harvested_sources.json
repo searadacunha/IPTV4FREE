@@ -5149,6 +5149,27 @@
   }
  },
  {
+  "name": "Euronews Spanish",
+  "id": "EuronewsSpanish.fr",
+  "group": "News",
+  "lang": "spa",
+  "url": "https://9ca5d68b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UGxleF9FdXJvbmV3c1NwYW5pc2hfSExT/playlist.m3u8",
+  "site": "https://es.euronews.com/",
+  "logo": "https://a.jsrdn.com/hls/22886/euronews-spa/extras/1080_logo.png",
+  "upstream": "https://github.com/jmbozo/iptv-lista",
+  "recognised": "sound",
+  "played": {
+   "at": 1798136732,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3385,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Fidele TV",
   "id": "FideleTV.us",
   "group": "Entertainment",
@@ -5793,6 +5814,25 @@
    "size": "1280x720",
    "kbps": 2705,
    "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pocoyó",
+  "id": "pocoyo.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://daiconnect.com/live/hls/tvup/rk-pocoyo/.m3u8",
+  "upstream": "https://github.com/jmbozo/iptv-lista",
+  "recognised": "picture",
+  "played": {
+   "at": 1798136532,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5337,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
