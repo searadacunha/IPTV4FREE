@@ -2,6 +2,7 @@
 import json
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -23,7 +24,8 @@ class Address(unittest.TestCase):
         self.assertEqual(sources.address("https://live.example/a/index.m3u8?token=1&ads.app_name=x"), "live.example/a/index.m3u8")
         self.assertEqual(sources.address("https://live.example/a/index.m3u8"), sources.provenance.key("https://live.example/a/index.m3u8"))
 
-    def test_a_line_up_keeps_its_channels_apart(self):
+    @patch.object(sources, "shared_names", return_value=set())  # language detection must not download national schedules
+    def test_a_line_up_keeps_its_channels_apart(self, _names):
         lg = sources.LINEUPS[0]
         ctx = {"id_of": {sources.address(OTTERA.format(999)): "ElRey.us@SD"}, "id_named": {}, "id_index": {}, "langs_of": {}, "ids": set()}
         ids = []

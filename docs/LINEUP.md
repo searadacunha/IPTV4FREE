@@ -12,11 +12,36 @@ python3 tools/lineup.py check --minutes 60     # plays again, today, what the ca
 python3 tools/lineup.py deliver                # adds what is validated to the catalog (tools/wanted_sources.json)
 ```
 
-`account` reads `~/.config/iptv4free/lineup.json` (mode 600 or it refuses): `{"server": "http://…", "username": "…", "password": "…"}`
-for an Xtream-compatible provider, `{"m3u": "http://…"}` for a list. It makes the two calls every such player makes, categories then
-channels, and keeps names, groups, guide ids, and logos that are on somebody else's server. No stream address, account or
-password is written anywhere, errors included; `tools/tests/test_lineup.py` holds it to that. Everything stays in
-`~/.local/state/iptv4free/lineup/`, outside the repository.
+For a read-only comparison with the bundled health snapshot, use `python3 tools/review_lineup.py --label reference`
+for a local reference profile, or omit `--label` to inspect just the catalog. See the [audit and evidence levels](AUDIT-IPTV.md).
+The lineup ranks SPORT TV, DAZN and beIN SPORTS first. A brand match never changes access rights.
+
+## Private imports
+
+Only use lists that the provider permits you to open in another player. With an authorised local export, run
+`python3 tools/lineup.py read /path/to/private.m3u`. Reading a file makes no network requests and discards the stream
+addresses. Keep the original file outside the repository.
+
+For a remote import, store the provider's direct HTTPS address in `~/.config/iptv4free/lineup.json` with mode 600.
+Use one of these formats.
+
+```json
+{"server": "https://tv.example.net", "username": "…", "password": "…"}
+```
+
+```json
+{"m3u": "https://tv.example.net/playlist.m3u"}
+```
+
+`account` requests categories and live channel metadata from an Xtream-compatible provider or downloads one M3U.
+It checks public addresses at connection time using the probe's HTTPS transport. It refuses redirects, HTTP,
+credentials in the URL authority and the lab's private network mode. Errors omit request addresses and response text.
+If the provider only offers HTTP, use an authorised local export.
+
+The tool keeps names, groups, guide IDs and selected logos in `~/.local/state/iptv4free/lineup/` by default.
+Treat these files as private because provider-supplied metadata can identify an account. Each `match` replaces
+`report.csv` with an owner-only file (mode 600 on POSIX). It prefixes formula-like cells with an apostrophe in the CSV
+and preserves the unescaped values in `matches.json`. Run `python3 -m unittest tools.tests.test_lineup` for offline checks.
 
 ## What a channel can be
 
@@ -25,7 +50,7 @@ password is written anywhere, errors included; `tools/tests/test_lineup.py` hold
 | `free` | the catalog has this very channel |
 | `free in another version` | another language, another town's station of the same network, the same an hour later: not counted as the channel |
 | `to play` | a stream passes the origin rule and was not played yet |
-| `subscription` | a pay channel; no free source exists by definition, and none is looked for |
+| `subscription` | the linear feed is classified as paid. Separate official free events and FAST editions keep their own identities |
 | `no free source` | known, but closed, without any stream, only with streams nobody proves (`SOURCE_NOT_AUTHORIZED`), or with one that refuses here (`HTTP403`...) |
 | `unknown name` | the iptv-org database has no channel of that name in that country, or several |
 

@@ -69,6 +69,14 @@ def inventory(lists=None, catalog_only=False, catalog=ps.ROOT / "hub/src/main/as
     return out
 
 
+PRIORITY_BRANDS = re.compile(r"(?i)^(?:[a-z]{2,3} *[-:|] *)?(?:sport[ ._-]*tv|dazn|be[ ._-]*in[ ._-]*sports?)(?![a-z])")
+
+
+def priority_brand(name, cid=""):
+    """Prioritise research and playback of eligible entries only. Never confer access by brand."""
+    return bool(PRIORITY_BRANDS.search(name) or PRIORITY_BRANDS.search(cid))
+
+
 def rank(e):
     """Deep-check order: Portugal, then France, then sport."""
     pt = e["list"] == "portugal" or e["row"].endswith(("/pt", "/por")) or ps.country(e["id"]) == "pt" or e.get("country") == "pt"
@@ -594,17 +602,17 @@ def run_deep(urls, seconds, workers=8, dash=frozenset(), frames=None):
 
 def channel_status(entries, fast, deep_results, stop_at=frozenset()):
     """A channel works when one of the URLs the app would try plays: its own, then the catalog's alternates with the
-    same tvg-id (bare IPs excluded), as candidates() in Reliability.kt does. A status in `stop_at` ends the tries
+    same channel identity (bare IPs excluded), as candidates() in Reliability.kt does. A status in `stop_at` ends the tries
     (IPTV4FREE 2.0 stopped on an ended playlist instead of trying the next source)."""
     alts = collections.defaultdict(list)
     for e in entries:
         if e["list"] in ("catalog", "alternate") and e["id"]:
-            alts[e["id"].split("@")[0].lower()].append(e["url"])
+            alts[ps.identity(e["id"])].append(e["url"])
     out = {}
     for e in entries:
         if e["list"] == "alternate":
             continue
-        tried = [e["url"]] + [u for u in alts.get(e["id"].split("@")[0].lower(), []) if u != e["url"] and not ps.bare_ip(u)]
+        tried = [e["url"]] + [u for u in alts.get(ps.identity(e["id"]), []) if u != e["url"] and not ps.bare_ip(u)]
         states = [deep_results.get(u, {}).get("status") or fast.get(u, {}).get("status") for u in tried]
         cut = next((i for i, s in enumerate(states) if s in stop_at), len(states))
         out[(e["list"], e["url"])] = next((s for s in states[:cut] if s in WORKING), states[0])
@@ -737,12 +745,13 @@ def main(argv=None):
         r["level"] = level(r["status"])
     if not a.no_deep:
         pick = sorted((e for e in entries if e["prio"] and results[e["url"]]["status"] == "OK"
-                       and matches_priority(e, a.only)), key=rank)
+                       and matches_priority(e, a.only)), key=lambda e: (not priority_brand(e["name"], e["id"]), rank(e)))
         pick = list(dict.fromkeys(e["url"] for e in pick))
         if a.due:
             seen = json.loads((out / f"history-{a.vantage}.json").read_text()) if (out / f"history-{a.vantage}.json").is_file() else {}
             last = {u: seen.get(u, {}).get("played", {}).get("at", 0) for u in pick}
-            pick = sorted((u for u in pick if started.timestamp() - last[u] > a.due * 3600), key=lambda u: (ps.reliability(seen.get(u)), last[u]))
+            first = {e["url"] for e in entries if priority_brand(e["name"], e["id"])}
+            pick = sorted((u for u in pick if started.timestamp() - last[u] > a.due * 3600), key=lambda u: (u not in first, ps.reliability(seen.get(u)), last[u]))
         pick = pick[: a.max_deep or None]
         print(f"deep check of {len(pick)} streams, {a.seconds} s each", file=sys.stderr, flush=True)
         dash = {u for u in pick if results[u].get("detail", "").startswith("DASH")}

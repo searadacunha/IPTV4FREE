@@ -22,9 +22,11 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import unicodedata
 import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -86,7 +88,7 @@ def rows_of(entries):
     for e in entries:
         logo = e.get("logo") or ""
         p = urllib.parse.urlsplit(logo)
-        keep = p.scheme == "https" and p.hostname and not (p.username or p.query or p.port) and not ps.bare_ip(logo) and p.hostname != e.get("server")
+        keep = p.scheme == "https" and p.hostname and p.username is None and not (p.query or p.fragment or p.port) and not ps.bare_ip(logo) and p.hostname != e.get("server")
         out.append({"group": " ".join((e.get("group") or "").split()), "name": " ".join((e.get("name") or "").split()), "logo": logo if keep else "", "epg": (e.get("epg") or "").strip()})
     return [r for r in out if r["name"]]
 
@@ -99,33 +101,53 @@ def read(path):
                    for r in json.loads(text) if not r.get("bold"))
 
 
+# Only the probe's public-address HTTPS transport. No redirect, proxy or other URL handler.
+_ACCOUNT_OPENER = urllib.request.OpenerDirector()
+_ACCOUNT_OPENER.add_handler(ps._HTTPSHandler())
+
+
 def account(conf, fetch=None):
-    """The channels of the owner's account: the M3U it names, or the two calls every Xtream-compatible player makes. An
-    error never repeats the address: it holds the password."""
+    """Read an authorised account's channel metadata. Never report the URL, response text or transport error."""
     def get(url):
         try:
-            code, body, _ = sources._get(url, {})
-        except ValueError:
-            code, body = 0, b""
+            if fetch is not None:
+                return fetch(url)
+            req = urllib.request.Request(url, headers={"User-Agent": ps.UA})
+            with _ACCOUNT_OPENER.open(req, timeout=60) as response:
+                code = response.status
+                if code == 200:
+                    body = response.read(sources.MAX_LIST + 1)
+        except Exception:
+            raise RuntimeError("could not read the account securely") from None
         if code != 200:
-            raise RuntimeError(f"the account's server answered {code or 'nothing'}")
+            raise RuntimeError(f"the account's server answered {code}")
+        if len(body) > sources.MAX_LIST:
+            raise RuntimeError("the account's list is too large")
         return body.decode("utf-8", "replace")
-    fetch = fetch or get
-    if conf.get("m3u"):
-        text, server = fetch(conf["m3u"]), urllib.parse.urlsplit(conf["m3u"]).hostname
-        if not text.lstrip("\ufeff").startswith("#EXTM3U"):
-            raise RuntimeError("the account's list is not an M3U")
-        return rows_of({**c, "epg": c["id"], "server": server} for c in ps.parse_m3u(text, "line-up"))
-    if not (conf.get("server") and conf.get("username") and conf.get("password")):
+
+    if not isinstance(conf, dict) or not (conf.get("m3u") or (conf.get("server") and conf.get("username") and conf.get("password"))):
         raise RuntimeError("fill in server, username and password, or m3u")
-    base = f"{conf['server'].rstrip('/')}/player_api.php?{urllib.parse.urlencode({'username': conf['username'], 'password': conf['password']})}"
+    url = conf.get("m3u") or conf["server"]
     try:
-        groups = {str(g["category_id"]): g["category_name"] for g in json.loads(fetch(base + "&action=get_live_categories"))}
-        live = json.loads(fetch(base + "&action=get_live_streams"))
+        p = urllib.parse.urlsplit(url)
+        if (ps.ALLOW_PRIVATE or p.scheme != "https" or not p.hostname or p.username is not None or p.port == 0
+                or re.search(r"[\x00-\x20\x7f\s\\#]", url) or "%" in p.netloc or ("?" in url and not conf.get("m3u"))):
+            raise ValueError
+    except (ValueError, TypeError, AttributeError):
+        raise RuntimeError("use a direct public HTTPS account URL or read an authorised local file") from None
+    try:
+        if conf.get("m3u"):
+            text = get(url)
+            if not text.lstrip("\ufeff").startswith("#EXTM3U"):
+                raise RuntimeError("the account's list is not an M3U")
+            return rows_of({**c, "epg": c["id"], "server": p.hostname} for c in ps.parse_m3u(text, "line-up"))
+        base = f"{url.rstrip('/')}/player_api.php?{urllib.parse.urlencode({'username': conf['username'], 'password': conf['password']})}"
+        groups = {str(g["category_id"]): g["category_name"] for g in json.loads(get(base + "&action=get_live_categories"))}
+        live = json.loads(get(base + "&action=get_live_streams"))
         return rows_of({"group": groups.get(str(c.get("category_id")), ""), "name": c.get("name"), "logo": c.get("stream_icon"), "epg": c.get("epg_channel_id"),
-                        "server": urllib.parse.urlsplit(conf["server"]).hostname} for c in live)
-    except (ValueError, KeyError, TypeError, AttributeError):
-        raise RuntimeError("the account's server gave no channel list (account expired, or not Xtream-compatible)") from None
+                        "server": p.hostname} for c in live)
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        raise RuntimeError("the account's server gave no usable channel list") from None
 
 
 # ---------------------------------------------------------------- which channel a row is
@@ -242,7 +264,10 @@ def held(base, names, cid, name, where):
     feeds = [i for i in base.items if cid and ps.base_id(i.get("id", "")).lower() == cid.lower()]
     if feeds:
         ours = [i for i in feeds if ps.identity(i["id"]) == cid.lower() or i["id"].partition("@")[2].lower() in EVERYWHERE | spoken]
-        return (ours or feeds)[0], not ours
+        item = (ours or feeds)[0]
+        # The international feed shares the national guide identifier but has different rights and programmes.
+        international = cid.lower() == "canal11.pt" and "internacional" in item["n"].lower() and "internacional" not in name.lower()
+        return item, not ours or international
     item, _ = base.find(cid or f"{hv.squeeze(name)}.{(where or [''])[0]}", name)
     if not item:
         return None, False
@@ -282,7 +307,8 @@ def match(rows, names, base, free, listed, reasons):
         elif cid:
             state, reason = NONE, "CLOSED" if meta.get("closed") else reasons.get(cid) or ("SOURCE_NOT_AUTHORIZED" if cid in listed else "NO_SOURCE")
         out[k] = {"name": meta.get("name") or name, "group": r["group"], "id": cid, "country": land, "state": state, "reason": reason, "copies": 1, "kinds": meta.get("categories") or [],
-                  "catalog": item["n"] if item else "", "sources": 1 + len(item.get("a", [])) if item else len({provenance.key(c["url"]) for c in free.get(cid, [])}), "logo": r["logo"], "epg": r["epg"]}
+                  "catalog": item["n"] if item else "", "catalog_id": item.get("id", "") if item else "",
+                  "sources": 1 + len(item.get("a", [])) if item else len({provenance.key(c["url"]) for c in free.get(cid, [])}), "logo": r["logo"], "epg": r["epg"]}
     return list(out.values())
 
 
@@ -300,7 +326,9 @@ def played(found, streams):
 
 
 def rank(m):
-    """Who comes first: Portugal and Canal 11, sport, Portuguese, French, children; then the rest."""
+    """Put the requested sports providers before the geographic groups, without changing eligibility."""
+    if cs.priority_brand(m.get("name", ""), m.get("id", "")):
+        return -1
     kinds, land = set(m.get("kinds") or []), m.get("country", "")
     return 0 if land == "pt" else 1 if "sports" in kinds else 2 if land in sources.LUSO else 3 if land == "fr" else 4 if kinds & {"kids", "animation", "family"} else 5
 
@@ -321,6 +349,29 @@ def save(label, name, data):
     (d / name).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
 
 
+def write_report(path, found):
+    """Keep the original fields in matches.json and quote formula-like text only in the spreadsheet export."""
+    def cell(value):
+        if isinstance(value, str) and re.match(r"^[\s\x00-\x1f\ufeff]*[=+@\-\t\r\n＝＋＠－]", value):
+            return "'" + value
+        return value
+
+    # Replace even an existing, less restrictive report with a fresh owner-only file.
+    f = tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf-8-sig", newline="", delete=False)
+    tmp = Path(f.name)
+    try:
+        with f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(["channel", "country", "group", "state", "reason", "sources", "in the catalog as", "tvg-id", "copies in the line-up"])
+            for m in found:
+                row = [m["name"], m.get("country", "").upper(), m["group"], m["state"] or "not a channel", m.get("reason", ""),
+                       m.get("sources", ""), m.get("catalog", ""), m["id"], m["copies"]]
+                w.writerow(map(cell, row))
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def compare(label):
     """Reads the saved line-up, writes matches.json and report.csv next to it."""
     rows = json.loads((folder(label) / "lineup.json").read_text("utf-8"))
@@ -334,10 +385,7 @@ def compare(label):
         found = played(found, db.execute("select id, status, r, valid from streams where rights<>'' and r<>'' and identity not in ('wrong','other')").fetchall())
     found.sort(key=lambda m: (not m["state"], rank(m), m.get("country", ""), m["name"].lower()))
     save(label, "matches.json", found)
-    with (folder(label) / "report.csv").open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f, delimiter=";")
-        w.writerow(["channel", "country", "group", "state", "reason", "sources", "in the catalog as", "tvg-id", "copies in the line-up"])
-        w.writerows([m["name"], m.get("country", "").upper(), m["group"], m["state"] or "not a channel", m.get("reason", ""), m.get("sources", ""), m.get("catalog", ""), m["id"], m["copies"]] for m in found)
+    write_report(folder(label) / "report.csv", found)
     return found
 
 
@@ -443,14 +491,36 @@ def seen(label, key, ok, cid=""):
     return f"{meta['name']} ({cid}): {'ok' if ok else 'left out'}"
 
 
+def check_urls(items, matches):
+    """Match the exact catalog ID preserved by match(). Legacy reports may have ambiguous titles."""
+    by_name = collections.defaultdict(list)
+    by_id = collections.defaultdict(list)
+    for item in items:
+        by_name[item["n"]].append(item)
+        if item.get("id"):
+            by_id[item["id"]].append(item)
+    for m in sorted(matches, key=rank):
+        if m["state"] not in (FREE, VERSION):
+            continue
+        if m.get("catalog_id"):
+            candidates = by_id[m["catalog_id"]]
+        else:
+            candidates = by_name[m["catalog"]]
+            if len(candidates) > 1 and m.get("id"):
+                candidates = [i for i in candidates if ps.identity(i.get("id", "")) == ps.identity(m["id"])]
+        if len(candidates) == 1:
+            yield candidates[0]["u"]
+            yield from candidates[0].get("a", [])
+
+
 def check(label, seconds, minutes):
     """Plays every source of the channels already free, the spare ones too, and keeps what each did (checks.json): what the
     line-up really has today, not what a list says. Started again, it goes on where it stopped (results of the last 12 hours)."""
     kept, now = folder(label) / "checks.json", time.time()
     done = {u: r for u, r in (json.loads(kept.read_text("utf-8")) if kept.is_file() else {}).items() if now - r["at"] < 12 * 3600}
     base = hv.Base(json.loads(CATALOG.read_text("utf-8")))
-    items = {i["n"]: i for i in base.items}
-    urls = [u for m in json.loads((folder(label) / "matches.json").read_text("utf-8")) if m["state"] in (FREE, VERSION) for u in [items[m["catalog"]]["u"], *items[m["catalog"]].get("a", [])]]
+    matches = json.loads((folder(label) / "matches.json").read_text("utf-8"))
+    urls = check_urls(base.items, matches)
     todo = [u for u in dict.fromkeys(urls) if u not in done and not ps.is_youtube(u)]
     hv.STATE = folder(label)
     fast = ps.probe_all(todo, 12)
@@ -505,9 +575,14 @@ def main(argv=None):
     if a.what == "read":
         rows = read(a.file)
     elif a.what == "account":
-        if ACCOUNT.stat().st_mode & 0o077:
-            sys.exit(f"{ACCOUNT} must be readable by its owner only (chmod 600)")
-        rows = account(json.loads(ACCOUNT.read_text("utf-8")))
+        try:
+            if ACCOUNT.stat().st_mode & 0o077:
+                sys.exit("the account file must be readable by its owner only (chmod 600)")
+            rows = account(json.loads(ACCOUNT.read_text("utf-8")))
+        except (OSError, ValueError, RecursionError):
+            sys.exit("cannot read the private account configuration")
+        except RuntimeError as error:
+            sys.exit(str(error))
     if a.what != "match":
         save(a.label, "lineup.json", rows)
         print(f"{len(rows)} rows, {len({r['group'] for r in rows})} groups -> {folder(a.label)}")
