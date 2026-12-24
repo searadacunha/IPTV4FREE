@@ -88,6 +88,8 @@ class Naming(unittest.TestCase):
     def test_a_shared_name_is_nobody(self):
         self.assertEqual(self.who("CANAL 11", ""), "")  # Portugal's or Honduras'?
         self.assertEqual(self.who("XX NOBODY KNOWS", "EU | FRANCE"), "")
+        names = lu.Names([*CHANNELS, channel("ABCNews.au", "ABC News"), channel("WatanTV.eg", "Watan TV")], [*COUNTRIES, {"code": "AF", "name": "Afghanistan"}])
+        self.assertEqual([names.find(n, where) for n, where in (("ABC NEWS", ["us"]), ("WATAN TV", ["af"]), ("ABC NEWS", ["pt"]))], ["", "", "ABCNews.au"])
 
     def test_events_are_not_channels(self):
         for name in ("PPV: UFC 01", "NFL GAME 3", "ESPN PLUS 07", "PT – CORONA VIRUS INFO", "##### TR – COCUK #####", "NFL TEAMS – Bears | UHD", "MLB 12"):

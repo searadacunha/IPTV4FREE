@@ -70,6 +70,7 @@ BRANDS = re.compile(r"^(?:canal ?\+|canal (?:cin[e√©]ma|sport|family|decale|s[e√
 SPOKEN = {"fr": "french francais france", "pt": "portugal portugues", "br": "brasil brazil", "uk": "english uk", "us": "usa english", "de": "deutsch german deutschland", "es": "espanol espana spanish", "it": "italia italy",
           "tr": "turkiye turk turkce", "pl": "polska poland", "ro": "romania ro", "am": "armenia am", "in": "india", "pk": "pakistan", "bd": "bangla bangladesh", "ae": "arabic", "ru": "russia"}
 TAIL = re.compile(r"(?i)\s+(?:plus|europ[ae]|international|usa|uk|live|kurd|" + "|".join(sorted({w for v in SPOKEN.values() for w in v.split()} | {"ro", "am", "sat"})) + r")$")
+HOMONYMS = {("af", "watan"), ("us", "abcnews")}  # Afghanistan's and America's are not Egypt's and Australia's, the only ones the database has
 NUMBERS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "un": "1", "deux": "2", "trois": "3", "uno": "1", "dos": "2"}
 OPEN = ("GEO_RESTRICTED", "DRM_UNSUPPORTED", "PROVIDER_INTEGRATION_UNAVAILABLE")  # the registry's word for a channel that is free, but only in its country or in its own app: not a pay one
 FREE, VERSION, PLAYABLE, PAY, NONE, UNKNOWN = "free", "free in another version", "to play", "subscription", "no free source", "unknown name"
@@ -186,6 +187,8 @@ class Names:
                 if found := RENAMED.get((where[0], "".join(spellings(n)[:1]))) or self.among(n, where) \
                         or next((i for w in SPOKEN.get(where[0], "").split() if (i := self.among(f"{n} {w}", where) or self.anywhere(f"{n} {w}"))), ""):
                     return found
+        if any((c, k) in HOMONYMS for where in lands for c in where[:1] for k in spellings(short)):
+            return ""
         return self.anywhere(name) or self.anywhere(short)
 
     def among(self, name, where):

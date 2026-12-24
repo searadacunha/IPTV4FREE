@@ -103,7 +103,7 @@ in the preview box; OK on that channel (or PLAY) goes back to full screen. CH+/C
 
 | Source | In the app | Notes |
 |---|---|---|
-| Checked catalog | `hub/src/main/assets/catalog.json`, 2 481 channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
+| Checked catalog | `hub/src/main/assets/catalog.json`, 2 537 channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
 | The owner's lists (France, Portugal) | the lab folder `~/.local/state/iptv4free/lab/`, outside the repository ([lab](LAB.md)) | **Lab build only**: some are relays the public catalog excludes. `tools/clean_lists.py` keeps what was seen playing; the public build never reads them, and `tools/check_apk.py` fails a public APK that holds any |
 | M3UPT, Free-TV, iptv-org | CHAÎNES → Public lists, not checked. Downloaded by the TV, kept 12 h | As their authors publish them, relays included |
 

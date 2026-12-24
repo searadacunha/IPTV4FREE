@@ -4,20 +4,20 @@
 
 - **Channels asked for by name** (`tools/lineup.py`, [docs/LINEUP.md](docs/LINEUP.md)). Give it the names of a TV line-up: it says which of its
   channels are already here, which are pay channels, and looks for the official free stream of the others on their own sites, in any
-  language. 54 channels came in that way, each played two minutes from the home line and looked at. No address, account or password of the line-up is kept.
+  language. 69 channels came in that way, each played two minutes from the home line and looked at. No address, account or password of the line-up is kept.
 - **One address, several channels.** On four free platforms (Ottera, Publica, NEW ID, Xumo) every channel has the same path and a number says which. The
   number was not read: 114 streams had another channel's identity, most of them had vanished, and the few left served as each other's
   fallback. 43 channels are back with 35 fallbacks, all played a minute: Sky News International Americas, K-Star Golf, World Billiards TV, Robocar POLI, a dozen
   Stingray channels... Fifteen others do not play today (DFB Play, Motorvision, EASL TV...) and stay out until they do.
 - **A fallback is the same channel.** DW no longer turns into a children's channel nor into DW in Spanish, KidsFlix into local stations, France 24 in
-  Arabic into English and French. `keep_apart()` holds the builder to it, and a test holds the catalog.
+  Arabic into English and French, Tabii Spor into TRT 1. `keep_apart()` holds the builder to it, and a test holds the catalog.
 - **The children's row is for children.** South Park (22 channels), Adult Animation and Death Note were filed there under "Animation": they are in SÉRIES. Two
-  adult channels and one run by fans without rights are gone, and no list can bring them back. The Russian channels the EU suspended are refused by their servers.
+  adult channels and two run by fans without rights (Toonami Aftermath, NickOnline) are gone, and no list can bring them back. The Russian channels the EU suspended are refused by their servers.
 - **LCI**, live and without an account on TF1's site, in Portugal too: the player knew how to open it, the catalog did not have it.
 - **Fire TV** (Fire OS 6 to 8): the same APK, YouTube's Amazon build, and Amazon's store when there is no Play Store. Not tried on a Fire TV yet.
 - What was waiting apart is in this version: the channels found and repaired since 4.0, free sport in Portugal every 15 minutes (`tools/sport_watch.py`), the
   catalog played on the real TV when nobody uses it (`tools/tv_watch.py`).
-- Catalog: 2 481 channels, 365 with a fallback, 262 of sport.
+- Catalog: 2 537 channels, 372 with a fallback, 265 of sport.
 
 ## 4.0 (versionCode 8), 2026-12-22
 
