@@ -4616,6 +4616,25 @@
   }
  },
  {
+  "name": "Cartoon Classics",
+  "id": "cartoonclassics.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://streams2.sofast.tv/ptnr-yupptv/title-CARTOON-TV-CLASSICS-ENG_yupptv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/d5543c06-5122-49a7-9662-32187f48aa2c/manifest.m3u8",
+  "upstream": "https://github.com/OwnerPlugins/HasBahCa",
+  "recognised": "logo",
+  "played": {
+   "at": 1798125692,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3148,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Chandel TV",
   "id": "ChandelTV.tg@SD",
   "group": "Entertainment",
@@ -4884,6 +4903,33 @@
    "size": "1920x1080",
    "kbps": 3061,
    "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "LAMIL35 TV",
+  "id": "LAMIL35TV.ar@SD",
+  "group": "Animation",
+  "lang": "spa",
+  "url": "https://vtm2.msinteractiva.com/lamil35/lamil35/playlist.m3u8",
+  "site": "https://www.lamil35.com.ar/",
+  "logo": "https://i.pinimg.com/736x/2d/fa/25/2dfa25f5d2e4d5c19886a3a263706317.jpg",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "proof": {
+   "id": "LAMIL35TV.ar@SD",
+   "how": "stream",
+   "page": "https://www.lamil35.com.ar/",
+   "date": "2026-12-23"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798125828,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 920,
+   "ttff": 2.9,
    "stalls": 0
   }
  },
