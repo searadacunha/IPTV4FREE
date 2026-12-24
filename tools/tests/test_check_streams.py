@@ -285,6 +285,13 @@ class BookkeepingTest(unittest.TestCase):
         self.assertEqual(3, len(home["s"]))
         self.assertEqual({"PLAYS", "HTTP404"}, set(cs.health_file(res, "github-actions", 1)["s"].values()))
 
+    def test_wrong_language_or_territory_cannot_rescue_a_failed_feed(self):
+        for a, b in [("English", "Arabic"), ("Australia", "SD"), ("Portugal", "Spain")]:
+            entries = [{"list": "catalog", "url": "a", "id": "Channel.us@" + a},
+                       {"list": "catalog", "url": "b", "id": "Channel.us@" + b}]
+            states = {"a": {"status": "HTTP404"}, "b": {"status": "PLAYS"}}
+            self.assertEqual("HTTP404", cs.channel_status(entries, states, {})[("catalog", "a")])
+
     def test_a_channel_works_through_a_catalog_alternate_with_the_same_tvg_id(self):
         entries = [{"list": "portugal", "url": "dead", "id": "TVI.pt@HD"}, {"list": "catalog", "url": "ok", "id": "TVI.pt"},
                    {"list": "alternate", "url": "alt", "id": "TVI.pt"}]

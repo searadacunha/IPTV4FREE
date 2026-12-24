@@ -72,6 +72,14 @@ class AnnouncedTest(unittest.TestCase):
 
 
 class YouTubeTest(unittest.TestCase):
+    def test_priority_accounts_keep_cooldowns_and_leave_room_for_other_sports(self):
+        names = ["Local league", "SPORT TV", "DAZN Portugal", "beIN Sports USA", "LiveModeTV"]
+        known = {n: {"n": n} for n in names}
+        history = {"SPORT TV": {"at": NOW}, "beIN Sports USA": {"at": NOW - sw.HOUR, "match": True}}
+        self.assertEqual(sw.due_accounts(known, history, NOW, 2), ["DAZN Portugal", "Local league"])
+        self.assertEqual(sw.due_accounts(known, history, NOW, 0), [])
+        self.assertEqual(set(sw.due_accounts(known, history, NOW, 10)), set(names) - {"SPORT TV"})
+
     def test_what_is_scheduled_not_what_is_over(self):
         p = page_of(item("a" * 11, "FULHAM X ARSENAL", "Scheduled for 12/30/26"), item("b" * 11, "A X B", "LIVE"), item("c" * 11, "C X D", "Streamed 2 days ago"))
         self.assertEqual(["a" * 11, "b" * 11], [v for v, _ in sw.scheduled(p)])
