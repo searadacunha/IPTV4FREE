@@ -5579,5 +5579,81 @@
    "ttff": 1.8,
    "stalls": 0
   }
+ },
+ {
+  "name": "Canal GOAT",
+  "id": "canalgoat.br",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://cng-cngt.otteravision.com/cng/cngt/cngt_720.m3u8",
+  "upstream": "https://github.com/Lu-a-png/Lista-IPTV",
+  "recognised": "sound",
+  "played": {
+   "at": 1798024830,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2694,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Horse & Country TV",
+  "id": "HorseCountryTV.uk@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg00810-hctvltd-hncfree-localnow-t4eey.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/barbosa-a/IPTV",
+  "recognised": "sound",
+  "played": {
+   "at": 1798025028,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3146,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Horse & Country TV",
+  "id": "HorseCountryTV.uk@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://hncfree-samsungau.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/barbosa-a/IPTV",
+  "recognised": "sound",
+  "played": {
+   "at": 1798025230,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3157,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRACE SPORT IN",
+  "id": "tracesportin.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://lightning-tracesport-samsungau.amagi.tv:443/playlist720p.m3u8",
+  "upstream": "https://github.com/jonasskynet-eng/cine-pro-tv-2026",
+  "recognised": "picture",
+  "played": {
+   "at": 1798026792,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2418,
+   "ttff": 1.1,
+   "stalls": 0
+  }
  }
 ]

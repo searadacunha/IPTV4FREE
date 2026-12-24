@@ -17,7 +17,7 @@
 - **Fire TV** (Fire OS 6 to 8): the same APK, YouTube's Amazon build, and Amazon's store when there is no Play Store. Not tried on a Fire TV yet.
 - What was waiting apart is in this version: the channels found and repaired since 4.0, free sport in Portugal every 15 minutes (`tools/sport_watch.py`), the
   catalog played on the real TV when nobody uses it (`tools/tv_watch.py`).
-- Catalog: 2 537 channels, 372 with a fallback, 265 of sport.
+- Catalog: 2 538 channels, 372 with a fallback, 266 of sport.
 
 ## 4.0 (versionCode 8), 2026-12-22
 
