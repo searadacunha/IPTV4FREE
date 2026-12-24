@@ -396,7 +396,13 @@
     "SportTVPlus.pt": {
       "page": "https://sporttv.pt/live/canal/7133/SPORT.TV-+",
       "epg": "SPORT.TV+.HD.pt",
-      "name": "SPORT TV+"
+      "name": "SPORT TV+",
+      "access": [
+        "PROVIDER_INTEGRATION_UNAVAILABLE",
+        "DRM_UNSUPPORTED"
+      ],
+      "checked": "2026-12-22",
+      "evidence": "sporttv.pt/perguntas-frequentes: 'em canal aberto, e sem subscrição'; the site's own player still answers 403 without the login of a TV operator (MEO, NOS, Vodafone), and the picture is under Widevine and FairPlay"
     }
   }
 }

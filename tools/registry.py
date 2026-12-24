@@ -110,7 +110,7 @@ def build(seed, channels, feeds, catalog, listed, today):
                 cc = iso(ch["country"]) if iso(ch["country"]) in ccs else ccs[0]
                 # the only variant of a channel takes any source of that channel; among several, the country decides
                 mine = [i for i in sources.get(ch["id"], []) if len(by_feed) == 1 or not i.get("c") or iso(i["c"]) in ccs]
-                access = [] if mine else list(provider.get("access", []))
+                access = [] if mine else list(over.get("access", provider.get("access", [])))
                 if not mine and ch["id"] in listed:
                     access.append("SOURCE_NOT_AUTHORIZED")
                 if not mine and not access:

@@ -34,10 +34,14 @@ object Sport {
     // the three below read folded text: no capitals, no accents
     private val COMBAT = Regex("\\bbox(e|ing|eo)\\b(?! day)|\\bmma\\b|\\bufc\\b|kickbox|muay|artes marciais|desportos combate|oktagon|\\bpfl\\b|bellator|one championship")
     private val MAJOR = Regex("supertaca|super ?cup|supercopa|\\btaca d|\\bcopa d|coppa|fa cup|champions|campeoes|liga europa|europa league|confer[ee]nc|nacoes|nations league|" +
-        "\\bmundial|world cup|\\beuro 20|qualific|libertadores|arabia saudita|saudi|premier league|laliga ea|bundesliga|serie a\\b|ligue 1|liga portugal betclic")
+        "\\bmundial|world cup|\\beuro 20|qualific|libertadores|arabia saudita|saudi|premier league|laliga ea|bundesliga|serie a\\b|ligue 1|liga portugal")
+    private val FEDERATION = Regex("liga 3|liga bpi|campeonato de portugal|taca de portugal|liga placard|next gen|selecao")
     private val FOOTBALL = Regex("futebol|supertaca|supercup")
     private val RESERVE = Regex("(?i)\\bb\\b|\\bsub[- ]?\\d\\d|\\bu-?\\d\\d\\b|feminin|frauen|women|\\(f\\)")
     private val REPLAY = Regex("(?i)re-?air|replay|re-?run|recorded|rediff|gravado|highlights")
+    /** Two names, but not their match: people talking over a match they cannot show ("WATCHPARTY ... SEM IMAGENS"), or an old one. */
+    private val NO_MATCH = Regex("(?i)watch ?-?(party|parties|along)|sem imagens|sin im[aá]genes|sans images|no (footage|pictures)|\\b(r[aá]dio|[aá]udio|relato)\\b|react|rea[cç]|" +
+        "(jogo|partido|match) (completo|complet|entier)|full (match|game|event|fight(?! card))|gameplay|e-?football|podcast")
     private val VERSUS = Regex("(?i)\\s+(?:–|x|vs?\\.?|@)\\s+")
     private val LIVE = Regex("(?i)direto|direct|\\blive\\b|ao vivo|en vivo|\\(d\\)")
     private val NON_WORD = Regex("[^a-z0-9]+")
@@ -63,10 +67,16 @@ object Sport {
     /** A way to watch. [announced]: a schedule names the event on that channel; false: only where the competition usually is. [cost]: see [Airing]. */
     class Source(val ch: Channel, val rank: Int, val announced: Boolean, val cost: Int = 0)
 
-    /** A row of the rubric. [wanted]: a priority of its own; the others only show while they are on air or free. */
-    private class Entry(val p: Programme, val rank: Int, val star: Boolean, val combat: Boolean, val wanted: Boolean)
+    /** A row of the rubric. [wanted]: a priority of its own; the others only show while they are on air or free. [free]: see [costsNothing]. */
+    private class Entry(val p: Programme, val rank: Int, val star: Boolean, val combat: Boolean, val wanted: Boolean, val free: Boolean)
 
-    private class Conf(val feeds: List<JSONObject>, val teams: List<JSONObject>, val pt: JSONObject, val seen: JSONObject, val aliases: Map<String, List<String>>)
+    /** Free here, or with a free account, on a channel that announces it: a usual broadcaster nobody confirms is no free match. */
+    internal fun costsNothing(src: List<Source>) = src.any { it.announced && it.rank <= ACCOUNT }
+
+    /** SPORT TV+ asks for no SPORT TV subscription (its own FAQ), only for a TV operator. */
+    private fun withOperator(ch: Channel) = ch.operators && (ch.officialApp == null || "/canal/7133/" in ch.url)
+
+    private class Conf(val feeds: List<JSONObject>, val teams: List<JSONObject>, val pt: JSONObject, val home: JSONObject, val seen: JSONObject, val aliases: Map<String, List<String>>)
 
     @Volatile private var conf: Conf? = null
     private val pages = ConcurrentHashMap<String, Pair<Long, String>>()
@@ -74,7 +84,7 @@ object Sport {
 
     private fun conf(c: Context) = conf ?: JSONObject(c.assets.open("sport.json").bufferedReader().use { it.readText() }).let { o ->
         val al = o.optJSONObject("aliases") ?: JSONObject()
-        Conf(o.getJSONArray("feeds").objects(), o.getJSONArray("teams").objects(), o.optJSONObject("pt") ?: JSONObject(),
+        Conf(o.getJSONArray("feeds").objects(), o.getJSONArray("teams").objects(), o.optJSONObject("pt") ?: JSONObject(), o.optJSONObject("home") ?: JSONObject(),
             o.optJSONObject("seen") ?: JSONObject(), al.keys().asSequence().associate { key(it).trim() to al.getJSONArray(it).strings() })
     }.also { conf = it }
 
@@ -97,7 +107,7 @@ object Sport {
 
     /** The two names of a match or a fight title, without what surrounds them ("Final", a competition), or an empty list. */
     internal fun sides(title: String): List<String> = title.split(VERSUS).takeIf { it.size == 2 }
-        ?.let { (a, b) -> listOf(a.substringAfterLast(" | ").substringAfterLast(": "), b.substringBefore(" - ").substringBefore(" | ").substringBefore(": ")) }.orEmpty()
+        ?.let { (a, b) -> listOf(a.substringAfterLast('|').substringAfterLast(": ").trim(), b.substringBefore(" - ").substringBefore('|').substringBefore(": ").trim()) }.orEmpty()
 
     /**
      * A live programme starting at [start] shows this event: it names both teams around kick-off (YouTube opens up to two
@@ -230,14 +240,26 @@ object Sport {
         return Guide.schedule(ch, country).ifEmpty { Guide.schedule(ch.copy(title = ch.title.substringBefore(" · "), url = "sport:" + ch.url), country) }
     }
 
+    /** The free feed of Canal 11 is its international one: what the federation owns is there, a match of others (the AFC's) may not be. */
+    internal fun certain(ch: Channel, title: String) = channelKey(ch.id) != "canal11.pt" || ch.blocked.isNotEmpty() || FEDERATION.containsMatchIn(fold(title))
+
+    /** The channels of sport.json "home" that show this match: the club at home owns it. */
+    internal fun atHome(clubs: JSONObject?, e: Event): List<String> = clubs?.keys()?.asSequence()
+        ?.firstOrNull { e.sides.size == 2 && key(it) in e.sides[0] }?.let { clubs.getJSONArray(it).strings() }.orEmpty()
+
+    /** "id:RTP1.pt": that channel of the catalog. */
+    private fun listed(c: Context, b: String) = Catalog.all(c).firstOrNull { channelKey(it.id) == b.drop(3).lowercase(Locale.ROOT) }
+
     private fun sources(c: Context, k: Conf, e: Event, guided: List<Pair<Channel, List<Guide.Prog>>>, airings: List<Airing>): List<Source> {
         val out = LinkedHashMap<String, Source>()
         for (a in airings) if (same(e, a.start, a.title, a.onAir)) out.getOrPut(a.ch.url) { Source(a.ch, rank(c, a.ch, a.cost), true, a.cost) }
-        for ((ch, progs) in guided) if (progs.any { onAir(e, it) && shows(e, it.title) }) out.getOrPut(ch.url) { Source(ch, rank(c, ch), true) }
+        for ((ch, progs) in guided) progs.firstOrNull { onAir(e, it) && shows(e, it.title) }?.let { p -> out.getOrPut(ch.url) { Source(ch, rank(c, ch), certain(ch, p.title)) } }
+        // a club whose home matches are all on free channels: on one of them, which the guide only names the day before
+        for (id in atHome(k.home.optJSONObject(e.feed), e)) listed(c, id)?.let { ch -> out.getOrPut(ch.url) { Source(ch, rank(c, ch), true) } }
         val have = out.values.mapNotNullTo(HashSet()) { it.ch.officialApp ?: it.ch.title.substringBefore(' ').lowercase(Locale.ROOT) }
         val found = out.isNotEmpty()
         for (b in k.pt.optJSONArray(e.feed)?.strings().orEmpty()) {
-            val listed = if (b.startsWith("id:")) Catalog.all(c).firstOrNull { channelKey(it.id) == b.drop(3).lowercase(Locale.ROOT) } else null
+            val listed = if (b.startsWith("id:")) listed(c, b) else null
             // a free channel is always worth a try; the pay ones only while nobody announces the event
             val ch = listed ?: BRANDS[b]?.takeIf { !found && b !in have }?.let { it.copy(url = it.url + "#" + e.id, logo = e.logo) } ?: continue // one per event: its own key in the rows
             out.getOrPut(ch.url) { Source(ch, rank(c, ch), false) }
@@ -245,7 +267,7 @@ object Sport {
         return out.values.sortedWith(compareBy({ it.rank }, { !it.announced }))
     }
 
-    private fun label(c: Context, s: Source) = c.getString(if (s.cost != 0) s.cost else if (s.ch.operators && s.ch.officialApp == null) R.string.sl_operator else listOf(R.string.sl_free, R.string.sl_account, R.string.sl_sub, R.string.sl_sub_other)[s.rank]) +
+    private fun label(c: Context, s: Source) = c.getString(if (s.cost != 0) s.cost else if (withOperator(s.ch)) R.string.sl_operator else listOf(R.string.sl_free, R.string.sl_account, R.string.sl_sub, R.string.sl_sub_other)[s.rank]) +
         ", " + c.getString(if (s.announced) R.string.sl_announced else R.string.sl_usual)
 
     private fun programme(c: Context, k: Conf, e: Event, src: List<Source>): Programme {
@@ -262,7 +284,7 @@ object Sport {
     }
 
     /** The YouTube lives that show a match or a fight (two names), not a podcast, a draw or a replay. */
-    internal fun youtube(lives: List<YouTubeLives.Live>, now: Long): List<Airing> = lives.filter { sides(it.title).size == 2 && !REPLAY.containsMatchIn(it.title) }.map { l ->
+    internal fun youtube(lives: List<YouTubeLives.Live>, now: Long): List<Airing> = lives.filter { sides(it.title).size == 2 && !REPLAY.containsMatchIn(it.title) && !NO_MATCH.containsMatchIn(it.title) }.map { l ->
         val start = if (l.start > 0) l.start else now
         Airing(start, start + 3 * HOUR, l.title, "YouTube", "", Channel(l.ch.source, l.ch.url, l.ch.logo, l.ch.group, l.ch.source), onAir = l.start == 0L)
     }
@@ -295,15 +317,15 @@ object Sport {
             val star = e.teams.any { it in mine }
             // DAZN's " - Lebanon", " - Albania": a competition of the same name elsewhere
             val major = a == null || FOOTBALL.containsMatchIn(fold(a.sport + a.league)) && " - " !in a.league && MAJOR.containsMatchIn(fold(a.league)) && !RESERVE.containsMatchIn(a.title + a.league)
-            Entry(programme(c, k, e, src), src.firstOrNull()?.rank ?: OTHER + 1, star, combat, star || combat || major)
+            Entry(programme(c, k, e, src), src.firstOrNull()?.rank ?: OTHER + 1, star, combat, star || combat || major, costsNothing(src))
         }
         val titles = matches.mapTo(HashSet()) { key(it.p.prog.title) }
         val fights = withGuide.flatMap { (ch, progs) ->
             progs.filter { it.stop > now && it.start < now + 30 * HOUR && LIVE.containsMatchIn(it.title) && (BOXING.containsMatchIn(it.title) || BOXING.containsMatchIn(it.category)) }
-                .map { Entry(Programme(ch, it), rank(c, ch), false, true, true) }
+                .map { rank(c, ch).let { r -> Entry(Programme(ch, it), r, false, true, true, r <= ACCOUNT) } }
         }
         val list = (matches + fights.filter { key(it.p.prog.title) !in titles }.distinctBy { key(it.p.prog.title) + it.p.prog.start / HOUR }).sortedBy { it.p.prog.start }
-        Log.i(TAG, "sport: ${fixtures.size} fixtures, ${grids.size} announced on SPORT TV and DAZN, ${lives.size} on YouTube, ${list.size} rows in ${System.currentTimeMillis() - now} ms")
+        Log.i(TAG, "sport: ${fixtures.size} fixtures, ${grids.size} announced on SPORT TV, DAZN and RTP or checked, ${lives.size} on YouTube, ${list.size} rows in ${System.currentTimeMillis() - now} ms")
         made = now to list
         return list
     }
@@ -328,6 +350,6 @@ object Sport {
 
     /** What this week costs nothing in Portugal, here, on YouTube or in DAZN's app with a free account: the great matches and the fights first. */
     fun free(c: Context, lib: List<Info>): List<Item> = System.currentTimeMillis().let { t ->
-        all(c, lib).filter { it.rank <= ACCOUNT && it.p.prog.start < t + 7 * DAY && it.p.prog.stop > t }.sortedBy { !it.wanted }.map { it.p }
+        all(c, lib).filter { it.free && it.p.prog.start < t + 7 * DAY && it.p.prog.stop > t }.sortedBy { !it.wanted }.map { it.p }
     }
 }
