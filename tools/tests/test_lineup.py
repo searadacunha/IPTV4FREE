@@ -119,6 +119,12 @@ class Matching(unittest.TestCase):
         found = {m["name"]: m["state"] for m in lu.match(rows, lu.Names(chans, lands), base, {}, {}, {})}
         self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE, "Money TV": lu.FREE})
 
+    def test_free_elsewhere_is_not_a_pay_channel(self):
+        chans = [channel("TF1.fr", "TF1"), channel("M6.fr", "M6"), channel("SportTV1.pt", "Sport TV 1")]
+        rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("EU | FRANCE", "FR – TF1 FHD"), ("EU | FRANCE", "FR – M6"), ("EU | PORTUGAL", "PT – SPORT TV 1 HD"))]
+        found = lu.match(rows, lu.Names(chans, COUNTRIES), hv.Base({"rows": []}), {}, {}, {"TF1.fr": "GEO_RESTRICTED", "SportTV1.pt": "SUBSCRIPTION_REQUIRED", "M6.fr": "GEO_RESTRICTED"})
+        self.assertEqual([(m["name"], m["state"], m["reason"]) for m in found], [("TF1", lu.NONE, "GEO_RESTRICTED"), ("M6", lu.NONE, "GEO_RESTRICTED"), ("Sport TV 1", lu.PAY, "SUBSCRIPTION_REQUIRED")])
+
     def test_brands(self):
         for name in ("CARTOON NETWORK", "Canal+ Cinéma", "SKY CINEMA", "Eleven Sports 1", "MTV Hits", "GLOBO", "Star Sports 1", "TELEFOOT STADIUM 3"):
             self.assertTrue(lu.BRANDS.match(name), name)

@@ -71,6 +71,7 @@ SPOKEN = {"fr": "french francais france", "pt": "portugal portugues", "br": "bra
           "tr": "turkiye turk turkce", "pl": "polska poland", "ro": "romania ro", "am": "armenia am", "in": "india", "pk": "pakistan", "bd": "bangla bangladesh", "ae": "arabic", "ru": "russia"}
 TAIL = re.compile(r"(?i)\s+(?:plus|europ[ae]|international|usa|uk|live|kurd|" + "|".join(sorted({w for v in SPOKEN.values() for w in v.split()} | {"ro", "am", "sat"})) + r")$")
 NUMBERS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "un": "1", "deux": "2", "trois": "3", "uno": "1", "dos": "2"}
+OPEN = ("GEO_RESTRICTED", "DRM_UNSUPPORTED")  # the registry's word for a channel that is free, but only in its country or in its own app: not a pay one
 FREE, VERSION, PLAYABLE, PAY, NONE, UNKNOWN = "free", "free in another version", "to play", "subscription", "no free source", "unknown name"
 EVERYWHERE = {"emea", "europe", "eu", "international", "world", "global", "row"}  # feeds made for abroad: the same channel for a viewer here
 GENERIC = re.compile(r"^(?:the )?(?:channel|canal|chaine|kanal|kanali|televisi\w+|tv|sports?|news|movies?|kids|music|prime|plus|gold|drama|cartoons?|cinema|big brother)(?: ?tv)? ?\d*$", re.I)
@@ -273,8 +274,8 @@ def match(rows, names, base, free, listed, reasons):
             state, reason = (VERSION, item["n"]) if version else (FREE, "")
         elif free.get(cid):
             state = PLAYABLE
-        elif hv.pay(meta.get("name") or name) or BRANDS.match(meta.get("name") or name) or BRANDS.match(name) or reasons.get(cid) in ("SUBSCRIPTION_REQUIRED", "DRM_UNSUPPORTED"):
-            state, reason = PAY, reasons.get(cid) or "SUBSCRIPTION_REQUIRED"
+        elif reasons.get(cid) == "SUBSCRIPTION_REQUIRED" or reasons.get(cid) not in OPEN and (hv.pay(meta.get("name") or name) or BRANDS.match(meta.get("name") or name) or BRANDS.match(name)):
+            state, reason = PAY, "SUBSCRIPTION_REQUIRED"
         elif cid:
             state, reason = NONE, "CLOSED" if meta.get("closed") else reasons.get(cid) or ("SOURCE_NOT_AUTHORIZED" if cid in listed else "NO_SOURCE")
         out[k] = {"name": meta.get("name") or name, "group": r["group"], "id": cid, "country": land, "state": state, "reason": reason, "copies": 1, "kinds": meta.get("categories") or [],
