@@ -1,0 +1,1337 @@
+[
+ {
+  "name": "Afarin TV",
+  "id": "AfarinTV.iq@SD",
+  "group": "Kids",
+  "lang": "kur",
+  "url": "https://65f16f0fdfc51.streamlock.net/afarinTV/livestream/playlist.m3u8",
+  "site": "https://afarin.tv/",
+  "logo": "https://i.imgur.com/6MnXD7g.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AfarinTV.iq@SD",
+   "how": "stream",
+   "page": "https://afarin.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798108815,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2048,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "24 TV",
+  "id": "24TV.tr@SD",
+  "group": "News",
+  "lang": "tur",
+  "url": "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live.m3u8",
+  "site": "https://www.yirmidort.tv/",
+  "logo": "https://i.imgur.com/8FO41es.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "24TV.tr@SD",
+   "how": "stream",
+   "page": "https://www.yirmidort.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798108808,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2492,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Aaj Tak",
+  "id": "AajTak.in",
+  "group": "News",
+  "lang": "hin",
+  "url": "https://feeds.intoday.in/aajtak/api/master.m3u8",
+  "site": "https://www.aajtak.in/livetv",
+  "logo": "https://i.imgur.com/JYLmXy4.png",
+  "upstream": "https://feeds.intoday.in/livetv/ver-3-0/livetv-min.js?ver=2026-07-15",
+  "proof": {
+   "id": "AajTak.in",
+   "how": "stream",
+   "page": "https://feeds.intoday.in/livetv/ver-3-0/livetv-min.js?ver=2026-07-15",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110499,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1389,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Agro TV",
+  "id": "AgroTV.ro@SD",
+  "group": "Outdoor",
+  "lang": "ron",
+  "url": "https://agrotv.streamnet.ro/mobile_tv/agrotv.m3u8",
+  "site": "https://agro-tv.ro/",
+  "logo": "https://i.imgur.com/S7X1PiC.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AgroTV.ro@SD",
+   "how": "stream",
+   "page": "https://agro-tv.ro/tv-live/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798108916,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "640x360",
+   "kbps": 1439,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Al Rasheed TV",
+  "id": "AlRasheedTV.iq@SD",
+  "group": "General",
+  "lang": "ara",
+  "url": "https://media1.livaat.com/static/AL-RASHEED-HD/playlist.m3u8",
+  "site": "https://www.alrasheedmedia.com/",
+  "logo": "https://i.imgur.com/ltyRjPK.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AlRasheedTV.iq@SD",
+   "how": "stream",
+   "page": "https://alrasheedmedia.com/live.html",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109059,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2749,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Azan TV",
+  "id": "AzanTV.ca@SD",
+  "group": "Religious",
+  "lang": "ben",
+  "url": "https://dbcanada.sonarbanglatv.com/azantv/atv/index.m3u8",
+  "site": "https://azan.tv/",
+  "logo": "https://i.imgur.com/JlqS6I4.jpeg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AzanTV.ca@SD",
+   "how": "stream",
+   "page": "https://azan.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109064,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1597,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Boishakhi TV",
+  "id": "BoishakhiTV.bd@SD",
+  "group": "General",
+  "lang": "ben",
+  "url": "https://boishakhi.sonarbanglatv.com/boishakhi/boishakhitv/index.m3u8",
+  "site": "https://boishakhionline.com/",
+  "logo": "https://i.imgur.com/gxL05Y4.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "BoishakhiTV.bd@SD",
+   "how": "stream",
+   "page": "https://boishakhionline.com/boishakhitv_web_player.html",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109055,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 370,
+   "ttff": 4.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Brit Asia TV",
+  "id": "BritAsiaTV.uk@HD",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://hls.autopo.st/hls/britasiatv/index.m3u8",
+  "site": "https://britasia.tv/",
+  "logo": "https://i.imgur.com/ULm80XF.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "BritAsiaTV.uk@HD",
+   "how": "stream",
+   "page": "https://britasia.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109082,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4737,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal 44",
+  "id": "Canal44.mx@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://5e50264bd6766.streamlock.net/canal442/videocanal442/playlist.m3u8",
+  "site": "https://canal44.com/",
+  "logo": "https://i.imgur.com/YDp8MlN.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Canal44.mx@SD",
+   "how": "stream",
+   "page": "https://conceptoweb-studio.com/radio/video/canal442/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109068,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2110,
+   "ttff": 3.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "City TV",
+  "id": "CityTV.bg@SD",
+  "group": "Music",
+  "lang": "bul",
+  "url": "https://tv.city.bg/play/tshls/citytv/index.m3u8",
+  "site": "https://www.city.bg/",
+  "logo": "https://i.imgur.com/mFL452f.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109215,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3153,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "DesheBideshe TV",
+  "id": "DesheBidesheTV.ca@SD",
+  "group": "General",
+  "lang": "ben",
+  "url": "https://dbcanada.sonarbanglatv.com/deshebideshe/dbtv/index.m3u8",
+  "site": "https://www.deshebideshe.tv/",
+  "logo": "https://i.imgur.com/Ek1Ohj6.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "DesheBidesheTV.ca@SD",
+   "how": "stream",
+   "page": "https://www.deshebideshe.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109214,
+   "seconds": 119,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1560,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Dunya News",
+  "id": "DunyaNews.pk@SD",
+  "group": "News",
+  "lang": "urd",
+  "url": "https://imob.dunyanews.tv/livehd/ngrp:dunyalivehd_2_all/playlist.m3u8",
+  "site": "https://dunyanews.tv/live/",
+  "logo": "https://i.imgur.com/1PbtW0y.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109327,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 940,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "E 24",
+  "id": "E24.in@SD",
+  "group": "Entertainment",
+  "lang": "hin",
+  "url": "https://amg13643-amg13643c2-amgplt0016.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg13643-amg13643c2-amgplt0016/playlist.m3u8",
+  "site": "https://e24.news24online.com/",
+  "logo": "https://i.imgur.com/vCaPNTe.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109433,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1861,
+   "ttff": 7.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Ekoturk",
+  "id": "Ekoturk.tr@SD",
+  "group": "News",
+  "lang": "tur",
+  "url": "https://cdn.ekoturk.net/hls/master.m3u8",
+  "site": "https://www.ekoturk.com/",
+  "logo": "https://www.dsmart.com.tr/epg/images/0x60/5ffc18c6cfef0b15933a8b65",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109475,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2922,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Ekushey TV",
+  "id": "EkusheyTV.bd@SD",
+  "group": "News",
+  "lang": "ben",
+  "url": "https://ekusheyserver.com/etvlivesn.m3u8",
+  "site": "https://www.ekushey-tv.com/",
+  "logo": "https://i.imgur.com/lRpkGHj.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "EkusheyTV.bd@SD",
+   "how": "stream",
+   "page": "https://www.ekushey-tv.com/etvlive/vjsrs/fullpage.php",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109455,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "320x180",
+   "kbps": 631,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Ganj e Hozour TV",
+  "id": "GanjeHozourTV.us@SD",
+  "group": "General",
+  "lang": "fas",
+  "url": "https://media.parvizshahbazi.com/ganjehozour/Main_tv/playlist.m3u8",
+  "site": "https://www.parvizshahbazi.com/",
+  "logo": "https://i.imgur.com/TnQYtKh.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109588,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3069,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "G1 (HLCG-DTV)",
+  "id": "HLCGDTV.kr@SD",
+  "group": "General",
+  "lang": "kor",
+  "url": "https://media.g1tv.co.kr/live/_definst_/tv.stream/playlist.m3u8",
+  "site": "https://www.g1tv.co.kr/",
+  "logo": "https://i.imgur.com/ABdmZMc.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109597,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 979,
+   "ttff": 5.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Huda TV",
+  "id": "HudaTV.eg@SD",
+  "group": "Religious",
+  "lang": "eng",
+  "url": "https://cdn.bestream.io:19360/elfaro1/elfaro1.m3u8",
+  "site": "https://huda.tv/",
+  "logo": "https://i.imgur.com/1UUjU26.png",
+  "upstream": "https://huda.tv/live-streaming/",
+  "proof": {
+   "id": "HudaTV.eg@SD",
+   "how": "stream",
+   "page": "https://huda.tv/live-streaming/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110639,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1688,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "IraneFarda TV",
+  "id": "IraneFardaTV.uk@SD",
+  "group": "News",
+  "lang": "fas",
+  "url": "https://iranefardalive.com/stream/live.m3u8",
+  "site": "https://iranefardalive.com/",
+  "logo": "https://i.imgur.com/ixgcgZY.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109622,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2701,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Kanal Jadid",
+  "id": "KanalJadid.uk@SD",
+  "group": "General",
+  "lang": "fas",
+  "url": "https://kjhls.wns.live/hls/stream.m3u8",
+  "site": "https://kanaljadid.com/",
+  "logo": "https://i.imgur.com/7oGGgfD.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "KanalJadid.uk@SD",
+   "how": "stream",
+   "page": "https://kanaljadid.com/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109620,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1872,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Kiss TV",
+  "id": "KissTV.ro@SD",
+  "group": "Music",
+  "lang": "ron",
+  "url": "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8",
+  "site": "https://www.kissfm.ro/kisstv",
+  "logo": "https://i.imgur.com/NKfVymH.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "KissTV.ro@SD",
+   "how": "stream",
+   "page": "https://www.kissfm.ro/streams",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109655,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2914,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KTV Bangla",
+  "id": "KTVBangla.in@SD",
+  "group": "General",
+  "lang": "ben",
+  "url": "https://stream.ottlive.co.in/ktvbangla/index.m3u8",
+  "site": "https://ktvbangla.com/",
+  "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/channel/2f8e3b371c660faa2f43a7f0942948a4.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "KTVBangla.in@SD",
+   "how": "stream",
+   "page": "https://ktvbangla.com/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109874,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2838,
+   "ttff": 3.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "KTV Bangla",
+  "id": "KTVBangla.in@SD",
+  "group": "General",
+  "lang": "ben",
+  "url": "https://server.livelegitpro.in/tribetv/tribetv/index.m3u8",
+  "site": "https://ktvbangla.com/",
+  "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/channel/2f8e3b371c660faa2f43a7f0942948a4.png",
+  "upstream": "https://ktvbangla.com/",
+  "proof": {
+   "id": "KTVBangla.in@SD",
+   "how": "stream",
+   "page": "https://ktvbangla.com/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110638,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 4560,
+   "ttff": 3.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Madani Channel Bangla",
+  "id": "MadaniChannelBangla.bd@SD",
+  "group": "Religious",
+  "lang": "ben",
+  "url": "https://streaming.madanichannel.tv/static/streaming-playlists/hls/d3e49b76-ac06-4689-a641-9200445b647f/master.m3u8",
+  "site": "https://madanichannelbangla.tv/",
+  "logo": "https://i.imgur.com/vIJTVia.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109872,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "854x480",
+   "kbps": 1367,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Magic TV",
+  "id": "MagicTV.bg@SD",
+  "group": "Music",
+  "lang": "bul",
+  "url": "https://bss1.neterra.tv/magictv/magictv.m3u8",
+  "site": "https://www.magic.bg/",
+  "logo": "https://i.imgur.com/n7bcrrp.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "MagicTV.bg@SD",
+   "how": "stream",
+   "page": "https://www.magic.bg/stream",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109854,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1399,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Meltem TV",
+  "id": "MeltemTV.tr@SD",
+  "group": "General",
+  "lang": "tur",
+  "url": "https://vhxyrsly.rocketcdn.com/meltemtv/playlist.m3u8",
+  "site": "https://www.meltemtv.com.tr/",
+  "logo": "https://i.imgur.com/C3m6w5S.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "MeltemTV.tr@SD",
+   "how": "stream",
+   "page": "https://www.meltemtv.com.tr/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109853,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2712,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Mercy and Truth Ministries Television",
+  "id": "MercyandTruthMinistriesTelevision.jm@SD",
+  "group": "Religious",
+  "lang": "eng",
+  "url": "https://angel.btbn.tv:5443/mtmtv/streams/live.m3u8",
+  "site": "https://www.mercyandtruth.tv/",
+  "logo": "https://i.imgur.com/krcVhrx.png",
+  "upstream": "https://www.mercyandtruth.tv/watch/",
+  "proof": {
+   "id": "MercyandTruthMinistriesTelevision.jm@SD",
+   "how": "stream",
+   "page": "https://www.mercyandtruth.tv/watch/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110642,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2211,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Mh 1 Music",
+  "id": "Mh1Music.in@SD",
+  "group": "Music",
+  "lang": "pan",
+  "url": "https://livestream.jswk.online/playlisttest/live/playlist.m3u8",
+  "site": "https://music.mhone.in/",
+  "logo": "https://dtil.tmsimg.com/assets/s143539_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Mh1Music.in@SD",
+   "how": "stream",
+   "page": "https://music.mhone.in/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109856,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3149,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Mihan TV",
+  "id": "MihanTV.ir@SD",
+  "group": "News",
+  "lang": "fas",
+  "url": "https://iptv.mihantv.com/mihantv/playlist.m3u8",
+  "logo": "https://i.imgur.com/XEMsM7w.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109852,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2572,
+   "ttff": 3.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Miracle TV",
+  "id": "MiracleTV.uk@SD",
+  "group": "Religious",
+  "lang": "eng",
+  "url": "https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_030/Stream/playlist.m3u8",
+  "site": "https://www.miracletv.co/",
+  "logo": "https://i.imgur.com/pTn8Vc3.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "MiracleTV.uk@SD",
+   "how": "stream",
+   "page": "https://iframe.viewmedia.tv?channel=030",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798109870,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "854x480",
+   "kbps": 834,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Nambikkai TV",
+  "id": "NambikkaiTV.in",
+  "group": "Religious",
+  "lang": "tam",
+  "url": "https://mk9qa7n8qwyb-hls-live.wmncdn.net/nambikkaitv/live.stream/playlist.m3u8",
+  "site": "https://nambikkaitv.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s143567_ld_h9_aa.png?lock=720x540",
+  "upstream": "https://nambikkaitv.com/",
+  "proof": {
+   "id": "NambikkaiTV.in",
+   "how": "stream",
+   "page": "https://nambikkaitv.com/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110727,
+   "seconds": 121,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "640x360",
+   "kbps": 777,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "News18 Bangla",
+  "id": "News18Bangla.in@SD",
+  "group": "News",
+  "lang": "ben",
+  "url": "https://amg01448-samsungin-news18bangla-samsungin-ad-qy.amagi.tv/playlist/amg01448-samsungin-news18bangla-samsungin/playlist.m3u8",
+  "site": "https://bengali.news18.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s143607_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798109987,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2203,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "OTV",
+  "id": "OTV.ua@SD",
+  "group": "General",
+  "lang": "ukr",
+  "url": "https://stream.otv.ua/memfs/028e5947-073f-4b4e-a47f-70e59ca3ee36.m3u8",
+  "site": "https://o-tv.tv/",
+  "logo": "https://i.imgur.com/TkGGGAj.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110020,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x576",
+   "kbps": 567,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Qatar Television",
+  "id": "QatarTelevision.qa",
+  "group": "General",
+  "lang": "ara",
+  "url": "https://qatartv.akamaized.net/hls/live/20000609/qtv1/master.m3u8",
+  "site": "https://www.qtv.qa/",
+  "logo": "https://i.imgur.com/N5RB4sp.png",
+  "upstream": "https://www.qtv.qa/",
+  "proof": {
+   "id": "QatarTelevision.qa",
+   "how": "stream",
+   "page": "https://www.qtv.qa/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110689,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6122,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Raj TV",
+  "id": "RajTV.in@SD",
+  "group": "Entertainment",
+  "lang": "tam",
+  "url": "https://livestream.rajtv.tv/hlslive/Admin/px08241087/live/RAJTV/master_1.m3u8",
+  "site": "https://www.rajtvnet.in/",
+  "logo": "https://dtil.tmsimg.com/assets/s143715_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110015,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4661,
+   "ttff": 3.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RTV Pendimi",
+  "id": "RTVPendimi.ch@SD",
+  "group": "Religious",
+  "lang": "sqi",
+  "url": "https://www.rtvpendimi.com:19360/tvpendimi/tvpendimi.m3u8",
+  "site": "https://www.rtvpendimi.com/",
+  "logo": "https://i.ibb.co/tD48GMD/RTV-Pendimi.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110119,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2184,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "SperantaTV",
+  "id": "SperantaTV.ro@SD",
+  "group": "Religious",
+  "lang": "ron",
+  "url": "https://jstre.am/live/jsl:2gNjpghXRLE.m3u8",
+  "site": "https://www.sperantatv.ro/",
+  "logo": "https://i.imgur.com/KUyqQCX.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SperantaTV.ro@SD",
+   "how": "stream",
+   "page": "https://www.sperantatv.ro/urmareste-live/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110127,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4139,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Suram TV",
+  "id": "SuramTV.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://us.streaminghd.cl/suramtv/index.m3u8",
+  "site": "https://www.suram.com.co/",
+  "logo": "https://i.imgur.com/2N9LCES.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SuramTV.co@SD",
+   "how": "stream",
+   "page": "https://www.suram.com.co/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110123,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2972,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Tamadon TV",
+  "id": "TamadonTV.af@SD",
+  "group": "General",
+  "lang": "prd",
+  "url": "https://hls.tamadon.live/hls/stream.m3u8",
+  "site": "https://tamadon.af/",
+  "logo": "https://i.imgur.com/edGyj5H.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110127,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1290,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Tarang TV",
+  "id": "TarangTV.in@SD",
+  "group": "Entertainment",
+  "lang": "ori",
+  "url": "https://livetv.tarangplus.in/tarangtv-origin/live/playlist.m3u8",
+  "site": "https://www.tarangplus.in/all-channels/tarang-tv",
+  "logo": "https://dtil.tmsimg.com/assets/s143927_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110137,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2184,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Tele Liban",
+  "id": "TeleLiban.lb@SD",
+  "group": "General",
+  "lang": "ara",
+  "url": "https://cdn.catiacast.video/abr/ed8f807e2548db4507d2a6f4ba0c4a06/playlist.m3u8",
+  "site": "https://www.teleliban.com.lb/",
+  "logo": "https://i.imgur.com/5VPYxJi.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TeleLiban.lb@SD",
+   "how": "stream",
+   "page": "https://www.teleliban.com.lb/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110160,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 4091,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TGRT Haber",
+  "id": "TGRTHaber.tr@SD",
+  "group": "News",
+  "lang": "tur",
+  "url": "https://canli.tgrthaber.com/tgrt.m3u8",
+  "site": "https://www.tgrthaber.com.tr/",
+  "logo": "https://i.imgur.com/PrxwKDw.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110178,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2074,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "The Word Network",
+  "id": "TheWordNetwork.us@SD",
+  "group": "Religious",
+  "lang": "eng",
+  "url": "https://clouditize.piksel.tech/hls/live/2043070/ClouditizeStream1/playlist.m3u8",
+  "site": "https://www.thewordnetwork.org/",
+  "logo": "https://i.imgur.com/ltFBrrj.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TheWordNetwork.us@SD",
+   "how": "stream",
+   "page": "https://www.thewordnetwork.org/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110253,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2645,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT 1",
+  "id": "TRT1.tr@HD",
+  "group": "General",
+  "lang": "tur",
+  "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8",
+  "site": "https://www.trt1.com.tr/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110275,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 7127,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT 2",
+  "id": "TRT2.tr@SD",
+  "group": "General",
+  "lang": "tur",
+  "url": "https://tv-trt2.medya.trt.com.tr/master.m3u8",
+  "site": "https://www.trt2.com.tr/",
+  "logo": "https://i.imgur.com/iOCQdyD.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "geo": true,
+  "recognised": "seen",
+  "played": {
+   "at": 1798110276,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6143,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT Avaz",
+  "id": "TRTAvaz.tr@SD",
+  "group": "General",
+  "lang": "tur",
+  "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8",
+  "site": "https://www.trtavaz.com.tr/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110279,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6166,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT EBA",
+  "id": "TRTEBA.tr@SD",
+  "group": "Education",
+  "lang": "tur",
+  "url": "https://tv-e-okul01.medya.trt.com.tr/master.m3u8",
+  "site": "https://eba.gov.tr/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/TRT_EBA_TV_logo.svg/960px-TRT_EBA_TV_logo.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110279,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 4148,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT Kurdi",
+  "id": "TRTKurdi.tr@SD",
+  "group": "General",
+  "lang": "kur",
+  "url": "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8",
+  "site": "https://trtkurdi.com.tr/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/TRT_Kurd%C3%AE_logo.svg/960px-TRT_Kurd%C3%AE_logo.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110349,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6156,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT Muzik",
+  "id": "TRTMuzik.tr@SD",
+  "group": "Music",
+  "lang": "tur",
+  "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8",
+  "site": "https://www.trtmuzik.net.tr/",
+  "logo": "https://i.imgur.com/JgUzRH8.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110493,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6152,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TRT Turk",
+  "id": "TRTTurk.tr@SD",
+  "group": "General",
+  "lang": "tur",
+  "url": "https://tv-trtturk.medya.trt.com.tr/master.m3u8",
+  "site": "https://www.trtturk.com.tr/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/TRT_T%C3%BCrk_logo.svg/960px-TRT_T%C3%BCrk_logo.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110500,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6145,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV9 Kannada",
+  "id": "TV9Kannada.in@SD",
+  "group": "News",
+  "lang": "kan",
+  "url": "https://amg01106-amg01106c5-amgplt0747.playout.now3.amagi.tv/amg01106c5/hls.m3u8",
+  "site": "https://tv9kannada.com/",
+  "logo": "https://dtil.tmsimg.com/assets/s144029_ld_h15_aa.png?lock=720x540",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110503,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4450,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TVJ",
+  "id": "TVJ.jm@SD",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://vod2live.univtec.com/manifest/a99a1804-dc83-411f-8c1c-b62f08cdfa59.m3u8",
+  "site": "https://www.televisionjamaica.com/",
+  "logo": "https://i.imgur.com/R4PoC3L.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TVJ.jm@SD",
+   "how": "stream",
+   "page": "https://www.televisionjamaica.com/explore/features/watch-tvj-live",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110493,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2643,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "VoA TV Persian",
+  "id": "VoATVPersian.us@SD",
+  "group": "News",
+  "lang": "fas",
+  "url": "https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8",
+  "site": "https://ir.voanews.com/",
+  "logo": "https://i.imgur.com/TmqComb.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "VoATVPersian.us@SD",
+   "how": "stream",
+   "page": "https://ir.voanews.com/live/video/86",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110481,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5677,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Zarok TV",
+  "id": "ZarokTV.tr@SD",
+  "group": "Kids",
+  "lang": "kur",
+  "url": "https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8",
+  "site": "https://zaroktv.com.tr/",
+  "logo": "https://i.imgur.com/o0eevnb.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798110630,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3604,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Zjarr TV",
+  "id": "ZjarrTV.al@SD",
+  "group": "General",
+  "lang": "sqi",
+  "url": "https://zjarr.future.al/hls/playlist.m3u8",
+  "site": "https://zjarr.tv/",
+  "logo": "https://i.imgur.com/hNuWZWe.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ZjarrTV.al@SD",
+   "how": "stream",
+   "page": "https://zjarr.tv/",
+   "date": "2026-12-24"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798110504,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2592,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ }
+]

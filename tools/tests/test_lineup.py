@@ -120,16 +120,23 @@ class Matching(unittest.TestCase):
         self.assertEqual(found, {"ABC": lu.VERSION, "POP TV": lu.NONE, "CHANNEL 24": lu.UNKNOWN, "France 24": lu.FREE, "Fuel TV": lu.FREE, "CNN": lu.VERSION, "RETRO RACING": lu.FREE, "Money TV": lu.FREE})
 
     def test_free_elsewhere_is_not_a_pay_channel(self):
-        chans = [channel("TF1.fr", "TF1"), channel("M6.fr", "M6"), channel("SportTV1.pt", "Sport TV 1")]
-        rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("EU | FRANCE", "FR – TF1 FHD"), ("EU | FRANCE", "FR – M6"), ("EU | PORTUGAL", "PT – SPORT TV 1 HD"))]
-        found = lu.match(rows, lu.Names(chans, COUNTRIES), hv.Base({"rows": []}), {}, {}, {"TF1.fr": "GEO_RESTRICTED", "SportTV1.pt": "SUBSCRIPTION_REQUIRED", "M6.fr": "GEO_RESTRICTED"})
-        self.assertEqual([(m["name"], m["state"], m["reason"]) for m in found], [("TF1", lu.NONE, "GEO_RESTRICTED"), ("M6", lu.NONE, "GEO_RESTRICTED"), ("Sport TV 1", lu.PAY, "SUBSCRIPTION_REQUIRED")])
+        chans = [channel("TF1.fr", "TF1"), channel("M6.fr", "M6"), channel("SportTV1.pt", "Sport TV 1"), channel("SportTVPlus.pt", "Sport TV+")]
+        rows = [{"group": g, "name": n, "logo": "", "epg": ""} for g, n in (("EU | FRANCE", "FR – TF1 FHD"), ("EU | FRANCE", "FR – M6"), ("EU | PORTUGAL", "PT – SPORT TV 1 HD"), ("EU | PORTUGAL", "PT – SPORT TV + HEVC"))]
+        found = lu.match(rows, lu.Names(chans, COUNTRIES), hv.Base({"rows": []}), {}, {},
+                         {"TF1.fr": "GEO_RESTRICTED", "SportTV1.pt": "SUBSCRIPTION_REQUIRED", "M6.fr": "GEO_RESTRICTED", "SportTVPlus.pt": "PROVIDER_INTEGRATION_UNAVAILABLE"})
+        self.assertEqual([(m["name"], m["state"], m["reason"]) for m in found], [("TF1", lu.NONE, "GEO_RESTRICTED"), ("M6", lu.NONE, "GEO_RESTRICTED"), ("Sport TV 1", lu.PAY, "SUBSCRIPTION_REQUIRED"),
+                                                                                   ("Sport TV+", lu.NONE, "PROVIDER_INTEGRATION_UNAVAILABLE")])
 
     def test_brands(self):
         for name in ("CARTOON NETWORK", "Canal+ Cinéma", "SKY CINEMA", "Eleven Sports 1", "MTV Hits", "GLOBO", "Star Sports 1", "TELEFOOT STADIUM 3"):
             self.assertTrue(lu.BRANDS.match(name), name)
         for name in ("Sky News", "MTV Lebanon", "Globovision", "Canal 11", "Star TV", "Foxtel Arena", "Canal 31", "Sport en France"):
             self.assertFalse(lu.BRANDS.match(name), name)
+
+    def test_what_refuses_here_is_no_source(self):
+        found = [{"id": "TRTSpor.tr", "state": lu.PLAYABLE, "reason": ""}, {"id": "Rudaw.iq", "state": lu.NONE, "reason": "NO_SOURCE"}, {"id": "Free.pt", "state": lu.FREE, "reason": ""}, {"id": "New.fr", "state": lu.PLAYABLE, "reason": ""}]
+        lu.played(found, [("TRTSpor.tr@SD", "HTTP403", "0", 0), ("Rudaw.iq", "HTTP404", "0", 0), ("Rudaw.iq@HD", "PLAYS", "1", 1), ("Free.pt", "HTTP403", "0", 0)])
+        self.assertEqual([(m["state"], m["reason"]) for m in found], [(lu.NONE, "HTTP403"), (lu.PLAYABLE, ""), (lu.FREE, ""), (lu.PLAYABLE, "")])
 
     def test_portugal_and_sport_first(self):
         order = [{"country": "pt"}, {"country": "tr", "kinds": ["sports"]}, {"country": "br"}, {"country": "fr"}, {"country": "uk", "kinds": ["kids"]}, {"country": "in", "kinds": ["news"]}]

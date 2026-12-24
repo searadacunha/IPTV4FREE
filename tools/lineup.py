@@ -71,7 +71,7 @@ SPOKEN = {"fr": "french francais france", "pt": "portugal portugues", "br": "bra
           "tr": "turkiye turk turkce", "pl": "polska poland", "ro": "romania ro", "am": "armenia am", "in": "india", "pk": "pakistan", "bd": "bangla bangladesh", "ae": "arabic", "ru": "russia"}
 TAIL = re.compile(r"(?i)\s+(?:plus|europ[ae]|international|usa|uk|live|kurd|" + "|".join(sorted({w for v in SPOKEN.values() for w in v.split()} | {"ro", "am", "sat"})) + r")$")
 NUMBERS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "un": "1", "deux": "2", "trois": "3", "uno": "1", "dos": "2"}
-OPEN = ("GEO_RESTRICTED", "DRM_UNSUPPORTED")  # the registry's word for a channel that is free, but only in its country or in its own app: not a pay one
+OPEN = ("GEO_RESTRICTED", "DRM_UNSUPPORTED", "PROVIDER_INTEGRATION_UNAVAILABLE")  # the registry's word for a channel that is free, but only in its country or in its own app: not a pay one
 FREE, VERSION, PLAYABLE, PAY, NONE, UNKNOWN = "free", "free in another version", "to play", "subscription", "no free source", "unknown name"
 EVERYWHERE = {"emea", "europe", "eu", "international", "world", "global", "row"}  # feeds made for abroad: the same channel for a viewer here
 GENERIC = re.compile(r"^(?:the )?(?:channel|canal|chaine|kanal|kanali|televisi\w+|tv|sports?|news|movies?|kids|music|prime|plus|gold|drama|cartoons?|cinema|big brother)(?: ?tv)? ?\d*$", re.I)
@@ -283,6 +283,19 @@ def match(rows, names, base, free, listed, reasons):
     return list(out.values())
 
 
+def played(found, streams):
+    """What playing said of the channels without a source in the catalog: a stream that passed the origin rule and refuses here is
+    no source, and its answer is the reason. streams: (tvg-id, status, results, valid) of each one opened."""
+    by = collections.defaultdict(list)
+    for cid, status, r, valid in streams:
+        by[ps.base_id(cid)].append((valid or r.endswith("1"), status))
+    for m in found:
+        if m["state"] in (PLAYABLE, NONE) and by.get(m["id"]):
+            good = any(ok for ok, _ in by[m["id"]])
+            m.update(state=PLAYABLE if good else NONE, reason="" if good else by[m["id"]][0][1])
+    return found
+
+
 def rank(m):
     """Who comes first: Portugal and Canal 11, sport, Portuguese, French, children; then the rest."""
     kinds, land = set(m.get("kinds") or []), m.get("country", "")
@@ -313,6 +326,9 @@ def compare(label):
     names = Names(registry.download("channels", False), registry.download("countries", False), {ps.base_id(i["id"]) for i in base.items if i.get("id")} | set(free))
     reasons = {c["id"]: c["status"] for c in json.loads((ps.ROOT / "hub/src/main/assets/registry.json").read_text("utf-8"))["channels"]}
     found = match(rows, names, base, free, listed, reasons)
+    if (folder(label) / "harvest.db").is_file():
+        db = hv.database(folder(label) / "harvest.db")
+        found = played(found, db.execute("select id, status, r, valid from streams where rights<>'' and r<>'' and identity not in ('wrong','other')").fetchall())
     found.sort(key=lambda m: (not m["state"], rank(m), m.get("country", ""), m["name"].lower()))
     save(label, "matches.json", found)
     with (folder(label) / "report.csv").open("w", encoding="utf-8-sig", newline="") as f:
