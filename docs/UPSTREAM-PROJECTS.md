@@ -26,3 +26,75 @@ licence.
 | [matthuisman/i.mjh.nz](https://github.com/matthuisman/i.mjh.nz) | none | Channel tables of Pluto TV, Samsung TV Plus, Plex, Roku, and the redirector `jmp2.uk` the lists use | None of its data. Its redirector opened Pluto TV's sessions from another country: the app and the tools now open them on Pluto's own server (`Pluto.kt`, `pluto_url`) |
 | [pandvan/rakuten-m3u-generator](https://github.com/pandvan/rakuten-m3u-generator) | none | Rakuten TV's live channels, several countries | Nothing copied: read to know that the site's API needs no account; the adapter is written from the API's own answers, for Portugal only |
 | [BuddyChewChew/app-m3u-generator](https://github.com/BuddyChewChew/app-m3u-generator), [kineticman/FastChannels](https://github.com/kineticman/FastChannels), [dearbulut/iptv](https://github.com/dearbulut/iptv) | none, none, Unlicense | Aggregators of the sources above | None: second-hand copies add no channel and hide where a stream comes from |
+
+## Follow-up audit (2026-12-22): Portuguese and sports candidates
+
+The baseline is PR #17 at `7b532e2819e3fe831b33d01c4d822a8fc3bf4cd6`: 2,078 catalog entries, of which
+23 are in the Portugal live row and 147 in the sports rows (3 Portuguese-language, 4 French, 140 international).
+The main licensed upstreams (M3UPT, iptv-org and TDTChannels) are already used; importing copies of those lists does
+not prove any additional channel works. No changes were made to the shipped catalog.
+
+| Repository reviewed | Licence / assessment | Decision |
+|---|---|---|
+| [freecasthub/public-iptv](https://github.com/freecasthub/public-iptv) | README declares Unlicense; repository API does not identify a licence file. 108 entries in the main playlist, 24 sports entries; five exact sports URLs already in the catalog. At least one bare IP in sports, so the upstream's claim of official sources is insufficient. | Independently review individual public-broadcaster endpoints only. No raw playlist or logos copied. |
+| [bitinfinitus/public-domain-catalog](https://github.com/bitinfinitus/public-domain-catalog) | No licence detected by GitHub API. The Portugal/Europe and Brazil live lists contain 16 entries; several already exist; do not assume live broadcasts are public-domain works. | Inspect individual public-source addresses, not copy its files, artwork or descriptions. |
+| [cesarsferreira/m3u](https://github.com/cesarsferreira/m3u) | Describes the same M3UPT project. | No parallel adapter: redundant source. |
+
+Seven individually checked candidate identities are now recorded in `tools/audited_public_sources.json`.
+None of the seven exact URLs was in the baseline catalog (primary or alternate); several are nevertheless already
+listed by iptv-org. That is a candidate count, not a count of added channels.
+
+| Candidate | Why considered | Gate before probe |
+|---|---|---|
+| Canal Gov; Canal Educação (Brazil, Portuguese) | EBC public broadcasts with own-domain endpoints and official live pages | eligible |
+| TDM Sports (Macau); TVRI Sport (Indonesia) | Public broadcasters with own-domain endpoints | eligible, actual territorial availability untested |
+| ARTV (Portugal) | Parliament's official Web TV exists; new candidate hosted by a CDN | exact current origin proof required |
+| Canal Saúde (Brazil, Portuguese) | Fiocruz has an official live page; candidate hosted by a CDN | exact current origin proof required |
+| Esport3 (Catalonia) | 3Cat has an official sports channel and live page; candidate uses another registered domain | exact current origin proof required |
+
+All candidates are rechecked through the existing pipeline. The manifest contains the discovery repo and official
+broadcaster page for each candidate. The new `AuditedPublic` source refuses tokens, DRM, required headers, bare IPs,
+protected brands and known re-streamers. For a different registered domain it requires a fresh exact stream proof
+for the same channel ID; a host-only proof is insufficient. Neither origin eligibility nor presence in a playlist is
+a successful playback test. The next home-network run must pass the ordinary probe and a separate two-minute playback check before publishing an item to
+the catalog. No regional bypass, modified headers or credentials. SPORT TV's subscription remains unchanged.
+
+Live media requests from this workspace are not reachable; validation of these candidates in Portugal is pending.
+
+## Expanded audit: dynamic Portuguese/sports discovery (2026-12-22)
+
+Further review used parsed M3U entries and exact URL comparisons, not the number of repositories, stars or `#EXTINF` markers.
+No raw playlists were copied into the repository.
+
+| Additional repository | Review / outcome |
+|---|---|
+| [streamline-iptv/iptv-playlists](https://github.com/streamline-iptv/iptv-playlists) (Doubo Public Channel Directory) | Generated `dist` playlists under CC BY 4.0, code MIT. Distinct directory with daily health checks according to its README. Use only its licensed generated lists as discovery, not its unreviewed sources. Independently filter origin and channel identity; do not copy code. |
+| [iptv-com/iptv](https://github.com/iptv-com/iptv) | 21 parsed Brazil entries; all exact URLs already present in the relevant iptv-org snapshot. No adapter. |
+| [SamuelSantos-R/cattv-playlist](https://github.com/SamuelSantos-R/cattv-playlist) | 172 parsed Brazil entries, 171 exact URLs already present in iptv-org; remaining entry not relevant video. No adapter. |
+| [josemtocco/iptv-br-updater](https://github.com/josemtocco/iptv-br-updater) | 150 parsed Brazil entries, all exact URLs already present in iptv-org. No adapter. |
+| amr-pt/tdt-iptv | 66 parsed entries; includes M3UPT copies and other entries with required headers/protection. No licence detected, no import. |
+| cesarsferreira/m3u; danielfreire-dev/IPTV | 139 and 63 parsed entries respectively; predominantly older M3UPT copies. No parallel adapter. |
+| Naghiyev1/open-sports-tv; irshadpc/openTV | Players/directories relying on iptv-org or official pages; no independently verified additional linear streams. |
+| IMAN-Py/open-tv-atlas | Rebuilds from iptv-org; no separate adapter. |
+| freeview/iptv | Unavailable during inspection; no import. |
+| Two additional mixed FTA/sports lists | Rejected bulk import: protected/mixed entries or required request headers. |
+
+### Doubo snapshot, compared with the PR #17 catalog
+
+| Stage | Count |
+|---|---:|
+| Distinct (channel ID, URL) pairs after deduplicating six available lists | 453 |
+| Candidates after channel metadata, relevance, HTTPS/manifest, access and content filters | 136 |
+| Origin-eligible among the 136 (own registered domain or fresh exact proof) | 14 |
+| Exact candidate URLs absent from baseline, including alternate URLs | 77 |
+| Of those 77, origin-eligible now / awaiting exact broadcaster proof | 3 / 74 |
+| Distinct channel identities among the 77 not in baseline | 26 |
+| Sports candidates among the 77 | 57 |
+| Portuguese-language candidates among the 77 (may overlap sports) | 23 |
+| New channels with confirmed local playback in this workspace | 0 |
+
+Six available lists: Portugal, Brazil, Angola, Mozambique, Portuguese-language and sports. Macau and Cape Verde list URLs were missing in this snapshot; optional missing lists do not stop the source. Counts are an offline evaluation of the downloaded snapshot against the baseline (not guaranteed to stay constant). The 77 candidates are not 77 added channels. Most require exact broadcaster evidence, and some may never become eligible or play in Portugal. One of the three origin-eligible new URLs overlaps the initial seven-candidate manifest. The new adapter refreshes instead of freezing these findings in a static list.
+
+These addresses are now checked one by one by `tools/harvest.py` (`docs/HARVEST.md`), with those of the GitHub
+repositories it finds. Lists without a licence only tell it that an address exists: names, ids and logos come from the
+iptv-org database, and the right to use a stream from its broadcaster's own site.

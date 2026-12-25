@@ -42,6 +42,8 @@ is rendered with the macOS system font Avenir Next Condensed; no font file is in
 | Line-ups of LG Channels, Samsung TV Plus, Free Live Sports, Xiaomi TV+ and TCL TV+, as listed by [apsattv.com](https://www.apsattv.com/streams.html) | Channel names and the platforms' own addresses copied into `catalog.json` after a check; read again by `tools/sources.py` | No licence stated; its author writes that every address is legal and none is restreamed, and invites players to load the lists |
 | [Free-TV/IPTV](https://github.com/Free-TV/IPTV) | Downloaded by the TV only (IPTV section, YouTube live row); nothing copied into this repository | No license stated |
 
+The additional `AuditedPublic` manifest documents individual broadcaster URLs and discovery references to freecasthub/public-iptv and bitinfinitus/public-domain-catalog. No upstream code, playlist files or artwork from these two projects is redistributed; all items must pass origin and playback checks.
+
 Channel logos are linked, not included: the TV loads them from the addresses given by the lists.
 
 M3UPT's MIT license requires this notice: Permission is hereby granted, free of charge, to any person obtaining a copy of this
@@ -73,3 +75,11 @@ What was studied and what was not taken: `docs/UPSTREAM-PROJECTS.md`.
 STREAMING4FREE TV does not host any content. The hub keeps only streams published by official or free ad-supported
 services (see `tools/probe_streams.py` and `docs/SOURCES.md`) and opens the official apps for everything else; it does not
 verify the legal status of content on the websites opened by WATCHED and CINEFUSE TV.
+
+## Additional public directory
+
+[Doubo Public Channel Directory](https://github.com/streamline-iptv/iptv-playlists), by streamline-iptv contributors:
+its generated `dist` playlist data are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+IPTV4FREE selects, filters, deduplicates, categorises and independently validates candidate entries before any use;
+source attribution is retained as `Doubo`. No Doubo code is copied. The data licence does not grant rights to the
+underlying broadcasts, trademarks or logos, and directory inclusion does not establish those rights.

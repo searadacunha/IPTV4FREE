@@ -137,7 +137,7 @@ def main(argv=None):
         site = c.get("site") or ""
         wanted = c["lang"] in ("fra", "por") or bool(set(c["group"].split(";")) & sources.EVERY_LANGUAGE)  # not every local station on Earth
         if wanted and not c["authorised"] and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) and c["source"] != "Free-TV" and allowed(c) and site and not SHARED.search(site) \
-                and key(c["url"]) not in proofs:
+                and (key(c["url"]) not in proofs or c["source"] == "Harvested"):
             sites[site][c["url"]] = c
     print(f"{sum(map(len, sites.values()))} streams to look for on {len(sites)} official sites", file=sys.stderr)
 
@@ -161,7 +161,7 @@ def main(argv=None):
     for site, hits in found.items():
         for url, (page, how) in hits.items():
             c = sites[site][url]
-            if how == "host" and len(tenants[ps.host_of(url)]) > 3:
+            if how == "host" and (c["source"] == "Harvested" or len(tenants[ps.host_of(url)]) > 3):
                 continue
             proofs[key(url)] = {"id": c["id"], "name": ps.label(c["name"])[0], "page": page, "how": how, "date": today.isoformat()}
             n[how] += 1
