@@ -4,8 +4,10 @@ import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.app.job.JobService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 
 /**
  * The catalog's check while the app is closed, every two hours with a network, also after the TV restarts: one small
@@ -33,5 +35,12 @@ class SyncJob : JobService() {
             jobs.schedule(JobInfo.Builder(ID, ComponentName(c, SyncJob::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPeriodic(EVERY).setPersisted(true).build())
         }
+    }
+}
+
+/** The app was updated: the background check starts without waiting for somebody to open it. */
+class Updated : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) SyncJob.schedule(c)
     }
 }

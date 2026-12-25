@@ -15,7 +15,7 @@ repository, newest revision its CI passed                    branch `health`    
   identifiers, SHA-256, and the commit that holds the file. The TV downloads the file at that commit, so a branch that moves in
   between or a stale cache changes nothing, and refuses anything that does not match all four.
 - **When**: at the start of the app, and every two hours in the background with a network, also after the TV restarted
-  (`SyncJob`, Android's JobScheduler). The manifest is 1 KB; the catalog is downloaded only when it changed. It shows when the app is opened again, never while something plays.
+  or the app was updated, even before it is opened (`SyncJob`, Android's JobScheduler). The manifest is 1 KB; the catalog is downloaded only when it changed. It shows when the app is opened again, never while something plays.
   *Settings → Data → Refresh* does it at once. The publisher runs every fifteen minutes on the home computer.
 - **Kept**: favourites, history, positions and settings stay on the TV and are never sent. A favourite follows its channel to a new address by its tvg-id.
 - **Offline**: the last good catalog, else the one before it, else the one inside the APK.
