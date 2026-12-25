@@ -9,9 +9,11 @@ import re
 import subprocess
 import sys
 import time
-import urllib.request
+from pathlib import Path
 
-MANIFEST = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/manifest.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import catalog_sync  # noqa: E402
+
 APP = "com.local.streaming4free"
 LINE = re.compile(r"catalog-sync (\w+) at=(\d+) channels=(\d+) ids=([0-9a-f]{64}) sha256=([0-9a-f]{64})")
 FAILED = re.compile(r"catalog-sync \w+ failed: .*")
@@ -51,7 +53,8 @@ def look(serial, manifest):
 
 
 def main(serials):
-    manifest = json.loads(urllib.request.urlopen(urllib.request.Request(MANIFEST, headers={"Cache-Control": "no-cache"}), timeout=20).read())
+    # the branch itself: the address the TVs read may serve the manifest of five minutes ago, so may a TV right after a publication
+    manifest = json.loads(catalog_sync.gh("contents/manifest.json?ref=health", raw=True))
     devices = re.findall(r"^(\S+)\s+device\b", subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout, re.M)
     results = {s: look(s, manifest) for s in serials or devices}
     for s, (same, text) in results.items():
