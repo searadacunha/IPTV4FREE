@@ -7,8 +7,8 @@ name: Stream health (catalog, checked from GitHub)
 # Results from GitHub (abroad) only publish "works" and failures that hold from anywhere (404, DNS, DRM...): a refusal
 # or a time-out here may be geo-blocking. The check from the home line (the TV's view) is tools/check_streams.py run
 # at home, built into the APK as tv/health.json.
-# The same job keeps the catalog alive (tools/refresh_catalog.py: addresses gone for good leave, the lists' new ones come in)
-# and rebuilds the TV guide of its channels (tools/guide.py). The app downloads the three; nobody's computer is needed.
+# The same job works out a catalog without what is gone (tools/refresh_catalog.py, in its report: tools/catalog_sync.py alone
+# publishes the catalog) and rebuilds the TV guide of the channels (tools/guide.py), which the app downloads.
 
 on:
   schedule:
@@ -40,6 +40,7 @@ jobs:
             git show FETCH_HEAD:github-actions.json > out/github-actions.json 2>/dev/null || true
             git show FETCH_HEAD:history.json > out/history-github-actions.json 2>/dev/null || true
             git show FETCH_HEAD:catalog.json > out/catalog.json 2>/dev/null || true
+            git show FETCH_HEAD:catalog-lab.json > out/catalog-lab.json 2>/dev/null || true
           fi
           # the catalog the app uses: the published one (tools/maintain.py publish) when there is one and it is newer
           python3 - <<'PY'
@@ -80,7 +81,8 @@ jobs:
           cp out/catalog.json hub/src/main/assets/catalog.json
       - name: TV guide of the catalog's channels
         continue-on-error: true
-        run: python3 tools/guide.py --out out/guide.txt.gz
+        # the lab's catalog holds the public one's channels: one guide for both, as tools/catalog_sync.py makes it
+        run: python3 tools/guide.py --catalog "$(test -s out/catalog-lab.json && echo out/catalog-lab.json || echo hub/src/main/assets/catalog.json)" --out out/guide.txt.gz
       - name: Publish to the health branch
         env:
           CHECKED: ${{ steps.check.outputs.publish }}
