@@ -25,7 +25,8 @@ repository, newest revision its CI passed                    branch `health`    
 1. *By itself.* A catalog that did not let the app finish loading is set aside at the next start and the one before it comes back.
    That version is refused for a day; another one is taken at once.
 2. *Everywhere.* `python3 tools/catalog_sync.py --rollback COMMIT --publish`, with a commit of `health` that holds the good catalogs
-   (`git log origin/health -- manifest.json`): they are published again under a higher version and held until the repository has a newer validated revision.
+   (`git log origin/health -- manifest.json`): they are published again under a higher version and held there, whatever the repository receives, until
+   `python3 tools/catalog_sync.py --resume --publish`.
 
 ## Public and lab
 

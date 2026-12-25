@@ -167,7 +167,15 @@ class Publishing(unittest.TestCase):
             self.assertEqual([back[e]["ids"] for e in back], [first[e]["ids"] for e in back])
             self.assertGreater(back["lab"]["at"], second["lab"]["at"])  # a TV only ever goes to a higher version
             s.sync(True, now=NOW + 3600)
-            self.assertEqual(manifest(), back)  # held until the next delivery
+            h.deliver(dict(added, checked="2026-12-31"))
+            s.sync(True, now=NOW + 3700)
+            self.assertEqual(manifest(), back)  # held, even when the repository moves on
+            s.sync(True, now=NOW + 3800, resume=True)
+            again = manifest()
+            self.assertEqual(again["public"]["ids"], second["public"]["ids"])
+            self.assertGreater(again["public"]["at"], back["public"]["at"])
+            s.sync(True, now=NOW + 3900)
+            self.assertEqual(manifest(), again)
             h.commits.append({**h.commits[-1], "catalog.json": b"{}"})
             with self.assertRaises(ValueError):
                 s.sync(True, now=NOW + 4500)

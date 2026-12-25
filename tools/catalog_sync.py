@@ -3,7 +3,8 @@
 
     python3 tools/catalog_sync.py                     # what would be published, nothing written
     python3 tools/catalog_sync.py --publish           # the home computer's job, every fifteen minutes (docs/CATALOG-SYNC.md)
-    python3 tools/catalog_sync.py --rollback COMMIT --publish   # back to the catalogs of that commit of `health`, on every TV
+    python3 tools/catalog_sync.py --rollback COMMIT --publish   # back to the catalogs of that commit of `health`, on every TV, and held there
+    python3 tools/catalog_sync.py --resume --publish            # the repository's catalog again, once it is mended
 
 The reference is the repository at the newest revision its CI passed (main, or a release pull request), never a checkout or
 the lab folder: hub/src/main/assets/{catalog,registry,youtube}.json for both editions, catalog/lab.json for the lab's
@@ -195,24 +196,26 @@ def save(state):
     tmp.replace(STATE)
 
 
-def sync(write, rollback=None, now=None):
+def sync(write, rollback=None, now=None, resume=False):
     now = now or int(time.time())
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if state.get("hold") and not rollback and not resume:
+        return print(f'Held on the catalogs of health {state["hold"][:12]} since a rollback: --resume to follow the repository again')
     heads = {b["name"]: b["commit"]["sha"] for b in gh("branches?per_page=100")}
     blobs = {x["path"]: x["sha"] for x in gh("git/trees/" + heads["health"])["tree"]}
     check(gh("")["private"] is False, "repository not public")
 
     def read(path, ref):
         return gh(f"contents/{path}?ref={ref}", raw=True)
-    if rollback:  # held until the repository has a newer validated revision
+    if rollback:
         docs = {e: dict(json.loads(read(f, rollback)), at=now) for e, f in FILES.items()}
-        source = {}
+        source = {"hold": rollback}
     else:
         run = choose(gh("actions/workflows/android-tv-release-build.yml/runs?status=success&per_page=100")["workflow_runs"], heads, state.get("run", 54))
         if not run:
             return print("No newer validated release or main head")
         sha, mine = run["head_sha"], state.get("blobs", {})
-        if state.get("source") == sha and mine:
+        if state.get("source") == sha and mine and not resume:
             check(all(blobs.get(k) == v for k, v in mine.items()), "another publisher changed health, keeping its catalog")
             return print("Up to date", sha[:12], state["channels"])
         source = read(ASSETS + "catalog.json", sha)
@@ -221,7 +224,7 @@ def sync(write, rollback=None, now=None):
         base = json.loads(read(ASSETS + "catalog.json", BASE))
         wanted = {"public": public, "lab": with_lab(public, json.loads(read(LAB, sha)))}
         docs = {e: prepare(c, base, json.loads(read(FILES[e], heads["health"])) if FILES[e] in blobs else None, now) for e, c in wanted.items()}
-        source = dict(source=sha, branch=run["head_branch"], run=run["run_number"], source_sha256=hashlib.sha256(source).hexdigest())
+        source = dict(hold=None, source=sha, branch=run["head_branch"], run=run["run_number"], source_sha256=hashlib.sha256(source).hexdigest())
     origin = f"health {rollback[:12]}" if rollback else source["source"][:12]
     print(origin, {e: len(items(c)) for e, c in docs.items()}, flush=True)
     if not write:
@@ -252,8 +255,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--publish", action="store_true")
     p.add_argument("--rollback", metavar="COMMIT", type=lambda s: s if re.fullmatch(r"[0-9a-f]{40}", s) else p.error("a full commit id of the branch health"))
+    p.add_argument("--resume", action="store_true")
     a = p.parse_args()
     print(datetime.datetime.now(datetime.timezone.utc).isoformat(), flush=True)
-    sync(a.publish, a.rollback)
+    sync(a.publish, a.rollback, resume=a.resume)
     if a.publish:
         guide()
