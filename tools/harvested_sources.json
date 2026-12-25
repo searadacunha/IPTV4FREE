@@ -1952,13 +1952,13 @@
   "upstream": "https://github.com/cavannastefano-sudo/lista.m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798132653,
+   "at": 1798154833,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4454,
-   "ttff": 2.2,
+   "kbps": 4461,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -3067,6 +3067,25 @@
    "size": "1920x1080",
    "kbps": 4174,
    "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "SportOutdoor.Tv",
+  "id": "sportoutdoor.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://gto2000-sportoutdoortv-1-eu.rlaxxtv.wurl.tv/4300.m3u8",
+  "upstream": "https://github.com/cavannastefano-sudo/lista.m3u",
+  "recognised": "sound",
+  "played": {
+   "at": 1798155044,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4336,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -5311,13 +5330,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "sound",
   "played": {
-   "at": 1798136732,
+   "at": 1798158740,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3385,
-   "ttff": 1.5,
+   "kbps": 3390,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5715,13 +5734,13 @@
   "upstream": "https://github.com/tunnabri-ops/bdstreamhub-admin",
   "recognised": "sound",
   "played": {
-   "at": 1798129929,
+   "at": 1798152756,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3934,
-   "ttff": 2.0,
+   "kbps": 3921,
+   "ttff": 2.1,
    "stalls": 0
   }
  },
@@ -5735,13 +5754,13 @@
   "upstream": "https://github.com/tunnabri-ops/bdstreamhub-admin",
   "recognised": "sound",
   "played": {
-   "at": 1798129929,
+   "at": 1798152837,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2161,
-   "ttff": 1.9,
+   "kbps": 2152,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5978,13 +5997,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "picture",
   "played": {
-   "at": 1798136532,
+   "at": 1798158740,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5337,
-   "ttff": 1.3,
+   "kbps": 5325,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
