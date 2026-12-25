@@ -189,6 +189,21 @@ def rakuten_url(channel, lang):
 TF1_LINK = re.compile(r"^https://www\.tf1\.fr/(lci)/direct$")
 
 
+# franceinfo on its own site: France Télévisions' player gives every country the channel's world feed (no account, no DRM), then a
+# pass of six hours. Same calls as FranceTv in Platforms.kt. Its other channels are refused from Portugal (2026-12-24).
+FTV_LINK = re.compile(r"^https://www\.franceinfo\.fr/en-direct/tv\.html$")
+FTV_LIVE = "https://k7.ftven.fr/videos/35be22fb-1569-43ff-857c-99bf81defa2e?domain=www.franceinfo.fr&browser=media3"
+
+
+def ftv_url():
+    code, _, _, body = fetch(FTV_LIVE)
+    v = json.loads(body)["video"] if code == 200 else {}
+    if not v or v.get("drm"):
+        raise OSError(f"France Télévisions: {'DRM' if v else code}")
+    code, _, _, body = fetch(v["token"]["akamai"] + "&url=" + urllib.parse.quote(v["url"], safe=""))
+    return json.loads(body)["url"]
+
+
 # TVI's group: its site gives every visitor a pass of one day, without an account; the address is the one its pages name
 IOL_LINK = re.compile(r"^https://video-auth\d\.iol\.pt/live_\w+/\w+/playlist\.m3u8$")
 _iol = {"lock": threading.Lock(), "pass": ""}
@@ -213,12 +228,14 @@ def tf1_url(channel):
 
 
 def platform_url(url):
-    """The playable address of a channel of Pluto TV, Plex, Rakuten TV, TVI's or TF1's site; any other address as it is.
+    """The playable address of a channel of Pluto TV, Plex, Rakuten TV, TVI's, TF1's or franceinfo's site; any other address as it is.
     Same calls in Platforms.kt."""
     if IOL_LINK.match(url):
         return url + "?wmsAuthSign=" + iol_pass()
     if m := TF1_LINK.match(url):
         return tf1_url(m.group(1))
+    if FTV_LINK.match(url):
+        return ftv_url()
     if m := PLUTO_LINK.match(url):
         return pluto_url(m.group(1))
     if PLEX_LINK.match(url):

@@ -8,6 +8,20 @@ import org.junit.Test
 
 class MenuRulesTest {
     @Test
+    fun tntAccessCardsNeverHideStreamsOrBecomeFallbacks() {
+        val tf1 = Channel("TF1", "registry:TF1.fr", id = "TF1.fr", access = listOf(Access.GEO_RESTRICTED), app = "tf1")
+        val m6 = tf1.copy(title = "M6", url = "registry:M6.fr", id = "M6.fr", app = "m6")
+        val cards = listOf(m6, tf1, tf1, tf1.copy(id = "Other.fr"), tf1.copy(id = "LCI.fr", access = emptyList()))
+        assertEquals(listOf(tf1, m6), missingTnt(emptyList(), cards))
+        val live = Channel("TF1", "https://example.org/live", id = "tf1.fr@HD")
+        assertEquals(listOf(m6), missingTnt(listOf(live), cards))
+        // the lists name LCP by its full name: no second, blocked LCP next to the one that plays
+        val lcp = tf1.copy(title = "LCP", url = "registry:LCP.fr", id = "LCP.fr")
+        assertEquals(listOf(lcp), missingTnt(emptyList(), listOf(lcp)))
+        assertEquals(emptyList<Channel>(), missingTnt(listOf(Channel("LCP", "https://example.org/lcp", id = "LaChaineParlementaire.fr")), listOf(lcp)))
+    }
+
+    @Test
     fun countryAndLanguageComeFromTheIdAndItsFeed() {
         assertEquals("fr", countryOf("TF1.fr"))
         assertEquals("gb", countryOf("BBCNews.uk@SD"))

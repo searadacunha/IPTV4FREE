@@ -86,6 +86,7 @@
     <string name="kind_not_media">kein Video</string>
     <string name="kind_drm">DRM-geschützt</string>
     <string name="kind_codec">Format vom Fernseher nicht unterstützt</string>
+    <string name="kind_device">der Fernseher ist aus oder sein Decoder ist belegt; falls es anhält, Gerät neu starten</string>
     <string name="kind_server">Server ausgefallen</string>
     <string name="kind_timeout">antwortet nicht</string>
     <string name="kind_network">Server nicht erreichbar</string>

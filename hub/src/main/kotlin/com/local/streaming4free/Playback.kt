@@ -3,7 +3,9 @@ package com.local.streaming4free
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -49,6 +51,8 @@ import androidx.media3.ui.PlayerView
 import java.io.IOException
 import java.net.UnknownHostException
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Google's and Android's own codecs run on the CPU; the TV maker's (OMX.realtek..., c2.mtk...) on the chip. */
 private val SOFTWARE_DECODER = Regex("^(OMX\\.google\\.|c2\\.android\\.|c2\\.google\\.|OMX\\.ffmpeg)", RegexOption.IGNORE_CASE)
@@ -110,7 +114,14 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private var external: Pair<String, String>? = null // VLC or mpv, offered after a codec failure
     private var provider: App? = null // official app handoff, not an IPTV URL
     private val handler = Handler(Looper.getMainLooper())
-    private val watchdog = Runnable { player?.let { it.stop(); fail(if (offline()) Kind.LOCAL_NETWORK else Kind.TIMEOUT, "") } }
+    private val watchdog = Runnable { player?.let { val kind = overdue(offline(), stuck(it)); it.stop(); fail(kind, "") } }
+
+    /** Whether the player's own thread is held, by a decoder in practice: it is given a third of a second to answer. */
+    private fun stuck(p: ExoPlayer): Boolean {
+        val answer = CountDownLatch(1)
+        Handler(p.playbackLooper).post(answer::countDown)
+        return !answer.await(300, TimeUnit.MILLISECONDS)
+    }
 
     /** The channel the next zap opens, already open: silent, stopped on its first picture, on its first source only. */
     private class Ahead(val ch: Channel, val urls: List<String>, val engine: Engine)
@@ -172,7 +183,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
             val sources = DefaultMediaSourceFactory(data, DefaultExtractorsFactory().setTsExtractorFlags(ts))
                 .setLoadErrorHandlingPolicy(loadErrors)
             others = sources
-            player = ExoPlayer.Builder(a, DefaultRenderersFactory(a).setEnableDecoderFallback(true))
+            player = ExoPlayer.Builder(a, (if (FireTvRenderers.needed) FireTvRenderers(a) else DefaultRenderersFactory(a)).setEnableDecoderFallback(true))
                 .setMediaSourceFactory(sources)
                 .setLoadControl(control)
                 .setStuckBufferingDetectionTimeoutMs(15_000) // the default is 10 minutes; past 15 s a retry at the live edge beats waiting
@@ -371,6 +382,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         }
         if (started) measures().let { Log.i(TAG, "${channel?.title}: watched ${(SystemClock.elapsedRealtime() - openedAt) / 1000} s, first picture ${it.opt("ttff_ms")} ms, ${it.opt("stalls")} interruption(s) ${it.opt("stalled_ms")} ms, ${it.opt("dropped")} of ${it.opt("frames")} frames dropped") }
         p.removeListener(listener)
+        view.keepScreenOn = false
         p.release()
         engine = null
         view.player = null
@@ -385,6 +397,10 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     }
 
     private val listener = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            view.keepScreenOn = isPlaying
+        }
+
         override fun onPlaybackStateChanged(state: Int) {
             val now = SystemClock.elapsedRealtime()
             if (state == Player.STATE_BUFFERING && started && bufferingSince < 0) { rebuffers++; bufferingSince = now }
@@ -448,8 +464,9 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         onPicture()
     }
 
-    private fun fail(kind: Kind, detail: String) {
+    private fun fail(found: Kind, detail: String) {
         val p = player ?: return
+        val kind = found.with(tvOff())
         lastKind = kind
         lastDetail = detail
         val url = urls[recovery.source]
@@ -487,7 +504,7 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
     private fun giveUp(kind: Kind, detail: String, url: String) {
         val ch = channel ?: return
         failed = true
-        external = if (kind == Kind.CODEC) PLAYERS.firstOrNull { installed(it.first) } else null
+        external = if (kind == Kind.CODEC || kind == Kind.DEVICE) PLAYERS.firstOrNull { installed(it.first) } else null
         // Official app handoff is opt-in. Access depends on the subscriber's actual
         // French residence and EU travel eligibility; no extracted stream is used.
         provider = if (external == null && rightsService(ch.id, ch.title) != null)
@@ -551,10 +568,14 @@ class Playback(private val a: Activity, private val view: PlayerView, private va
         Kind.ENDED -> R.string.kind_ended
         Kind.NETWORK -> R.string.kind_network
         Kind.LOCAL_NETWORK -> R.string.kind_local
+        Kind.DEVICE -> R.string.kind_device
         Kind.OTHER -> R.string.kind_other
     })
 
     private fun installed(pkg: String) = try { a.packageManager.getApplicationInfo(pkg, 0); true } catch (e: PackageManager.NameNotFoundException) { false }
+
+    /** A stick or box whose TV is off: Android keeps the last state of its HDMI sound output. A TV set has no such output, hence no state. */
+    private fun tvOff() = a.registerReceiver(null, IntentFilter(AudioManager.ACTION_HDMI_AUDIO_PLUG))?.getIntExtra(AudioManager.EXTRA_AUDIO_PLUG_STATE, 1) == 0
 
     /** The TV itself has no working network, as Android sees it. */
     private fun offline(): Boolean = try {

@@ -86,6 +86,7 @@
     <string name="kind_not_media">ليس فيديو</string>
     <string name="kind_drm">محمي بـ DRM</string>
     <string name="kind_codec">صيغة غير مدعومة على التلفاز</string>
+    <string name="kind_device">التلفاز مغلق أو وحدة فك الترميز مشغولة؛ إذا استمر ذلك فأعد تشغيل الجهاز</string>
     <string name="kind_server">الخادم معطل</string>
     <string name="kind_timeout">لا يستجيب</string>
     <string name="kind_network">تعذّر الوصول إلى الخادم</string>

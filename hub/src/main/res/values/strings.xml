@@ -100,6 +100,7 @@
     <string name="kind_not_media">not a video</string>
     <string name="kind_drm">DRM-protected</string>
     <string name="kind_codec">format not supported by the TV</string>
+    <string name="kind_device">the TV is off or its decoder is busy; if it lasts, restart the device</string>
     <string name="kind_server">server down</string>
     <string name="kind_timeout">not responding</string>
     <string name="kind_network">server unreachable</string>

@@ -47,6 +47,15 @@ class SourcesTest {
         assertThrows(IOException::class.java) { Tf1.stream(JSONObject("""{"delivery":{"code":200,"url":"u","drms":[{"name":"widevine"}]}}""")) }
     }
 
+    @Test fun `franceinfo is asked from its own site's player, for the feed it gives the world`() {
+        val page = "https://www.franceinfo.fr/en-direct/tv.html"
+        assertTrue(Platforms.handles(page) && !Platforms.handles("https://www.franceinfo.fr/en-direct/radio.html"))
+        assertEquals("application/x-mpegURL", Platforms.mime(page))
+        fun answer(drm: Boolean) = JSONObject("""{"video":{"drm":$drm,"url":"https://live/monde/index.m3u8?a=1","token":{"akamai":"https://pass/TA?format=json"}}}""")
+        assertEquals("https://pass/TA?format=json&url=https%3A%2F%2Flive%2Fmonde%2Findex.m3u8%3Fa%3D1", FranceTv.pass(answer(false)))
+        assertThrows(IOException::class.java) { FranceTv.pass(answer(true)) }
+    }
+
     // ---------- the library ----------
 
     @Test fun `one entry per channel, what does not play here left out`() {

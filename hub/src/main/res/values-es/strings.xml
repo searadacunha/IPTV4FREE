@@ -86,6 +86,7 @@
     <string name="kind_not_media">no es un vídeo</string>
     <string name="kind_drm">protegido por DRM</string>
     <string name="kind_codec">formato no compatible con la TV</string>
+    <string name="kind_device">la TV está apagada o su decodificador está ocupado; si continúa, reiniciar el aparato</string>
     <string name="kind_server">servidor caído</string>
     <string name="kind_timeout">no responde</string>
     <string name="kind_network">servidor inaccesible</string>

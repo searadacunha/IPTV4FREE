@@ -7,10 +7,16 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Why a source failed. Pure Kotlin, so the player's decisions are unit-tested without a TV. */
 enum class Kind {
-    GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, NETWORK, LOCAL_NETWORK, BEHIND_LIVE, ENDED, OTHER;
+    GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, NETWORK, LOCAL_NETWORK, BEHIND_LIVE, ENDED, DEVICE, OTHER;
 
     /** Waiting may fix it: the same source is tried again. */
-    val transient get() = this == NETWORK || this == TIMEOUT || this == SERVER || this == LOCAL_NETWORK
+    val transient get() = this == NETWORK || this == TIMEOUT || this == SERVER || this == LOCAL_NETWORK || this == DEVICE
+
+    /** About this TV, not the stream (no network, a decoder it cannot open now, no TV on the HDMI cable): never held against the channel. */
+    val ours get() = this == LOCAL_NETWORK || this == DEVICE
+
+    /** With no TV on at the end of the cable no stream plays, however good: only a server's own answer still counts. */
+    fun with(tvOff: Boolean) = if (tvOff && (this == TIMEOUT || this == CODEC)) DEVICE else this
 
     /** About the stream itself, so the card is greyed for a day. */
     val dead get() = this in setOf(GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, ENDED)
@@ -53,11 +59,21 @@ fun classify(
         PlaybackException.ERROR_CODE_DECODING_FAILED -> if (played) Kind.NETWORK else Kind.CODEC
         // an HTML or JSON page where the playlist or the video should be: portal, error or paywall page
         PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE, in 3001..3004 -> if (played) Kind.NETWORK else Kind.NOT_MEDIA
-        in 4001..4006, PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED, PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> Kind.CODEC
+        // the decoder or the sound output did not open: busy, or a TV turned off (Fire TV Stick, 2026-12-24); a format the TV lacks says so with 4004 or 4005
+        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED, PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> Kind.DEVICE
+        in 4001..4006 -> Kind.CODEC
         in 6000..6008 -> Kind.DRM
         else -> Kind.OTHER
     }
 }
+
+/**
+ * Nothing on screen after the start-up limit. [stuck]: the player itself does not answer any more, held in the opening of a decoder
+ * that never comes; any channel would do the same until the stick is restarted (Fire TV Stick, 2026-12-24). A stream that came without
+ * a picture to start on, or whose video is missing, leaves the player free: its own fault (ADB TV, Laura Dave TV, 2026-12-25).
+ */
+fun overdue(offline: Boolean, stuck: Boolean): Kind = if (offline) Kind.LOCAL_NETWORK else if (stuck) Kind.DEVICE else Kind.TIMEOUT
 
 private val GUIDE_QUALITY = Regex("\\.(u?hd|fhd|sd|4k)$")
 // drawing a row compares a channel with every channel of the catalog: each id is worked out once
@@ -159,8 +175,8 @@ data class Health(val okAt: Long = 0, val failAt: Long = 0, val kind: Kind? = nu
     private fun valid(t: Long, now: Long) = t in 1..now
 
     fun ok(now: Long) = Health(okAt = now)
-    /** A failure while the TV is offline says nothing about the stream: what was known is kept. */
-    fun fail(k: Kind, now: Long) = if (k == Kind.LOCAL_NETWORK) this else copy(failAt = now, kind = k, fails = fails + 1)
+    /** A failure of the TV itself ([Kind.ours]) says nothing about the stream: what was known is kept. */
+    fun fail(k: Kind, now: Long) = if (k.ours) this else copy(failAt = now, kind = k, fails = fails + 1)
 
     fun succeeded(now: Long) = valid(okAt, now) && (!valid(failAt, now) || okAt >= failAt)
     fun failedRecently(now: Long) = valid(failAt, now) && !succeeded(now) && now - failAt < DAY

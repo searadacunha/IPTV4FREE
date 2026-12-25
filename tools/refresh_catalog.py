@@ -22,7 +22,7 @@ import check_streams as cs  # noqa: E402
 import probe_streams as ps  # noqa: E402
 
 GONE = {"HTTP404", "HTTP410", "DNS", "EMPTY", "WEBPAGE", "VARIANT404"}
-ABROAD = (ps.PLEX_LINK, ps.RAKUTEN_LINK, ps.IOL_LINK, ps.TF1_LINK)  # their answer depends on the country: never judged here
+ABROAD = (ps.PLEX_LINK, ps.RAKUTEN_LINK, ps.IOL_LINK, ps.TF1_LINK, ps.FTV_LINK)  # their answer depends on the country: never judged here
 NEWCOMERS = 40  # played per run at most: the rest waits for the next one
 
 

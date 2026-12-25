@@ -21,8 +21,8 @@ android {
         applicationId = "com.local.streaming4free"
         minSdk = 23
         targetSdk = 34 // same as WATCHED and CINEFUSE TV
-        versionCode = 10
-        versionName = "4.2"
+        versionCode = 14
+        versionName = "4.2.4"
     }
     // public: what anyone builds from a clean clone, nothing private inside. lab: the same app plus the private lists of
     // the lab folder, French by default. Same package and release key: either one updates the app on the TV, data kept.

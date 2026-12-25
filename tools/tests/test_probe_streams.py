@@ -409,6 +409,26 @@ class OfficialListTests(unittest.TestCase):
             self.assertFalse(probe_streams.sanctioned(c["name"], c["url"]))
 
 
+class FranceinfoTest(unittest.TestCase):
+    PAGE = "https://www.franceinfo.fr/en-direct/tv.html"
+
+    def opened(self, *answers):
+        replies = [(code, "", "", json.dumps(body).encode()) for code, body in answers]
+        with patch.object(probe_streams, "fetch", side_effect=replies) as fetch:
+            return probe_streams.platform_url(self.PAGE), fetch.call_args_list
+
+    def test_the_world_feed_with_its_pass(self):
+        video = {"drm": False, "url": "https://live/monde/index.m3u8", "token": {"akamai": "https://pass/TA?format=json"}}
+        url, calls = self.opened((200, {"video": video}), (200, {"url": "https://live/signed/index.m3u8"}))
+        self.assertEqual("https://live/signed/index.m3u8", url)
+        self.assertEqual("https://pass/TA?format=json&url=https%3A%2F%2Flive%2Fmonde%2Findex.m3u8", calls[1].args[0])
+
+    def test_a_refusal_or_a_drm_is_a_failure(self):
+        for answer in ((422, {"message": "Portugal"}), (200, {"video": {"drm": True, "url": "u"}})):
+            with self.assertRaises(OSError):
+                self.opened(answer)
+
+
 class EndedPlaylistTest(unittest.TestCase):
     def test_a_live_channel_whose_playlist_ended_is_not_ok(self):
         # TVI's CDN on 2026-12-13: 10 segments, #EXT-X-ENDLIST, media sequence frozen: players play one minute, then stop
