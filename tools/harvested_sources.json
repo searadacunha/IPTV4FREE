@@ -457,12 +457,12 @@
   "upstream": "https://github.com/rafa00001/prueba-3",
   "recognised": "sound",
   "played": {
-   "at": 1798127342,
+   "at": 1798151271,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4337,
+   "kbps": 4326,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -792,6 +792,25 @@
   }
  },
  {
+  "name": "AYM Sports 2",
+  "id": "aymsports2.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://aym-laspo.otteravision.com/aym/laspo/laspo.m3u8",
+  "upstream": "https://github.com/martinez-x25/Listas-Premium-XD",
+  "recognised": "seen",
+  "played": {
+   "at": 1798117068,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5231,
+   "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
   "name": "AYM Sports 3",
   "id": "aymsports3.fast",
   "group": "Sports",
@@ -865,6 +884,25 @@
    "size": "1920x1080",
    "kbps": 4501,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Barça One",
+  "id": "barcaone.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg17560-fcb-amg17560c1-rakuten-uk-4891.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg17560-fcbarcelona-topbarcaenglish-rakutenuk/cb543e1e7b6c678e9dd43662cef340a3f9591fde1d6988693eb5518975d1073edce2a59caa08ff16388f1ede7f0a66413a3e951fda77118fd87eb141453c5728cfffe729a2c05616b7db083429b56a062a866a68ac39437ed0e21f48a238b6720a5aa82a66443d80b846ac7356db80148b61299bce8c37683f03409a5e5afba358b1ebe35a4cd13ff3b71d55c77a46e19f43c8821da689865b9a5ed370f847ccc6f588d613d78ff3de986d935c83e5911ce3e25ba18b3b94c89b73309003502c7c66c7d35d7ad35efc2a7053edebc3ff44f216dc8026801a4ad3e03cfde542fc5809caa8a16ca5bfb5de504536e4c0542104a1e8b085b9415b2cba49c39bbf404ce39f277948895dd9372737da9d9953eca664a46e5d603fb84a98b97192bb7f30a4c810c73bbd28cfd5fd9b3c0d7d620b3db65cb79662e1e4bc12a7e31c3b554148acd5008ad69916076b41828f49c753358d9bdad3915e608a571254be34821b1d3a987d2c5df53df59f0b698b0d03917a68a80f7bd314bcf007dd93f6c94a7bb9d7cc47bf48eab601ddbf428a652e560fb6bd7d0a11022d9ebe285d704ac243e5c1c3ae225a57a2a49b8cb5395230301956039cf1a721cbfca7072956900368300e537df023d966d80c4c7a5eea16c1a30471c54b611aefa93b524d7fd4af958494ddde4ba575b19aaed94ef9fcfe0855669f0ae627872e54985d0c6be4daa6a4/53/1920x1080_5129264/index.m3u8",
+  "upstream": "https://github.com/Lu-a-png/Lista-IPTV",
+  "recognised": "seen",
+  "played": {
+   "at": 1798116157,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4519,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -1523,6 +1561,44 @@
    "size": "1920x1080",
    "kbps": 5050,
    "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "FOX 4 Dallas",
+  "id": "fox4dallas.fast",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox4dallaskdfw-vizious/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "seen",
+  "played": {
+   "at": 1798024628,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5036,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "FOX 5 Atlanta",
+  "id": "fox5atlanta.fast",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox5atlantawaga-vizious/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "seen",
+  "played": {
+   "at": 1798026606,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4967,
+   "ttff": 3.1,
    "stalls": 0
   }
  },
@@ -2188,6 +2264,25 @@
   }
  },
  {
+  "name": "NHL",
+  "id": "nhl.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://nhl-firetv.amagi.tv/playlist1080p.m3u8",
+  "upstream": "https://github.com/akiralereal/iptv",
+  "recognised": "seen",
+  "played": {
+   "at": 1798115838,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4473,
+   "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Outside TV 🇺🇸",
   "id": "OutsideTV.us@SD",
   "group": "General",
@@ -2423,6 +2518,25 @@
    "size": "1920x1080",
    "kbps": 4621,
    "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Racer Network",
+  "id": "RacerNetwork.us",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00378-maverickenterta-mavtv-smn-pt-samsung-rakuten/playlist.m3u8",
+  "upstream": "https://github.com/barbosa-a/IPTV",
+  "recognised": "seen",
+  "played": {
+   "at": 1797994780,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4159,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -2895,6 +3009,25 @@
    "size": "1920x1080",
    "kbps": 4193,
    "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Sportitalia",
+  "id": "Sportitalia.it",
+  "group": "Sports",
+  "lang": "ita",
+  "url": "https://amg01370-italiansportcom-sportitalia-rakuten-3hmdb.amagi.tv/amRdirect/ads_pod_type=playerpage_midroll&ads_env=prod&ads_ppid=&ads_rtvid=271861&ads_streaming_id=4f185419-74f6-4564-8ea9-4cdc60746e2f&ads_amagi_channel=781&ads_device_type=web&ads_device_model=&ads_device_year=&ads_player_width=&ads_rtv_content_language=ita&ads_market=it&ads_rtv_content_id=3741&ads_device_make=&ads_user_type=visitor&ads_content_classification=6&ads_gdpr_consent=&ads_device_lmt=1&ads_player_height=&uid=1gnmqg5gu-qsvc-bfo-gaq3-3dgjgexshpe/hls/amagi_hls_data_rakutenAA-sportitalia-rakuten/CDN/master.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "seen",
+  "played": {
+   "at": 1798024364,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4160,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -3451,6 +3584,25 @@
    "size": "1920x1080",
    "kbps": 4749,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "4K Travel",
+  "id": "travel.fast",
+  "group": "Documentary",
+  "lang": "eng",
+  "url": "https://streams2.sofast.tv/sofastplayout/33c31ac4-51fa-46ae-afd0-0d1fe5e60a80_0_HLS/master.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "seen",
+  "played": {
+   "at": 1798004135,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2970,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -4878,13 +5030,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798129162,
+   "at": 1798151882,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "960x540",
-   "kbps": 1678,
-   "ttff": 1.1,
+   "kbps": 1689,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -4905,13 +5057,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798128788,
+   "at": 1798151408,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "960x540",
-   "kbps": 1725,
-   "ttff": 0.9,
+   "kbps": 1729,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -4932,13 +5084,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798128788,
+   "at": 1798151544,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "960x540",
-   "kbps": 1763,
-   "ttff": 1.0,
+   "kbps": 1750,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -5044,13 +5196,13 @@
   "upstream": "https://github.com/OwnerPlugins/HasBahCa",
   "recognised": "logo",
   "played": {
-   "at": 1798125692,
+   "at": 1798151271,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3148,
-   "ttff": 1.5,
+   "kbps": 3111,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5228,12 +5380,12 @@
   "upstream": "https://github.com/melocalex/lighteye",
   "recognised": "picture",
   "played": {
-   "at": 1798128974,
+   "at": 1798151749,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2416,
+   "kbps": 2417,
    "ttff": 0.9,
    "stalls": 0
   }
@@ -5504,13 +5656,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798129492,
+   "at": 1798152161,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4481,
-   "ttff": 1.4,
+   "kbps": 4627,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -5705,12 +5857,12 @@
   },
   "recognised": "sound",
   "played": {
-   "at": 1798129162,
+   "at": 1798152009,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2218,
+   "kbps": 2246,
    "ttff": 1.2,
    "stalls": 0
   }
