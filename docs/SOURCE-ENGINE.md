@@ -110,11 +110,11 @@ group or a provider to the seed, run the script, commit the seed and the JSON. N
 
 ## Updates without a computer at home (`.github/workflows/stream-health.yml`)
 
-Every six hours GitHub checks every address, then `tools/refresh_catalog.py` keeps the published catalog alive. It runs abroad, so it only
+Every six hours GitHub checks every address, then `tools/refresh_catalog.py` works out a catalog without what is gone, in the job's report and for its guide. It runs abroad, so it only
 acts on what holds from anywhere: an address that has worked there and is gone twice in a row (404, no such host...) leaves; the new
 address the lists give for that channel comes in once it answers; a Portuguese, French or sport channel nobody had comes in once
 thirty seconds of it were decoded; more than a tenth of the channels lost means a broken run, and the last catalog stays. `tools/guide.py`
-then writes the guide. The four files (`catalog.json`, `health.json`, `guide.txt.gz` and the report) go to the branch `health`.
+then writes the guide. `health.json`, `guide.txt.gz` and the report go to the branch `health`; the catalog there has one writer, `tools/catalog_sync.py` ([one catalog on every TV](CATALOG-SYNC.md)).
 
 ## Maintenance from the home line (`tools/maintain.py`, `tools/schedule.sh`)
 
@@ -126,7 +126,7 @@ The full rebuild, from the line the TV uses: the only place where a channel for 
 | `priority` | 60 s of decoding for the 90 priority streams that are due, a second look on a quiet line at those that stalled, the least reliable and the longest unplayed first; ranks the sources again | when clearly fewer play than before, the catalog before this one comes back by itself |
 | `health` | fast check of the lab lists into `lab/assets/tv/health.json` | lab folder only |
 | `guide` | the TV guide of the catalog's channels (`tools/guide.py`) | a guide that does not answer is left out; none at all: the last file stays |
-| `publish` | `catalog.json`, `health-home.json` and `guide.txt.gz` to the branch `health`, where the app reads them; a pull request for the repository's copy | **off** unless `IPTV4FREE_PUBLISH=1`; never main, never forced, never merged |
+| `publish` | `health-home.json` and `guide.txt.gz` to the branch `health`, where the app reads them; the catalog as a pull request, published once validated | **off** unless `IPTV4FREE_PUBLISH=1`; never main, never forced, never merged |
 | `build` | unit tests, public and lab APKs, leak check, copies in `state/deployed/<date>-auto/` | once a day, only when something changed, never with uncommitted app sources, through the disk guard |
 | `deploy` | `adb install -r` of a new lab APK (data kept) | only with `IPTV4FREE_TV` set and the TV idle: screen off or screensaver, nothing playing, IPTV4FREE not on screen, the HDMI device in standby (CEC) |
 
@@ -136,5 +136,5 @@ catalogs are in `state/catalog/backups` (`maintain.py restore [STAMP]`), figures
 `bash tools/schedule.sh install [HH:MM]` makes it run every six hours (LaunchAgent with the python.org Python 3.13,
 which may read `~/Documents` under launchd), `status`, `remove`.
 
-On the TV, the app downloads the published catalog at most every six hours, takes it only when it is newer and has not
-collapsed, keeps the one before, and goes back to it by itself when the new one cannot be loaded.
+On the TV, the app takes a published catalog only when it is the very one of the manifest, newer and not collapsed, keeps the
+one before, and goes back to it by itself when the new one cannot be loaded ([details](CATALOG-SYNC.md)).
