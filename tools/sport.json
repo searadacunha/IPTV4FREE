@@ -1,0 +1,199 @@
+{
+ "about": "Sport en direct. feeds: ESPN's public site API (no key), a league whole or only some of its teams. teams: followed in every competition, Cristiano Ronaldo's clubs first. pt: the usual Portuguese broadcaster of each competition, from the press of December 2026 (sources in docs/SPORT-GRIDS.md); tools/sport_grids.py adds what the guides show and writes hub/src/main/assets/sport.json. home: a club whose home matches are all on free channels (Moreirense on TVI or V+ until June 2028: tvi.iol.pt/vmais/programa/liga-portugal-betclic). aliases: names the guides use for a team. Boxing has no free fixture feed: the app takes it from the guides' live programmes.",
+ "feeds": [
+  {
+   "k": "soccer/ksa.1",
+   "teams": [
+    "817"
+   ]
+  },
+  {
+   "k": "soccer/uefa.champions"
+  },
+  {
+   "k": "soccer/afc.champions"
+  },
+  {
+   "k": "soccer/eng.1"
+  },
+  {
+   "k": "soccer/por.1"
+  },
+  {
+   "k": "soccer/fra.1"
+  },
+  {
+   "k": "soccer/esp.1"
+  },
+  {
+   "k": "soccer/ita.1"
+  },
+  {
+   "k": "mma/ufc"
+  },
+  {
+   "k": "soccer/uefa.europa"
+  },
+  {
+   "k": "soccer/uefa.europa.conf"
+  }
+ ],
+ "teams": [
+  {
+   "id": "817",
+   "sport": "soccer",
+   "n": "Al Nassr"
+  },
+  {
+   "id": "482",
+   "sport": "soccer",
+   "n": "Portugal"
+  }
+ ],
+ "home": {
+  "soccer/por.1": {
+   "Moreirense": [
+    "id:TVI.pt",
+    "id:VPlusTVI.pt"
+   ]
+  }
+ },
+ "pt": {
+  "soccer/uefa.champions": [
+   "sporttv",
+   "dazn"
+  ],
+  "soccer/eng.1": [
+   "dazn"
+  ],
+  "soccer/esp.1": [
+   "dazn"
+  ],
+  "soccer/por.1": [
+   "sporttv"
+  ],
+  "soccer/fra.1": [
+   "sporttv"
+  ],
+  "soccer/ita.1": [
+   "sporttv"
+  ],
+  "soccer/ksa.1": [
+   "sporttv"
+  ],
+  "soccer/uefa.europa": [
+   "sporttv",
+   "dazn"
+  ],
+  "soccer/uefa.europa.conf": [
+   "sporttv",
+   "dazn"
+  ],
+  "soccer/afc.champions": [
+   "id:Canal11.pt",
+   "canal11"
+  ],
+  "soccer/ksa.kings.cup": [
+   "sporttv"
+  ],
+  "soccer/ksa.super.cup": [
+   "sporttv"
+  ],
+  "soccer/uefa.nations": [
+   "id:RTP1.pt",
+   "sporttv"
+  ],
+  "soccer/ger.1": [
+   "dazn"
+  ]
+ },
+ "aliases": {
+  "internazionale": [
+   "inter"
+  ],
+  "paris saint germain": [
+   "psg",
+   "paris sg"
+  ],
+  "manchester united": [
+   "man united",
+   "man utd"
+  ],
+  "manchester city": [
+   "man city"
+  ],
+  "bayern munich": [
+   "bayern"
+  ],
+  "borussia dortmund": [
+   "dortmund"
+  ],
+  "atletico madrid": [
+   "atletico de madrid",
+   "atl madrid"
+  ],
+  "tottenham hotspur": [
+   "tottenham",
+   "spurs"
+  ],
+  "wolverhampton wanderers": [
+   "wolves"
+  ],
+  "al nassr": [
+   "nassr",
+   "al-nassr",
+   "an nassr"
+  ],
+  "sporting cp": [
+   "sporting"
+  ],
+  "fc porto": [
+   "porto"
+  ],
+  "sl benfica": [
+   "benfica"
+  ],
+  "athletic club": [
+   "athletic"
+  ]
+ },
+ "guides": [
+  "PT1",
+  "BR1",
+  "BR2",
+  "BEIN1",
+  "US_SPORTS1",
+  "SA2",
+  "AE1",
+  "FR1",
+  "ES1",
+  "UK1",
+  "IT1"
+ ],
+ "brands": {
+  "sporttv": "^sport ?tv",
+  "dazn": "dazn",
+  "btv": "^btv|benfica tv",
+  "canal11": "^canal 11",
+  "eurosport": "eurosport",
+  "bein": "bein",
+  "bandsports": "band ?sports",
+  "band": "^band\\b",
+  "canalgoat": "goat",
+  "xsports": "x ?sports",
+  "kuwait": "kuwait|ktv",
+  "livemodetv": "livemode",
+  "espn": "espn",
+  "foxsports": "fox ?sports|^fs[12]\\b|fox soccer",
+  "rtp": "^rtp",
+  "sic": "^sic\\b",
+  "tvi": "^tvi\\b",
+  "sportv": "^sportv",
+  "thmanyah": "thmanyah|ssc",
+  "sky": "^sky sport",
+  "tnt": "^tnt sport",
+  "canalplus": "^canal\\+",
+  "movistar": "movistar|m\\+",
+  "sportitalia": "sportitalia"
+ }
+}

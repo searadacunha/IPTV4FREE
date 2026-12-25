@@ -40,3 +40,40 @@ https://w1.manasat.com/tvmana-1/smil:tvmana-1.smil/playlist.m3u8
 https://w1.manasat.com/tvmana-2/smil:tvmana-2.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVManaBrasil.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVManaBrasil.pt.png" group-title="Portugal",TV Maná Brasil
 https://w1.manasat.com/tvmana-brasil/smil:tvmana-brasil.smil/playlist.m3u8
+#
+# RTP 2 (checked 2026-12-20): RTP's public HLS repeater, in clear, next to RTP 1's (rtp1HD.smil); the lists only give its DASH
+# version with a DRM key, or a dead rtp2HD address.
+#EXTINF:-1 tvg-id="RTP2.pt" tvg-logo="https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtp2_2026.png" group-title="Portugal",RTP 2
+https://streaming-live.rtp.pt/liverepeater/rtp2.smil/playlist.m3u8
+#
+# Gulli (checked 2026-12-20): M6 group's own CDN (6cloud.fr, Bedrock), no token, login or DRM, 576p with audio description
+# and subtitles. M6 and W9 on the same CDN refuse Portugal (403); Gulli does not.
+#EXTINF:-1 tvg-id="Gulli.fr" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/Gulli.fr.png" group-title="France",Gulli
+https://origin-m6web.live.6cloud.fr/out/v1/6play/6play-gulli/cmaf_q2hyb21h/hls-short-sd.m3u8
+#
+# Le Figaro TV Île-de-France (checked 2026-12-20): a second address, on Le Figaro's own domain, behind the Freecaster one of
+# iptv-org: a fallback.
+#EXTINF:-1 tvg-id="LeFigaroTVIledeFrance.fr" tvg-logo="https://i.imgur.com/a8RuRUQ.png" group-title="France",Le Figaro TV Île-de-France
+https://static.lefigaro.fr/secom/tnt.m3u8
+#
+# BX1 (checked 2026-12-21): the Brussels channel's own Wowza server, in clear: its logo on the picture, and the same programme at
+# the same minute as RTBF's copy of the channel, which answers 404 on some evenings.
+#EXTINF:-1 tvg-id="BX1.be" tvg-logo="https://i.imgur.com/0OkSa6c.png" group-title="Belgium",BX1
+https://59959724487e3.streamlock.net/stream/live/playlist.m3u8
+# LCI: tf1.fr's own player API, no account, no DRM, answers in Portugal (2026-12-22); the address is the channel's page
+#EXTINF:-1 tvg-id="LCI.fr" tvg-logo="https://i.imgur.com/DED8EXs.png" group-title="France",LCI
+https://www.tf1.fr/lci/direct
+# TVI's group (checked 2026-12-22): the addresses its own pages name (tviplayer.iol.pt/direto/...), with the pass its site gives
+# any visitor for a day (probe_streams.iol_pass, Platforms.kt). M3UPT republishes such passes, which are refused once old.
+#EXTINF:-1 tvg-id="TVI.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVI.pt.png" group-title="Portugal",TVI
+https://video-auth1.iol.pt/live_tvi/live_tvi/playlist.m3u8
+#EXTINF:-1 tvg-id="CNNPortugal.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNNPortugal.pt.png" group-title="Portugal",CNN Portugal
+https://video-auth1.iol.pt/live_cnn/live_cnn/playlist.m3u8
+#EXTINF:-1 tvg-id="TVIInternacional.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVIInternacional.pt.png" group-title="Portugal",TVI Internacional
+https://video-auth7.iol.pt/live_tvi_internacional/live_tvi_internacional/playlist.m3u8
+#EXTINF:-1 tvg-id="VPlusTVI.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/VPlusTVI.pt.png" group-title="Portugal",V+ TVI
+https://video-auth1.iol.pt/live_vmais/live_vmais/playlist.m3u8
+#EXTINF:-1 tvg-id="TVIReality.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVIReality.pt.png" group-title="Portugal",TVI Reality
+https://video-auth7.iol.pt/live_tvi_direct/live_tvi_direct/playlist.m3u8
+#EXTINF:-1 tvg-id="TVIFiccao.pt" tvg-logo="https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVIFiccao.pt.png" group-title="Portugal",TVI Ficção
+https://video-auth1.iol.pt/live_tvi_ficcao/live_tvi_ficcao/playlist.m3u8

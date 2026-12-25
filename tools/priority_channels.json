@@ -1,5 +1,5 @@
 {
-  "about": "Seed of tools/registry.py: which channels matter (P0, P1) and what their provider allows. Channels, variants, languages and quality come from the iptv-org database; a closed channel is left out; nothing here is a stream.",
+  "about": "Seed of tools/registry.py: which channels matter (P0, P1) and what their provider allows. Channels, variants, languages and quality come from the iptv-org database; a closed channel is left out; nothing here is a stream. operators: also carried by the Android TV apps of Portuguese TV operators.",
   "providers": {
     "sporttv": {
       "name": "SPORT TV",
@@ -9,7 +9,8 @@
         "PROVIDER_INTEGRATION_UNAVAILABLE"
       ],
       "checked": "2026-12-13",
-      "evidence": "sporttv.pt lists 8 live channels, all for subscribers (official app or MEO, NOS, Vodafone, NOWO), Widevine DRM, no API or licence offered to third-party players"
+      "evidence": "SPORT TV 1-7 require a subscription. SPORT TV+ is open on operator TV packages, with sign-in on the official web player. See the separate SportTVPlus.pt override and https://www.sporttv.pt/perguntas-frequentes/",
+      "operators": true
     },
     "dazn": {
       "name": "DAZN",
@@ -19,7 +20,141 @@
         "PROVIDER_INTEGRATION_UNAVAILABLE"
       ],
       "checked": "2026-12-14",
-      "evidence": "DAZN linear channels are for subscribers of DAZN or of a TV operator; no integration offered to third-party players"
+      "evidence": "DAZN premium channels require a subscription. Selected events are free in the official player, sometimes with a free account. FAST editions and individual events are separate from the premium feeds.",
+      "operators": true
+    },
+    "bein": {
+      "name": "beIN SPORTS",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "beIN SPORTS 1-3 and MAX are sold in France (CANAL+, operators), other feeds in the Middle East, Türkiye and Asia-Pacific; no offer for Portugal. Free: beIN SPORTS XTRA (official FAST channel) and the beIN YouTube channels"
+    },
+    "canalplus": {
+      "name": "CANAL+",
+      "app": "canalplus",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "CANAL+ subscription in France, portable in the EU during a temporary stay (official app)"
+    },
+    "eurosport": {
+      "name": "Eurosport",
+      "app": "hbomax",
+      "operators": true,
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "PROVIDER_INTEGRATION_UNAVAILABLE"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "help.hbomax.com/pt-pt: Eurosport 1 and 2 in HBO Max with sport in Portugal; also in operators' packages"
+    },
+    "rmcsport": {
+      "name": "RMC Sport",
+      "app": "rmcsport",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "combat sports channel sold in France (RMC Sport app, operators)"
+    },
+    "espn": {
+      "name": "ESPN",
+      "app": "disney",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "PROVIDER_INTEGRATION_UNAVAILABLE"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "ESPN's live events are in Disney+ in Europe since 2026-04-07 (espnpressroom.com), Portugal included (echoboomer.pt); the ESPN channels themselves are not distributed in Portugal"
+    },
+    "skysports": {
+      "name": "Sky Sports",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "sold in the United Kingdom and Ireland only"
+    },
+    "tntsports": {
+      "name": "TNT Sports",
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "sold in the United Kingdom and Ireland only"
+    },
+    "rtp": {
+      "name": "RTP",
+      "app": "rtp",
+      "access": [
+        "DRM_UNSUPPORTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "RTP 1, RTP 2 and RTP Açores moved to DASH with a DRM key in 2026; live and free in RTP Play (official app)"
+    },
+    "sic": {
+      "name": "SIC",
+      "app": "opto",
+      "operators": true,
+      "access": [
+        "DRM_UNSUPPORTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "SIC's live is DASH with a DRM key, its news channel refuses other players (403); OPTO SIC is the official app"
+    },
+    "ptcable": {
+      "name": "Portuguese cable channels",
+      "operators": true,
+      "access": [
+        "SUBSCRIPTION_REQUIRED",
+        "PROVIDER_INTEGRATION_UNAVAILABLE"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "only in the packages of NOS, MEO and Vodafone, whose Android TV apps (pt.nostv.tv, com.alticelabs.meo.androidtv, com.vodafone.vtv.atv.pt) carry them live"
+    },
+    "tf1": {
+      "name": "TF1+",
+      "app": "tf1",
+      "access": [
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "TF1+ live is limited to France and a few countries; its CDN answers 403 to players"
+    },
+    "m6": {
+      "name": "M6+",
+      "app": "m6",
+      "access": [
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "M6+ live is limited to France, Monaco and Andorra (HTTP 403 from Portugal)"
+    },
+    "francetv": {
+      "name": "france.tv",
+      "app": "francetv",
+      "access": [
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "france.tv excludes the live of its main channels abroad (x-errortype: geo from Portugal)"
+    },
+    "arte": {
+      "name": "ARTE",
+      "app": "arte",
+      "access": [
+        "GEO_RESTRICTED"
+      ],
+      "checked": "2026-12-20",
+      "evidence": "ARTE's live stream answers 403 from Portugal; its programmes are free in the ARTE app"
     }
   },
   "groups": [
@@ -60,6 +195,138 @@
       "ids": "^DAZN"
     },
     {
+      "key": "bein",
+      "priority": "P0",
+      "provider": "bein",
+      "names": "^beIN Sports (\\d+|MAX \\d+|English \\d|Premium \\d)( France)?$",
+      "countries": [
+        "FR"
+      ]
+    },
+    {
+      "key": "bein",
+      "priority": "P0",
+      "names": "^beIN Sports Xtra( en Espanol)?$"
+    },
+    {
+      "key": "canalplus",
+      "priority": "P0",
+      "provider": "canalplus",
+      "ids": "^CanalPlus(Sport|Sport360|Foot|PremierLeague|Formula1|MotoGP|Top14)?\\.fr$"
+    },
+    {
+      "key": "eurosport",
+      "priority": "P0",
+      "provider": "eurosport",
+      "ids": "^Eurosport[12]\\.fr$",
+      "countries": [
+        "PT",
+        "FR"
+      ]
+    },
+    {
+      "key": "rmcsport",
+      "priority": "P0",
+      "provider": "rmcsport",
+      "ids": "^RMCSport(\\d|Live\\d*)?\\.fr$"
+    },
+    {
+      "key": "espn",
+      "priority": "P0",
+      "provider": "espn",
+      "ids": "^ESPN(2|U|News|Deportes)?\\.us$"
+    },
+    {
+      "key": "espn",
+      "priority": "P0",
+      "ids": "^ESPN8TheOcho\\.us$"
+    },
+    {
+      "key": "skysports",
+      "priority": "P0",
+      "provider": "skysports",
+      "names": "^Sky Sports",
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "key": "tntsports",
+      "priority": "P0",
+      "provider": "tntsports",
+      "names": "^TNT Sports",
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "key": "portugal",
+      "priority": "P0",
+      "provider": "rtp",
+      "ids": "^RTP(1|2|Noticias|Memoria|Acores|Madeira|Africa|Mundo)\\.pt$"
+    },
+    {
+      "key": "portugal",
+      "priority": "P0",
+      "provider": "sic",
+      "ids": "^SIC(Noticias)?\\.pt$"
+    },
+    {
+      "key": "portugal",
+      "priority": "P0",
+      "ids": "^(TVI|CNNPortugal|VPlusTVI|TVIReality|TVIFiccao|TVIInternacional|SICReplay|SICAltaDefinicao|PortoCanal|ARTV)\\.pt$|^EuronewsPortuguese\\.fr$"
+    },
+    {
+      "key": "portugal",
+      "priority": "P0",
+      "provider": "ptcable",
+      "ids": "^(CMTV|SICRadical|SICMulher|SICK|SICCaras|BTV|BenficaTV|SportingTV)\\.pt$"
+    },
+    {
+      "key": "france",
+      "priority": "P0",
+      "provider": "tf1",
+      "ids": "^(TF1|TMC|TFX|TF1SeriesFilms|LCI)\\.fr$",
+      "countries": [
+        "FR"
+      ]
+    },
+    {
+      "key": "france",
+      "priority": "P0",
+      "provider": "francetv",
+      "ids": "^France[2345]\\.fr$",
+      "countries": [
+        "FR"
+      ]
+    },
+    {
+      "key": "france",
+      "priority": "P0",
+      "provider": "m6",
+      "ids": "^(M6|W9|6ter|Gulli)\\.fr$",
+      "countries": [
+        "FR"
+      ]
+    },
+    {
+      "key": "france",
+      "priority": "P0",
+      "provider": "arte",
+      "ids": "^arte\\.fr$",
+      "countries": [
+        "FR"
+      ]
+    },
+    {
+      "key": "france",
+      "priority": "P0",
+      "ids": "^(Franceinfo|BFMTV|CNews|CStar|T18|NOVO19|RMCStory|RMCDecouverte|RMCLife|LEquipe|LCP|PublicSenat2424|LeFigaroTVIledeFrance|EuronewsFrench|SportenFrance)\\.fr$",
+      "countries": [
+        "FR"
+      ]
+    },
+    {
       "key": "kids",
       "priority": "P1",
       "names": "^(Cartoon Network|Cartoonito|Disney Channel|Disney Junior|Nickelodeon|Nick Jr)\\b",
@@ -91,6 +358,11 @@
     }
   ],
   "overrides": {
+    "DAZN6.uk": {
+      "discontinued": {
+        "PT": "https://forum.nos.pt/televisao-nos-5/canais-de-desporto-premium-bilhete-anual-dazn-45466?postid=387099"
+      }
+    },
     "SportTV1.pt": {
       "page": "https://sporttv.pt/live/canal/727/SPORT.TV1",
       "epg": "SPORT.TV1.HD.pt",
@@ -129,7 +401,13 @@
     "SportTVPlus.pt": {
       "page": "https://sporttv.pt/live/canal/7133/SPORT.TV-+",
       "epg": "SPORT.TV+.HD.pt",
-      "name": "SPORT TV+"
+      "name": "SPORT TV+",
+      "access": [
+        "PROVIDER_INTEGRATION_UNAVAILABLE",
+        "DRM_UNSUPPORTED"
+      ],
+      "checked": "2026-12-22",
+      "evidence": "sporttv.pt/perguntas-frequentes: 'em canal aberto, e sem subscrição'; the site's own player still answers 403 without the login of a TV operator (MEO, NOS, Vodafone), and the picture is under Widevine and FairPlay"
     }
   }
 }

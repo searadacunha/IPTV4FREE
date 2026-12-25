@@ -19,4 +19,4 @@ Rules the tests enforce:
 - **Translations**: every string in `hub/src/main/res/values/strings.xml` (English) exists in `values-fr`, `-pt`,
   `-es`, `-de`, `-it`, `-ar` with the same placeholders (`tools/tests/test_translations.py`).
 - **Adding a country or a provider**: edit `tools/priority_channels.json`, run `python3 tools/registry.py`; no Kotlin
-  change is needed (`docs/SOURCES.md`).
+  change is needed (`docs/SOURCE-ENGINE.md`).

@@ -19,11 +19,23 @@ import coil.load
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.concurrent.thread
 
 private val CLOCK = SimpleDateFormat("HH:mm", Locale.ROOT)
 
 fun hm(t: Long): String = synchronized(CLOCK) { CLOCK.format(Date(t)) }
 fun range(p: Guide.Prog) = hm(p.start) + " – " + hm(p.stop)
+
+/** "" for today, else the day in the menu's language: "mer. 23/12". */
+@Suppress("DEPRECATION") // configuration.locales needs API 24
+fun day(c: Context, t: Long): String = if (android.text.format.DateUtils.isToday(t)) "" else SimpleDateFormat("EEE dd/MM", c.resources.configuration.locale).format(Date(t))
+
+/** When a programme is on: its hours, with the day unless it is today; the day alone while its hour is not set, "live" when it is on since an unknown hour. */
+fun whenOn(c: Context, p: Programme): String = when {
+    p.timed -> listOf(day(c, p.prog.start), range(p.prog)).filter { it.isNotEmpty() }.joinToString(" · ")
+    p.prog.start <= System.currentTimeMillis() -> c.getString(R.string.sl_live)
+    else -> day(c, p.prog.start)
+}
 
 /** The rows of one column: the rail, the groups, the content or a channel's programme. */
 class Rows(private val layout: Int, private val bind: (View, Item, Int) -> Unit, private val onFocus: (Int) -> Unit,
@@ -103,7 +115,17 @@ fun ProgressBar.show(percent: Int?) {
     progress = percent ?: 0
 }
 
-/** OK on an app: built-in site, installed app, or its Play Store page (one press on Install). */
+/** Google's store, else Amazon's: a Fire TV has no other. */
+val STORES = listOf("market://details?id=", "amzn://apps/android?p=")
+
+private fun openStore(a: Activity, page: String) = try {
+    a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
+    true
+} catch (e: ActivityNotFoundException) {
+    false
+}
+
+/** OK on an app: built-in site, installed app, or its page in the TV's store (one press on Install). */
 fun openApp(a: Activity, app: App) {
     val launch = app.launchIntent(a)
     when {
@@ -111,11 +133,7 @@ fun openApp(a: Activity, app: App) {
             Store.addHistory(app)
             a.startActivity(if (app.site != null) launch else launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        app.onPlayStore -> try {
-            a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + app.packages[0])))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(a, R.string.no_store, Toast.LENGTH_LONG).show()
-        }
+        app.onPlayStore -> if (STORES.none { openStore(a, it + app.packages[0]) }) Toast.makeText(a, R.string.no_store, Toast.LENGTH_LONG).show()
         else -> Toast.makeText(a, R.string.not_installed, Toast.LENGTH_LONG).show()
     }
 }
@@ -131,7 +149,10 @@ fun openOfficial(a: Activity, app: App, ch: Channel) {
     }
 }
 
-/** YouTube pages go to SmartTube when installed (no ads), else to the YouTube app: Google allows no other player. */
+/**
+ * YouTube pages go to SmartTube when installed (no ads), else to the YouTube app: Google allows no other player. An account's
+ * ".../live" page becomes the video it shows at this moment: the apps play a video, not all of them open that page.
+ */
 fun openYouTube(a: Activity, ch: Channel) {
     val pm = a.packageManager
     val pkg = APPS.filter { it.id == "smarttube" || it.id == "youtube" }.firstNotNullOfOrNull { it.installedPackage(pm) }
@@ -140,9 +161,14 @@ fun openYouTube(a: Activity, ch: Channel) {
         return
     }
     if (!ch.url.contains("/results?")) Store.addHistory(ch)
-    try {
-        a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ch.url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    fun go(url: String) = try {
+        a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(a, R.string.no_youtube, Toast.LENGTH_LONG).show()
+    }
+    if (!ch.url.endsWith("/live")) return go(ch.url)
+    thread {
+        val video = YouTubeLives.current(ch.url)
+        a.runOnUiThread { if (!a.isFinishing) go(video ?: ch.url) }
     }
 }

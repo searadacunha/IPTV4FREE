@@ -1,0 +1,1112 @@
+{
+ "10gb1.acangroup.org/crtv/crtv_all/playlist.m3u8": {
+  "id": "CRTV.cm@SD",
+  "name": "CRTV (Cameroon)",
+  "page": "https://www.crtv.cm/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "30a-tv.com/feeds/vidaa/golf.m3u8": {
+  "id": "30AGolfKingdom.us@SD",
+  "name": "30A Golf Kingdom",
+  "page": "https://30atelevision.com/title/golf-kingdom/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "3abn.bozztv.com/3abn2/Fre_live/smil:Fre_live.smil/playlist.m3u8": {
+  "id": "3ABNFrench.us@SD",
+  "name": "3ABN French",
+  "page": "https://www.3abnfrancais.org/tv.html",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "3abn.bozztv.com/3abn2/Kids_live/smil:Kids_live.smil/playlist.m3u8": {
+  "id": "3ABNKids.us@SD",
+  "name": "3ABN Kids",
+  "page": "https://3abnkids.tv/watch_3abnkids.html",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/playlist.m3u8": {
+  "id": "RadioCapitalTiVu.it@HD",
+  "name": "Radio Capital TiVu",
+  "page": "https://video.capital.it/embed/copertina/diretta-capital-tivu/3?adref=https://www.capital.it/tv/&responsive=true&autostart=true&enp=dcmgpd",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "52ee6512fee4427889eba89957975fa0.msvdn.net/live/S24350460/BEj8ZmQiQ9UG/playlist.m3u8": {
+  "id": "LaltroCorriereTV.it@SD",
+  "name": "L'altro Corriere TV",
+  "page": "https://www.laltrocorriere.it/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "5790d294af2dc.streamlock.net/8124/8124/chunklist.m3u8": {
+  "id": "RadioTeleEvangileSansLimite.ca@SD",
+  "name": "Radio Tele Evangile Sans Limite",
+  "page": "https://radiotelevangilesanslimite.com/endirect.html",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "596639ebdd89b.streamlock.net/8114/8114/playlist.m3u8": {
+  "id": "TVCamaraSalvador.br@SD",
+  "name": "TV Camara Salvador",
+  "page": "https://www.cms.ba.gov.br/assets/js/main.js",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/playlist.m3u8": {
+  "id": "TVArapuan.br@SD",
+  "name": "TV Arapuan",
+  "page": "https://www.tvarapuan.com.br/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "5ce9406b73c33.streamlock.net/ONFM/livestream/playlist.m3u8": {
+  "id": "ONFM.pt@SD",
+  "name": "ON FM",
+  "page": "https://players.fluidstream.it/ONFM/index.php",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "a.cdni.live/rodrigo2364/rodrigo2364/playlist.m3u8": {
+  "id": "LamoreRockShowWebTV.br@SD",
+  "name": "Lamore Rock Show WebTV",
+  "page": "https://player.cdni.live/video/rodrigo2364/1/true/true/WVM1alpHNXBMbXhwZG1VPSta/16:9/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "a928c0678d284da5b383f29ecc5dfeec.msvdn.net/live/S57315730/8kTBWibNteJA/playlist.m3u8": {
+  "id": "LiraTV.it@SD",
+  "name": "Lira TV",
+  "page": "https://www.liratv.it/streaming/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "acentotv01.streamprolive.com/hls/live.m3u8": {
+  "id": "AcentoTV.do@SD",
+  "name": "Acento TV",
+  "page": "https://acentotv.do/",
+  "how": "browser",
+  "date": "2026-12-20"
+ },
+ "alwifaklive.info/live/myStream/playlist.m3u8": {
+  "id": "ALWifakNewsTV.lb@SD",
+  "name": "ALWifak News TV",
+  "page": "https://www.alwifaknews.com/livetv",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "api.toonamiaftermath.com/est/playlist.m3u8": {
+  "id": "ToonamiAftermath.us@East",
+  "name": "Toonami Aftermath",
+  "page": "https://www.toonamiaftermath.com/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "api.toonamiaftermath.com/pst/playlist.m3u8": {
+  "id": "ToonamiAftermath.us@West",
+  "name": "Toonami Aftermath West",
+  "page": "https://www.toonamiaftermath.com/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "broadcast1.radioponiente.org/almeria24h_aac/index.m3u8": {
+  "id": "Almeria24hTV.es@SD",
+  "name": "Almeria 24h TV",
+  "page": "https://www.almeria24htv.com/es/",
+  "how": "browser",
+  "date": "2026-12-20"
+ },
+ "broadlio.com/hls/tv/cavi-tv.m3u8": {
+  "id": "CaviTV.gn@SD",
+  "name": "Cavi TV",
+  "page": "https://cavimedias.com/cavitv/#direct",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "broadlio.com/hls/tv/kaback-tv.m3u8": {
+  "id": "KabackTV.gn@SD",
+  "name": "Kaback TV",
+  "page": "https://kabacktv.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdn.bestream.io/prime/prime.m3u8": {
+  "id": "Prime.sy@HD",
+  "name": "Prime (Syria)",
+  "page": "https://prime1tv.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdn.catiacast.video/abr/9436b5ab3c1171ab04a59af11951292f/playlist.m3u8": {
+  "id": "UNews.lb@SD",
+  "name": "UNews",
+  "page": "https://unews.com.lb/live",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "cdn.haititivi.com/website/haitinews/index.m3u8": {
+  "id": "HaitiNewsChannel.ht@SD",
+  "name": "Haiti News Channel",
+  "page": "http://haitinewstv.com/live2",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "cdn.katapy.io/cache/stream/katapytv/dieu/playlist.m3u8": {
+  "id": "MaxTV.ch@SD",
+  "name": "Max TV",
+  "page": "http://www.maxtv.ch/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8": {
+  "id": "RBATV.br@SD",
+  "name": "RBATV",
+  "page": "https://player.jmvstream.com/lvw/bRlIjyfn2E2D6x03TMOrmm2JJ2Y4vn?autoplay=1&muted=1",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdn.live.br1.jmvstream.com/webtv/AVJ-12952/playlist/playlist.m3u8": {
+  "id": "STZTV.br@SD",
+  "name": "STZ TV",
+  "page": "https://player.jmvstream.com/avj/6xv1qYqJPPIBT1yhFZv6OF3f2MAJtc",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdn140m.panaccess.com/HLS/Espoir47/index.m3u8": {
+  "id": "TelevisionEspoir47.tg@SD",
+  "name": "Television Espoir 47",
+  "page": "https://espoir47togo.tg/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdn140m.panaccess.com/HLS/RTVC/index.m3u8": {
+  "id": "RTVC.ci@SD",
+  "name": "RTVC",
+  "page": "https://rtvc.ci/live",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "cdnlive.presstv.ir/live/smil:live.smil/playlist.m3u8": {
+  "id": "HispanTV.ir@SD",
+  "name": "Hispan TV",
+  "page": "https://www.hispantv.com/directo",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "cdnstack.internetmultimediaonline.org/ln24/ln24.stream/playlist.m3u8": {
+  "id": "LN24SA.za@SD",
+  "name": "LN24SA",
+  "page": "https://ln24sa.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "ciner.daioncdn.net/ht-spor/ht-spor.m3u8": {
+  "id": "HTSporTV.tr@SD",
+  "name": "HTSpor TV",
+  "page": "https://www.htspor.com/canli-yayin",
+  "how": "stream",
+  "date": "2026-12-21"
+ },
+ "dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8": {
+  "id": "CBSSportsGolazoNetwork.us@SD",
+  "name": "CBS Sports Golazo Network",
+  "page": "https://www.cbssports.com/watch/nba",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "dark-shape-0af9.maburahma21.workers.dev/live/8181.m3u8": {
+  "id": "AlzargaTV.sd@SD",
+  "name": "Alzarga TV",
+  "page": "https://alzargatv.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "ecoteltv.streamseguro.com/LiveApp/streams/streaming.m3u8": {
+  "id": "EcotelTV.ec@SD",
+  "name": "Ecotel TV",
+  "page": "https://www.ecotel.tv/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "edge.enhdtv.com/8026/index.m3u8": {
+  "id": "UMSATVUInternacional.bo@HD",
+  "name": "UMSA TVU Internacional",
+  "page": "https://tvu.umsa.bo/tvu-internacional",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "edge.fastpublish.me/live/index.m3u8": {
+  "id": "AlManar.lb@SD",
+  "name": "Al-Manar",
+  "page": "https://www.almanar.com.lb/static/live-embed/index.embed.html",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "edge.livestreaminggroup.info/colimdotvlive/index.m3u8": {
+  "id": "ColimdoTV.do@SD",
+  "name": "Colimdo TV",
+  "page": "https://cnn.livestreaminggroup.info/panel/player_embed.php?stream=colimdotvlive",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "edge.taksimbilisim.com/naturaltv/bant1/playlist.m3u8": {
+  "id": "AfroturkTV.tr@SD",
+  "name": "Afroturk TV",
+  "page": "https://player.socialsmart.tv/ntrtv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "edge12.vedge.infomaniak.com/livecast/ik:etvgp/manifest.m3u8": {
+  "id": "ETV.gp@SD",
+  "name": "ETV (Guadeloupe)",
+  "page": "https://www.etv.gp/",
+  "how": "manual",
+  "why": "Infomaniak account etvgp",
+  "date": "2026-12-20"
+ },
+ "edge12.vedge.infomaniak.com/livecast/ik:livehautetension/manifest.m3u8": {
+  "id": "RHTGuadeloupe.gp@SD",
+  "name": "RHT Guadeloupe",
+  "page": "https://www.rhtguadeloupe.fr/",
+  "how": "manual",
+  "why": "Infomaniak account livehautetension: Radio Haute Tension",
+  "date": "2026-12-20"
+ },
+ "edge12.vedge.infomaniak.com/livecast/ik:rtblive1_8/manifest.m3u8": {
+  "id": "RTB.bf@SD",
+  "name": "RTB",
+  "page": "https://www.rtb.bf/",
+  "how": "manual",
+  "why": "Infomaniak account rtblive1",
+  "date": "2026-12-20"
+ },
+ "edge13.vedge.infomaniak.com/livecast/ik:adhtv/manifest.m3u8": {
+  "id": "AlpedHuezTV.fr@SD",
+  "name": "Alpe d'Huez TV",
+  "page": "https://www.alpe.tv/a-propos",
+  "how": "manual",
+  "why": "Infomaniak account adhtv",
+  "date": "2026-12-20"
+ },
+ "evandis.streamakaci.tv/str_evandis_evandis/str_evandis_multi/playlist.m3u8": {
+  "id": "EvandisGospelTV.fr@SD",
+  "name": "Evandis Gospel TV",
+  "page": "https://webcast.streamakaci.com/evandis",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "event.vedge.infomaniak.com/livecast/ik:puissancetelevision/manifest.m3u8": {
+  "id": "PuissanceTV.fr@SD",
+  "name": "Puissance TV",
+  "page": "https://www.puissancetelevision.fr/play/direct",
+  "how": "manual",
+  "why": "Infomaniak account puissancetelevision",
+  "date": "2026-12-20"
+ },
+ "f5842579ff984c1c98d63b8d789673eb.msvdn.net/live/S27391994/HVvPMzy/playlist.m3u8": {
+  "id": "LaCNews24.it@SD",
+  "name": "LaC News 24",
+  "page": "https://www.lacplay.it/live-player/lac_network/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "fast-channels.sinclairstoryline.com/THENEST/index.m3u8": {
+  "id": "TheNest.us@SD",
+  "name": "The Nest",
+  "page": "http://watchthenest.com/watch-live",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "feeds.intoday.in/bttv/itgd.m3u8": {
+  "id": "BTTV.in@SD",
+  "name": "BT TV",
+  "page": "https://www.businesstoday.in/bt-tv",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8": {
+  "id": "FONTV.ru@HD",
+  "name": "FON TV",
+  "page": "https://fon.tv/live",
+  "how": "stream",
+  "date": "2026-12-21"
+ },
+ "funradiovisionhd.vedge.infomaniak.com/livecast/ik:funradiovisionhd/manifest.m3u8": {
+  "id": "FunVision.be@SD",
+  "name": "Fun Vision",
+  "page": "https://funradio.be/rise-api/videoplayers/live.php?autoplay=on",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "h.jcp.live.opencaster.com/play_src/index.m3u8": {
+  "id": "MonterricoTV.pe@SD",
+  "name": "Monterrico TV",
+  "page": "https://hipodromodemonterrico.com.pe/monterrico/home",
+  "how": "browser",
+  "date": "2026-12-21"
+ },
+ "htvint.mada.ps/kolalnas/index.m3u8": {
+  "id": "KolalnasTV.ps@SD",
+  "name": "Kolalnas TV",
+  "page": "http://kolalnastv.com/live",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "i24newsfrench-cdn.encoders.immergo.tv/master.m3u8": {
+  "id": "i24NEWSFrench.il@SD",
+  "name": "i24NEWS French",
+  "page": "https://www.i24news.tv/fr/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8": {
+  "id": "AlIraqiaSport.iq@SD",
+  "name": "Al Iraqia Sport",
+  "page": "http://imn.iq/",
+  "how": "manual",
+  "why": "Iraqi Media Network's site runs on that provider (gateway.esite-lab.com); the host is named after the network",
+  "date": "2026-12-22"
+ },
+ "inforedvos.lcdn.claro.net.co/Content/HLS_HLS_DIR/Live/channel(REDMASHDWEB)/master.m3u8": {
+  "id": "RedPlus.co@SD",
+  "name": "Red+",
+  "page": "https://redmas.com.co/ajax/vivo",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "jrtv-live.ercdn.net/jordansporthd/jordansporthd.m3u8": {
+  "id": "JordanSport.jo@SD",
+  "name": "Jordan Sport",
+  "page": "https://www.jrtv.gov.jo/",
+  "how": "manual",
+  "why": "the space of Jordan's public broadcaster (JRTV) at Erstream",
+  "date": "2026-12-22"
+ },
+ "lfmhd.vedge.infomaniak.com/livecast/lfmhd/playlist.m3u8": {
+  "id": "Carac3.ch@SD",
+  "name": "Carac 3",
+  "page": "https://carac.tv/lives/carac-3",
+  "how": "manual",
+  "why": "Infomaniak account lfmhd: LFM, Media One",
+  "date": "2026-12-20"
+ },
+ "live-embed.supertennix.hiway.media/restreamer/supertennix_client/gpu-a-c0-16/restreamer/outgest/aa3673f1-e178-44a9-a947-ef41db73211a/manifest.m3u8": {
+  "id": "SuperTennis.it@SD",
+  "name": "SuperTennis",
+  "page": "https://www.supertennis.tv/Areas/Supertennis/Scripts/live-streaming-2026_v2_auditel_nologin.js",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live-hls-7agy.livepush.io/live_abr_cdn/nsitWAl1pTZtwca/emnmZbKZcO8RfwJR/index.m3u8": {
+  "id": "tickerNews.au@SD",
+  "name": "ticker News",
+  "page": "https://tickernews.co/where-to-watch/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live.alissahost.net/hls/test.m3u8": {
+  "id": "AlJanoubTV.iq@SD",
+  "name": "Al Janoub TV",
+  "page": "https://aljanoub.tv/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "live.azenagroup.com/zenith/index.ll.m3u8": {
+  "id": "zenith.fr@HD",
+  "name": "zenith",
+  "page": "https://www.znth.tv",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live.creacast.com/cna/stream/playlist.m3u8": {
+  "id": "CNA.dz@SD",
+  "name": "CNA (Algeria)",
+  "page": "https://www.creacast.com/play.php?su=cna&pF",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live.creacast.com/mirabelletv/smil:mirabelletv.smil/playlist.m3u8": {
+  "id": "MoselleTV.fr@SD",
+  "name": "Moselle TV",
+  "page": "https://moselle.tv/",
+  "how": "manual",
+  "why": "Creacast account mirabelletv, the channel's former name",
+  "date": "2026-12-20"
+ },
+ "live.kwikmotion.com/alaraby1live/alaraby_abr/playlist.m3u8": {
+  "id": "AlArabyTV.qa@SD",
+  "name": "Al Araby TV",
+  "page": "https://www.alaraby.com/",
+  "how": "browser",
+  "date": "2026-12-20"
+ },
+ "live.kwikmotion.com/redtvlive/redtv.smil/playlist.m3u8": {
+  "id": "RedTVLebanon.lb@HD",
+  "name": "Red TV Lebanon",
+  "page": "https://player.l1vetv.com/redtv/index1.html?autoplay=1&controls=0",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live.nowtelly.com/now_arabic/live/playlist.m3u8": {
+  "id": "NewsoftheWorld.us@Arabic",
+  "name": "News of the World Arabic",
+  "page": "https://newsoftheworld.us/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "live.nowtelly.com/now_spanish/live/playlist.m3u8": {
+  "id": "NewsoftheWorld.us@Spanish",
+  "name": "News of the World Spanish",
+  "page": "https://newsoftheworld.us/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "live.nowtelly.com/now_usa/live_usa/playlist.m3u8": {
+  "id": "NewsoftheWorld.us@USA",
+  "name": "News of the World USA",
+  "page": "https://newsoftheworld.us/royals-stage-vigil-as-mourners-stream-by-queens-coffin",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live.obitv.com.do/canal27.m3u8": {
+  "id": "RNN.do@SD",
+  "name": "RNN",
+  "page": "https://rnn.com.do/rnn-en-vivo/",
+  "how": "stream",
+  "date": "2026-12-21"
+ },
+ "live.obitv.com.do/canal67.m3u8": {
+  "id": "RNN.do@DOS",
+  "name": "RNN DOS",
+  "page": "https://rnn.com.do/rnn2-en-vivo/",
+  "how": "stream",
+  "date": "2026-12-21"
+ },
+ "live.obslivestream.com/conecta2/index.m3u8": {
+  "id": "Conecta2TV.pe@SD",
+  "name": "Conecta2TV",
+  "page": "https://conecta2.pe/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live2.tensila.com/kusg-v-1.choice/hls/master.m3u8": {
+  "id": "ThePOINT.gu@SD",
+  "name": "ThePOINT",
+  "page": "https://live2.tensila.com/kusg-v-1.choice/player.html",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "live20.bozztv.com/giatv/giatv-pmtv/pmtv/playlist.m3u8": {
+  "id": "PanafricanMediaTV.cm@SD",
+  "name": "Panafrican Media TV",
+  "page": "https://panafricanmedia.tv/direct/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "livehd.vedge.infomaniak.com/livecast/livehd/master.m3u8": {
+  "id": "Canal9.ch@SD",
+  "name": "Canal 9",
+  "page": "https://canal9.ch/fr/direct/",
+  "how": "manual",
+  "why": "Infomaniak host livehd, dedicated to Canal 9 (Valais)",
+  "date": "2026-12-20"
+ },
+ "livesptfm.com/SPTFM/Live/playlist.m3u8": {
+  "id": "SportTotalFM.ro@SD",
+  "name": "Sport Total FM",
+  "page": "https://sptfm.ro/live-stream/",
+  "how": "host",
+  "date": "2026-12-21"
+ },
+ "livevideo.infomaniak.com/streaming/livecast/naxoo/playlist.m3u8": {
+  "id": "LemanBleu.ch@SD",
+  "name": "Leman Bleu",
+  "page": "https://www.lemanbleu.ch/fr/Direct/Direct.html",
+  "how": "manual",
+  "why": "Infomaniak account naxoo: the Geneva cable operator that airs Léman Bleu",
+  "date": "2026-12-20"
+ },
+ "lnmlive.com/live/lnmtv.m3u8": {
+  "id": "LeNouveauManagerTV.bj@SD",
+  "name": "Le Nouveau Manager TV",
+  "page": "https://lenouveaumanager.info/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "load-balancer.azotosolutions.com/cdnedge19/smil:live19.smil/playlist.m3u8": {
+  "id": "RadioSines.pt@SD",
+  "name": "Radio Sines",
+  "page": "https://radiosines.sapo.pt/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "mblesmain01.telesur.ultrabase.net/mbliveMain/hd/playlist.m3u8": {
+  "id": "Telesur.ve@HD",
+  "name": "Telesur HD",
+  "page": "https://mblive.telesur.ultrabase.net/audioonly.html",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "mediaserver1.castpin.com/hls/taltv/index.m3u8": {
+  "id": "TalTV.ne@SD",
+  "name": "Tal TV",
+  "page": "https://rtn.ne/direct.php?chaine=taltv",
+  "how": "stream",
+  "date": "2026-12-21"
+ },
+ "mkstream.servehttp.com/AmouYazid/ay1/playlist.m3u8": {
+  "id": "AmouYazidTV.dz@SD",
+  "name": "Amou Yazid TV",
+  "page": "http://tv.amouyazid.com/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "ngtrk.dc.beltelecom.by/ngtrk/smil:belarus24.smil/playlist.m3u8": {
+  "id": "Belarus24.by@HD",
+  "name": "Belarus-24 HD",
+  "page": "https://belarus24.by/ajax/stream.php",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "novacasthd.com/hls/buendiamundo/index.m3u8": {
+  "id": "BuendiaTV.hn@SD",
+  "name": "Buendia TV",
+  "page": "https://www.btvhn.com",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "onefmhd.vedge.infomaniak.com/livecast/ik:onefmhd/manifest.m3u8": {
+  "id": "Carac2.ch@SD",
+  "name": "Carac 2",
+  "page": "https://carac.tv/lives/carac-2",
+  "how": "manual",
+  "why": "Infomaniak account onefmhd: One FM, Carac's owner Media One",
+  "date": "2026-12-20"
+ },
+ "panel.host-live.com/cn247tv/cn247tv.m3u8": {
+  "id": "247CanaldeNoticias.ar@SD",
+  "name": "24/7 Canal de Noticias",
+  "page": "https://cn247.tv/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "panel2.videocontentstreaming.com/live/4fd37e086394ac7e11a87acbc55e8f91.m3u8": {
+  "id": "RadioIslaTV.pr@SD",
+  "name": "Radio Isla TV",
+  "page": "https://radioisla.tv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8": {
+  "id": "OmanSportsTV.om@SD",
+  "name": "Oman Sports TV",
+  "page": "https://ayn.om/live",
+  "how": "manual",
+  "why": "the public broadcaster's own server: its platform Ayn plays Oman TV from it",
+  "date": "2026-12-22"
+ },
+ "playtv4k.live/live/gtv1/index.m3u8": {
+  "id": "GuineeTV1.gn@SD",
+  "name": "Guinee TV1",
+  "page": "https://guineetv1.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "production-fast-mcrtv.content.okast.tv/channels/2116dc08-1959-465d-857f-3619daefb66b/b702b2b9-aebd-436c-be69-2118f56f3d86/master.m3u8": {
+  "id": "TVMonaco.mc@SD",
+  "name": "TV Monaco",
+  "page": "https://www.tvmonaco.com",
+  "how": "manual",
+  "why": "Okast space mcrtv: Monaco's public broadcaster",
+  "date": "2026-12-20"
+ },
+ "prudentmcdn.rixcast.com/prudentm.m3u8": {
+  "id": "PrudentMedia.in@SD",
+  "name": "Prudent Media",
+  "page": "https://cdn.rixcast.com/rcast/players/prudentm.html",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "pubads.g.doubleclick.net/ssai/event/tQD6w9OJQVOobcyV3Dammw/master.m3u8": {
+  "id": "WPLG101.us@HD",
+  "name": "WPLG 10.1",
+  "page": "http://www.local10.com/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "radiosnet.site/hls/redeimpactogospeltv/redeimpactogospeltv.m3u8": {
+  "id": "RedeImpactoGospelTV.br@HD",
+  "name": "Rede Impacto Gospel TV",
+  "page": "https://redeimpactogospel.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "redirector.rudo.video/hls-video/931b584451fa6dd1313ee66efbfd5802e3f3bcea/adntv/adntv.smil/playlist.m3u8": {
+  "id": "ADNTV.cl@SD",
+  "name": "ADN TV",
+  "page": "https://www.adnradio.cl/",
+  "how": "browser",
+  "date": "2026-12-20"
+ },
+ "reflect-communitytv.cablecast.tv/live-5/live/stream-3/live.m3u8": {
+  "id": "SCCurrents.us@SD",
+  "name": "SC Currents",
+  "page": "https://communitytv.org/watch/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "rictv.iptv-playoutcenter.de/rictv/rictv-web/playlist.m3u8": {
+  "id": "RiC.de@SD",
+  "name": "RiC",
+  "page": "https://player.iptv-playoutcenter.de/rictv/rictv.php",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "rpn.bozztv.com/gusa/gusa-tvsbowling/index.m3u8": {
+  "id": "TVSBowlingNetwork.us@SD",
+  "name": "TVS Bowling Network",
+  "page": "https://www.watchyour.tv/live.php?id=833",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "rumble.com/live-hls/6v67mu/playlist.m3u8": {
+  "id": "LindellTV.us@SD",
+  "name": "Lindell TV",
+  "page": "https://lindelltv.com/dc-live-transparency-or-overreach-the-battle-over-epstein-files-act-ii/?channel=4715",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "sd343444.vodu.store/live/Alghadeer/index.m3u8": {
+  "id": "AlghadeerTV.iq@SD",
+  "name": "Alghadeer TV",
+  "page": "http://alghadeertv.net/",
+  "how": "host",
+  "date": "2026-12-21"
+ },
+ "sgn-cdn-video.vods2africa.com/Tv-Zimbo/index.fmp4.m3u8": {
+  "id": "TVZimbo.ao@SD",
+  "name": "TV Zimbo",
+  "page": "https://www.tvzimbo.ao/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "srspsn.live/live/livestream.m3u8": {
+  "id": "PSN.mx@SD",
+  "name": "PSN",
+  "page": "https://psn.si/en-vivo/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "srspsn2.live/live/livestream.m3u8": {
+  "id": "PSNCanal452.mx@SD",
+  "name": "PSN Canal 45.2",
+  "page": "https://psn.si/en-vivo/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "srt01.logicahost.com.br/kc_eutv/index.m3u8": {
+  "id": "EUTV.br@SD",
+  "name": "EUTV",
+  "page": "https://player.logicahost.com.br/player.php?player=1515",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "srv.webtvmanager.fr/stream/play.m3u8": {
+  "id": "HANDICAPTV.fr@SD",
+  "name": "HANDICAP TV",
+  "page": "https://www.handicaptv.tv/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "srv1964792.hstgr.cloud/tv/index.m3u8": {
+  "id": "GMDTV.gn@SD",
+  "name": "GMD TV",
+  "page": "https://gmdtv.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "srv5.zcast.com.br/tvcommaceio/tvcommaceio/playlist.m3u8": {
+  "id": "TVCOMMaceio.br@SD",
+  "name": "TVCOM Maceio",
+  "page": "https://playerv.zcast.com.br/video/tvcommaceio/2/false/false/V1hwT1MwMXJOVlJPVkZwYVRXdGFObHBGVFRGaGJVbDVUVWhXV21KcmF6az0rUg==/16:9/nocover/nao/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "srvx1.selftv.video/dmchannel/live/playlist.m3u8": {
+  "id": "MadeinBOTV.it@SD",
+  "name": "MadeinBO TV",
+  "page": "https://player.meway.tv/video/users/dmchannel?iframe&autoplay=1&muted=0",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "starmenajo.com/hls/almahriah/index.m3u8": {
+  "id": "AlmahriahTV.tr@SD",
+  "name": "Almahriah TV",
+  "page": "https://almahriah.net/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "starmenajo.com/hls/almasar/index.m3u8": {
+  "id": "AlMasarTV.ly@SD",
+  "name": "Al Masar TV",
+  "page": "https://almasartv.ly/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stmv1.srvif.com/gospelf/gospelf/playlist.m3u8": {
+  "id": "GospelMovieTV.br@SD",
+  "name": "Gospel Movie TV",
+  "page": "https://ipgotv.net.br/tv/gmovies/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stmv1.srvif.com/tvcidade/tvcidade/playlist.m3u8": {
+  "id": "TVCidade.cv@SD",
+  "name": "TV Cidade",
+  "page": "https://www.cidadefm.cv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stmv1.srvif.com/tvcurucasp/tvcurucasp/playlist.m3u8": {
+  "id": "TVCuruca.br@SD",
+  "name": "TV Curuca",
+  "page": "https://www.tvcurucasp.com.br/main-Q5BOOZBH.js",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8": {
+  "id": "CRTV.cl@SD",
+  "name": "CRTV (Chile)",
+  "page": "https://crtvchile.cl/senal-en-vivo/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream-204968.castr.net/64e0c91d08bff3041638aee3/live_a16fa020f4c411f09ddaa1978319689a/index.m3u8": {
+  "id": "NowMediaTelevision.us@Spanish",
+  "name": "NowMedia Television Spanish",
+  "page": "https://player.castr.com/live_a4243540d4b911f0b624bda5e9a32aa9",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "stream-204968.castr.net/64e0c91d08bff3041638aee3/live_a4243540d4b911f0b624bda5e9a32aa9/index.m3u8": {
+  "id": "NowMediaTelevision.us@HD",
+  "name": "NowMedia Television",
+  "page": "https://player.castr.com/live_a4243540d4b911f0b624bda5e9a32aa9",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream.arcast.com.ar/canal7catamarca/ngrp:canal7catamarca_all/playlist.m3u8": {
+  "id": "CatamarcaTV.ar@SD",
+  "name": "Catamarca TV",
+  "page": "https://arcast.com.ar/canal7catamarca",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream.az-multimedia.com/live/foryoutvlive.m3u8": {
+  "id": "ForYouTV.cm@SD",
+  "name": "For You TV",
+  "page": "https://foryoumedia-africa.com/main.9355969f58950132.js",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "stream.badinan.xyz/welat/tv/playlist.m3u8": {
+  "id": "WelatTV.sy@HD",
+  "name": "Welat TV",
+  "page": "https://www.welattv.net/live-page",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream.paroledivita.org/bejoy.m3u8": {
+  "id": "BeJoykids.it@HD",
+  "name": "BeJoy.kids",
+  "page": "https://www.bejoy.kids",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream.sen-gt.com/A2itv/myStream/playlist.m3u8": {
+  "id": "A2iTV.it@SD",
+  "name": "A2i TV",
+  "page": "https://a2itv.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream.sen-gt.com/Mbacke/myStream/playlist.m3u8": {
+  "id": "LougaTV.sn@SD",
+  "name": "Louga TV",
+  "page": "https://lougatv.net/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream.sen-gt.com/cnmtv/myStream/playlist.m3u8": {
+  "id": "CNMTV.sn@SD",
+  "name": "CNM TV",
+  "page": "https://cnm.sn/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "stream01.msolutionbrasil.com.br/hls/tvitape/live.m3u8": {
+  "id": "TVitape.br@SD",
+  "name": "TVitape",
+  "page": "https://www.tvitape.com.br/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "streamer1.streamhost.org/salive/GMItvfh/playlist.m3u8": {
+  "id": "TVFamille.mq@SD",
+  "name": "TV Famille",
+  "page": "https://tvfamille.org/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "streaming.cloudecast.com/hls/tvlifeamerica/index.m3u8": {
+  "id": "TVLifeAmerica.br@HD",
+  "name": "TV Life America",
+  "page": "https://tvlifeamerica.com/",
+  "how": "stream",
+  "date": "2026-12-21"
+ },
+ "streaming.eforie.city/memfs/7223115a-4f22-4e2c-86f5-354552acab7f.m3u8": {
+  "id": "Antena3Constanta.ro@SD",
+  "name": "Antena 3 Constanta",
+  "page": "https://antena3constanta.ro/live",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "streaming.procergs.com.br/tve/stve/playlist.m3u8": {
+  "id": "TVERS.br@SD",
+  "name": "TVE RS",
+  "page": "https://www.tve.com.br/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "streams.prd.commavservices.eu/live/ebs/index.m3u8": {
+  "id": "EbS.be@SD",
+  "name": "EbS",
+  "page": "https://audiovisual.ec.europa.eu/",
+  "how": "manual",
+  "why": "European Commission's own domain (commavservices.eu)",
+  "date": "2026-12-20"
+ },
+ "streams.prd.commavservices.eu/live/ebsplus/index.m3u8": {
+  "id": "EbSPlus.be@SD",
+  "name": "EbS+",
+  "page": "https://audiovisual.ec.europa.eu/",
+  "how": "manual",
+  "why": "European Commission's own domain (commavservices.eu)",
+  "date": "2026-12-20"
+ },
+ "strv.painelvox.top/plenitude/plenitude/playlist.m3u8": {
+  "id": "PlenitudeTV.br@SD",
+  "name": "Plenitude TV",
+  "page": "https://servidoriptv.top/iaptd/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8": {
+  "id": "AsharqDocumentary.sa@SD",
+  "name": "Asharq Documentary",
+  "page": "https://now.asharq.com/_next/static/chunks/pages/_app-ba74c56a5eb2b624.js",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "tdcserver.com/tdconlione-2/tdconlione-2.m3u8": {
+  "id": "CanalTDC.ar@SD",
+  "name": "Canal TDC",
+  "page": "https://tdconline.com.ar/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "tv.voozmedia.fun/benietv/index.m3u8": {
+  "id": "BenieTV.ci@SD",
+  "name": "Benie TV",
+  "page": "https://www.benie.tv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "tv02.zas.media/tvmarajoara/tvmarajoara/playlist.m3u8": {
+  "id": "TVMarajoara.br@SD",
+  "name": "TV Marajoara",
+  "page": "https://www.grupomarajoara.com.br/tv-marajoara/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "tv2.fastcast4u.com/live/famatvlive.m3u8": {
+  "id": "Famatv.pt@SD",
+  "name": "Famatv",
+  "page": "https://famatv.pt/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "tvlocales-live.freecaster.com/live/95d2e3af-5ab8-45a9-9dc9-f544d006b5d5/95d2e3af-5ab8-45a9-9dc9-f544d006b5d5.isml/master.m3u8": {
+  "id": "CanalZoom.be@SD",
+  "name": "Canal Zoom",
+  "page": "https://www.canalzoom.be/",
+  "how": "manual",
+  "why": "tvlocales-live: the Belgian local TVs' shared Freecaster account (tvlux.be and vedia.be request it)",
+  "date": "2026-12-20"
+ },
+ "tvlocales-live.freecaster.com/rtc/95d2f6ec-22f7-4027-b23d-d5372116b2ad/95d2f6ec-22f7-4027-b23d-d5372116b2ad.isml/master.m3u8": {
+  "id": "QU4TRELiegeMedia.be@SD",
+  "name": "QU4TRE Liege Media",
+  "page": "https://www.qu4tre.be/",
+  "how": "manual",
+  "why": "tvlocales-live: the Belgian local TVs' shared Freecaster account (tvlux.be and vedia.be request it)",
+  "date": "2026-12-20"
+ },
+ "tvturf4.janus.cl/playlist/stream.m3u8": {
+  "id": "TurfMovil.cl@SD",
+  "name": "Turf Movil",
+  "page": "https://tvturf.cl/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8": {
+  "id": "CanalFDR.br@SD",
+  "name": "Canal FDR",
+  "page": "https://fdr.org.br/canalfdr/tvaovivo",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "v1.tustreaming.cl/diarioelcentrotv/index.m3u8": {
+  "id": "ElCentroTV.cl@SD",
+  "name": "El Centro TV",
+  "page": "https://www.diarioelcentro.cl/centro-tv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "v2.tustreaming.cl/atacamanoticias/index.m3u8": {
+  "id": "AtacamaNoticias.cl@SD",
+  "name": "Atacama Noticias",
+  "page": "https://www.atacamanoticias.cl/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "vcp.myplaytv.com/explosioncreativa/explosioncreativa/playlist.m3u8": {
+  "id": "EXCTV.ve@SD",
+  "name": "EXC TV",
+  "page": "https://lorini.net/exctv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "vdo.pro-fhi.net/stream/play.m3u8": {
+  "id": "TeleZoukla.mq@SD",
+  "name": "Tele Zoukla",
+  "page": "https://www.telezoukla.com/Direct-TV/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "vdo.ssl-stream.com/stream/play.m3u8": {
+  "id": "RadioTVBasseTerre.gp@SD",
+  "name": "Radio TV Basse-Terre",
+  "page": "https://www.rtvbt.fr/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "video.welltecnologia.com.br/tvguarapari/tvguarapari/playlist.m3u8": {
+  "id": "TVGuarapari.br@SD",
+  "name": "TV Guarapari",
+  "page": "https://www.tvguarapari.com/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "video01.logicahost.com.br/tvpadrecicero/tvpadrecicero/playlist.m3u8": {
+  "id": "TVPadreCicero.br@SD",
+  "name": "TV Padre Cicero",
+  "page": "https://player.logicahost.com.br/player.php?player=2152",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "video01.logicahost.com.br/websptv/websptv/playlist.m3u8": {
+  "id": "RedeSPTV.br@SD",
+  "name": "Rede SPTV",
+  "page": "https://video.kingcast.com.br/p.php?c=websptv&autoplay=1&mudo=1",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "video03.logicahost.com.br/rfptv/rfptv/playlist.m3u8": {
+  "id": "RFPtv.pt@SD",
+  "name": "RFPtv",
+  "page": "https://playerv.logicahost.com.br/video/rfptv/3/true/false/ZG1sa1pXOHdNeTVzYjJkcFkyRm9iM04wTG1OdmJTNWljZz09K1o=/16:9//nao/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "video04.logicahost.com.br/petloverstv/petloverstv/playlist.m3u8": {
+  "id": "PetloversTV.br@SD",
+  "name": "Petlovers TV",
+  "page": "https://player.logicahost.com.br/player.php?player=1280",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "video09.logicahost.com.br/bemmaistv01/bemmaistv01/playlist.m3u8": {
+  "id": "BemMaisTV.br@HD",
+  "name": "Bem Mais TV",
+  "page": "https://player.logicahost.com.br/player.php?player=1821",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "video09.logicahost.com.br/tvcaravelas/tvcaravelas/playlist.m3u8": {
+  "id": "TVCaravelas.br@SD",
+  "name": "TV Caravelas",
+  "page": "https://playerv.logicahost.com.br/video/tvcaravelas/3/true/false/dmlkZW8wOS5sb2dpY2Fob3N0LmNvbS5icisx/16:9//nao/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "videohd.live/8076/8076.m3u8": {
+  "id": "NorteInformativoTV.cr@SD",
+  "name": "Norte Informativo TV",
+  "page": "https://norteinformativo.com/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "videostream.shockmedia.com.ar/hls/multivisionfederal/multivisionfederal.m3u8": {
+  "id": "MultivisionFederal.ar@SD",
+  "name": "Multivision Federal",
+  "page": "https://multivision.tv/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "vps122407.serveur-vps.net/hls/drtv.m3u8": {
+  "id": "DRTVInternational.cg@SD",
+  "name": "DRTV International",
+  "page": "https://www.drtv.cg/drtv/embed",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "vs20.live.opencaster.com/globiosat_73a904af/index.m3u8": {
+  "id": "GloobWeb.br@SD",
+  "name": "Gloob Web",
+  "page": "https://discobak.github.io/gweb/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "watch.haitilive.net/naktvhd/index.m3u8": {
+  "id": "NetalkoleTV.ht@SD",
+  "name": "Netalkole TV",
+  "page": "http://www.radioinhaiti.com/tele-netalkole-haiti/fvp-17/",
+  "how": "host",
+  "date": "2026-12-20"
+ },
+ "www.khuwemultimedia.com/hls/mntv/mntv.m3u8": {
+  "id": "MNTV.mz@SD",
+  "name": "MNTV",
+  "page": "https://mntv.co.mz/transmissao-live/",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "www.khuwemultimedia.com/hls/reinoinfantiltv/reinoinfantiltv.m3u8": {
+  "id": "ReinoInfantil.mz@SD",
+  "name": "Reino Infantil",
+  "page": "https://reinoinfantil.tv/aovivo",
+  "how": "stream",
+  "date": "2026-12-20"
+ },
+ "zkpywrbgdbeg-hls-live.mariatvcdn.it/teleradiopace2/254c9b5c52a73a94ef0f6169cbd05dc2.sdp/playlist.m3u8": {
+  "id": "Telepace2.it@SD",
+  "name": "Telepace 2",
+  "page": "https://www.teleradiopace.tv/trasmissioni/",
+  "how": "stream",
+  "date": "2026-12-20"
+ }
+}

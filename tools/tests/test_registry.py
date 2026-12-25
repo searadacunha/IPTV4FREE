@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import registry  # noqa: E402
 
-STATUSES = {"AVAILABLE", "SUBSCRIPTION_REQUIRED", "PROVIDER_INTEGRATION_UNAVAILABLE", "SOURCE_NOT_AUTHORIZED", "DRM_UNSUPPORTED", "NO_SOURCE"}
+STATUSES = {"AVAILABLE", "SUBSCRIPTION_REQUIRED", "PROVIDER_INTEGRATION_UNAVAILABLE", "SOURCE_NOT_AUTHORIZED", "DRM_UNSUPPORTED", "GEO_RESTRICTED",
+            "NO_SOURCE"}
 
 
 class RegistryTest(unittest.TestCase):
@@ -17,6 +18,7 @@ class RegistryTest(unittest.TestCase):
     def test_shipped_registry_is_consistent(self):
         entries = json.loads((ROOT / "hub/src/main/assets/registry.json").read_text())["channels"]
         self.assertEqual(len({e["id"] for e in entries}), len(entries))
+        self.assertFalse(any(e["id"].split("@")[0] == "DAZN6.uk" and "PT" in e["countries"] for e in entries))
         for e in entries:
             self.assertIn(e["status"], STATUSES)
             self.assertEqual(e["status"] == "AVAILABLE", bool(e["sources"]), e["id"])  # listed is not accessible

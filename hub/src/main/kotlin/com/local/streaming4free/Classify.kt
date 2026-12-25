@@ -185,6 +185,22 @@ val TNT = listOf("tf1.fr", "france2.fr", "france3.fr", "canalplus.fr", "france5.
 /** Position on the TNT, or -1. */
 fun tntRank(tvgId: String) = TNT.indexOf(channelKey(tvgId))
 
+/** Access cards stay outside the stream catalog and never replace a playable feed. */
+internal fun missingTnt(library: List<Channel>, registry: List<Channel>): List<Channel> {
+    val present = library.mapTo(HashSet()) { channelKey(it.id) }
+    if ("lachaineparlementaire.fr" in present) present += "lcp.fr" // the lists' id of the same channel
+    return registry.filter { it.blocked.isNotEmpty() && tntRank(it.id) >= 0 && present.add(channelKey(it.id)) }
+        .sortedBy { tntRank(it.id) }
+}
+
+/** Portugal's channels, in the order of its TV sets. */
+val TDT = listOf("rtp1.pt", "rtp2.pt", "sic.pt", "tvi.pt", "rtpnoticias.pt", "sicnoticias.pt", "cnnportugal.pt", "vplustvi.pt", "canal11.pt", "portocanal.pt",
+    "rtpmemoria.pt", "artv.pt", "tvireality.pt", "tvificcao.pt", "sicaltadefinicao.pt", "sicreplay.pt", "euronewsportuguese.fr", "rtpacores.pt", "rtpmadeira.pt",
+    "rtpafrica.pt", "rtpmundo.pt", "tviinternacional.pt")
+
+/** Where a national channel of France or Portugal stands in the lists; after them all, any other channel. */
+fun nationalRank(tvgId: String): Int = tntRank(tvgId).takeIf { it >= 0 } ?: TDT.indexOf(channelKey(tvgId)).let { if (it >= 0) TNT.size + it else TNT.size + TDT.size }
+
 private val FR_REGIONAL = words("france 3 \\w", "bfm (alsace|cote|dici|grand|lyon|marseille|normandie|var|paris|nice|toulon)", "tv7 ",
     "tv alsace", "mulhouse", "tebeo", "tebesud", "vosges", "alpe d.huez", "brionnais", "cannes", "viamatele", "viatelepaese", "via occitanie",
     "antenne reunion", "reunion", "tv3v", "ile-de-france", "tl7", "mont-blanc", "grenoble", "vendee", "canal 32", "bip tv", "alsace 20",
@@ -209,17 +225,20 @@ private fun cut(key: String, vararg w: String) = Cut(key, words(*w))
 
 val SPORT_CUTS = listOf(
     cut("football", "football", "futebol", "futbol", "soccer", "foot\\b", "goal", "liga", "premier league", "bundesliga", "serie a", "calcio",
-        "fifa", "uefa", "benfica", "sporting", "fc porto", "porto tv", "fc\\b", "real madrid", "barca", "psg", "golazo", "copa"),
+        "fifa", "uefa", "benfica", "sporting", "fc porto", "porto tv", "fc\\b", "real madrid", "barca", "psg", "golazo", "copa",
+        "man city", "inter 24", "inter tv", "mutv"),
     cut("combat", "box(e|ing)?\\b", "fight", "combat", "mma", "ufc", "kickbox", "glory", "ringside", "wrestling", "lutte", "catch",
-        "wwe", "judo", "karate", "bellator", "pfl"),
+        "wwe", "judo", "karate", "bellator", "pfl", "tna\\b", "sft\\b", "lucha", "muay", "xfc", "fite"),
     cut("basket", "basket", "nba", "euroleague", "wnba"),
-    cut("motor", "moto", "motor", "racing", "rally", "f1", "formula", "nascar", "turbo", "speed", "motogp", "drift", "auto"),
+    cut("motor", "moto", "motor", "racing", "rally", "f1", "formula", "nascar", "turbo", "speed", "motogp", "drift", "auto",
+        "racer", "nhra", "powernation", "monster jam"),
     cut("tennis", "tennis", "atp", "wta", "roland"),
     cut("golf", "golf"),
     cut("cycling", "cycl", "bike", "velo\\b", "ciclismo", "tour de"),
     cut("rugby", "rugby"),
     cut("horse", "equidia", "horse", "cheval", "equestr", "hipic", "turf", "trot"),
-    cut("extreme", "extreme", "surf", "ski\\b", "snow", "outdoor", "adventure", "red bull", "fuel tv", "skate", "climb"),
+    cut("extreme", "extreme", "surf", "ski\\b", "snow", "outdoor", "adventure", "red bull", "fuel tv", "skate", "climb",
+        "powder", "slopes", "freesports"),
 )
 
 val DOC_CUTS = listOf(

@@ -245,7 +245,7 @@ counted as errors, interlaced streams counted as missing frames, a local DNS fai
   official SPORT TV app at the channel's sporttv.pt page (a link the app declares it handles), or its Play Store page.
   No stream of them is played or stored.
 - Personal list: Settings, "Ma liste personnelle (M3U)" takes the address of a list the user is entitled to (operator,
-  subscription); it stays on the TV and shows in STREAMING, IPTV lists. Removing it deletes its copy.
+  subscription); it stays on the TV and shows in ABONNEMENT. Removing it deletes its copy.
 - Maintenance: [`stream-health.yml`](../.github/workflows/stream-health.yml) checks the catalog every day from GitHub
   (16 threads, 2 requests per host), publishes only what holds from abroad (works, or 404, DNS, DRM...) and does not
   publish a run where far fewer streams work than the day before (the last good file stays). History, reliability
@@ -310,3 +310,85 @@ playback, language switch, DASH, personal list. For the 2-hour run: start a chan
 `python3 tools/tv_endurance.py --tv TV_IP:5555 --minutes 120` (memory trend, CPU, decoder, errors; it never presses
 a key).
 
+## Follow-up, 2026-12-21: what "unstable" was worth, and the TV's own answer
+
+The validation of 2026-12-20 (621 streams, 120 s each, 36 at once) called 68 streams unstable, 59 of them Pluto TV's, and 10
+ended. Three causes were in the check itself, none in the streams:
+
+1. **The line was full.** 36 readers took the Mac's Wi-Fi to its limit (about 125 Mb/s): with 4 Pluto sessions a segment
+   comes in 0.4 s, with 12 in 1.2 s, with 32 slower than it plays. Every stream then "stalls".
+2. **FFmpeg's clock jumps** where a channel changes source (`#EXT-X-DISCONTINUITY`, Pluto TV's breaks): it saw a jump of
+   95 226 s on one channel, then waited. A player starts a new timeline there and shows nothing.
+3. **Killed at the time-out, FFmpeg wrote no summary**, and a slow stream was called mute (`NO_SOUND`: Geekdot has sound).
+
+`tools/check_streams.py` now looks again, once the others are done and four at a time, at what stalled or stopped, from the
+playlist and its segments alone (`follow()`, `recheck()`): a stall counts when it comes back. FFmpeg is asked to stop
+rather than killed. An address over 4 000 characters (some of Plex's), which FFmpeg cuts, is followed the same way.
+
+| Looked at again on 2026-12-21, from the home line | Streams | Play 60 to 120 s without a stall | Stall | Stopped, still, 404 or mute |
+|---|---:|---:|---:|---:|
+| Unstable, stopped, mute or 404 the day before | 80 | 58 | 16 | 6 |
+| New sport channels (Plex, Rakuten TV, iptv-org) | 74 | 69 | 4 | 1 |
+| Other new channels of Plex and Rakuten TV | 151 | 151 | 0 | 0 |
+
+Two of the last line were refused at first (Plex's HTTP 429, a limit on this check's pace) and one looked mute: each played
+120 s on the next try. What still fails is mostly far away or local: BX1 and Télésambre on RTBF's server, TVM (Mozambique), TVE RS, Antenne
+Réunion, Le Nouveau Manager TV. BX1 now comes from its own server and Le Figaro TV from its own site, which play; the
+sites of Télésambre, ACTV and Boukè open another server too, but with a token of the page: not used.
+
+**On the TV** (TCL, Android 12, hardware decoder `OMX.realtek.video.decoder`), with the app's own player and the picture
+read back from the video layer (`tools/media3_check.py run --tv`, 60 to 120 s each):
+
+| Streams | Result |
+|---|---|
+| Pluto TV called unstable, first three (MLB, Bellator, CBS Sports HQ), 120 s | 3 of 3 without a stall, 1 frame dropped in 3 600 |
+| Other unstable, ended, still or mute streams, and the 17 DASH ones | see the table below |
+
+| On the TV | Streams |
+|---|---|
+| Play without a stall | Cavi TV, CNN Brasil, Antenne Réunion and Bouke (first picture after 21 and 30 s), MTV Rocks, Geekdot (with sound), Ecovision, TVE RS, Canal FDR, BAM-TV, 13 of the 17 DASH streams (RTP África and Madeira, Porto Canal, ORF Sport+, Kuriakos, TV Maná...) |
+| Stall for good | BX1, Télésambre, Le Nouveau Manager TV, TVM and TVM Internacional, Africanews' DASH fallback |
+| Dead or still | ACTV and Reino Infantil (404), STZ TV (a picture that never moves) |
+
+This TV decodes three 720p streams at once and two in 1080p, never four: with more, `ERROR_CODE_DECODING_FAILED` says
+nothing about the stream. Four software decoders at once also drown the emulator (over 100 short stalls a channel): it
+proves that a channel opens and moves, not that it is smooth.
+
+The check starts only on the TV's screen saver with the HDMI device in standby, stops at the first key of a real remote
+(it did, on 2026-12-21 at 15:05), then removes its app and brings the screen saver back.
+
+## Follow-up, 2026-12-22: IPTV4FREE 4.0, before and after, on the TV
+
+The TCL TV played both versions' channels with the app's own player and its own decoder, two at a time, six seconds after the first
+picture (`tools/media3_check.py run --tv`; sound off, stopped at the first key of the real remote).
+
+| On the TV, 2026-12-22 | Before (3.2 installed) | 4.0 |
+|---|---:|---:|
+| Portugal | 71 of 86 play | not played yet |
+| France | 233 of 281 play | not played yet |
+| Sport | 40 of 64 play (358 to play, stopped) | not played yet |
+
+The TV was taken back at 19:08 (remote, then the console) before the second half: the 4.0 column stays empty until
+`tools/tv_watch.py` has played it. Of the 2 357 channels of 4.0 and the owner's lists, 266 were already among those played with 3.2: 263 play.
+
+From the home line, every address of the new catalog was also decoded for 30 to 120 s with FFmpeg: 2 267 played without a stall, 25 stalled at least once, and of 8 DASH channels only segments were decoded, not their continuity.
+
+**Zapping**, in the app itself, the time between the key and the first picture of the next channel:
+
+| On the TV | Before (3.2: each channel opened cold) | 4.0 |
+|---|---|---|
+| Median of a cold opening, 344 channels | 1.58 s | the same for the first channel |
+| Portugal's national channels, a press every 2.5 s | | about 0.1 s |
+| Sport channels, a press every 1.5 s | | 0.44 s median; the slowest server 3.2 s |
+| Playing with the next one open behind (34 s, 1 016 frames) | | no interruption, 3 frames dropped, 99 MB of memory |
+
+What was found on the way:
+
+- **An address that depends on the country looks dead abroad.** GitHub sees an empty playlist where RTP Memória plays in Portugal. With the
+  channels known to be down now hidden, that check would have hidden it: a failure seen abroad no longer undoes what played at home within
+  the week, and an address that never worked abroad is never judged there.
+- **Passes republished by a third party go stale.** TVI, TVI Internacional and TVI Reality answered 403 that evening through M3UPT's files;
+  the pass TVI's own site gives any visitor works.
+- **A list's name is not an identity**: "GPTV" of Brazil matched a local station of Texas, "TV Flow" a British channel.
+- **Start**: the menu is ready 1.9 s after the app's process starts (channels 1.0 s, guide 0.2 s, menu 0.7 s), the state of its 2 400 channels
+  worked out: an address is hashed once, no longer at every look.

@@ -33,7 +33,7 @@ class ClassifyTest {
 
     @Test fun decoderDrmLiveWindowAndStuck() {
         assertEquals(Kind.CODEC, classify(4003))
-        assertEquals(Kind.CODEC, classify(5001))
+        assertEquals(Kind.CODEC, classify(4005)) // a format this TV lacks
         assertEquals(Kind.DRM, classify(6004))
         assertEquals(Kind.BEHIND_LIVE, classify(1002))
         assertEquals(Kind.TIMEOUT, classify(1004, stuck = true))
@@ -68,6 +68,17 @@ class ClassifyTest {
         assertTrue(classify(3001, played = true).transient)
         val r = Recovery(2)
         assertTrue(r.fail(classify(3001, played = true), live = true, now = 0) is Step.Retry)
+    }
+}
+
+class LeadingTest {
+    /** M6's first pictures as sent: the I and P fields, six B fields shown before them, then what follows. */
+    @Test fun picturesBuiltOnMissingOnesAreThrownAwayAtTheStartOnly() {
+        val l = Leading()
+        assertEquals(listOf(707, 727, 867, 887), listOf(707, 727, 627, 647, 587, 607, 667, 687, 867, 887).filterNot { l.orphan(it == 707, it * 1000L) })
+        assertFalse(l.orphan(true, 1_200_000)); assertFalse(l.orphan(false, 1_100_000)) // the next group has its references
+        l.reset()
+        assertTrue(!l.orphan(true, 5_000_000) && l.orphan(false, 4_900_000))
     }
 }
 
@@ -178,7 +189,22 @@ class CandidatesTest {
     @Test fun identityIsTheTvgIdWithoutFeed() {
         assertEquals("rtp1.pt", channelKey("RTP1.pt@HD"))
         assertEquals("rtp1.pt", channelKey("rtp1.pt"))
+        assertEquals("rtp2.pt", channelKey("RTP.2.HD.pt")) // the way a TV guide writes it
+        assertEquals("sicaltadefinicao.pt", channelKey("SIC.Alta.Definição.pt"))
+        assertEquals("horse.tdt", channelKey("horse.tdt")) // an id of our own: no country
         assertEquals("", channelKey(""))
+    }
+
+    @Test fun aChannelNeverFallsBackOnAnotherLanguage() {
+        assertEquals("france24.fr@arabic", channelIdentity("France24.fr@Arabic"))
+        assertEquals("rtp1.pt", channelIdentity("RTP1.pt@HD"))
+        assertEquals("moviesphere.us", channelIdentity("MovieSphere.us@US"))
+        assertEquals("plutotvsport.se", channelIdentity("PlutoTVSport.se@NO")) // Pluto TV lists its Swedish channel again for each neighbour
+        assertEquals("", channelIdentity(""))
+        val french = Channel("France 24", "https://a.example/fr.m3u8", id = "France24.fr@French")
+        val catalog = listOf(Channel("France 24 Arabic", "https://a.example/ar.m3u8", id = "France24.fr@Arabic"),
+            Channel("France 24", "https://b.example/fr.m3u8", id = "France24.fr@French"))
+        assertEquals(listOf(french.url, "https://b.example/fr.m3u8"), candidates(french, catalog, emptyList()))
     }
 
     @Test fun bareIpAlternatesAreExcluded() {
@@ -234,6 +260,22 @@ class HealthTest {
         assertFalse(Health().fail(Kind.LOCAL_NETWORK, now - 1000).dead(now))
         assertFalse(Health().fail(Kind.GEO, now - Health.DAY - 1).dead(now))
         assertFalse(Health().fail(Kind.GEO, now - 2000).ok(now - 1000).dead(now))
+    }
+
+    /** A Fire TV Stick whose TV is off, or whose decoder is taken (2026-12-24): good channels were hidden for a day. */
+    @Test fun theTvsOwnFaultIsNeverHeldAgainstTheChannel() {
+        for (code in listOf(4001, 4002, 5001, 5002)) assertEquals(Kind.DEVICE, classify(code)) // decoder or sound output not opened
+        assertEquals(Kind.DEVICE, Kind.TIMEOUT.with(tvOff = true))
+        assertEquals(Kind.TIMEOUT, Kind.TIMEOUT.with(tvOff = false))
+        assertEquals(Kind.GEO, Kind.GEO.with(tvOff = true)) // the server's own answer still counts
+        assertEquals(Kind.DEVICE, overdue(offline = false, stuck = true)) // the player is held by the decoder
+        assertEquals(Kind.TIMEOUT, overdue(offline = false, stuck = false)) // it waits for a picture: the stream
+        assertEquals(Kind.LOCAL_NETWORK, overdue(offline = true, stuck = false))
+        assertFalse(Health().fail(Kind.DEVICE, now - 1000).dead(now))
+        assertEquals(Health(okAt = 5), Health(okAt = 5).fail(Kind.DEVICE, now)) // what was known is kept
+        val r = Recovery(1)
+        assertEquals(Step.Retry(1000, 0, true), r.fail(Kind.DEVICE, true, 0, played = false))
+        assertEquals(Step.GiveUp, r.fail(Kind.DEVICE, true, 20_000, played = false))
     }
 
     @Test fun offlineFailuresDoNotCount() {
@@ -307,5 +349,13 @@ class RightsTest {
         assertEquals(4999L, jittered(4000, 0.99975))
         assertEquals(0L, jittered(0, 0.9)) // a jump back to the live edge stays immediate
         repeat(100) { assertTrue(jittered(2000) in 2000L..2500L) }
+    }
+
+    @Test fun aSourceThatPlayedAFullMinuteComesBeforeOneThatOnlyStarted() {
+        val a = "https://a.example/rtp1.m3u8"; val b = "https://b.example/rtp1.m3u8"; val c = "https://c.example/rtp1.m3u8"
+        val ch = Channel("RTP 1", a, id = "RTP1.pt", alts = listOf(b, c))
+        val stable = { u: String -> u == c } // c played a minute without a stall in the last check, b only started
+        assertEquals(listOf(a, c, b), candidates(ch, emptyList(), emptyList(), checked = { true }, stable = stable))
+        assertEquals(listOf(c, b, a), candidates(ch, emptyList(), emptyList(), checked = { it != a }, stable = stable)) // a failed: last
     }
 }

@@ -12,6 +12,7 @@
     <string name="lang_de" translatable="false">Deutsch</string>
     <string name="lang_it" translatable="false">Italiano</string>
     <string name="lang_ar" translatable="false">العربية</string>
+    <string name="edition" translatable="false">public</string>
     <string name="default_ui_lang" translatable="false"></string>
     <string name="default_audio_langs" translatable="false"></string>
     <string name="terms_free">Free</string>
@@ -48,6 +49,7 @@
     <string name="row_live_fra">Channels in French</string>
     <string name="row_live_por">In Portuguese (Brazil, Africa, Macau)</string>
     <string name="row_live_kids">Kids</string>
+    <string name="row_live_kids_int">Kids, other languages</string>
     <string name="row_live_music">Music</string>
     <string name="row_live_news">World news</string>
     <string name="row_live_other">Religion and institutions</string>
@@ -99,6 +101,7 @@
     <string name="kind_not_media">not a video</string>
     <string name="kind_drm">DRM-protected</string>
     <string name="kind_codec">format not supported by the TV</string>
+    <string name="kind_device">the TV is off or its decoder is busy; if it lasts, restart the device</string>
     <string name="kind_server">server down</string>
     <string name="kind_timeout">not responding</string>
     <string name="kind_network">server unreachable</string>
@@ -130,12 +133,14 @@
     <string name="un_tvi_v">checked channels and TVI Player</string>
     <string name="un_fr">TF1, M6, France 2 live</string>
     <string name="un_fr_v">Molotov Extra: French channels for eligible French residents on a temporary stay in the EU. MEO Pack France TV: France 2, 3, 5 (paid).</string>
-    <string name="un_paid">Sport TV, DAZN, Eleven</string>
-    <string name="un_paid_v">paid subscription</string>
+    <string name="un_paid">Sport TV, DAZN, Eurosport, CMTV</string>
+    <string name="un_paid_v">subscription: their own apps, or NOS TV, MEO, Vodafone TV</string>
     <string name="search_youtube">“%s” on YouTube</string>
     <string name="search_apps">Apps and sites</string>
     <string name="rail_tv">TELEVISION</string>
-    <string name="rail_streaming">STREAMING</string>
+    <string name="from_lists">from your lists, origin not verified</string>
+    <string name="rail_pay">SUBSCRIPTION</string>
+    <string name="rail_apps">OTHER APPS</string>
     <string name="rail_movies">MOVIES</string>
     <string name="rail_series">SERIES</string>
     <string name="rail_sport">SPORT</string>
@@ -190,7 +195,7 @@
     <string name="g_other">Other</string>
     <string name="st_sites">Built-in sites</string>
     <string name="st_apps">Apps</string>
-    <string name="st_public_lists">Public IPTV lists</string>
+    <string name="st_public_lists">Public lists, not checked</string>
     <string name="yt_from_lists">YouTube live streams from the lists</string>
     <string name="yt_apps">YouTube apps</string>
     <string name="apps_movies">Movies and series</string>
@@ -199,7 +204,6 @@
     <string name="apps_docs">Documentaries</string>
     <string name="apps_iptv">IPTV players</string>
     <string name="apps_install">Free to install</string>
-    <string name="sites_apps">Sites and apps</string>
     <string name="lang_in_fr">In French</string>
     <string name="lang_in_pt">In Portuguese</string>
     <string name="lang_other">Other languages</string>
@@ -302,14 +306,16 @@
     <string name="kind_ended">stream stopped by the channel</string>
     <string name="vantage_home">from Portugal</string>
     <string name="vantage_ci">from GitHub</string>
+    <string name="st_plays">Works</string>
+    <string name="st_unstable">Unstable: it stalled in the last check</string>
     <string name="checked_ok">Playback checked on %1$s (%2$s)</string>
     <string name="checked_fail">Failed the check of %1$s (%2$s): %3$s</string>
     <string name="my_list">My list</string>
-    <string name="my_list_set">My personal list (M3U)</string>
+    <string name="my_list_set">My personal list (M3U or JSON)</string>
     <string name="my_list_none">none</string>
-    <string name="my_list_help">Address of an M3U list you are entitled to (operator, subscription). It stays on this TV, is sent nowhere, and appears in STREAMING → Public IPTV lists → My list.</string>
+    <string name="my_list_help">Address of an M3U list you are entitled to (operator, subscription). It stays on this TV, is sent nowhere, and appears in SUBSCRIPTION → My list.</string>
     <string name="my_list_bad">Invalid address: it must start with http:// or https://</string>
-    <string name="my_list_saved">List saved: STREAMING → Public IPTV lists → My list</string>
+    <string name="my_list_saved">List saved: SUBSCRIPTION → My list</string>
     <string name="my_list_removed">Personal list removed from this TV</string>
     <string name="my_list_remove">Remove</string>
     <string name="access_subscription">Subscription required</string>
@@ -323,4 +329,44 @@
     <string name="set_audio">Preferred audio language</string>
     <string name="audio_fr_pt">French, then Portuguese</string>
     <string name="audio_pt_fr">Portuguese, then French</string>
+    <string name="tv_by_quality">By quality</string>
+    <string name="q_unknown">Unknown quality</string>
+    <string name="set_display">Display</string>
+    <string name="set_hide_dead">Hide unavailable channels</string>
+    <string name="set_diag">Technical diagnostics (full screen)</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="diag_decoder">Decoder: %1$s (%2$s)</string>
+    <string name="diag_hw">hardware</string>
+    <string name="diag_sw">software</string>
+    <string name="diag_timing">First picture %1$s · interruptions %2$d (%3$s) · buffer %4$s</string>
+    <string name="diag_errors">Dropped frames %1$d · last error: %2$s</string>
+    <string name="diag_source">Source %1$d/%2$d</string>
+    <string name="access_geo">Official live limited to another country</string>
+    <string name="access_operators">Operator apps</string>
+    <string name="app_operator">live TV of your Portuguese TV package</string>
+    <string name="row_live_int">General channels, other languages</string>
+    <string name="yt_official">Official channels live now</string>
+    <string name="yt_channels">TV channels live round the clock</string>
+    <string name="yt_loops">Children: episodes round the clock</string>
+    <string name="checked_answers">Answered on %1$s (%2$s), playback not checked</string>
+    <!-- Sport en direct (Sport.kt) -->
+    <string name="rail_sport_live">LIVE SPORT</string>
+    <string name="sl_now">Live and starting soon</string>
+    <string name="sl_star">Ronaldo · Al-Nassr · Portugal</string>
+    <string name="sl_next">Next 7 days</string>
+    <string name="sl_fights">Boxing, MMA, UFC</string>
+    <string name="sl_free_here">Free in Portugal</string>
+    <string name="sl_account">free with an account</string>
+    <string name="sl_operator">included with NOS, MEO and Vodafone TV</string>
+    <string name="sl_ppv">pay-per-view</string>
+    <string name="sl_announced">announced</string>
+    <string name="sl_tbd">Time to be confirmed</string>
+    <string name="sl_none">No known source in Portugal</string>
+    <string name="sl_free">free</string>
+    <string name="sl_sub">subscription, app installed</string>
+    <string name="sl_sub_other">subscription, app not installed</string>
+    <string name="sl_usual">usual broadcaster, to be confirmed</string>
+    <string name="sl_also">Elsewhere: %1$s</string>
+    <string name="sl_live">LIVE</string>
 </resources>

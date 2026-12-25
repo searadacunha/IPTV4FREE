@@ -21,8 +21,8 @@ android {
         applicationId = "com.local.streaming4free"
         minSdk = 23
         targetSdk = 34 // same as WATCHED and CINEFUSE TV
-        versionCode = 5
-        versionName = "3.0" // 2.0: the hub and the Kodi interface merged; 2.1: playback reliability; 3.0: public/lab builds, languages, access statuses
+        versionCode = 15
+        versionName = "4.2.5"
     }
     // public: what anyone builds from a clean clone, nothing private inside. lab: the same app plus the private lists of
     // the lab folder, French by default. Same package and release key: either one updates the app on the TV, data kept.
@@ -41,7 +41,12 @@ android {
         keyPassword = signingProps.getProperty("keyPassword")
     }
     buildTypes {
+        // The probe (src/debug): an app of its own, without a tile, so its measures never touch the favourites and history
+        // of the app installed on the same TV (tools/media3_check.py)
+        debug { applicationIdSuffix = ".probe" }
         release {
+            // S4F_RECOVERY=1: the same app, readable by its owner over ADB (run-as): tools/tv.sh backup, restore and downgrade
+            isDebuggable = System.getenv("S4F_RECOVERY") == "1"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -68,6 +73,7 @@ dependencies {
     implementation("io.coil-kt:coil:2.7.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("net.sf.kxml:kxml2:2.3.0") // the XML parser Android ships, for the guide tests
+    testImplementation("org.json:json:20240303") // Android's own org.json is a stub in JVM tests
 }
 
 val checkReleaseKey by tasks.registering {

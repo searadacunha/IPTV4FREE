@@ -1,0 +1,1527 @@
+{
+ "about": "Broadcasters' and federations' own YouTube channels. The app asks YouTube what each shows live or has scheduled, and in which countries it plays, and opens it in the YouTube app. proof: the official page that links to the channel, or YouTube's verified badge.",
+ "checked": "2026-12-24",
+ "channels": [
+  {
+   "n": "Canal 11",
+   "c": "UCMfEEaNYYX5w6nbvccTCHhg",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.fpf.pt/"
+  },
+  {
+   "n": "Federação Portuguesa de Futebol",
+   "c": "UCsIoK3XP-cVcpoCC_SdjZdg",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.fpf.pt/"
+  },
+  {
+   "n": "SPORT TV",
+   "c": "UCINrlkmrXi4a-kOl6unb51A",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.sporttv.pt/"
+  },
+  {
+   "n": "DAZN Portugal",
+   "c": "UC1pS02BkdhdCAlzKjcZTksQ",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://dazngroup.com/press-room/javi-garcia-estreia-se-como-comentador-da-dazn-e-revela-historias-ineditas-de-cristiano-ronaldo-sl-benfica-os-galacticos-e-jorge-jesus/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "FPB",
+   "c": "UC44P2lfBdLKrmKFe3LemQTA",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.fpb.pt/noticia/gdd-alcoitao-e-apd-sintra-discutem-supertaca-de-bcr-em-mafra/clube_43/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "FPAtletismo TV",
+   "c": "UCxEOCdVQz6COYkSB0JVtHCQ",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://fpatletismo.pt/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "A BOLA",
+   "c": "UClLezIYClTchcd4_jGFQ0Cg",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "VoleiTV",
+   "c": "UCnAuS06uM7qu0ntF-AAn1mw",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://fpvoleibol.pt/fpv/2024/07/14/clk-gui-e-filipe-vencem-em-barcelos/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS USA",
+   "c": "UC0YatYmg5JRYzXJPxIdRd8g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS Asia",
+   "c": "UCYtNSrfGdXooZYu_hkq18_w",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.beinsports.com/en-asia",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS Australia",
+   "c": "UCsY7UM8d2sGHhWP_nj7WYjQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.beinsports.com/en-au/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS NZ",
+   "c": "UCHb1M5Q_v4O42HP8s-ysP0A",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS Türkiye",
+   "c": "UCPe9vNjHF1kEExT5kHwc7aw",
+   "g": "sport",
+   "l": "tur",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS Indonesia",
+   "c": "UCViN2fPWI6zuZDXwn0O54xg",
+   "g": "sport",
+   "l": "ind",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN ES",
+   "c": "UCK-mxP4hLap1t3dp4bPbSBg",
+   "g": "sport",
+   "l": "spa",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN Italia",
+   "c": "UC7N8IuYFhU8Hs1ruCTsXTbg",
+   "g": "sport",
+   "l": "ita",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN Canada",
+   "c": "UCaNeFN9L6CHcfn_FA7I_Wng",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN MMA",
+   "c": "UCLPcwLjg4H9XokRVMJB2Ueg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN Fußball",
+   "c": "UClBFnQJMlinWDCvfSXj60CA",
+   "g": "sport",
+   "l": "deu",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN Japan",
+   "c": "UCoFLB_Gw_AoxUuuzKjXrc_Q",
+   "g": "sport",
+   "l": "jpn",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "WSE Rink Hockey TV",
+   "c": "UCjUBgw3RIYYbivfVcXP83Yg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://fpp.pt/sl-benfica-inicia-jornada-europeia/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN Women's Football",
+   "c": "UCxgii5f9u4YgXCeubCozbEA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "handballnet",
+   "c": "UC3Aj3qdsKSMoNxQn9W4HyZQ",
+   "g": "sport",
+   "l": "deu",
+   "proof": "https://portal.fpa.pt/2025/07/selecao-nacional-sub-19-duplo-embate-com-a-alemanha-na-preparacao-para-o-campeonato-do-mundo/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN UEFA Champions League",
+   "c": "UCB-GdMjyokO9lZkKU_oIK6g",
+   "g": "sport",
+   "l": "deu",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "DAZN Belgium",
+   "c": "UCoNxjVCzvR8teTG78wfyADw",
+   "g": "sport",
+   "l": "mul",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "beIN SPORTS Thailand",
+   "c": "UCjKaVLLwalH_DSCHaricw3w",
+   "g": "sport",
+   "l": "tha",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "BoxNation",
+   "c": "UCKtAvPsMiDdKUqSN5G5lgsA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "ProBox TV",
+   "c": "UCT7Mm-aRWBZ1Zd2bIXIEsyg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "IBA Boxing",
+   "c": "UCBdXQS3czTQsr_f_F5TZpww",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "UFC Brasil",
+   "c": "UCk8XGxi7fsTqQQRVq9LSraw",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "World Boxing",
+   "c": "UCq76SDdYSyewa2dc8SNw11A",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://worldboxing.org/more-than-130-boxers-from-19-countries-set-to-compete-at-world-boxing-cup-brazil-2025-foz-do-iguacu/",
+   "checked": "2026-12-24"
+  },
+  {
+   "n": "Sporting CP",
+   "c": "UCnJj6L93JX3Jrhzv81ayywA",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.sporting.pt/pt"
+  },
+  {
+   "n": "SL Benfica",
+   "c": "UC8zrah5cNf2c3jKKeD_Z3fw",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FC Porto",
+   "c": "UCQegzQwEExHgXvm_yHptzQg",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "CS Marítimo",
+   "c": "UCkeEgKzqUIS_T4V1w-fOmOA",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.csmaritimo.org.pt/"
+  },
+  {
+   "n": "Santa Clara",
+   "c": "UC1fMA-YLirbPBTs3mjuaUBQ",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.cdsantaclara.com/"
+  },
+  {
+   "n": "CD Nacional",
+   "c": "UC93tEtRAUHDF3d7P_-xKmTg",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.ligaportugal.pt/"
+  },
+  {
+   "n": "Estrela da Amadora",
+   "c": "UCg0eUEGYLPx3rYXCAymwmtw",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://www.ligaportugal.pt/"
+  },
+  {
+   "n": "LiveModeTV",
+   "c": "UCrYhacSar0c5Oq_Qdl3SH-g",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Canal GOAT",
+   "c": "UC_oToDrJ6uca7d1dFVBmLtg",
+   "g": "sport",
+   "l": "por",
+   "proof": "https://canalgoat.com.br/"
+  },
+  {
+   "n": "CazéTV",
+   "c": "UCZiYbVptd3PVPf4f6eR6UaQ",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "DAZN",
+   "c": "UCdi3n18zcIZeTk_x9qvSgZw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "L'Équipe",
+   "c": "UCyIV8rkza5Uk_sJIhqilBvQ",
+   "g": "sport",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Eurosport France",
+   "c": "UCozt5iXNqmhU1I7tcjJ0UFQ",
+   "g": "sport",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "RMC Sport",
+   "c": "UCR5V8BTvlkyYtw6T_9swNEw",
+   "g": "sport",
+   "l": "fra",
+   "proof": "https://rmcsport.bfmtv.com/"
+  },
+  {
+   "n": "beIN SPORTS France",
+   "c": "UCfj4kQ6_mYO5r4hzX5KloVw",
+   "g": "sport",
+   "l": "fra",
+   "proof": "https://www.beinsports.com/fr-fr/"
+  },
+  {
+   "n": "CANAL+ Sport",
+   "c": "UC8ggH3zU61XO0nMskSQwZdA",
+   "g": "sport",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "DAZN France",
+   "c": "UC3ABnxyYGryqn2bSLyQKkYQ",
+   "g": "sport",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Sport en France",
+   "c": "UCYAzhARb2dwI3_R_72r8hbA",
+   "g": "sport",
+   "l": "fra",
+   "proof": "https://www.sportenfrance.com/"
+  },
+  {
+   "n": "Fédération Française de Football",
+   "c": "UCeJlXGyEl7kBgQJKADAHM3A",
+   "g": "sport",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Ligue Nationale de Rugby",
+   "c": "UCbFKMZb7vDQ4wl6UIqq4DNw",
+   "g": "sport",
+   "l": "fra",
+   "proof": "https://www.lnr.fr/"
+  },
+  {
+   "n": "Ligue Nationale de Basket",
+   "c": "UCngGEsBJkyFqAxXGWmOYOhg",
+   "g": "sport",
+   "l": "fra",
+   "proof": "https://www.lnb.fr/"
+  },
+  {
+   "n": "FF Handball",
+   "c": "UCyqFSLKC-MPi30X0YS3r3bg",
+   "g": "sport",
+   "l": "fra",
+   "proof": "https://www.ffhandball.fr/"
+  },
+  {
+   "n": "Roland-Garros",
+   "c": "UCF3K1Jf8hjFW8qliei8fQ3A",
+   "g": "sport",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "DAZN Football",
+   "c": "UCSZ21xyG8w_33KriMM69IxQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "DAZN Boxing",
+   "c": "UCurvRE5fGcdUgCYWgh-BDsg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "ESPN",
+   "c": "UCiWLfSweyRNmLpgEHekhoAg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.espn.com/"
+  },
+  {
+   "n": "ESPN FC",
+   "c": "UC6c1z7bA__85CIWZ_jpCK-Q",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Sky Sports",
+   "c": "UCTU_wC79Dgi9rh4e9-baTqA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.skysports.com/"
+  },
+  {
+   "n": "TNT Sports",
+   "c": "UClhp9g6TPiqCTOlcw0ROfNg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "beIN SPORTS",
+   "c": "UCJUCcJUeh0Cz2xyKwkw5Q1w",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.beinsports.com/en-mena/"
+  },
+  {
+   "n": "CBS Sports Golazo",
+   "c": "UCET00YnetHT7tOpu12v8jxg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FIFA",
+   "c": "UCpcTrCXblq78GZrTUTLWeBw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "UEFA",
+   "c": "UCyGa1YEx9ST66rYrJTGIKOw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Real Madrid",
+   "c": "UCWV3obpZVGgJ3j9FVhEjF2Q",
+   "g": "sport",
+   "l": "spa",
+   "proof": "verified badge"
+  },
+  {
+   "n": "NBA",
+   "c": "UCWJ2lWNubArHWmf3FIHbfcQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FIBA",
+   "c": "UCtInrnU3QbWqFGsdKT1GZtg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "EuroLeague",
+   "c": "UCGr3nR_XH9r6E5b09ZJAT9w",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "EHF Home of Handball",
+   "c": "UC5F7T3y7PF_1A3JvHfgm5rQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.eurohandball.com/"
+  },
+  {
+   "n": "Volleyball World",
+   "c": "UCNMg6XDhRZI2QzL4pWOvP_w",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.volleyballworld.com/"
+  },
+  {
+   "n": "World Athletics",
+   "c": "UCQk7fWv15ChjMJLCRVmtApw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Olympic Games",
+   "c": "UCTl3QQTvqHFjurroKxexy2Q",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "World Rugby",
+   "c": "UCE28rwYoaV7jvU6GVzdu_GQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "MotoGP",
+   "c": "UC8pYaQzbBBXg9GIOHRvTmDQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.motogp.com/"
+  },
+  {
+   "n": "Formula 1",
+   "c": "UCB_qr75-ydFVKSF9Dmo6izg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.formula1.com/"
+  },
+  {
+   "n": "UCI",
+   "c": "UCloqTh1nPpW13LCntQglS-Q",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.uci.org/"
+  },
+  {
+   "n": "Tennis TV",
+   "c": "UCbcxFkd6B9xUU54InHv4Tig",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "WTA",
+   "c": "UCaBIVVpHjq6j3tSyxwTE-8Q",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "World Table Tennis",
+   "c": "UC9ckyA_A3MfXUa0ttxMoIZw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "BWF TV",
+   "c": "UChh-akEbUM8_6ghGVnJd6cQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://bwfbadminton.com/"
+  },
+  {
+   "n": "Biathlon World",
+   "c": "UCJntLh-ohrjRV-6KTCTR6NQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "World Surf League",
+   "c": "UChuLeaTGRcfzo0UjL-2qSbQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Red Bull",
+   "c": "UCblfuW_4rakIf2h6aqANefA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "UFC",
+   "c": "UCvgfXK4nTYKudb0rFR6noLA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "ONE Championship",
+   "c": "UCiormkBf3jm6mfb7k0yPbKA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "SportyTV",
+   "c": "UCwu87p766uwEyzG1p8dEMlg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "GOAL Front Three",
+   "c": "UCoBjkHP1sBfSDsvTNuSVDng",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Thmanyah Sports",
+   "c": "UCQPalfEYxVLs8nEB4LutApQ",
+   "g": "sport",
+   "l": "ara",
+   "proof": "verified badge"
+  },
+  {
+   "n": "The AFC Hub",
+   "c": "UCJD_ajImG_lpeuK6WTvYI0A",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "AFC Asian Cup",
+   "c": "UCnj0TjaM0wyxkAWW_nz8_1g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "TyC Sports",
+   "c": "UC72ZaBKI-Bo5fjmWEYonhJw",
+   "g": "sport",
+   "l": "spa",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Claro Sports",
+   "c": "UCqfCJBfrFSO4tZM1LNZTBFQ",
+   "g": "sport",
+   "l": "spa",
+   "proof": "verified badge"
+  },
+  {
+   "n": "CONMEBOL Libertadores",
+   "c": "UClgFf9mS1mZI2D_vo-ZTpmQ",
+   "g": "sport",
+   "l": "spa",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Concacaf",
+   "c": "UCqn7r-so0mBLaJTtTms9dAQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Esporte na Band",
+   "c": "UCZaOZdn-Y-I5ikrofkWBLgQ",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "ge tv",
+   "c": "UCgCKagVhzGnZcuP9bSMgMCg",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "ESPN Brasil",
+   "c": "UCw5-xj3AKqEizC7MvHaIPqA",
+   "g": "sport",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FOX Sports",
+   "c": "UCvQrivswRDGK0lZ_AcUHp8g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FOX Soccer",
+   "c": "UCwNqHDsnBCKT-olwJwIFyfg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "CBS Sports",
+   "c": "UCrRttZIypNTA1Mrfwo745Sg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "NBC Sports",
+   "c": "UCqZQlzSHbVJrwrn5XvzrzcA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Top Rank Boxing",
+   "c": "UCbzRzJNHx7ZLlJML9BjZQVQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Matchroom Boxing",
+   "c": "UC7LReVje9aPB4B6XAsXX8WQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Golden Boy Boxing",
+   "c": "UC518BHmSjZ2R1UanxO9nHmg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Premier Boxing Champions",
+   "c": "UCWXYAGB9SadlL6p5Bb66wWw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Zuffa Boxing",
+   "c": "UCDncyGaGt5KumYowsnYUXKg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Queensberry Promotions",
+   "c": "UCP3MOjimNiqqkhBcuXzO0RA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "BOXXER",
+   "c": "UC-DvM-fdpkuy7Cupga3LOOQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Sky Sports Boxing",
+   "c": "UC_JQGBtA7P0RwkRxd7xpJcA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "PFL MMA",
+   "c": "UCnkMTsKYqhHm6l6GQzg4szg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "PFL Europe",
+   "c": "UCPrONRG9hO1f-OrxW-WH-xg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "GLORY Kickboxing",
+   "c": "UCKj5FIgxeihLRLDpVqKp_aA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "BKFC",
+   "c": "UC7M2MrptnmjFtxYPK8c-qAg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Karate Combat",
+   "c": "UCrx0XRJeIhstGD8H60kLYYA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "RWS Muay Thai",
+   "c": "UCXYHvmfsgeS19pjIXlyCryQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FIBA3x3",
+   "c": "UC7LpyJP5fupiJu2CdzRQheg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "WRC",
+   "c": "UC5G6kTnHXDz0WIBC2VGBOqg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "FIA WEC",
+   "c": "UCzH4Iwlm8kI09wXbgHvFfIg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "World Curling",
+   "c": "UCAKIdgLUYV-Z1DM0_W_Z_gA",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Premier Padel",
+   "c": "UCK59dYVs3Wgwoe73nDTH6jw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "SPORT1",
+   "c": "UCPj_Vtw0hKnhJapQuATBUrA",
+   "g": "sport",
+   "l": "deu",
+   "proof": "verified badge"
+  },
+  {
+   "n": "MARCA",
+   "c": "UCop57Z1sYHrtCyxCpE2z2Bg",
+   "g": "sport",
+   "l": "spa",
+   "proof": "verified badge"
+  },
+  {
+   "n": "franceinfo",
+   "c": "UCO6K_kkdP-lnSCiO3tPx7WA",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://www.franceinfo.fr/"
+  },
+  {
+   "n": "France Télévisions",
+   "c": "UCCBR4hxc0hMbWs0IfBljQMg",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://www.franceinfo.fr/"
+  },
+  {
+   "n": "BFMTV",
+   "c": "UCXwDLMDV86ldKoFVc_g8P0g",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://www.bfmtv.com/"
+  },
+  {
+   "n": "France 24",
+   "c": "UCCCPCZNChQdGa9EkATeye4g",
+   "g": "news",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "euronews",
+   "c": "UCW2QcKZiU8aUGg4yxCIditg",
+   "g": "news",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "TV5MONDE Info",
+   "c": "UCzKH70qfN_yuXq3s91fdwmg",
+   "g": "news",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "LCI",
+   "c": "UCewhc0fvja891XkpIPGRMxQ",
+   "g": "news",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "CNEWS",
+   "c": "UCXKJrYczY2_fJEZgFPGY0HQ",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://www.cnews.fr/"
+  },
+  {
+   "n": "Europe 1",
+   "c": "UCIMGfEAERXjmWwQeg15BFsg",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://www.europe1.fr/"
+  },
+  {
+   "n": "LCP",
+   "c": "UCHGFbA0KWBgf6gMbyUCZeCQ",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://lcp.fr/"
+  },
+  {
+   "n": "Public Sénat",
+   "c": "UCTa1bPArjpvNMgSHAb_pflA",
+   "g": "news",
+   "l": "fra",
+   "proof": "https://www.publicsenat.fr/"
+  },
+  {
+   "n": "RTP Notícias",
+   "c": "UCIM-wfyv9hg2oEiA81mQc2A",
+   "g": "news",
+   "l": "por",
+   "proof": "https://www.rtp.pt/"
+  },
+  {
+   "n": "RTP",
+   "c": "UCWPpeeDOykyH5ducPITCDPw",
+   "g": "news",
+   "l": "por",
+   "proof": "https://www.rtp.pt/"
+  },
+  {
+   "n": "TVI",
+   "c": "UC5lg8zKcnJ1rnxR6lPgD1ug",
+   "g": "news",
+   "l": "por",
+   "proof": "https://tvi.iol.pt/"
+  },
+  {
+   "n": "CMTV",
+   "c": "UCpiCOeyRdCLh8vKXYQZjOeA",
+   "g": "news",
+   "l": "por",
+   "proof": "https://www.cmjornal.pt/"
+  },
+  {
+   "n": "Euronews em Português",
+   "c": "UCUmEPYxmnyQDeRUcFkslmQw",
+   "g": "news",
+   "l": "por",
+   "proof": "verified badge"
+  },
+  {
+   "n": "Parlamento",
+   "c": "UCRUqdJFoVMkuggVQcFSAsPg",
+   "g": "news",
+   "l": "por",
+   "proof": "https://www.parlamento.pt/"
+  },
+  {
+   "n": "ARTE",
+   "c": "UCwI-JbGNsojunnHbFAc0M4Q",
+   "g": "docs",
+   "l": "fra",
+   "proof": "verified badge"
+  },
+  {
+   "n": "DW Documentary",
+   "c": "UCW39zufHfsuGgpLviKh297Q",
+   "g": "docs",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "NASA",
+   "c": "UCLA_DiR1FfKNvjuUpBHmylQ",
+   "g": "docs",
+   "l": "eng",
+   "proof": "https://www.nasa.gov/"
+  },
+  {
+   "n": "WildEarth",
+   "c": "UCV6HJBZD_hZcIX9JVJ3dCXQ",
+   "g": "docs",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "RTP Zig Zag",
+   "c": "UCdFnXETzOn-BQT_ZtQE1nTw",
+   "g": "kids",
+   "l": "por",
+   "proof": "https://www.rtp.pt/play/zigzag/"
+  },
+  {
+   "n": "Arryadia TV",
+   "c": "UCRN5ho3UGhUi7ZCBe2G2f2w",
+   "g": "sport",
+   "l": "ara",
+   "proof": "verified badge"
+  },
+  {
+   "n": "MVP - Most Valuable Promotions",
+   "c": "UCGJlZUB-7b5s1wFynzpYU7Q",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.mostvaluablepromotions.com/"
+  },
+  {
+   "n": "LFA Fights",
+   "c": "UCMssVoZVgjD4pyeG6Ic-_Nw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://www.lfa.com/"
+  },
+  {
+   "n": "KSW",
+   "c": "UCv_fwQqff6zEFDxfJh_03fg",
+   "g": "sport",
+   "l": "pol",
+   "proof": "https://www.kswmma.com/"
+  },
+  {
+   "n": "WAKO Kickboxing",
+   "c": "UCs8SUNyjJqaUSEsxlaA8szw",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://wako.sport/"
+  },
+  {
+   "n": "World Taekwondo",
+   "c": "UCHp-A--zKubjgaa5ZQClk9g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "ITTF World",
+   "c": "UC2ySPiV4DZp58qQ4KES2o1g",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "European Volleyball (CEV)",
+   "c": "UC8XRC858pOERvclUDb_d7rg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "A-Leagues",
+   "c": "UCzRogd_oK3bzKvAW-4aLuPQ",
+   "g": "sport",
+   "l": "eng",
+   "proof": "https://aleagues.com.au/"
+  },
+  {
+   "n": "MLS",
+   "c": "UCSZbXT5TLLW_i-5W8FZpFsg",
+   "g": "sport",
+   "l": "eng",
+   "proof": "verified badge"
+  },
+  {
+   "n": "BabyTV",
+   "c": "UCGxnmQJquvQwlV_ICDfAKNA",
+   "g": "kids",
+   "l": "eng",
+   "proof": "https://tv.disney.co.uk/"
+  }
+ ],
+ "permanent": [
+  {
+   "n": "Al Araby TV",
+   "c": "UC65i3Fyq91uiUkIS0i5GLNQ",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Ekhbariya",
+   "c": "UCV01ajGl6nt09h40iDoHDNg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Ghad",
+   "c": "UCH4UNKBHSNwstan99YDoCVg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Hadath",
+   "c": "UCrj5BGAhtWxDfqbza9T9hqA",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Hiwar",
+   "c": "UC_fNP2ettM5ius4BZ6G7MOg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Jazeera (arabe)",
+   "c": "UCfiwzLy-8yKzIbsmZTzxDgw",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Sunnah TV (KSA)",
+   "c": "UCROKYPep-UuODNwyipe6JMw",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Palestine TV",
+   "c": "UC1xAKR0vwwrHeorDesok6vw",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Quran TV (KSA)",
+   "c": "UCos52azQNBgW63_9uDJoPDA",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TRT Arabi",
+   "c": "UC5GvVahlgulCyo4cshSmbcg",
+   "l": "ar",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Channel 24 (Bangladesh)",
+   "c": "UCHLqIOMPk20w-6cFgkA90jw",
+   "l": "bn",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Independent TV",
+   "c": "UCATUkaOHwO9EP_W87zCiPbA",
+   "l": "bn",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Al Jazeera English",
+   "c": "UCNye-wNBqNL5ZzHSJj3l8Bg",
+   "l": "en",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "FRANCE 24 English",
+   "c": "UCQfwfsi5VrQ8yKZ-UWmAEFg",
+   "l": "en",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "The Weather Network",
+   "c": "UClQK9j4uUAnrZamq1_FhtcQ",
+   "l": "en",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "C5N",
+   "c": "UCFgk2Q2mVO1BklRQhSv6p0w",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Canal Once",
+   "c": "UCqaOSuXiGdnuoqXBda-XD2A",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Citytv Bogotá",
+   "c": "UCv5Oy_TJFvGKXjeNzzJE_PQ",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "El Nueve",
+   "c": "UCUT4NmGqjrVpKf2JyiS_bbA",
+   "l": "es",
+   "loop": false,
+   "proof": "https://www.elnueve.com.ar/"
+  },
+  {
+   "n": "Telefe",
+   "c": "UCHc3el42hXKKhjs_1vzWk9A",
+   "l": "es",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "BFM 2",
+   "c": "UCXwDLMDV86ldKoFVc_g8P0g",
+   "l": "fr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "i24NEWS Français",
+   "c": "UCgPYsPyGhhQJQ9zOUQDWDMA",
+   "l": "fr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Now 14",
+   "c": "UCKEImtWikw9usC1pl_9m1nQ",
+   "l": "he",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Abai TV",
+   "c": "UCMDbxZzSQtV05DX6j9bg4ew",
+   "l": "kk",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Kurdistan 24",
+   "c": "UC3RHl2mbrQbHeXdY15NmXZw",
+   "l": "ku",
+   "loop": false,
+   "proof": "https://www.kurdistan24.net/ckb/live"
+  },
+  {
+   "n": "TV Republika",
+   "c": "UCc282c_TN8xIba_Z6GaDnQw",
+   "l": "pl",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TVP Info",
+   "c": "UCzQZbOb86WvhOPoR7jgAfsA",
+   "l": "pl",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "News7 Tamil",
+   "c": "UCGyZswzm4G-wEfRQHgMSAuw",
+   "l": "ta",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "24 TV",
+   "c": "UCN7VYCsI4Lx1-J4_BtjoWUA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "A Haber",
+   "c": "UCKQhfw-lzz0uKnE1fY1PsAA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "A Para",
+   "c": "UCzrGg6iyRDuUSnO0cQ5oLcA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "A Spor",
+   "c": "UCJElRTCNEmLemgirqvsW63Q",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "a2",
+   "c": "UCNcexIxh3KbJUQYeh9FeSUA",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "atv",
+   "c": "UCUVZ7T_kwkxDOGFcDlFI-hg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "beIN SPORTS HABER",
+   "c": "UCPe9vNjHF1kEExT5kHwc7aw",
+   "l": "tr",
+   "loop": false,
+   "proof": "https://beinsports.com.tr/canli-yayin"
+  },
+  {
+   "n": "Bloomberg HT",
+   "c": "UCApLxl6oYQafxvykuoC2uxQ",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Diyanet TV",
+   "c": "UC3d1AdmvAP6Jq16-WpD086g",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Haber Global",
+   "c": "UCtc-a9ZUIg0_5HpsPxEO7Qg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "teve2",
+   "c": "UCFJBVnqU3i74W3HeIcGFmYQ",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TV100",
+   "c": "UCndsdUW_oPLqpQJY9J8oIRg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "TVNET",
+   "c": "UC8rh34IlJTN0lDZlTwzWzjg",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Ülke TV",
+   "c": "UCi65FGbYYj-OzJm2luB_fNQ",
+   "l": "tr",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "1+1 · Спільний телемарафон",
+   "c": "UCVEaAWKfv7fE1c-ZuBs7TKQ",
+   "l": "uk",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "PTV News",
+   "c": "UC5RvV_LtR1dxPCVFGw6dxXA",
+   "l": "ur",
+   "loop": false,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoon Network Arabic",
+   "c": "UCV_UnXMvco4uaqeMMBMWcxA",
+   "l": "ar",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Kids Bulgaria",
+   "c": "UCf7TPvTnL6aN4pGNxEfZwGA",
+   "l": "bg",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Fix & Foxi",
+   "c": "UCVsBlLxhT3mtuBX7NZvvXjw",
+   "l": "de",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "BabyTV",
+   "c": "UCGxnmQJquvQwlV_ICDfAKNA",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Boomerang UK",
+   "c": "UCmst562fALOY2cKb4IFgqEg",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoon Cartoons",
+   "c": "UCx8nU9xWEyden60hkKBaAvg",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoon Network UK",
+   "c": "UCGydrkfIhUDNCotYQI8TJhA",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Channel",
+   "c": "UCktaw9L-f65LzUUdjmCFkbQ",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Jr.",
+   "c": "UCNcdbMyA59zE-Vk668bKWOg",
+   "l": "en",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Boomerang France",
+   "c": "UCJZ35DzvSPelEvLtFMQiOpw",
+   "l": "fr",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoonito France",
+   "c": "UCjSg0PDVShgNIfEC8FEdXzA",
+   "l": "fr",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Disney Junior Polska",
+   "c": "UCTlR8daOC4BwegqNosXim6A",
+   "l": "pl",
+   "loop": true,
+   "proof": "https://tv.disney.pl/"
+  },
+  {
+   "n": "Cartoon Network Türkiye",
+   "c": "UCehmwSZGPod7JFbHJspmxzQ",
+   "l": "tr",
+   "loop": true,
+   "proof": "verified badge"
+  },
+  {
+   "n": "Cartoonito Türkiye",
+   "c": "UCai9a-7GjCkWiaV7cCkIMJg",
+   "l": "tr",
+   "loop": true,
+   "proof": "verified badge"
+  }
+ ]
+}

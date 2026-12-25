@@ -78,8 +78,8 @@ See the **[Kodi interface & installation guide](iptv-tv-preview/docs/IPTV4FREE-T
 Run the playlist-management CLI on your computer. Configure your own sources before scanning or deploying.
 
 ```bash
-git clone https://github.com/searadacunha/IPTVnSTREAMING4FREE.git
-cd IPTVnSTREAMING4FREE/iptv
+git clone https://github.com/searadacunha/IPTV4FREE.git
+cd IPTV4FREE/iptv
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -119,7 +119,7 @@ Review the dry-run output before a real deployment. The toolkit supports safegua
 | **WATCHED** | Lightweight Android TV fullscreen WebView launcher for watched.cx, with remote playback-key support where available. | [Root launcher](./) |
 | **CINEFUSE TV** | Fullscreen cinefuse.cc launcher with remote-friendly navigation, an optional cursor and restricted external-site navigation. | [`cinefuse/`](cinefuse/) |
 
-**Inside the hub:** a public-channel catalogue, country/category playlist browsing, unified search, favourites and on-device history. Its Media3 player supports HLS, DASH, MPEG-TS and MP4, audio/subtitle selection, adaptive quality and reconnect-on-error behaviour. The catalogue's Portugal-network snapshot of 2026-12-13 contains **907 checked free channels**; stream availability changes and is not guaranteed. See [source-testing results](docs/SOURCES.md). Since 2.1, `tools/check_streams.py` decodes the Portuguese, French and sport channels for 60 s from the home line, a GitHub Actions job checks the catalogue every day, and SPORT TV's channels open the official SPORT TV app (subscription required) ([details](docs/PLAYBACK-RELIABILITY.md#follow-up-2026-12-13-iptv4free-21)).
+**Inside the app:** the channels that play come first. TÉLÉVISION, SPORT, FILMS, SÉRIES and DOCUMENTAIRES hold only free channels opened by the built-in Media3 player (HLS, DASH, MPEG-TS, MP4); up and down zap, with the next channel already open behind the picture; favourites, history, one search, and a guide with now, next and the day. Channels that need an account or a subscription (SPORT TV, DAZN, beIN SPORTS, TF1, M6...) are in a section of their own that says so, and sites and other apps come last. The catalogue, checked from a home line in Portugal on 2026-12-22, has **2 300 free channels**, 212 of them sport; 2 267 played for 30 to 120 s without a stall from the home line, 25 with one, and 8 DASH ones had their segments decoded; the new ones were not yet played on the TV. Availability changes and is not guaranteed: the app follows the catalog of this repository without a new APK, the same on every TV of an edition ([one catalog on every TV](docs/CATALOG-SYNC.md)). See the [sources](docs/SOURCES.md), [how they are chosen and updated](docs/SOURCE-ENGINE.md) and [what the TV measured](docs/PLAYBACK-RELIABILITY.md). **Sport en direct** lists the week's events (Al-Nassr and Cristiano Ronaldo, Champions Leagues, Premier League, Liga Portugal, Ligue 1, LaLiga, Serie A, boxing, UFC) with where to watch each from Portugal, free sources first, and says which broadcast is announced and which is only likely ([who shows what](docs/SPORT-GRIDS.md)).
 
 The hub also links to official free services such as ARTE, RTP Play, Plex, Rakuten TV and others, opening installed apps or their store listings where appropriate. Some services are restricted by country or require their own apps.
 
@@ -162,6 +162,9 @@ adb -s TV_IP:5555 install -r build/watched-1.0.apk
 adb -s TV_IP:5555 install -r cinefuse/build/cinefuse-tv-1.0.apk
 adb -s TV_IP:5555 install -r hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk
 ```
+
+**On a Fire TV** (Fire OS 6 to 8; not the sticks that run Vega OS, which take no Android app): Settings → My Fire TV → About, seven presses on the device's name, then
+Developer options → ADB debugging. The same IPTV4FREE APK installs there; links to other apps open Amazon's store.
 
 Some TVs require wireless-debugging pairing or a different port. For an automated streaming-app build/install workflow, see `tools/tv.sh install TV_IP` and `tools/tv.sh status TV_IP`.
 

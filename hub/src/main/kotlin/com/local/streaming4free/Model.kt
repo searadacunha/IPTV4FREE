@@ -27,6 +27,7 @@ data class Channel(
     val headers: Boolean = false, // the list asks for a Referer or user agent, which this player never sends
     val access: List<Access> = emptyList(), // why IPTV4FREE plays no stream of it; empty: it has one
     val app: String? = null, // id in [APPS] of the provider's official app: a second choice, never counted as playback
+    val operators: Boolean = false, // also in the live TV of the Portuguese operators, whose apps run on Android TV
 ) : Item() {
     override val key get() = url
     /** A YouTube page, not a stream: opened by SmartTube or the YouTube app. */
@@ -50,6 +51,7 @@ enum class Access(val label: Int) {
     PROVIDER_INTEGRATION_UNAVAILABLE(R.string.access_no_integration),
     SOURCE_NOT_AUTHORIZED(R.string.access_not_authorized),
     DRM_UNSUPPORTED(R.string.access_drm),
+    GEO_RESTRICTED(R.string.access_geo),
     NO_SOURCE(R.string.access_no_source),
 }
 
@@ -102,8 +104,14 @@ class Section(
     val load: () -> List<Item>,
 ) : Item()
 
-/** A programme of the TV guide; OK plays its channel. */
-data class Programme(val channel: Channel, val prog: Guide.Prog) : Item() {
+/**
+ * A programme of the TV guide; OK plays its channel. A sport event has its [sources], each with its terms, and may not be
+ * [timed] yet: only its day is set. [likely]: nobody announces it on that channel, only the rights point there.
+ */
+data class Programme(val channel: Channel, val prog: Guide.Prog, val sources: List<Pair<Channel, String>> = emptyList(), val timed: Boolean = true,
+                     val likely: Boolean = false) : Item() {
+    /** The channel's name, with a question mark while the broadcast is not confirmed. */
+    val where get() = channel.title + if (likely) " ?" else ""
     override val key get() = "prog:${channel.url}:${prog.start}"
     override val title get() = prog.title
 }
@@ -133,7 +141,7 @@ val APPS = listOf(
     App("rtve", listOf("com.rtve.androidtv"), "RTVE Play", R.string.app_rtve, Terms.FREE, setOf(Cat.LIVE, Cat.SERIES, Cat.DOCS)),
     App("redbull", listOf("com.nousguide.android.rbtv"), "Red Bull TV", R.string.app_redbull, Terms.FREE, setOf(Cat.SPORT, Cat.DOCS)),
     App("smarttube", listOf("org.smarttube.stable", "org.smarttube.beta"), "SmartTube", R.string.app_smarttube, Terms.FREE, setOf(Cat.YOUTUBE), false),
-    App("youtube", listOf("com.google.android.youtube.tv"), "YouTube", R.string.app_youtube, Terms.FREE, setOf(Cat.YOUTUBE)),
+    App("youtube", listOf("com.google.android.youtube.tv", "com.amazon.firetv.youtube"), "YouTube", R.string.app_youtube, Terms.FREE, setOf(Cat.YOUTUBE)),
     App("ytmusic", listOf("com.google.android.youtube.tvmusic"), "YouTube Music", R.string.app_ytmusic, Terms.FREE, setOf(Cat.YOUTUBE)),
     // the former IPTV4FREE tile (Kodi interface): shown only while it is still installed
     App("iptv4free", listOf("com.iptv4free.launcher"), "IPTV4FREE Kodi", R.string.app_iptv4free, Terms.FREE, setOf(Cat.IPTV), false),
@@ -146,4 +154,15 @@ val APPS = listOf(
     App("m6", listOf("fr.m6.m6replay"), "M6+", R.string.app_france, Terms.FRANCE, setOf(Cat.LIVE)),
     App("sporttv", listOf("pt.sporttv.app.androidtv"), "Sport TV", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
     App("dazn", listOf("com.dazn"), "DAZN", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
+    // the providers of the other pay channels (Play Store of Portugal, 2026-12-20)
+    App("hbomax", listOf("com.wbd.stream"), "HBO Max", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT, Cat.MOVIES, Cat.SERIES)),
+    App("disney", listOf("com.disney.disneyplus"), "Disney+", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT, Cat.MOVIES, Cat.SERIES)),
+    App("canalplus", listOf("com.canal.android.canal"), "CANAL+", R.string.app_france, Terms.PAID, setOf(Cat.LIVE, Cat.SPORT)),
+    App("rmcsport", listOf("com.sfr.android.sfrsport"), "RMC Sport", R.string.app_paid, Terms.PAID, setOf(Cat.SPORT)),
+    App("nostv", listOf("pt.nostv.tv"), "NOS TV", R.string.app_operator, Terms.PAID, setOf(Cat.LIVE, Cat.SPORT)),
+    App("meo", listOf("com.alticelabs.meo.androidtv"), "MEO", R.string.app_operator, Terms.PAID, setOf(Cat.LIVE, Cat.SPORT)),
+    App("vodafonetv", listOf("com.vodafone.vtv.atv.pt"), "Vodafone TV", R.string.app_operator, Terms.PAID, setOf(Cat.LIVE, Cat.SPORT)),
 )
+
+/** The live TV apps of the Portuguese operators: a TV package there includes them, pay channels of the package too. */
+val OPERATORS = listOf("nostv", "meo", "vodafonetv")

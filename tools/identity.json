@@ -1,0 +1,15 @@
+{
+ "about": "Streams whose pictures show another channel than the list says, or no channel at all: never in the catalog. Found by looking at the frames of tools/check_streams.py --frames. Key: host and path.",
+ "wrong": {
+  "cdn.katapy.io/cache/stream/katapytv/dieu/playlist.m3u8": {"listed": "Max TV", "shows": "DieuTV", "seen": "2026-12-20"},
+  "strhlslb01.streamakaci.tv/str_ntv_ntv/str_ntv_ntv_multi/playlist.m3u8": {"listed": "NTV (Ivory Coast)", "shows": "Blackstream TV, a film", "seen": "2026-12-20"},
+  "fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8": {"listed": "FON TV", "shows": "a bookmaker's own programme", "seen": "2026-12-21"},
+  "livesptfm.com/SPTFM/Live/playlist.m3u8": {"listed": "Sport Total FM", "shows": "a radio's logo, still", "seen": "2026-12-21"},
+  "bloomberg.com/media-manifest/streams/us-event.m3u8": {"listed": "Bloomberg TV Live Event", "shows": "a card between two events, \"Your event livestream will start shortly\"", "seen": "2026-12-21"},
+  "www.bloomberg.com/media-manifest/streams/us-event.m3u8": {"listed": "Bloomberg USA", "shows": "a card between two events, \"Your event livestream will start shortly\"", "seen": "2026-12-21"},
+  "bloomberg.com/media-manifest/streams/asia-event.m3u8": {"listed": "Bloomberg TV Asia Live Event", "shows": "a card between two events, \"Your event livestream will start shortly\"", "seen": "2026-12-21"},
+  "bloomberg.com/media-manifest/streams/eu-event.m3u8": {"listed": "Bloomberg TV EMEA Live Event", "shows": "a card between two events, \"Your event livestream will start shortly\"", "seen": "2026-12-21"},
+  "bloomberg.com/media-manifest/streams/politics.m3u8": {"listed": "Bloomberg TV Politics Live Event", "shows": "a card between two events, \"Your event livestream will start shortly\"", "seen": "2026-12-21"},
+  "cdn.live.br1.jmvstream.com/webtv/AVJ-12952/playlist/playlist.m3u8": {"listed": "STZ TV", "shows": "one frozen picture of TV Brasil, mute, on three looks over two days, on the TV too", "seen": "2026-12-21"}
+ }
+}

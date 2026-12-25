@@ -1,0 +1,71 @@
+{
+ "http://linear901-oo-hls0-prd-gtm.delivery.skycdp.com/v1/master/6404a5d732e04991ed59ac7790b61cc065c9aabd/prod-gb-lin-skynews-hls-25-web/master.m3u8": {
+  "row": "live/news"
+ },
+ "https://amdici.akamaized.net/hls/live/873426/ICI-Live-Stream/master.m3u8": {
+  "id": "ICITelevision.ca"
+ },
+ "https://amg00731-gannettcoinc-usatodaynews-plex-r45dz.amagi.tv/playlist/amg00731-gannettcoinc-usatodaynews-plex/playlist.m3u8": {
+  "l": "https://i.imgur.com/vOd437K.png"
+ },
+ "https://amg26188-amg26188c2-amgplt0005.playout.now3.amagi.tv/playlist/amg26188-amg26188c2-amgplt0005/playlist.m3u8": {
+  "l": "https://i.imgur.com/w9R9IIX.png"
+ },
+ "https://aym-as.otteravision.com/aym/as/as_1080p.m3u8": {
+  "l": "https://i.imgur.com/yu3Bpbd.png"
+ },
+ "https://cast.talenttv.lk/hls/mcrlo1ygwpu8x4bj/index.m3u8": {
+  "row": "sport/int"
+ },
+ "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00684-accuweatherinc-accuweather-ono/playlist.m3u8": {
+  "l": "https://i.imgur.com/M8wbVYK.png"
+ },
+ "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00735-videosolutionsa-wedosports-lgat/playlist.m3u8": {
+  "l": "https://i.imgur.com/vdg43Oj.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/ABCD/Amagi/DiaEstudio/Dia_TV_BR/Dia_TV.m3u8": {
+  "l": "https://upload.wikimedia.org/wikipedia/commons/9/91/DiaTV_2024.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/7N_Sports/MAVTV_Brasil_BR/MAVTV_Brasil.m3u8": {
+  "l": "https://i.imgur.com/4eaKYJu.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Globo/DPA_Fast_BR/DPA_Fast.m3u8": {
+  "l": "https://i.ibb.co/5h1L2v6C/2023-4047-dpa-fast-logo-canais.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Globo/GE_Fast_BR/GE_Fast.m3u8": {
+  "l": "https://i.ibb.co/SDW5y2ZY/2025-4960-ge-tv-logo-canais.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Globo/Malhacao_Fast_BR/Malhacao_Fast.m3u8": {
+  "l": "https://i.ibb.co/6JbJJr29/malhacao-fast-logo-broadcast.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Globo/Receitas_Fast_BR/Receitas_Fast.m3u8": {
+  "l": "https://i.imgur.com/hhopxq8.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/Jovem_Pan/Jovem_Pan_News_BR/Jovem_Pan_News.m3u8": {
+  "l": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Jovem_Pan_logo_2018.svg/960px-Jovem_Pan_logo_2018.svg.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/TV_Aparecida/TV_Aparecida_BR/TV_Aparecida.m3u8": {
+  "l": "https://i.imgur.com/kxrja0X.png"
+ },
+ "https://dfr80qz435crc.cloudfront.net/QRST/Amagi/Redevida/Redevida_BR/Redevida.m3u8": {
+  "l": "https://i.imgur.com/mP1qfp2.png"
+ },
+ "https://epg.provider.plex.tv/library/parts/5e20b730f2f8d5003d739db7-66be944f8711311880995280.m3u8": {
+  "row": "movies/int"
+ },
+ "https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8": {
+  "l": "https://i.imgur.com/XsvbAWR.png"
+ },
+ "https://jmp2.uk/plu-63dac28760bc8f0008a7654b.m3u8": {
+  "l": "https://i.imgur.com/5pMo7dL.png"
+ },
+ "https://jmp2.uk/plu-6888ee858f4a4aa11feb9430.m3u8": {
+  "l": "https://images-2.rakuten.tv/storage/global-live-channel/translation/artwork/7c59e962-086b-4d64-afb3-7f83ca8c3377-width200-quality90.jpeg"
+ },
+ "https://pb-r54iiecsw1gj5.akamaized.net/XSports.m3u8": {
+  "l": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Xsports_logo.png"
+ },
+ "https://top-movies-rakuten-tv-pt.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-6741-playout/master.m3u8": {
+  "row": "movies/int"
+ }
+}

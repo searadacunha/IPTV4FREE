@@ -8,6 +8,7 @@ import android.text.InputType
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -74,6 +75,7 @@ class MainActivity : Activity() {
     private lateinit var dBody: TextView
     private lateinit var progDesc: TextView
     private lateinit var playerBox: FrameLayout
+    private lateinit var diagView: TextView
     private lateinit var playerView: PlayerView
     private lateinit var message: TextView
     private lateinit var playingBar: TextView
@@ -131,12 +133,22 @@ class MainActivity : Activity() {
         dBody = findViewById(R.id.d_body)
         progDesc = findViewById(R.id.prog_desc)
         playerBox = findViewById(R.id.player_box)
+        diagView = TextView(this).apply { // Settings → display: the technical overlay, full screen only
+            setTextColor(android.graphics.Color.WHITE)
+            setBackgroundColor(0xB0000000.toInt())
+            textSize = 13f
+            val pad = (12 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+            visibility = View.GONE
+        }
+        playerBox.addView(diagView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.TOP or android.view.Gravity.START))
         playerView = findViewById(R.id.player_view)
         message = findViewById(R.id.message)
         playingBar = findViewById(R.id.playing)
         banner = findViewById(R.id.banner)
         splash = findViewById(R.id.splash)
-        playback = Playback(this, playerView, message) { stopPlayback() }
+        playback = Playback(this, playerView, message, ::openNext) { stopPlayback() }
         splash.isFocusable = true
         splash.requestFocus() // else Android gives the first rail row the focus before the menu is ready
 
@@ -170,11 +182,17 @@ class MainActivity : Activity() {
 
         val app = applicationContext
         Checks.init(app)
+        SyncJob.schedule(app)
         IO.execute {
             val m = try {
+                val t = longArrayOf(SystemClock.elapsedRealtime(), 0, 0)
                 val lib = Library.get(app)
+                t[1] = SystemClock.elapsedRealtime()
                 Guide.load(app)
-                Menu(this, lib) // this activity's resources: the language chosen in the settings
+                t[2] = SystemClock.elapsedRealtime()
+                Menu(this, lib).also { // this activity's resources: the language chosen in the settings
+                    Log.i(TAG, "start: channels ${t[1] - t[0]} ms, guide ${t[2] - t[1]} ms, menu ${SystemClock.elapsedRealtime() - t[2]} ms")
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "library: $e")
                 null
@@ -195,6 +213,7 @@ class MainActivity : Activity() {
             return
         }
         menu = m
+        Catalog.settled()
         rail = m.rail
         railRows.set(rail, -1)
         favKeys = Store.favorites().mapTo(HashSet()) { it.key }
@@ -244,13 +263,15 @@ class MainActivity : Activity() {
         }
         val s = i as Section
         setCol3(Level(s, emptyList(), 0), getString(R.string.loading))
-        IO.execute {
-            val r = try { s.load() } catch (e: Exception) { Log.w(TAG, "${s.key}: $e"); null }
-            ui.post {
-                if (col3?.from !== s || isDestroyed) return@post
-                setCol3(Level(s, r.orEmpty(), 0), getString(if (r == null) R.string.list_offline else emptyText(s)))
+        ui.postDelayed({
+            if (col3?.from === s) IO.execute { // else the remote only went past it: nothing to download
+                val r = try { s.load() } catch (e: Exception) { Log.w(TAG, "${s.key}: $e"); null }
+                ui.post {
+                    if (col3?.from !== s || isDestroyed) return@post
+                    setCol3(Level(s, r.orEmpty(), 0), getString(if (r == null) R.string.list_offline else emptyText(s)))
+                }
             }
-        }
+        }, 500)
     }
 
     private fun emptyText(s: Item) = when {
@@ -366,6 +387,13 @@ class MainActivity : Activity() {
         val l = col3 ?: return
         l.pos = p
         l.items.getOrNull(p)?.let(::showDetails)
+        ui.removeCallbacks(openFocused)
+        ui.postDelayed(openFocused, 700)
+    }
+
+    /** The remote rests on a channel: it opens ahead, so that OK shows it at once. */
+    private val openFocused = Runnable {
+        (current() as? Channel)?.takeIf { mode != Mode.FULL && it.blocked.isEmpty() && !it.isYouTube && it.url != playback.channel?.url && State.of(it) != State.DOWN }?.let(playback::prepare)
     }
 
     private fun onProgFocus(p: Int) {
@@ -401,20 +429,26 @@ class MainActivity : Activity() {
         v.findViewById<TextView>(R.id.name).text = i.title
         v.findViewById<TextView>(R.id.badge).text = if (i.key in favKeys) getString(R.string.fav_badge) else ""
         v.findViewById<View>(R.id.marker).visibility = if (i is Channel && mode != Mode.NONE && i.url == playback.channel?.url) View.VISIBLE else View.GONE
-        v.alpha = if (i is Channel && Store.isDead(i.url)) 0.45f else 1f
+        val state = if (i is Channel) State.of(i) else State.UNKNOWN
+        v.alpha = if (state == State.DOWN) 0.45f else 1f
+        val dot = v.findViewById<View>(R.id.state)
+        dot.visibility = if (state == State.UNKNOWN) View.INVISIBLE else View.VISIBLE
+        dot.backgroundTintList = android.content.res.ColorStateList.valueOf(state.color)
         val now = System.currentTimeMillis()
         when (i) {
             is Channel -> {
                 num.text = (p + 1).toString()
                 logo.channelLogo(i)
                 val cur = Guide.now(i, country(i), now)
-                sub.text = cur?.title ?: rowFacts(i)
-                bar.show(cur?.progress(now))
+                val locked = i.blocked.firstOrNull()?.let { getString(it.label) } // said before anything else: it does not play here
+                sub.text = if (locked != null) listOfNotNull(locked, cur?.title).joinToString(" · ") else cur?.title ?: rowFacts(i)
+                bar.show(if (locked == null) cur?.progress(now) else null)
             }
             is Programme -> {
-                num.text = hm(i.prog.start)
+                num.text = if (i.timed) hm(i.prog.start) else ""
                 logo.logo(i.channel.logo)
-                sub.text = i.channel.title + " · " + range(i.prog)
+                val day = day(this, i.prog.start) // another day than today: it matters more than the hour of the end
+                sub.text = if (day.isEmpty()) i.where + " · " + whenOn(this, i) else day + " · " + i.where
                 bar.show(if (i.prog.on(now)) i.prog.progress(now) else null)
             }
             is App -> {
@@ -446,13 +480,16 @@ class MainActivity : Activity() {
 
     private fun country(ch: Channel) = Library.info(ch.url)?.country ?: channelCountry(ch.id)
 
+    /** "720p", or "" when the playlist did not say: it then only names its codecs. */
+    private fun height(ch: Channel) = ch.quality.substringBefore(' ').takeIf { it.endsWith("p") }.orEmpty()
+
     /** A channel's row without a guide: what the lists say about it. */
     private fun rowFacts(ch: Channel): String {
-        if (Store.isDead(ch.url)) return getString(R.string.dead)
+        if (State.of(ch) == State.DOWN) return getString(R.string.dead)
         if (ch.isYouTube) return getString(R.string.on_youtube)
         val sources = candidates(ch, Catalog.all(this), Playlists.loaded(Playlists.SOURCES.first { it.name == "M3UPT" })).size
         return listOf(if (ch.geo) getString(R.string.hint_geo) else "", if (ch.headers) getString(R.string.hint_headers) else "",
-            if (sources > 1) getString(R.string.hint_sources, sources) else "", ch.quality.substringBefore(' '),
+            if (sources > 1) getString(R.string.hint_sources, sources) else "", height(ch),
             ch.group.substringBefore(';')).filter { it.isNotEmpty() }.joinToString(" · ")
     }
 
@@ -471,7 +508,7 @@ class MainActivity : Activity() {
         when (i) {
             is Channel -> channelDetails(i)
             is Programme -> {
-                dSub.text = i.channel.title + " · " + range(i.prog)
+                dSub.text = i.where + " · " + whenOn(this, i)
                 dBody.show(listOf(i.prog.category, i.prog.desc).filter { it.isNotEmpty() }.joinToString("\n"))
             }
             is App -> {
@@ -499,7 +536,8 @@ class MainActivity : Activity() {
         val info = Library.info(ch.url)
         val now = System.currentTimeMillis()
         val sched = Guide.schedule(ch, country(ch))
-        dSub.text = listOfNotNull(info?.let { getString(R.string.channel_n, it.n) }, ch.group.substringBefore(';').ifEmpty { null }).joinToString(" · ")
+        dSub.text = listOfNotNull(info?.let { getString(R.string.channel_n, it.n) }, ch.group.substringBefore(';').ifEmpty { null },
+            if (ch.source == Library.OWN) getString(R.string.from_lists) else null).joinToString(" · ")
         val cur = sched.firstOrNull { it.on(now) }
         val nxt = sched.firstOrNull { it.start >= now }
         if (cur != null || nxt != null) {
@@ -513,20 +551,24 @@ class MainActivity : Activity() {
             return
         }
         val lines = ArrayList<String>()
-        if (Store.isDead(ch.url)) lines += getString(R.string.dead)
+        State.of(ch).takeIf { it != State.UNKNOWN && ch.blocked.isEmpty() }?.let { lines += getString(it.label) } // blocked ones say why below
         if (ch.isYouTube) lines += getString(R.string.on_youtube)
         if (ch.geo) lines += getString(R.string.hint_geo)
         if (ch.headers) lines += getString(R.string.headers_needed)
         val sources = candidates(ch, Catalog.all(this), Playlists.loaded(Playlists.SOURCES.first { it.name == "M3UPT" })).size
         if (sources > 1) lines += getString(R.string.hint_sources, sources)
-        if (ch.quality.isNotEmpty()) lines += ch.quality.substringBefore(' ')
+        if (height(ch).isNotEmpty()) lines += height(ch)
         if (ch.source.isNotEmpty()) lines += getString(R.string.source_line, ch.source)
         officialApp(ch.id, ch.title)?.let { lines += getString(R.string.official_app, it) }
         if (ch.blocked.isNotEmpty()) lines += ch.blocked.map { getString(it.label) } + getString(R.string.access_hint)
         Checks.latest(ch.url)?.let { c ->
-            val where = getString(if (c.vantage.startsWith("home")) R.string.vantage_home else R.string.vantage_ci)
+            val where = getString(if (c.home) R.string.vantage_home else R.string.vantage_ci)
             val day = android.text.format.DateFormat.format("dd/MM", c.at)
-            lines += if (c.works(ch.url, now) == true) getString(R.string.checked_ok, day, where) else getString(R.string.checked_fail, day, where, c.status(ch.url).orEmpty())
+            lines += when { // "answers" is not "plays": a segment was read, no picture was decoded
+                c.works(ch.url, now) != true -> getString(R.string.checked_fail, day, where, c.status(ch.url).orEmpty())
+                c.status(ch.url) == "OK" && !Checks.stable(ch.url) -> getString(R.string.checked_answers, day, where)
+                else -> getString(R.string.checked_ok, day, where)
+            }
         }
         rightsService(ch.id, ch.title)?.let { lines += getString(R.string.rights_short, it) }
         lines += getString(if (Guide.loaded()) R.string.guide_none else R.string.guide_loading)
@@ -562,11 +604,31 @@ class MainActivity : Activity() {
     private fun activate(i: Item, p: Int) {
         when (i) {
             is Channel -> play(i, col3?.items.orEmpty().filterIsInstance<Channel>())
-            is Programme -> play(i.channel, listOf(i.channel))
+            is Programme -> {
+                val soon = System.currentTimeMillis() > i.prog.start - 30 * 60_000L
+                if (i.sources.size > 1 || i.sources.isNotEmpty() && !soon) chooseSource(i) else watch(i.channel)
+            }
             is App -> openApp(this, i)
             is Section, is Folder -> enter(i, p)
             is Setting -> setting(i)
         }
+    }
+
+    /** A sport event's channel: played here, or in the official or operator app that shows it when this TV has it. */
+    private fun watch(ch: Channel) {
+        val app = ch.officialApp?.let { id -> APPS.firstOrNull { it.id == id } }?.takeIf { ch.blocked.isNotEmpty() && it.ready(packageManager) }
+        when {
+            app != null -> openOfficial(this, app, ch)
+            ch.blocked.isNotEmpty() && ch.operators && OPERATORS.any { id -> APPS.first { it.id == id }.ready(packageManager) } -> chooseOperator()
+            else -> play(ch, listOf(ch))
+        }
+    }
+
+    /** Where to watch an event: its sources with their terms, the best first; one that is days away only opens on purpose. */
+    private fun chooseSource(p: Programme) {
+        AlertDialog.Builder(this).setTitle(p.prog.title + "\n" + whenOn(this, p))
+            .setItems(p.sources.map { (ch, terms) -> ch.title + "\n" + terms }.toTypedArray()) { _, i -> watch(p.sources[i].first) }
+            .setNegativeButton(android.R.string.cancel, null).show()
     }
 
     private fun play(ch: Channel, list: List<Channel>) {
@@ -588,11 +650,23 @@ class MainActivity : Activity() {
         banner(ch)
     }
 
-    private fun zapBy(d: Int) {
-        if (zap.size < 2) return
+    private var zapDir = 1 // the way of the last zap: the channel opened ahead is the one that follows
+
+    /** The next channel that way, without those known to be down. */
+    private fun neighbour(d: Int): Channel? {
         val cur = zap.indexOfFirst { it.url == playback.channel?.url }.coerceAtLeast(0)
-        val next = zap[(cur + d).mod(zap.size)]
-        playback.open(next)
+        return (1 until zap.size).asSequence().map { zap[(cur + d * it).mod(zap.size)] }.firstOrNull { State.of(it) != State.DOWN }
+    }
+
+    /** The picture is out: the channel of the next press opens behind it. */
+    private fun openNext() {
+        if (mode == Mode.FULL) playback.prepare(neighbour(zapDir))
+    }
+
+    private fun zapBy(d: Int) {
+        val next = neighbour(d) ?: return
+        zapDir = d
+        if (playback.open(next)) openNext() // it had a head start: the one after it takes the same at once
         banner(next)
         col3?.let { l -> l.items.indexOfFirst { (it as? Channel)?.url == next.url }.takeIf { it >= 0 }?.let { l.pos = it } } // Back lands on it
     }
@@ -617,6 +691,7 @@ class MainActivity : Activity() {
     private fun setMode(m: Mode) {
         if (mode != Mode.FULL) browseCol = focusCol
         mode = m
+        if (m != Mode.FULL) playback.prepare(null)
         // while the player takes or gives back the screen (its controls hide), Android would hand the focus to the first menu row
         browse.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         val d = resources.displayMetrics.density
@@ -648,6 +723,8 @@ class MainActivity : Activity() {
                 browse.visibility = View.VISIBLE
             }
         }
+        ui.removeCallbacks(diagTick)
+        diagTick.run()
         footer.text = getString(R.string.footer) + if (m == Mode.PREVIEW) getString(R.string.footer_preview) else ""
         if (m != Mode.FULL) {
             itemRows.redraw() // playing marker
@@ -694,6 +771,17 @@ class MainActivity : Activity() {
         } else itemRows.redraw()
     }
 
+    private val diagTick = object : Runnable {
+        override fun run() {
+            val on = mode == Mode.FULL && Store.diag
+            diagView.visibility = if (on) View.VISIBLE else View.GONE
+            if (on) {
+                diagView.text = playback.diagnostics()
+                ui.postDelayed(this, 1000)
+            }
+        }
+    }
+
     private fun setting(s: Setting) {
         val app = applicationContext
         when {
@@ -705,6 +793,14 @@ class MainActivity : Activity() {
                 Store.audio = s.id.substring(6)
                 reload3()
             }
+            s.id == "hideDead" -> {
+                Store.hideDead = !Store.hideDead
+                recreate() // the menu is built once: rebuild it without (or with) the dead channels
+            }
+            s.id == "diag" -> {
+                Store.diag = !Store.diag
+                reload3()
+            }
             s.id.startsWith("q:") -> {
                 Store.maxHeight = s.id.substring(2).toInt()
                 reload3()
@@ -712,9 +808,10 @@ class MainActivity : Activity() {
             s.id == "refresh" -> {
                 Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
                 IO.execute {
+                    Catalog.refresh(app, force = true)
                     val lists = Playlists.all()
                     val ok = lists.count { src -> try { Playlists.folders(app, src, true); true } catch (e: Exception) { Log.w(TAG, "refresh ${src.name}: $e"); false } }
-                    ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, lists.size), Toast.LENGTH_LONG).show() }
+                    ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, lists.size), Toast.LENGTH_LONG).show(); if (!isDestroyed) showNewCatalog() }
                 }
             }
             s.id == "guide" -> {
@@ -762,7 +859,17 @@ class MainActivity : Activity() {
         val b = AlertDialog.Builder(this).setTitle(ch.title).setMessage(why + "\n\n" + getString(R.string.access_no_stream))
             .setNegativeButton(android.R.string.cancel, null)
         if (app != null) b.setPositiveButton(getString(R.string.access_open_app, app.title)) { _, _ -> openOfficial(this, app, ch) }
+        if (ch.operators) b.setNeutralButton(R.string.access_operators) { _, _ -> chooseOperator() }
         b.show()
+    }
+
+    /** The installed operator app, else the three to choose from: OK opens it, or its Play Store page. */
+    private fun chooseOperator() {
+        val apps = OPERATORS.map { id -> APPS.first { it.id == id } }
+        val mine = apps.filter { it.installedPackage(packageManager) != null }
+        if (mine.size == 1) return openApp(this, mine[0])
+        val choice = mine.ifEmpty { apps }
+        AlertDialog.Builder(this).setTitle(R.string.access_operators).setItems(choice.map { it.title }.toTypedArray()) { _, i -> openApp(this, choice[i]) }.show()
     }
 
     /** A channel's logo; one only its official app shows gets that app's banner (the broadcaster's own artwork). */
@@ -962,8 +1069,16 @@ class MainActivity : Activity() {
 
     // ---------- lifecycle ----------
 
+    /** The channels a refresh brought, once nothing plays: the menu is built again, as after a change of the display settings. */
+    private fun showNewCatalog() {
+        if (!Catalog.pending || playback.channel != null) return
+        Catalog.reload()
+        recreate()
+    }
+
     override fun onStart() {
         super.onStart()
+        if (menu != null) showNewCatalog()
         if (resumeFull && playback.channel != null) {
             resumeFull = false
             playback.resume()
@@ -987,7 +1102,7 @@ class MainActivity : Activity() {
         when (mode) {
             Mode.FULL -> playback.suspend()
             Mode.PREVIEW -> stopPlayback()
-            Mode.NONE -> {}
+            Mode.NONE -> playback.prepare(null)
         }
         super.onStop()
     }

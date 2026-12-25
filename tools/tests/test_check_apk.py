@@ -44,6 +44,11 @@ class CheckApkTest(unittest.TestCase):
         self.assertEqual(self.run_check({"res/raw/x.txt": b"tv at 192.168.0.42:5555"}), 1)
         self.assertEqual(self.run_check({"res/raw/x.txt": b"version 1.192.168.1.2.3"}), 0)  # not an address
 
+    def test_a_readable_build_is_never_published(self):
+        manifest = b"\x03\x00\x08\x00" + b"\x03\x00\x01\x01" + b"\x0f\x00\x01\x01"  # android:name, then android:debuggable
+        self.assertEqual(self.run_check({"AndroidManifest.xml": manifest}), 1)
+        self.assertEqual(self.run_check({"AndroidManifest.xml": manifest[:8]}), 0)
+
     def test_signing_file_fails(self):
         self.assertEqual(self.run_check({"assets/release.p12": b"x"}), 1)
 

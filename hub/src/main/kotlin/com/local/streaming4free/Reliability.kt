@@ -3,13 +3,20 @@ package com.local.streaming4free
 import androidx.media3.common.PlaybackException
 import java.security.MessageDigest
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /** Why a source failed. Pure Kotlin, so the player's decisions are unit-tested without a TV. */
 enum class Kind {
-    GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, NETWORK, LOCAL_NETWORK, BEHIND_LIVE, ENDED, OTHER;
+    GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, NETWORK, LOCAL_NETWORK, BEHIND_LIVE, ENDED, DEVICE, OTHER;
 
     /** Waiting may fix it: the same source is tried again. */
-    val transient get() = this == NETWORK || this == TIMEOUT || this == SERVER || this == LOCAL_NETWORK
+    val transient get() = this == NETWORK || this == TIMEOUT || this == SERVER || this == LOCAL_NETWORK || this == DEVICE
+
+    /** About this TV, not the stream (no network, a decoder it cannot open now, no TV on the HDMI cable): never held against the channel. */
+    val ours get() = this == LOCAL_NETWORK || this == DEVICE
+
+    /** With no TV on at the end of the cable no stream plays, however good: only a server's own answer still counts. */
+    fun with(tvOff: Boolean) = if (tvOff && (this == TIMEOUT || this == CODEC)) DEVICE else this
 
     /** About the stream itself, so the card is greyed for a day. */
     val dead get() = this in setOf(GEO, FORBIDDEN, NOT_FOUND, NOT_MEDIA, DRM, CODEC, SERVER, TIMEOUT, ENDED)
@@ -52,14 +59,50 @@ fun classify(
         PlaybackException.ERROR_CODE_DECODING_FAILED -> if (played) Kind.NETWORK else Kind.CODEC
         // an HTML or JSON page where the playlist or the video should be: portal, error or paywall page
         PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE, in 3001..3004 -> if (played) Kind.NETWORK else Kind.NOT_MEDIA
-        in 4001..4006, PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED, PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> Kind.CODEC
+        // the decoder or the sound output did not open: busy, or a TV turned off (Fire TV Stick, 2026-12-24); a format the TV lacks says so with 4004 or 4005
+        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED, PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> Kind.DEVICE
+        in 4001..4006 -> Kind.CODEC
         in 6000..6008 -> Kind.DRM
         else -> Kind.OTHER
     }
 }
 
-/** The channel's identity across lists: tvg-id without its "@feed" part. Empty means unknown; names are never matched. */
-fun channelKey(tvgId: String) = tvgId.substringBefore('@').trim().lowercase(Locale.ROOT)
+/**
+ * Nothing on screen after the start-up limit. [stuck]: the player itself does not answer any more, held in the opening of a decoder
+ * that never comes; any channel would do the same until the stick is restarted (Fire TV Stick, 2026-12-24). A stream that came without
+ * a picture to start on, or whose video is missing, leaves the player free: its own fault (ADB TV, Laura Dave TV, 2026-12-25).
+ */
+fun overdue(offline: Boolean, stuck: Boolean): Kind = if (offline) Kind.LOCAL_NETWORK else if (stuck) Kind.DEVICE else Kind.TIMEOUT
+
+private val GUIDE_QUALITY = Regex("\\.(u?hd|fhd|sd|4k)$")
+// drawing a row compares a channel with every channel of the catalog: each id is worked out once
+private val KEYS = ConcurrentHashMap<String, String>()
+private val IDENTITIES = ConcurrentHashMap<String, String>()
+
+/**
+ * The channel's identity across lists: tvg-id without its "@feed" part, nor what the guides add to theirs: "RTP.2.HD.pt" is
+ * "RTP2.pt", "SIC.Alta.Definição.pt" is "SICAltaDefinicao.pt". Empty means unknown; names are never matched.
+ */
+fun channelKey(tvgId: String): String = KEYS.getOrPut(tvgId) {
+    val id = fold(tvgId.substringBefore('@').trim())
+    val country = id.substringAfterLast('.', "")
+    if (country.length == 2 && id.length > 3) id.dropLast(3).replace(GUIDE_QUALITY, "").replace(".", "") + "." + country else id
+}
+
+private val QUALITY_FEED = setOf("", "sd", "hd", "fhd", "uhd", "4k")
+private val NORDIC = setOf("se", "dk", "no", "fi")
+
+/**
+ * The programme behind a tvg-id: its quality feeds and its own country's feed are the same, another feed is not:
+ * "France24.fr@Arabic" never stands in for "France24.fr@French". Same rule as identity() in tools/probe_streams.py.
+ */
+fun channelIdentity(tvgId: String): String = IDENTITIES.getOrPut(tvgId) {
+    val base = channelKey(tvgId)
+    val feed = tvgId.substringAfter('@', "").trim().lowercase(Locale.ROOT)
+    val own = base.substringAfterLast('.', "")
+    if (feed in QUALITY_FEED || feed == own || own == "se" && feed in NORDIC) base else "$base@$feed"
+}
 
 private val IPV4 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
 
@@ -77,23 +120,33 @@ fun isBareIp(url: String): Boolean {
  * false = failed, null = not checked) decides.
  */
 fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, health: (String) -> Health? = { null }, now: Long = 0,
-               checked: (String) -> Boolean? = { null }): List<String> {
-    val key = channelKey(chosen.id)
+               checked: (String) -> Boolean? = { null }, stable: (String) -> Boolean = { false }): List<String> {
+    val key = channelIdentity(chosen.id)
     val same = if (key.isEmpty()) emptyList() else
-        catalog.filter { channelKey(it.id) == key }.flatMap { listOf(it.url) + it.alts } +
-            runtime.filter { it.source == "M3UPT" && channelKey(it.id) == key }.map { it.url }
-    fun rank(u: String) = health(u)?.score(now) ?: when (checked(u)) { true -> 2; false -> -1; null -> 1 }
+        catalog.filter { channelIdentity(it.id) == key }.flatMap { listOf(it.url) + it.alts } +
+            runtime.filter { it.source == "M3UPT" && channelIdentity(it.id) == key }.map { it.url }
+    // the TV's own history first; else the last check, a minute without a stall (PLAYS) before a mere start (OK, DECODES)
+    fun rank(u: String) = health(u)?.score(now) ?: when (checked(u)) { true -> if (stable(u)) 3 else 2; false -> -1; null -> 1 }
     fun works(u: String) = health(u)?.succeeded(now) ?: (checked(u) == true)
     val others = (chosen.alts + same).filter { it != chosen.url && !isBareIp(it) }.distinct().sortedByDescending(::rank)
     val failing = health(chosen.url)?.failedRecently(now) ?: (checked(chosen.url) == false)
     return if (failing && others.any(::works)) (others + chosen.url).sortedByDescending(::rank) else listOf(chosen.url) + others
 }
 
+fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
 /** The key of a URL in the health files of tools/check_streams.py: 12 hex digits of its SHA-1, the URL itself is not published. */
-fun urlKey(url: String): String = MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }.take(12)
+fun urlKey(url: String): String = URL_KEYS.getOrPut(url) {
+    val sha = MessageDigest.getInstance("SHA-1").digest(url.toByteArray())
+    String(CharArray(12) { i -> "0123456789abcdef"[sha[i / 2].toInt() shr (if (i % 2 == 0) 4 else 0) and 15] })
+}
+
+// each row asks for the state of its channel, and the menu for every channel's: worked out once
+private val URL_KEYS = ConcurrentHashMap<String, String>()
 
 /** One run of tools/check_streams.py: the status of each URL (by [urlKey]), where it ran (home-pt, github-actions) and when. */
 class Checked(val vantage: String, val at: Long, private val status: Map<String, String>) {
+    val home get() = vantage.startsWith("home")
     fun status(url: String): String? = status[urlKey(url)]
 
     /** true = it played in that check, false = it failed, null = not checked, or a check too old (or dated in the future) to trust. */
@@ -101,10 +154,21 @@ class Checked(val vantage: String, val at: Long, private val status: Map<String,
 
     companion object {
         const val MAX_AGE = 7 * Health.DAY
-        val WORKING = setOf("OK", "PLAYS", "UNSTABLE")
+        val WORKING = setOf("OK", "PLAYS", "UNSTABLE", "DECODES") // DECODES: a DASH stream decoded from its segments
 
-        /** The newest of [checks] that has a usable answer for [url]. */
-        fun latest(checks: List<Checked>, url: String, now: Long): Checked? = checks.filter { it.works(url, now) != null }.maxByOrNull { it.at }
+        /** The status of the last real playback of [url] among [checks] of the week: PLAYS or UNSTABLE, null when none played it. */
+        fun played(checks: List<Checked>, url: String, now: Long): String? =
+            checks.filter { it.works(url, now) == true && it.status(url) in setOf("PLAYS", "UNSTABLE") }.maxByOrNull { it.at }?.status(url)
+
+        /**
+         * The newest of [checks] that has a usable answer for [url]. A failure seen abroad does not undo what worked at home
+         * this week: RTP answers an empty playlist outside Portugal (2026-12-22).
+         */
+        fun latest(checks: List<Checked>, url: String, now: Long): Checked? {
+            val known = checks.filter { it.works(url, now) != null }.sortedByDescending { it.at }
+            val newest = known.firstOrNull() ?: return null
+            return if (newest.works(url, now) == true || newest.home) newest else known.firstOrNull { it.home && it.works(url, now) == true } ?: newest
+        }
     }
 }
 
@@ -113,8 +177,8 @@ data class Health(val okAt: Long = 0, val failAt: Long = 0, val kind: Kind? = nu
     private fun valid(t: Long, now: Long) = t in 1..now
 
     fun ok(now: Long) = Health(okAt = now)
-    /** A failure while the TV is offline says nothing about the stream: what was known is kept. */
-    fun fail(k: Kind, now: Long) = if (k == Kind.LOCAL_NETWORK) this else copy(failAt = now, kind = k, fails = fails + 1)
+    /** A failure of the TV itself ([Kind.ours]) says nothing about the stream: what was known is kept. */
+    fun fail(k: Kind, now: Long) = if (k.ours) this else copy(failAt = now, kind = k, fails = fails + 1)
 
     fun succeeded(now: Long) = valid(okAt, now) && (!valid(failAt, now) || okAt >= failAt)
     fun failedRecently(now: Long) = valid(failAt, now) && !succeeded(now) && now - failAt < DAY

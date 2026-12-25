@@ -13,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 
 /**
- * The TV guide, from the same two XMLTV files the Kodi interface used (France TNT, Portugal). Downloaded by the TV
+ * The TV guide: the same two XMLTV files the Kodi interface used (France TNT, Portugal), then the catalog's own, one small
+ * file made from the platforms' and the other countries' guides (tools/guide.py). Downloaded by the TV
  * every 12 hours, read as a stream, and only the next 30 hours (and the last 4) of the channels kept.
  * A channel gets a guide the way IPTV Simple found it, without guessing between namesakes: its tvg-id, then a
  * display name equal to its name, then a loose name that only one guide channel has, in its own country only.
@@ -29,7 +30,21 @@ object Guide {
     val SOURCES = listOf(
         Source("fr", "https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz", "fr"),
         Source("pt", "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz", "pt"),
+        // in this file's own cache format (writeCache), its channels named by tvg-id or by address ("k:" + urlKey)
+        Source("iptv4free", "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/guide.txt.gz", ""),
     )
+
+    private const val PERSONAL = "personal"
+
+    /** The guide the user's own list names in its header: for its channels, whatever their country (""). */
+    private fun personal() = Store.personalGuide.takeIf { it.isNotEmpty() }?.let { Source(PERSONAL, it, "") }
+
+    fun forgetPersonal(c: Context) {
+        file(c, Source(PERSONAL, "", "")).delete()
+        set(parsed - PERSONAL)
+    }
+
+    private fun wanted(): List<Source> = SOURCES + listOfNotNull(personal())
 
     /** Guide channel ids by lowercased id, display name and loose name; a name two channels share maps to none. */
     class Index {
@@ -59,6 +74,7 @@ object Guide {
     private const val MAX_AGE = 12 * 3600_000L
     private const val PAST = 4 * 3600_000L
     private const val AHEAD = 30 * 3600_000L
+    private const val MAX_XML = 400L shl 20 // inflated bytes: a broken or hostile guide never fills the TV's memory or time
     // names the TNT guide spells otherwise (from the IPTV4FREE list builder)
     private val ALIASES = mapOf("tfx" to "NT1.fr", "rmcstory" to "Numero23.fr", "lequipe" to "LEquipe21.fr",
         "lcp" to "LaChaineParlementaire.fr", "m6" to "M6.fr", "tmc" to "TMC.fr")
@@ -72,12 +88,14 @@ object Guide {
     private fun file(c: Context, s: Source) = File(c.filesDir, "guide-${s.name}.txt")
 
     /** True when a source's copy is missing or older than 12 hours. */
-    fun stale(c: Context) = SOURCES.any { val f = file(c, it); !f.exists() || System.currentTimeMillis() - f.lastModified() !in 0..MAX_AGE }
+    fun stale(c: Context) = wanted().any { val f = file(c, it); !f.exists() || System.currentTimeMillis() - f.lastModified() !in 0..MAX_AGE }
 
     /** Reads the copies kept on the TV. Blocking. */
     fun load(c: Context) {
         val out = HashMap<String, Parsed>()
-        for (s in SOURCES) try {
+        val names = wanted().map { file(c, it).name }
+        c.filesDir.listFiles { f -> f.name.startsWith("guide-") && f.name !in names }?.forEach { it.delete() } // copies of guides no longer used
+        for (s in wanted()) try {
             val f = file(c, s)
             if (f.exists()) out[s.name] = f.bufferedReader().use { readCache(it.lineSequence()) }
         } catch (e: Exception) {
@@ -91,8 +109,15 @@ object Guide {
         val out = HashMap(parsed)
         var ok = 0
         val now = System.currentTimeMillis()
-        for (s in SOURCES) try {
-            val p = try { download(s, now) } catch (e: IOException) { Log.w(TAG, "guide ${s.name}: $e, second try"); download(s, now) } // a reset was seen once on the TV
+        for (s in wanted()) try {
+            val f = file(c, s)
+            val since = if (f.exists() && s.name in parsed) f.lastModified() else 0L
+            val p = try { download(s, now, since) } catch (e: IOException) { Log.w(TAG, "guide ${s.name}: $e, second try"); download(s, now, since) } // a reset was seen once on the TV
+            if (p == null) { // 304: the copy on the TV is current
+                f.setLastModified(now)
+                ok++
+                continue
+            }
             if (p.progs.isEmpty()) throw IOException("no programme")
             val tmp = File(c.filesDir, "guide-${s.name}.tmp")
             tmp.bufferedWriter().use { w -> writeCache(p, w) }
@@ -107,17 +132,39 @@ object Guide {
         return ok
     }
 
-    private fun download(s: Source, now: Long): Parsed {
+    /** null when the server answers that [since] is still current (conditional request, 304). */
+    private fun download(s: Source, now: Long, since: Long): Parsed? {
         val http = URL(s.url).openConnection() as HttpURLConnection
         try {
             http.connectTimeout = 10_000
             http.readTimeout = 30_000
             http.setRequestProperty("User-Agent", "IPTV4FREE (Android TV)")
+            if (since > 0) http.ifModifiedSince = since
+            if (http.responseCode == 304) return null
             if (http.responseCode != 200) throw IOException("HTTP ${http.responseCode}")
-            return http.inputStream.use { raw -> GZIPInputStream(raw.buffered()).use { parse(Xml.newPullParser(), it, now - PAST, now + AHEAD) } }
+            return http.inputStream.use { raw -> Capped(inflated(raw), MAX_XML).use {
+                if (s.url.endsWith(".txt.gz")) readCache(it.bufferedReader().lineSequence()) else parse(Xml.newPullParser(), it, now - PAST, now + AHEAD)
+            } }
         } finally {
             http.disconnect()
         }
+    }
+
+    /** Gzip or plain XML, by its first two bytes: a personal list may name either. */
+    internal fun inflated(raw: InputStream): InputStream {
+        val b = raw.buffered()
+        b.mark(2)
+        val gzip = b.read() == 0x1f && b.read() == 0x8b
+        b.reset()
+        return if (gzip) GZIPInputStream(b) else b
+    }
+
+    /** Streamed inflation that stops past [max] bytes. */
+    internal class Capped(input: InputStream, private val max: Long) : java.io.FilterInputStream(input) {
+        private var n = 0L
+        private fun count(k: Int) = k.also { if (it > 0) { n += it; if (n > max) throw IOException("guide over $max bytes") } }
+        override fun read(): Int = super.read().also { if (it >= 0) count(1) }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = count(super.read(b, off, len))
     }
 
     private fun set(p: Map<String, Parsed>) {
@@ -137,11 +184,17 @@ object Guide {
 
     fun match(ch: Channel, country: String): String? = match(ch, country, parsed)
 
-    internal fun match(ch: Channel, country: String, guides: Map<String, Parsed>): String? {
-        for (s in SOURCES) {
-            if (country.isNotEmpty() && country != s.country) continue
-            val ix = guides[s.name]?.index ?: continue
-            val key = matchKey(ch.title)
+    internal fun match(ch: Channel, country: String, guides: Map<String, Parsed>, now: Long = System.currentTimeMillis()): String? {
+        val key = matchKey(ch.title)
+        val sources = SOURCES.filter { country.isEmpty() || country == it.country || it.country.isEmpty() }.sortedBy { it.country != country }
+        for (s in sources + Source(PERSONAL, "", "")) { // its country's guide has the summaries, ours only the hours and titles
+            val guide = guides[s.name] ?: continue
+            val ix = guide.index
+            if (s.country.isEmpty() && s.name != PERSONAL) { // made for these very channels: named exactly, never by a likeness
+                for (cid in listOf(ch.id.trim().lowercase(), "k:" + urlKey(ch.url)))
+                    ix.ids[cid]?.takeIf { id -> (guide.progs[id]?.lastOrNull()?.stop ?: 0) > now }?.let { return it } // an old copy says nothing any more
+                continue
+            }
             for (cid in listOfNotNull(ALIASES[key], ch.id, ch.id.substringBefore('@'))) ix.ids[cid.trim().lowercase()]?.let { return it }
             ix.display[ch.title.trim().lowercase()]?.let { return it }
             ix.names[key]?.let { return it }

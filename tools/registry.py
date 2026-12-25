@@ -103,13 +103,16 @@ def build(seed, channels, feeds, catalog, listed, today):
             seen.add(ch["id"])
             over = seed.get("overrides", {}).get(ch["id"], {})
             vs = variants(ch, by_channel.get(ch["id"], []), set(g.get("countries", [])))
+            for country in over.get("discontinued", {}):
+                vs.pop(country, None)
             by_feed = {}  # one entry per variant: a feed broadcast in several countries stays one channel
             for cc, f in sorted(vs.items()):
                 by_feed.setdefault(f["id"] if f else "", (f, []))[1].append(cc)
             for fid, (f, ccs) in by_feed.items():
                 cc = iso(ch["country"]) if iso(ch["country"]) in ccs else ccs[0]
-                mine = [i for i in sources.get(ch["id"], []) if not i.get("c") or iso(i["c"]) in ccs]
-                access = [] if mine else list(provider.get("access", []))
+                # the only variant of a channel takes any source of that channel; among several, the country decides
+                mine = [i for i in sources.get(ch["id"], []) if len(by_feed) == 1 or not i.get("c") or iso(i["c"]) in ccs]
+                access = [] if mine else list(over.get("access", provider.get("access", [])))
                 if not mine and ch["id"] in listed:
                     access.append("SOURCE_NOT_AUTHORIZED")
                 if not mine and not access:
@@ -128,6 +131,7 @@ def build(seed, channels, feeds, catalog, listed, today):
                     "priority": g["priority"],
                     "provider": g.get("provider"),
                     "app": provider.get("app"),
+                    "operators": provider.get("operators") if not mine and "PT" in ccs else None,
                     "page": over.get("page"),
                     "sources": [{"name": i["n"], "from": i.get("s", "")} for i in mine],
                     "access": access,
@@ -150,6 +154,8 @@ def self_check():
     assert r["PT"]["status"] == "AVAILABLE" and r["PT"]["access"] == [], r  # a PT source never serves the GB variant
     assert r["GB"]["access"] == ["SUBSCRIPTION_REQUIRED", "SOURCE_NOT_AUTHORIZED"], r
     assert build(seed, [dict(ch, closed="2025-01-01")], feeds, cat, set(), "2026-01-01") == []
+    home = {"checked": "d", "rows": [{"items": [{"n": "X", "id": "X.uk", "c": "uk"}]}]}  # a channel made in the UK for Portugal only (Euronews Portuguese is .fr)
+    assert build(seed, [ch], [dict(feeds[0], broadcast_area=["c/PT"])], home, set(), "2026-01-01")[0]["status"] == "AVAILABLE"
     one = build(seed, [ch], feeds[:1], cat, set(), "2026-01-01")  # one feed for GB and PT: one channel, two countries
     assert [(e["id"], e["country"], e["countries"], e["status"]) for e in one] == [("X.uk", "GB", ["GB", "PT"], "AVAILABLE")], one
 
@@ -158,11 +164,12 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--refresh", action="store_true")
     p.add_argument("--out", type=Path, default=ROOT / "hub/src/main/assets/registry.json")
+    p.add_argument("--catalog", type=Path, default=ROOT / "hub/src/main/assets/catalog.json")
     a = p.parse_args(argv)
     self_check()
     seed = json.loads((ROOT / "tools/priority_channels.json").read_text(encoding="utf-8"))
-    catalog = json.loads((ROOT / "hub/src/main/assets/catalog.json").read_text(encoding="utf-8"))
-    playlist = ROOT / "tools/.cache/iptv-org.m3u"  # every stream iptv-org lists (tools/probe_streams.py's download)
+    catalog = json.loads(a.catalog.read_text(encoding="utf-8"))
+    playlist = ROOT / "tools/.cache/sources/iptv-org.m3u"  # every stream iptv-org lists (tools/sources.py's copy)
     listed = set(TVG_ID.findall(playlist.read_text(encoding="utf-8", errors="replace"))) if playlist.is_file() else set()
     today = datetime.date.today().isoformat()
     entries = build(seed, download("channels", a.refresh), download("feeds", a.refresh), catalog, listed, today)
