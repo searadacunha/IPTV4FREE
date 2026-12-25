@@ -211,7 +211,8 @@ def sync(write, rollback=None, now=None, resume=False):
         docs = {e: dict(json.loads(read(f, rollback)), at=now) for e, f in FILES.items()}
         source = {"hold": rollback}
     else:
-        run = choose(gh("actions/workflows/android-tv-release-build.yml/runs?status=success&per_page=100")["workflow_runs"], heads, state.get("run", 54))
+        # not "?status=success": GitHub's own filter was minutes behind the list on 2026-12-25
+        run = choose(gh("actions/workflows/android-tv-release-build.yml/runs?per_page=100")["workflow_runs"], heads, state.get("run", 54))
         if not run:
             return print("No newer validated release or main head")
         sha, mine = run["head_sha"], state.get("blobs", {})
