@@ -59,7 +59,7 @@ object YouTubeLives {
         val key = groups.joinToString(",")
         val at = System.currentTimeMillis()
         cache[key]?.takeIf { at - it.first in 0 until FRESH }?.let { return it.second }
-        val all = JSONObject(c.assets.open("youtube.json").bufferedReader().use { it.readText() }).getJSONArray("channels").objects()
+        val all = Catalog.part(c, "youtube").getJSONArray("channels").objects()
         val pool = Executors.newFixedThreadPool(8)
         val live = try {
             pool.invokeAll(all.filter { it.getString("g") in groups }.map { o -> Callable { live(o) } }, 30, TimeUnit.SECONDS)
@@ -75,7 +75,7 @@ object YouTubeLives {
     class Permanent(val ch: Channel, val lang: String, val loop: Boolean)
 
     /** Those of youtube.json's "permanent". YouTube is asked nothing before one of them is opened ([openYouTube]). */
-    fun permanent(c: Context): List<Permanent> = permanent(JSONObject(c.assets.open("youtube.json").bufferedReader().use { it.readText() }))
+    fun permanent(c: Context): List<Permanent> = permanent(Catalog.part(c, "youtube"))
 
     internal fun permanent(o: JSONObject): List<Permanent> = o.optJSONArray("permanent")?.objects().orEmpty().map {
         Permanent(Channel(it.getString("n"), "https://www.youtube.com/channel/${it.getString("c")}/live", it.optString("i"), "YouTube", "YouTube"), it.getString("l"), it.optBoolean("loop"))

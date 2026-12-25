@@ -39,6 +39,9 @@ object Library {
     @Synchronized
     fun get(c: Context): List<Info> = all ?: build(c).also { l -> byUrl = l.associateBy { it.ch.url }; all = l }
 
+    @Synchronized
+    fun forget() { all = null }
+
     /** The channel's entry, for its number, country and groups; null for a channel of a public playlist. */
     fun info(url: String) = byUrl[url]
 

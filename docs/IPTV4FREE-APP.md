@@ -57,7 +57,8 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
   YouTube app.
 - **TÉLÉVISION → Portugal → National** and **France → TNT** also list the national channels without a source here (SIC,
   CMTV, TF1, France 2...) with the reason, so a missing channel is never a silent one.
-- The catalog and its checks are downloaded at most every six hours; a refresh shows at the next start. Favourites and
+- The checks are downloaded at most every six hours, the catalog as soon as its manifest changes, also in the background
+  ([one catalog on every TV](CATALOG-SYNC.md)); it shows when the app is opened again. Favourites and
   history keep their place when a channel's source changes.
 - **Settings → Data → My personal list** takes M3U or JSON, and uses the guide the list names.
 - A channel's details say "playback checked" only when its picture was decoded, "answered" otherwise.

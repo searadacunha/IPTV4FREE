@@ -4,6 +4,8 @@
     <!-- no microphone: voice search goes through the TV's own keyboard; the network state tells a dead stream from the TV being offline -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- the catalog's background check goes on after the TV restarts -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -45,6 +47,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service android:name=".SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
         <!-- WATCHED and CINEFUSE, formerly apps of their own (same sources, ../src and ../cinefuse/src): inside IPTV4FREE only -->
         <activity
             android:name="com.local.watchedtv.MainActivity"

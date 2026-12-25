@@ -102,7 +102,8 @@ jobs:
             cp "$GITHUB_WORKSPACE/report.md" report.md
             git add health.json history.json github-actions.json report.md
           fi
-          for f in catalog.json guide.txt.gz; do
+          # the catalog has one writer, tools/catalog_sync.py: its manifest would not match another one's file
+          for f in guide.txt.gz; do
             if [ -f "$GITHUB_WORKSPACE/out/$f" ]; then cp "$GITHUB_WORKSPACE/out/$f" "$f"; git add "$f"; fi
           done
           git diff --cached --quiet && { echo "nothing changed"; exit 0; }

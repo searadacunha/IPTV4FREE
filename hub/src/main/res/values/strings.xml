@@ -12,6 +12,7 @@
     <string name="lang_de" translatable="false">Deutsch</string>
     <string name="lang_it" translatable="false">Italiano</string>
     <string name="lang_ar" translatable="false">العربية</string>
+    <string name="edition" translatable="false">public</string>
     <string name="default_ui_lang" translatable="false"></string>
     <string name="default_audio_langs" translatable="false"></string>
     <string name="terms_free">Free</string>

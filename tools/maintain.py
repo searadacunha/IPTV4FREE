@@ -221,8 +221,8 @@ def guide():
 
 
 def publish():
-    """What the app downloads goes to the branch `health` (one commit on top of it, no checkout); the repository's own copy
-    is offered as a pull request from a bot branch. Never main, never forced, never merged."""
+    """The checks and the guide go to the branch `health` (one commit on top of it, no checkout); the catalog is offered as a
+    pull request from a bot branch, and reaches the TVs from there (tools/catalog_sync.py, its only writer on `health`). Never main, never forced, never merged."""
     if not PUBLISH:
         return {"skipped": "IPTV4FREE_PUBLISH is not 1: nothing leaves this computer"}
     if not rows(CURRENT):
@@ -231,7 +231,7 @@ def publish():
     with tempfile.TemporaryDirectory() as d:
         index = {"GIT_INDEX_FILE": f"{d}/index"}
         run(["git", "read-tree", "FETCH_HEAD"], env=index)
-        for name, f in (("catalog.json", CURRENT / "catalog.json"), ("health-home.json", HEALTH / "health-home-pt.json"), ("guide.txt.gz", STATE / "guide.txt.gz")):
+        for name, f in (("health-home.json", HEALTH / "health-home-pt.json"), ("guide.txt.gz", STATE / "guide.txt.gz")):
             if f.is_file():
                 blob = run(["git", "hash-object", "-w", f]).stdout.strip()
                 run(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{name}"], env=index)

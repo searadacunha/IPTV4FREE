@@ -396,7 +396,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             live("set/about", t(R.string.set_about), label) {
                 listOf(Setting("", t(R.string.version), pm.getPackageInfo(c.packageName, 0).versionName.orEmpty()),
                     Setting("", c.getString(R.string.about_lists, lib.size)),
-                    Setting("", c.getString(R.string.catalog_info, Catalog.all(c).size), Catalog.checked),
+                    Setting("", c.getString(R.string.catalog_info, Catalog.all(c).size), Catalog.checked + " · " + Catalog.digest.take(8)),
                     Setting("", c.getString(R.string.about_guide, Guide.channels())))
             },
         )

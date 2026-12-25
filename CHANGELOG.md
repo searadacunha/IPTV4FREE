@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.2.5 (versionCode 15), 2026-12-25 · candidate
+
+- **One catalog on every TV** ([docs/CATALOG-SYNC.md](docs/CATALOG-SYNC.md)). The app follows a manifest: version, number of channels, digest of their ids,
+  SHA-256 and the commit that holds the file. Channels, addresses, logos, rows, tvg-ids, priority entries and YouTube accounts change without a new APK.
+- Checked at the start and every two hours in the background, also after the TV restarted. A new catalog shows when the app is opened again, never while something plays.
+- A catalog the app could not load is set aside for a day and the one before it comes back; `catalog_sync.py --rollback` does the same on every TV.
+- The lab edition has its own catalog: the public one and `catalog/lab.json`, 231 channels each with the proof of its origin. The owner's private lists are neither published nor synchronised.
+- The guide of the catalog's channels (`guide.txt.gz`) is published twice a day.
+- `tools/catalog_parity.py` compares every connected TV with the manifest without showing anything on it.
+- From 4.2.1 to 4.2.4: franceinfo from its own site, official access of the TNT channels without a free stream here, a stuck Fire TV decoder told apart from a dead stream.
+
 ## 4.2 (versionCode 10), 2026-12-24 · candidate
 
 - 2,595 catalog channels including 287 sports channels. The 57 additions and one extra TV9 Telugu fallback each passed a two-minute home playback check in Portugal and a visual review. The previous 2,538 entries retain their primary addresses.

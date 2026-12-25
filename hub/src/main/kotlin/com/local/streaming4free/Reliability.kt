@@ -133,6 +133,8 @@ fun candidates(chosen: Channel, catalog: List<Channel>, runtime: List<Channel>, 
     return if (failing && others.any(::works)) (others + chosen.url).sortedByDescending(::rank) else listOf(chosen.url) + others
 }
 
+fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
 /** The key of a URL in the health files of tools/check_streams.py: 12 hex digits of its SHA-1, the URL itself is not published. */
 fun urlKey(url: String): String = URL_KEYS.getOrPut(url) {
     val sha = MessageDigest.getInstance("SHA-1").digest(url.toByteArray())

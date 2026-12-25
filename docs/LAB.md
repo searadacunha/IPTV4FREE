@@ -5,7 +5,7 @@ IPTV4FREE has two builds of the same app (`hub/`, Gradle flavor dimension `dist`
 | | public | lab |
 |---|---|---|
 | Who builds it | anyone, from a clean clone; CI | the owner of a TV, on their own computer |
-| Channels | the checked catalog (`hub/src/main/assets/catalog.json`), official streams, personal lists imported in the app | the same, plus the private lists of the lab folder |
+| Channels | the checked catalog (`hub/src/main/assets/catalog.json`), official streams, personal lists imported in the app | the same, plus `catalog/lab.json` ([synchronised](CATALOG-SYNC.md)) and the private lists of the lab folder (never published) |
 | Interface language | the TV's language (English when it has no translation) | French by default, changeable in Settings |
 | Gradle | `./gradlew assemblePublicRelease` | `./gradlew assembleLabRelease` |
 | APK | `hub/build/outputs/apk/public/release/streaming4free-hub-public-release.apk` | `hub/build/outputs/apk/lab/release/streaming4free-hub-lab-release.apk` |
