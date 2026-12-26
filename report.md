@@ -1,18 +1,18 @@
-# Stream check, github-actions, 2026-12-26 11:03 UTC
+# Stream check, github-actions, 2026-12-26 20:11 UTC
 
-2953 URLs, 2857 working. Channels: 2437, 2355 working once the app's fallbacks are counted.
+2953 URLs, 2864 working. Channels: 2437, 2364 working once the app's fallbacks are counted.
 
 | List | Channels | Working | Not checked (this computer's network) |
 |---|---:|---:|---:|
-| catalog | 2437 | 2355 | 0 |
+| catalog | 2437 | 2364 | 0 |
 
 | What failed (URLs) | Number | Detail |
 |---|---:|---|
-| The stream itself | 23 | HTTP404 16, EMPTY 4, SEGMENT404 3 |
-| Access refused: rights or territory | 53 | HTTP403 52, HTTP401 1 |
-| Its server or the way to it | 20 | TIMEOUT 7, UNREACHABLE 6, HTTP500 2, TLS 1, HTTP523 1, DNS 1, VARIANT0 1, SEGMENT0 1 |
+| The stream itself | 23 | HTTP404 17, EMPTY 2, VARIANT404 2, SEGMENT404 1, VARIANT400 1 |
+| Access refused: rights or territory | 57 | HTTP403 56, HTTP401 1 |
+| Its server or the way to it | 9 | TIMEOUT 3, HTTP503 1, TLS 1, HTTP500 1, HTTP523 1, DNS 1, SEGMENT0 1 |
 
-Since the last run: 36 stopped working: AlternaTV, BIG Civic Channel, CNN Portugal, Canal 3 Tacural, Claro Sports FAST, DAZN Darts x Pluto TV, DAZN Heldinnen x Pluto TV, Detroit Channel 21, Detroit Channel 22, Detroit Channel 68, FB TV, HGPTV, Kiss TV, My Padel TV, NW Economie, NW Info, NW Info 2, NW Magazine, ORTB TV, Pluto TV Sport NO, Pluto TV Sport NO, RTP 2, RTP Africa, RTP Africa, Rádio Sines, TGRT Haber, TRT 1, TV UFOP, TVE Bahia, TVE RS
-15 work again: ADN TV, ALWifak News TV, Anime Vision Classics, Astrahan.Ru Sport, Astrahan.Ru Sport, Canal 4 Mancha, Canal Doñana, Canal Pulpo TV, Galaxy TV, KTV Bangla, RTP Memoria, RTP Memoria, Radio TV Basse-Terre, Surf Channel TV, TV Caravelas
+Since the last run: 16 stopped working: ACTV, Amani TV, Anime Vision Classics, BX1, El Centro TV, Islas Canarias TV, La 2, La 2, La 2 Canarias, Madani Channel Bangla, RTNB TV, Radio TV Basse-Terre, Surf Channel TV, TV Zoom, Telesambre, teleSUR
+23 work again: AlternaTV, CNN Portugal, Canal 3 Tacural, Canal 5 TV Max, Cosmos TV, HGPTV, MMA TV, MTV Rocks LatAm, RTP Africa, RTP Africa, Rádio Sines, SIPSE TV 8.1, Sonovision, TGRT Haber, TRT 1, TV UFOP, TVE Bahia, TVI, TVI Ficção, TVI Internacional, TVI Reality, Telemotril, V+ TVI
 
 
