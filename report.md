@@ -1,18 +1,18 @@
-# Stream check, github-actions, 2026-12-27 11:14 UTC
+# Stream check, github-actions, 2026-12-27 20:44 UTC
 
-2953 URLs, 2864 working. Channels: 2437, 2363 working once the app's fallbacks are counted.
+2953 URLs, 2863 working. Channels: 2437, 2365 working once the app's fallbacks are counted.
 
 | List | Channels | Working | Not checked (this computer's network) |
 |---|---:|---:|---:|
-| catalog | 2437 | 2363 | 0 |
+| catalog | 2437 | 2365 | 0 |
 
 | What failed (URLs) | Number | Detail |
 |---|---:|---|
-| The stream itself | 23 | HTTP404 17, EMPTY 4, SEGMENT404 2 |
-| Access refused: rights or territory | 53 | HTTP403 52, HTTP401 1 |
-| Its server or the way to it | 13 | TIMEOUT 4, TLS 2, SEGMENT0 2, DNS 2, HTTP503 1, HTTP500 1, HTTP523 1 |
+| The stream itself | 22 | HTTP404 14, EMPTY 5, SEGMENT404 2, AUDIO 1 |
+| Access refused: rights or territory | 56 | HTTP403 55, HTTP401 1 |
+| Its server or the way to it | 12 | TIMEOUT 5, HTTP503 2, SEGMENT0 2, TLS 2, HTTP500 1 |
 
-Since the last run: 24 stopped working: 3 Palavrinhas, ADN TV, BFM Alsace, BFM Business, BFM Cote d'Azur, BFM DICI Alpes du Sud, BFM DICI Haute-Provence, BFM Grand Lille, BFM Grand Littoral, BFM Lyon, BFM Marseille, BFM Normandie, BFM Tech & Co, BFM Var, Canal 5 TV Max, Digital Channel, HGPTV, JDS-TV, La 8 Mediterráneo, ONDA DIGITAL, RTP Acores, RTP Acores, Sonovision, TRT 1
-13 work again: 24h Canarias, Anime Vision, GUKA TB, Galaxy TV, Ishtar TV SD, Islas Canarias TV, MMA TV, RTP 1, RTP 1, RTP 1, Stingray Today's Latin Pop, TGRT Haber, Un gars, une fille
+Since the last run: 13 stopped working: Anime Vision, CNA, Canal Sete, ILTV, JapanimTV, MMA TV, Multicable TV Las Vegas, RTP Memoria, RTP Memoria, Radio TV Basse-Terre, Stingray Hit List, TGRT Haber, WTV
+12 work again: ADN TV, Anime Vision Classics, Canal Doñana, Colimdo TV, Digital Channel, HGPTV, Kiss TV, ONDA DIGITAL, RTP Acores, RTP Acores, TRT 1, Telemotril
 
 
