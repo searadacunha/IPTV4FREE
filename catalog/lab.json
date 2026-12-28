@@ -310,7 +310,8 @@
    {"n": "Juventus Play", "u": "https://amg27604-amg27604c3-amgplt0148.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg27604-amg27604c3-amgplt0148/playlist.m3u8", "id": "juventusplay.fast", "p": "host"},
    {"n": "AYM Sports 2", "u": "https://aym-laspo.otteravision.com/aym/laspo/laspo.m3u8", "id": "aymsports2.fast", "p": "host"},
    {"n": "NHL", "u": "https://nhl-firetv.amagi.tv/playlist1080p.m3u8", "id": "nhl.fast", "p": "host"},
-   {"n": "Peer TV Alto Adige", "u": "https://iptv.peer.biz/live/peertv-it.m3u8", "l": "https://www.peer.biz/peertv-iptv/peer-tv-alto-adige.png", "id": "PeerTVAltoAdige.it@SD", "p": "host", "c": "it"}
+   {"n": "Peer TV Alto Adige", "u": "https://iptv.peer.biz/live/peertv-it.m3u8", "l": "https://www.peer.biz/peertv-iptv/peer-tv-alto-adige.png", "id": "PeerTVAltoAdige.it@SD", "p": "host", "c": "it"},
+   {"l": "https://image.xumo.com/v1/channels/channel/99992216/400x200.png?type=white_cropped", "q": "720p", "n": "SPORTDIGITAL FUSSBALL (LG Channels)", "u": "https://d29h829bjuxghm.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99992216", "id": "sportdigitalfussballlg.fast", "p": "host"}
   ]},
   {"cat": "docs", "row": "int", "items": [
    {"n": "4K Travel", "u": "https://streams2.sofast.tv/sofastplayout/33c31ac4-51fa-46ae-afd0-0d1fe5e60a80_0_HLS/master.m3u8", "id": "travel.fast", "p": "host"},
