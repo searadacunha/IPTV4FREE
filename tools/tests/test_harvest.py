@@ -228,12 +228,13 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(read, [("a/b", set())])  # once, everything; then only what changed
 
     def test_a_repository_is_not_read_when_the_quota_is_spent(self):
-        with patch.object(h, "gh", side_effect=lambda path, **q: {"rate": {"remaining": 0}} if path == "rate_limit" else None):
+        said = lambda text: patch.object(h, "run", return_value=SimpleNamespace(returncode=1, stdout=text, stderr=""))  # noqa: E731
+        with said('{"message": "API rate limit exceeded for user ID 1."}'):  # whatever the counter of rate_limit says
             self.assertIsNone(h.playlists({"name": "a/b", "branch": "main"}, set()))
-        with patch.object(h, "gh", side_effect=lambda path, **q: {"rate": {"remaining": 900}} if path == "rate_limit" else None):
+        with said('{"message": "Not Found"}'):
             self.assertEqual(h.playlists({"name": "a/b", "branch": "main"}, set()), ([], 0, []))  # deleted or empty: read, nothing there
         self.db.execute("insert into repos(name, pushed) values('a/b', '1')")
-        with patch.object(h, "gh", return_value=None), patch.object(h, "playlists", return_value=None):
+        with patch.object(h, "gh", side_effect=h.Spent), patch.object(h, "playlists", return_value=None):
             h.github(self.db, self.base, CTX, 10 * h.DAY)
         self.assertEqual(self.db.execute("select checked from repos").fetchone()[0], 0)
 

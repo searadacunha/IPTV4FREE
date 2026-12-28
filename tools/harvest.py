@@ -558,9 +558,16 @@ def guides(db, base, ctx, now):
     log(f"guides: {len(ctx['events'])} channels announce sport")
 
 
+class Spent(Exception):
+    """GitHub refuses for now: its quota is spent."""
+
+
 def gh(path, **q):
-    """GitHub's API through gh and its own login; None when it does not answer or when the quota is spent."""
+    """GitHub's API through gh and its own login; None when it does not answer. A refusal for the quota is told by its words: the
+    counter of rate_limit still showed 4 975 calls left while every call was refused (2026-12-28)."""
     r = run(["gh", "api", "-X", "GET", path, *(x for k, v in q.items() for x in ("-f", f"{k}={v}"))], cwd=STATE)
+    if r.returncode and "rate limit" in (r.stdout + r.stderr).lower():
+        raise Spent(path)
     try:
         return json.loads(r.stdout) if not r.returncode else None
     except ValueError:
@@ -571,8 +578,9 @@ def playlists(repo, seen):
     """([sha of each playlist read], how many entries, those whose address may be opened) of a repository: what no other one had (GitHub gives
     equal files the same sha). Only the network and this memory: several repositories at once. None once GitHub's quota is spent: that
     says nothing of the repository, which stays to be read."""
-    tree = gh(f"repos/{repo['name']}/git/trees/{urllib.parse.quote(repo['branch'] or 'HEAD', safe='')}", recursive=1)
-    if tree is None and (gh("rate_limit") or {"rate": {"remaining": 0}})["rate"]["remaining"] < 5:
+    try:
+        tree = gh(f"repos/{repo['name']}/git/trees/{urllib.parse.quote(repo['branch'] or 'HEAD', safe='')}", recursive=1)
+    except Spent:
         return None
     files = [f for f in (tree or {}).get("tree", []) if f["type"] == "blob" and LISTS.search(f["path"]) and 100 < f.get("size", 0) < 8 << 20 and f["sha"] not in seen]
     files.sort(key=lambda f: (not NEAR.search(f["path"]), f["path"].count("/"), -f["size"]))
@@ -596,8 +604,8 @@ def playlists(repo, seen):
     return shas, entries, list(kept.values())
 
 
-def github(db, base, ctx, now):
-    """Asks GitHub a few of its questions, the longest unasked first, then reads the repositories not read since their last change."""
+def questions(db, now):
+    """Asks GitHub a few of its questions, the longest unasked first: repositories to read."""
     since = (datetime.date.today() - datetime.timedelta(days=180)).isoformat()
     asked = dict(db.execute("select q, at from asked"))
     for q in sorted((q for q in REPOS if now - asked.get(q, 0) > DAY), key=lambda q: asked.get(q, 0))[:4]:
@@ -617,6 +625,12 @@ def github(db, base, ctx, now):
             for i in d["items"]:
                 db.execute("insert or ignore into repos(name, branch, licence, pushed) values(?,?,?,?)", (i["repository"]["full_name"], "", "", "code"))
             db.execute("insert or replace into asked values(?,?)", (q, now))
+
+
+def github(db, base, ctx, now):
+    """A few questions, then the repositories not read since their last change."""
+    with contextlib.suppress(Spent):  # searches have a quota of their own
+        questions(db, now)
     db.commit()
     if get(db, "rules") != RULES:  # what was turned away by the rules before may be let in by these: every list is read again
         db.execute("delete from blobs")
