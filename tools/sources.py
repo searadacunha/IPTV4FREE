@@ -69,7 +69,7 @@ def bare(url):
     """A free platform's address without what serves its advertisers: only the channel's number stays, where the path names nobody.
     Measured on 2026-12-28 on eight streams of each of forty servers: 31 play the same without any parameter. shortcut: the others
     (NEW ID, Aniview, FUNKE...) want keys or more parameters and are lost; worth a rule of their own if a wanted channel is only there."""
-    head, _, query = url.partition("?")
+    head, _, query = url.partition("#")[0].partition("?")
     kept = [f for f in query.split("&") if CHANNEL.fullmatch(f) and not re.search(r"[\[{]|%5B|%7B", f, re.I)]  # "[CHANNEL]" is for the TV to fill in
     return head + ("?" + "&".join(kept) if kept else "")
 
@@ -619,7 +619,8 @@ class Harvested(AuditedPublic):
     # platforms that only carry channels handed to them by their owners; a general CDN (CloudFront, Akamai...) is not one
     PLATFORMS = re.compile(r"(^|\.)(amagi\.tv|wurl\.(com|tv)|frequency\.stream|otteravision\.com|ottera\.tv|sofast\.tv|transmit\.live|"
                            r"getpublica\.com|its-newid\.net|daiconnect\.com)$")
-    OWN = re.compile(r"(^|\.)(samsungtv\.plus|fast\.rakuten\.tv|jmp2\.uk)$")  # a platform's own servers; jmp2.uk: only its name and its channel's number
+    # a platform's own servers, whole addresses; jmp2.uk only redirects a channel's number to its platform
+    OWN = re.compile(r"^https?://(?:(?:[\w-]+\.)+(?:samsungtv\.plus|fast\.rakuten\.tv)/|jmp2\.uk/(?:stvp|plu|rok)-\w+|epg\.provider\.plex\.tv/library/parts/[0-9a-f-]+\.m3u8$)")
 
     def rights(self, c):
         """The rule of the audited list, and two for the free platforms, whose addresses may lack an extension or name the channel in a
@@ -627,7 +628,7 @@ class Harvested(AuditedPublic):
         for this channel. Never a pay brand, a key, nor a parameter that says something else."""
         url, proof = urllib.parse.urlsplit(c["url"]), c.get("proof") or {}
         if url.scheme == "https" and c["url"] == bare(c["url"]) and not (url.fragment or url.username or c.get("headers") or c.get("drm")) and provenance.allowed(c):
-            if self.PLATFORMS.search(url.hostname or "") or self.OWN.search(url.hostname or "") or ps.PLEX_LINK.match(c["url"]):
+            if self.PLATFORMS.search(url.hostname or "") or self.OWN.match(c["url"]):
                 return "official platform"
             if proof.get("how") == "line-up" and 0 <= (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days < provenance.MAX_AGE \
                     and (ps.official(c["name"], c["url"]) or Lineup.HOSTS.search(url.hostname or "")):

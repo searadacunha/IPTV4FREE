@@ -184,27 +184,43 @@ def alike(a, b):
         and difflib.SequenceMatcher(None, a, b).ratio() > 0.92
 
 
+GENERIC = set("tv the channel canal chaine network hd fhd uhd sd fast live free 24 7 247 en in de of la le el y and by official presented".split())
+
+
+def signature(name):
+    """A name down to the words that tell the channel apart: "beIN SPORTS XTRA en Español" and "Bein Sports Xtra Espanol" are one."""
+    said = re.findall(r"[^\W_]+", fold(name))
+    return frozenset(w for w in said if w not in GENERIC) or frozenset(said)
+
+
 class Base:
     """The catalog to complete, by address, by channel and by name."""
 
     def __init__(self, catalog):
         self.items = [i for r in catalog["rows"] for i in r["items"]]
         self.known = {sources.address(u) for i in self.items for u in [i["u"], *i.get("a", [])]}
-        self.identity, self.channel, self.name = {}, {}, {}
+        self.identity, self.channel, self.name, self.signed = {}, {}, {}, {}
         for i in self.items:
             if i.get("id"):
                 self.identity.setdefault(ps.identity(i["id"]), i)
                 self.channel.setdefault(ps.base_id(i["id"]).lower(), i)
             self.name.setdefault(ps.plain_name(i["n"]), i)
+            self.signed.setdefault(signature(i["n"]), i)
 
     def find(self, cid, name):
         """(its item, True when it is the same feed): else another feed of the channel, or one of that name; (None, False) for a new channel."""
         if i := self.identity.get(ps.identity(cid)):
             return i, True
         i, plain = self.channel.get(ps.base_id(cid).lower()), ps.plain_name(name)
-        if not i and (i := self.name.get(plain) or next((x for n, x in self.name.items() if alike(n, plain)), None)) and i.get("c") and ps.country(cid) not in ("", i["c"]):
+        if not i and (i := self.name.get(plain) or next((x for n, x in self.name.items() if alike(n, plain)), None) or self.signed.get(signature(name))) and i.get("c") and ps.country(cid) not in ("", i["c"]):
             i = None  # Canal 11 of Honduras is not Portugal's
         return i, False
+
+    def near(self, name):
+        """Channels that may be this one under a longer or shorter name (Golazo Network, CBS Sports Golazo Network): only the ear tells."""
+        words = lambda s: s - {"sport", "sports"} or s  # noqa: E731
+        mine = words(signature(name))
+        return [i for s, i in self.signed.items() if (mine <= words(s) or words(s) <= mine) and any(len(w) > 4 for w in mine & words(s))][:3]
 
 
 def baseline():
@@ -342,7 +358,7 @@ def folder(url):
     """Where a stream is on its server, however the address is written: its renditions (master_500, x.stream_720p) and Wowza's
     spellings (smil:x.smil, _definst_) are one stream, and no spare of each other. Where only the channel's number tells (a platform's
     own servers), that number does."""
-    if GATE.OWN.search(ps.host_of(url)) or ps.PLEX_LINK.match(url) or "?" in sources.address(url):
+    if GATE.OWN.match(url) or "?" in sources.address(url):
         return sources.address(url)
     path = provenance.key(url).rpartition("/")[0].replace("/_definst_", "")
     return re.sub(r"_(all|source|high|low|hd|sd|\d{3,4}p?)$", "", re.sub(r"/(smil|ngrp|mp4|flv):", "/", path), flags=re.I)
@@ -367,7 +383,7 @@ def tongue(cid, country, url, ctx):
 
 def platform(url):
     """The address is on a free platform's own servers."""
-    return bool(GATE.PLATFORMS.search(ps.host_of(url)) or GATE.OWN.search(ps.host_of(url)) or ps.PLEX_LINK.match(url))
+    return bool(GATE.PLATFORMS.search(ps.host_of(url)) or GATE.OWN.match(url))
 
 
 def refused(c):
@@ -953,14 +969,15 @@ def look(s, r, base, ctx):
     if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
         same = same_sound(s["url"], item["u"])
         how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
-    if not how and s["how"] and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
+    if not how and s["how"] in ("stream", "browser") and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
         how = "page"  # the channel's own page plays this very stream
+    twin = next((i for i in base.near(s["name"]) if not ps.is_youtube(i["u"]) and same_sound(s["url"], i["u"])), None) if how and not item else None
     if how:
         if how != "other":
             learn()
         for p in pictures[1:]:
             p.unlink()
-    return {"identity": how, "into": item.get("id", "") if how not in ("", "other") and item else "", "text": text}
+    return {"identity": how, "into": (item or twin or {}).get("id", "") if how not in ("", "other") else "", "text": text}  # a twin's id is not its own: chosen() leaves it out
 
 
 # ---------------------------------------------------------------- (6) delivery
@@ -1327,8 +1344,8 @@ def seen(db, base, ctx, key, ok, note="", group=""):
         db.execute("update streams set identity='wrong', text=?, valid=0, into_id='', first_valid=0 where key=?", (note, key))
         db.commit()
         return f"{s['name']} ({s['id']}): wrong"
-    cid, name = whose(note, s["url"], ctx) if note and GATE.PLATFORMS.search(ps.host_of(s["url"])) else (s["id"], note or s["name"])
-    item, _ = base.find(cid, name)
+    cid, name = whose(note, s["url"], ctx) if note and (platform(s["url"]) or s["how"] == "line-up") else (s["id"], note or s["name"])
+    item = base.find(cid, name)[0] or next((i for i in base.near(name) if not ps.is_youtube(i["u"]) and same_sound(s["url"], i["u"])), None)
     again = item is not None
     lang = s["lang"] if ps.base_id(cid) == ps.base_id(s["id"]) else tongue(cid, ps.country(cid), s["url"], ctx)  # Cartoon TV of a platform does not speak as Angola's
     db.execute("update streams set name=?, id=?, grp=?, lang=?, identity=?, valid=?, into_id=?, first_valid=?, next=case when ? then 0 else next end where key=?",
