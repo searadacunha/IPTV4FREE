@@ -111,6 +111,7 @@ MARKETS = set("us ca uk ie fr be ch de at es it nl pt br mx ar cl co pe dk se no
 CARD = re.compile(r"not available in your|n[aã]o (est[aá] )?dispon[ií]vel|no (est[aá] )?disponible|indispon[ií]vel|(currently|temporarily) unavailable|"
                   r"geo.?(block|restrict)|no signal|sem sinal|off.?air|be (right )?back|volt(a|amos) (j[aá]|em breve)|technical (difficult|problem)|"
                   r"stream (has )?(ended|offline)|channel (is )?(closed|offline)|(coming|starting) soon|subscribe to (watch|continue)", re.I)
+WAITING = re.compile(r"^\W*pluto ?tv\W*$|commercial break|we.?ll be (right )?back|bleib dran|gleich geht|\bwerbung\b|publicidad|volvemos|[aà] tout de suite|\bpub\b|intervalo comercial", re.I)  # between two programmes, or instead of them
 LISTS = re.compile(r"\.m3u8?$|(^|/)(channels|streams|playlist|iptv|tv|canais|chaines)[\w-]*\.json$", re.I)
 NEAR = re.compile(r"portug|brasil|brazil|luso|franc|sport|desport|foot|futebol|box|kids|infant|crian|(^|[/_.-])(pt|br|fr|por|fra)([/_.-]|$)", re.I)
 ADDRESS = re.compile(r"https://[^\s\"'<>\\|,;()]+?\.m3u8(?![\w?])")  # with a query it is mostly a visitor's token: never taken
@@ -248,11 +249,18 @@ def names(meta):
     return [n for n in (meta["name"], *(meta.get("alt_names") or [])) if n and latin(n)]
 
 
+# what lists put before or after a channel's name: its heading, its country, how many times they have it
+BEFORE = re.compile(r"(?i)^(?:sports?(?: ?& ?(?:outdoors?|auto))?|deportes?|esportes?|calcio|fu(?:ß|ss)ball|motori e sport|boxing|latino|animation|animazione e bambini|bambini|kids|infantil|ni[nñ]os|news|music|movies|crime|"
+                    r"comedy|reality|entertainment|competencia|great britain|united kingdom|united states|canada|germany|austria|switzerland|france|italy|spain|india|south korea|brazil|mexico|norway|sweden|denmark)\s?:\s?(?=\S)")
+AFTER = re.compile(r"(?i)\s*[|-]\s*(?:(?:eua|usa|us|uk|tg|brasil|m[eé]xico|canad[aá]|alemanha|fran[cç]a|it[aá]lia|espanha|dinamarca|noruega|su[eé]cia|fuso|samsung tv|galxy tv)\.?(?:\s*\d+)?)\s*$|\s+samsung\.$")
+
+
 def clean(name):
-    """A list's name without its decorations: "US | Fight TV FHD [24/7]" is Fight TV."""
+    """A list's name without its decorations: "US | Fight TV FHD [24/7]" is Fight TV, "Sport: Scooore" and "Scooore | EUA 2" are Scooore."""
     name = re.sub(r"\[[^\]]*\]|\([^)]*\)|ᴴᴰ|ᴿᴬᵂ|⁶⁰ᶠᵖˢ|#?EXTINF.*?,|\S+=\"[^\"]*\"", " ", ps.label(name)[0])
     name = re.sub(r"[^\w\s&+'’!.:/|°ºª@#$%-]", " ", name).strip()  # flags and coloured dots
-    name = re.sub(r"^(?:\d{1,5}\s*[.|:-]\s+|(?!(?:247|360|365)\b)\d{3,5}\s+(?=[^\W\d]))", "", name)  # its number on a platform: "700 FIFA+", "2. POP"
+    name = AFTER.sub("", BEFORE.sub("", name))
+    name = re.sub(r"^(?:\d{1,5}\s*[.|:-]\s+|\d{2}\.(?=[^\W\d])|(?!(?:247|360|365)\b)\d{3,5}\s+(?=[^\W\d]))", "", name)  # its number on a platform: "700 FIFA+", "2. POP"
     name = re.sub(r"(?i)\s*[-|]\s*(link \d+|tcl|reino unido|sportstribal|xumo|samsung|lg|roku|plex|stirr)\s*$", "", name)
     name = re.sub(r"^\W*(?:(?:US|USA|UK|GB|FR|PT|BR|ES|IT|DE|CA|AU|NZ|NL|BE|CH|IE|MX|AR|IN|INT|EU)\s*[:|-]\s*)?", "", name)
     name = re.sub(r"(?i)\b(fhd|uhd|hd|sd|4k|hevc|h26[45]|\d{3,4}p)\b|\s+via\s.*$|(\s+(geo|alt|check|backup|test))+\s*$", " ", name)
@@ -314,6 +322,8 @@ def platform_channel(c, ctx=None):
     what, by = subject(name, c["group"], c.get("about", ""), (ctx or {}).get("events", {}).get(c.get("number"), 0))
     if not what and c.get("said") not in ("por", "fra"):
         return None
+    if by == "heading" and not lined and kind(name, "") not in ("Sports", "Kids", "General"):
+        return None  # "Sports" over a news channel, in somebody's list
     group = "Sports" if what == "sports" and lined and by in ("heading", "description") else kind(name, f'{c["group"]} {c["name"]}')
     cats = [what] if what else [next((k for k, rx in FICTION.items() if rx.search(fold(f'{c["group"]} {name}'))), group).lower()]
     return {"id": (ps.plain_name(name) or c.get("number") or cs.url_key(c["url"])[:10]).lower() + ".fast", "name": name, "country": "", "categories": cats, "website": "", "group": group, "by": by}  # the id sources.same_channel() gives
@@ -949,7 +959,7 @@ def look(s, r, base, ctx):
     texts = read_text(pictures)
     texts, plain = texts, [re.sub(r"(?m)^\d+ \d+\t", "", t) for t in texts]
     text = " | ".join(" ".join(t.split())[:120] for t in plain)
-    if sum(bool(CARD.search(t)) for t in plain) >= 2:
+    if sum(bool(CARD.search(t)) for t in plain) >= 2 or len(plain) > 2 and all(WAITING.search(" ".join(t.split())) for t in plain):
         return {"status": "CARD", "text": text}
     logo = logos.logo(pictures)
 

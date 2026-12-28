@@ -123,6 +123,12 @@ class HarvestTest(unittest.TestCase):
             self.assertEqual(self.offer("Scooore", link.format("DE1")), "new")  # as iptv-org's database has it: no category
             self.assertEqual((self.stream(link.format("DE1"))["id"], self.stream(link.format("DE1"))["prio"]), ("Scooore.de", 1))
 
+    def test_what_a_list_writes_around_a_name_is_not_the_name(self):
+        for said, want in {"Sport: Scooore": "Scooore", "Great Britain:MMA TV": "MMA TV", "09.Bike Mag": "Bike Mag", "Fight Network | EUA 3": "Fight Network", "BBC Top Gear - França": "BBC Top Gear", "DFB Play TV samsung.": "DFB Play TV",
+                           "WOW: Women of Wrestling": "WOW: Women of Wrestling", "360 TuneBox": "360 TuneBox", "Man City 24/7": "Man City 24/7", "7. Kanal": "Kanal"}.items():
+            self.assertEqual(h.clean(said), want)
+        self.assertEqual(self.offer("Action News 5 Memphis", "https://x.wurl.tv/n.m3u8", group="Sports"), "unknown channel")
+
     def test_a_word_is_known_in_every_spelling_and_language(self):
         for name in ("Scooore", "Goool TV", "Fußball Total", "FÚTBOL", "Solocalcio", "Voetbal International", "TRT Spor", "Fotbollskanalen", "Piłka nożna", "축구 TV", "كرة القدم", "サッカー", "Canal Vôlei", "Σπορ FM"):
             self.assertEqual(h.subject(name), ("sports", "name"), name)
@@ -190,6 +196,14 @@ class HarvestTest(unittest.TestCase):
         with patch.object(h.cs, "variant", return_value=("v", "a", True)), patch.object(h, "ffmpeg"), patch.object(h, "read_text", return_value=[]), patch.object(h.logos, "logo", return_value=None), \
                 patch.object(h, "on_picture", return_value=False), tempfile.TemporaryDirectory() as d, patch.object(h, "FRAMES", Path(d)), patch.object(h, "LOGOS", Path(d)):
             self.assertEqual(h.look({**s, "name": "Fight Eins"}, played, base, CTX)["identity"], "")  # a line-up says where it comes from, not what is on the screen
+
+    def test_a_waiting_screen_is_not_the_channel(self):
+        s = {"key": "k", "url": "https://jmp2.uk/stvp-DE1", "id": "scooore.fast", "name": "Scooore", "identity": "", "how": "line-up", "site": ""}
+        played = {"status": "PLAYS", "media": 120, "silent": 0, "frozen": 0, "black": 0}
+        for seen, status in ((["1 1\tscooore\n2 2\tBLEIB DRAN"] * 4, "CARD"), (["1 1\tplutotv"] * 4, "CARD"), (["1 1\tscooore\n1 9\tWERBUNG"] * 2 + ["1 1\tscooore\n5 5\t44:10"] * 2, None)):
+            with patch.object(h.cs, "variant", return_value=("v", "a", True)), patch.object(h, "ffmpeg"), patch.object(h, "read_text", return_value=seen), patch.object(h.logos, "logo", return_value=None), \
+                    tempfile.TemporaryDirectory() as d, patch.object(h, "FRAMES", Path(d)), patch.object(h, "LOGOS", Path(d)):
+                self.assertEqual(h.look(s, played, self.base, CTX).get("status"), status)
 
     def test_what_appears_on_a_platform_and_what_moves_are_told(self):
         def line_up(*channels):
