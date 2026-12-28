@@ -167,6 +167,9 @@ class HarvestTest(unittest.TestCase):
         with patch.object(sources, "DIRECTORIES", [SimpleNamespace(guide=broken)]), patch.object(sources, "GUIDES", {"de": "x"}), patch.object(sources, "guide", return_value=read), patch.object(h, "log"):
             h.guides(self.db, self.base, ctx, 10 * h.DAY)
         self.assertEqual(ctx["events"], {"Eins.de": 3})
+        with patch.object(sources, "DIRECTORIES", []), patch.object(sources, "GUIDES", {}), patch.object(h, "log"):
+            h.guides(self.db, self.base, ctx, 20 * h.DAY)
+        self.assertEqual(ctx["events"], {"Eins.de": 3})  # a week without sport does not make it forgotten
 
     def test_a_platforms_address_loses_its_adverts_and_keeps_its_channel(self):
         self.assertEqual(sources.bare("https://stream.ads.ottera.tv/playlist.m3u8?network_id=13952&did=[DEVICE_ID]&avod=1"), "https://stream.ads.ottera.tv/playlist.m3u8?network_id=13952")

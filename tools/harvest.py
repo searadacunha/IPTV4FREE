@@ -552,7 +552,7 @@ def guides(db, base, ctx, now):
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         for done in [pool.submit(read, "", a.guide()) for a in sources.DIRECTORIES] + [pool.submit(read, cc, sources.guide(url)) for cc, url in sources.GUIDES.items()]:
             done.result()
-    ctx["events"] = {i: len(titles) for i, titles in events.items() if len(titles) >= EVENTS}
+    ctx["events"] = get(db, "events", {}) | {i: len(titles) for i, titles in events.items() if len(titles) >= EVENTS}  # now and then: what one week showed stays known
     put(db, "events", ctx["events"])
     put(db, "guides", now)
     log(f"guides: {len(ctx['events'])} channels announce sport")
