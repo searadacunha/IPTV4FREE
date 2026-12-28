@@ -119,10 +119,13 @@ REPOS = [q for q in """iptv portugal|m3u portugal|canais portugal|tdt portugal|l
 iptv angola|iptv moçambique|iptv cabo verde|iptv lusofonia|iptv português|iptv france|m3u france|tnt france m3u8|chaines tv m3u|iptv français|
 free sports iptv|sports m3u8|football iptv|futebol m3u|futebol iptv|boxing iptv|boxe m3u|combat sports m3u|fast channels sports|kids iptv|kids m3u|cartoon m3u|
 infantil iptv|free tv m3u|fta iptv|free-to-air m3u8|legal iptv|public iptv playlist|fast channels m3u|samsung tv plus m3u|lg channels m3u|amagi m3u8|
+scooore|sportdigital|samsung tv plus|samsungtvplus m3u|pluto tv m3u|plex m3u|rakuten tv m3u|roku m3u|xumo m3u|vidaa m3u|whale tv m3u|distrotv m3u|apsattv|jmp2.uk|free live sports m3u|
+iptv deutschland|iptv österreich|iptv schweiz|fussball iptv|iptv italia|calcio iptv|iptv españa|tdt españa m3u|futbol m3u|futbol iptv|iptv argentina|iptv mexico|iptv nederland|voetbal m3u|iptv belgique|iptv polska|
+iptv turkiye|spor iptv|iptv romania|iptv greece|iptv srbija|iptv sverige|iptv danmark|iptv arabic|iptv korea|iptv japan|iptv india m3u|iptv thailand|iptv indonesia|sepak bola m3u|iptv vietnam|bong da m3u|
 topic:iptv|topic:m3u|topic:m3u8|topic:m3u-playlist|topic:iptv-playlist|topic:iptv-channels|topic:iptv-m3u|topic:free-iptv|topic:fast-channels|topic:livetv"""
          .replace("\n", "").split("|")]
 CODE = [q + " extension:" + e for q in ("rtp.pt", "ebc.com.br", "futebol", "boxing", "kids portugal", "canais portugal", "tvg-country PT", "tvg-country BR", "amagi.tv sports",
-                                        "sport france", "angola", "mocambique") for e in ("m3u", "m3u8")]
+                                        "sport france", "angola", "mocambique", "jmp2.uk stvp", "scooore", "liga portugal") for e in ("m3u", "m3u8")]
 SCHEMA = """
 create table if not exists repos(name text primary key, branch text, licence text, pushed text, lists int default 0, entries int default 0, fresh int default 0, checked int default 0, seen text);
 create table if not exists blobs(sha text primary key);
