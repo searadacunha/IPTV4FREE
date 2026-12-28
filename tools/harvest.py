@@ -480,8 +480,8 @@ def lists(db, base, ctx, now):
     """The audited list and the licensed directory of the pull request, asked again every six hours."""
     if now - get(db, "lists") < 6 * HOUR:
         return
-    for a in (sources.AuditedPublic(), sources.Doubo(), sources.IptvOrg()):
-        n = collections.Counter(offer(db, base, ctx, c, c.get("upstream") or "https://github.com/streamline-iptv/iptv-playlists") for c in a.entries(True))
+    for a, home in (sources.AuditedPublic(), ""), (sources.Doubo(), "streamline-iptv/iptv-playlists"), (sources.IptvOrg(), "iptv-org/iptv"):
+        n = collections.Counter(offer(db, base, ctx, c, c.get("upstream") or f"https://github.com/{home}") for c in a.entries(True))
         log(f"{a.name}: {dict(n)}")
     put(db, "lists", now)
 
@@ -547,7 +547,7 @@ def guides(db, base, ctx, now):
                     ids = {number} if not where else {i for i in ctx["bearers"].get(squeeze(clean(name)), ()) if ctx["channel_meta"][i]["country"].lower() == where}
                     if len(ids) == 1:
                         events[ids.pop()].add(title)
-        except (OSError, EOFError, ValueError) as e:
+        except Exception as e:  # one broken guide must not stop the others, nor have them all read again at each round
             log(f"guide {where or 'of a platform'}: {type(e).__name__}: {e}")
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         for done in [pool.submit(read, "", a.guide()) for a in sources.DIRECTORIES] + [pool.submit(read, cc, sources.guide(url)) for cc, url in sources.GUIDES.items()]:

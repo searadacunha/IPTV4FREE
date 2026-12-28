@@ -9,6 +9,7 @@ import random
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -160,7 +161,10 @@ class HarvestTest(unittest.TestCase):
             read = list(sources.guide("https://guide.example/de.xml.gz"))
         self.assertEqual(read[0], ("eins", "Eins HD", "20261229200000 +0100", "Bundesliga 0 Live"))
         ctx = {**CTX, "channel_meta": {**META, "Eins.de": meta}, "bearers": {"eins": {"Eins.de"}}}
-        with patch.object(sources, "DIRECTORIES", []), patch.object(sources, "GUIDES", {"de": "x"}), patch.object(sources, "guide", return_value=read), patch.object(h, "log"):
+        def broken():
+            raise zlib.error("incorrect header")
+            yield
+        with patch.object(sources, "DIRECTORIES", [SimpleNamespace(guide=broken)]), patch.object(sources, "GUIDES", {"de": "x"}), patch.object(sources, "guide", return_value=read), patch.object(h, "log"):
             h.guides(self.db, self.base, ctx, 10 * h.DAY)
         self.assertEqual(ctx["events"], {"Eins.de": 3})
 
