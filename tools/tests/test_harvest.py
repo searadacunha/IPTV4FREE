@@ -154,7 +154,7 @@ class HarvestTest(unittest.TestCase):
             read = list(sources.guide("https://guide.example/de.xml.gz"))
         self.assertEqual(read[0], ("eins", "Eins HD", "20261229200000 +0100", "Bundesliga 0 Live"))
         ctx = {**CTX, "channel_meta": {**META, "Eins.de": meta}, "bearers": {"eins": {"Eins.de"}}}
-        with patch.object(sources, "DIRECTORIES", []), patch.object(sources, "GUIDES", {"de": "x"}), patch.object(sources, "guide", return_value=read):
+        with patch.object(sources, "DIRECTORIES", []), patch.object(sources, "GUIDES", {"de": "x"}), patch.object(sources, "guide", return_value=read), patch.object(h, "log"):
             h.guides(self.db, self.base, ctx, 10 * h.DAY)
         self.assertEqual(ctx["events"], {"Eins.de": 3})
 
@@ -193,6 +193,16 @@ class HarvestTest(unittest.TestCase):
             h.github(self.db, self.base, CTX, 10 * h.DAY)
             h.github(self.db, self.base, CTX, 10 * h.DAY)
         self.assertEqual(read, [("a/b", set())])  # once, everything; then only what changed
+
+    def test_a_repository_is_not_read_when_the_quota_is_spent(self):
+        with patch.object(h, "gh", side_effect=lambda path, **q: {"rate": {"remaining": 0}} if path == "rate_limit" else None):
+            self.assertIsNone(h.playlists({"name": "a/b", "branch": "main"}, set()))
+        with patch.object(h, "gh", side_effect=lambda path, **q: {"rate": {"remaining": 900}} if path == "rate_limit" else None):
+            self.assertEqual(h.playlists({"name": "a/b", "branch": "main"}, set()), ([], 0, []))  # deleted or empty: read, nothing there
+        self.db.execute("insert into repos(name, pushed) values('a/b', '1')")
+        with patch.object(h, "gh", return_value=None), patch.object(h, "playlists", return_value=None):
+            h.github(self.db, self.base, CTX, 10 * h.DAY)
+        self.assertEqual(self.db.execute("select checked from repos").fetchone()[0], 0)
 
     def test_a_shared_server_needs_the_channels_own_page_and_a_platform_does_not(self):
         cdn = "https://d1.cloudfront.net/goal.m3u8"

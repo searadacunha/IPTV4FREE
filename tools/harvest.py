@@ -540,8 +540,11 @@ def gh(path, **q):
 
 def playlists(repo, seen):
     """([sha of each playlist read], how many entries, those whose address may be opened) of a repository: what no other one had (GitHub gives
-    equal files the same sha). Only the network and this memory: several repositories at once."""
+    equal files the same sha). Only the network and this memory: several repositories at once. None once GitHub's quota is spent: that
+    says nothing of the repository, which stays to be read."""
     tree = gh(f"repos/{repo['name']}/git/trees/{urllib.parse.quote(repo['branch'] or 'HEAD', safe='')}", recursive=1)
+    if tree is None and (gh("rate_limit") or {"rate": {"remaining": 0}})["rate"]["remaining"] < 5:
+        return None
     files = [f for f in (tree or {}).get("tree", []) if f["type"] == "blob" and LISTS.search(f["path"]) and 100 < f.get("size", 0) < 8 << 20 and f["sha"] not in seen]
     files.sort(key=lambda f: (not NEAR.search(f["path"]), f["path"].count("/"), -f["size"]))
     shas, entries, kept, end = [], 0, {}, time.monotonic() + 60
@@ -593,7 +596,10 @@ def github(db, base, ctx, now):
     todo = [dict(r) for r in db.execute("select * from repos where checked=0 or (seen<>pushed and checked<?) order by checked>0, fresh desc, lists desc, pushed desc limit 60", (now - DAY,)) if r["name"] not in SEEN_REPOS][:24]
     seen = {sha for (sha,) in db.execute("select sha from blobs")}
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        for r, (shas, entries, kept) in zip(todo, pool.map(lambda r: playlists(r, seen), todo)):
+        for r, got in zip(todo, pool.map(lambda r: playlists(r, seen), todo)):
+            if got is None:
+                continue
+            shas, entries, kept = got
             n = collections.Counter(offer(db, base, ctx, c, f"https://github.com/{r['name']}") for c in kept)
             db.executemany("insert or ignore into blobs values(?)", [(sha,) for sha in shas])
             db.execute("update repos set lists=lists+?, entries=entries+?, fresh=fresh+?, checked=?, seen=pushed where name=?", (len(shas), entries, n["new"], round(time.time()), r["name"]))
