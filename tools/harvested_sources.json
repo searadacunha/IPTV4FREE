@@ -10,13 +10,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1797989713,
+   "at": 1798465103,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4149,
-   "ttff": 1.6,
+   "kbps": 4160,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -31,13 +31,13 @@
   "upstream": "https://github.com/massindv/my",
   "recognised": "sound",
   "played": {
-   "at": 1798009407,
+   "at": 1798465461,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "896x504",
-   "kbps": 1420,
-   "ttff": 0.9,
+   "kbps": 1418,
+   "ttff": 1.0,
    "stalls": 0
   }
  },
@@ -52,7 +52,7 @@
   "upstream": "https://github.com/antoniodias33/ListaM3u",
   "recognised": "picture",
   "played": {
-   "at": 1798007696,
+   "at": 1798465461,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
@@ -73,13 +73,13 @@
   "upstream": "https://github.com/levi-45/iptvstream",
   "recognised": "picture",
   "played": {
-   "at": 1797990610,
+   "at": 1798465247,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
    "kbps": 2675,
-   "ttff": 0.8,
+   "ttff": 0.9,
    "stalls": 0
   }
  },
@@ -187,12 +187,12 @@
   "upstream": "https://github.com/barbosa-a/IPTV",
   "recognised": "sound",
   "played": {
-   "at": 1798008321,
+   "at": 1798465600,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "854x480",
-   "kbps": 1206,
+   "kbps": 1193,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -225,12 +225,12 @@
   "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
   "recognised": "sound",
   "played": {
-   "at": 1798015487,
+   "at": 1798465600,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2911,
+   "kbps": 2678,
    "ttff": 1.9,
    "stalls": 0
   }
@@ -244,13 +244,13 @@
   "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
   "recognised": "sound",
   "played": {
-   "at": 1798022751,
+   "at": 1798465842,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2920,
-   "ttff": 2.4,
+   "kbps": 2538,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -263,13 +263,13 @@
   "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
   "recognised": "sound",
   "played": {
-   "at": 1798022751,
+   "at": 1798466418,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2920,
-   "ttff": 2.5,
+   "kbps": 2745,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -341,13 +341,13 @@
   "upstream": "https://github.com/maximmur/iptvlist",
   "recognised": "picture",
   "played": {
-   "at": 1798008321,
+   "at": 1798465600,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3093,
-   "ttff": 2.3,
+   "kbps": 3000,
+   "ttff": 2.1,
    "stalls": 0
   }
  },
@@ -360,13 +360,13 @@
   "upstream": "https://github.com/amazeyourself/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798111901,
+   "at": 1798466112,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2970,
-   "ttff": 2.5,
+   "kbps": 3016,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -398,13 +398,13 @@
   "upstream": "https://github.com/bartcctv/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798022751,
+   "at": 1798465974,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2724,
-   "ttff": 2.1,
+   "kbps": 2935,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -417,13 +417,13 @@
   "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
   "recognised": "sound",
   "played": {
-   "at": 1798015487,
+   "at": 1798465600,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3215,
-   "ttff": 1.3,
+   "kbps": 3201,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -436,12 +436,12 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "sound",
   "played": {
-   "at": 1798026606,
+   "at": 1798465974,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3211,
+   "kbps": 3207,
    "ttff": 1.6,
    "stalls": 0
   }
@@ -497,13 +497,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798008321,
+   "at": 1798465842,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4051,
-   "ttff": 1.7,
+   "kbps": 4067,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -535,13 +535,13 @@
   "upstream": "https://github.com/lucaswyte/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798008321,
-   "seconds": 120,
+   "at": 1798465842,
+   "seconds": 123,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4319,
-   "ttff": 1.5,
+   "kbps": 4533,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -554,13 +554,13 @@
   "upstream": "https://github.com/QingYan1012/streamtv-sources",
   "recognised": "sound",
   "played": {
-   "at": 1798026300,
+   "at": 1798465974,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3706,
-   "ttff": 1.5,
+   "kbps": 4359,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -569,17 +569,17 @@
   "id": "unitedfightalliance.fast",
   "group": "Sports",
   "lang": "eng",
-  "url": "https://brawlcall-unitedfightalliance-1-sa.tcl.wurl.tv/playlist.m3u8",
+  "url": "https://brawlcall-unitedfightalliance-1-us.tcl.wurl.tv/playlist.m3u8",
   "upstream": "https://github.com/gorpix/ClaudeTV",
   "recognised": "sound",
   "played": {
-   "at": 1798111901,
+   "at": 1798466554,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4135,
-   "ttff": 1.6,
+   "kbps": 4328,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -603,25 +603,6 @@
   }
  },
  {
-  "name": "Aap Ki Adalat",
-  "id": "aapkiadalat.fast",
-  "group": "News",
-  "lang": "eng",
-  "url": "https://amg01550-indiatv-indiatv-aapkiadalat-mi-xiaomi-n5tuk.amagi.tv/playlist/amg01550-indiatv-indiatv-aapkiadalat-mi-xiaomi/playlist.m3u8",
-  "upstream": "https://github.com/antonio-bravo/m3u",
-  "recognised": "seen",
-  "played": {
-   "at": 1798004280,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1920x1080",
-   "kbps": 5139,
-   "ttff": 3.5,
-   "stalls": 0
-  }
- },
- {
   "name": "ACC Digital Network",
   "id": "ACCDigitalNetwork.us@SD",
   "group": "Sports",
@@ -632,13 +613,13 @@
   "upstream": "https://github.com/sesukyothole/My-Stuff",
   "recognised": "sound",
   "played": {
-   "at": 1798010133,
+   "at": 1798467507,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5411,
-   "ttff": 1.8,
+   "kbps": 5373,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
@@ -653,12 +634,12 @@
   "upstream": "https://github.com/cgyegcvcecvoc/PremiumTV",
   "recognised": "sound",
   "played": {
-   "at": 1798012540,
+   "at": 1798469041,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5426,
+   "kbps": 5390,
    "ttff": 1.0,
    "stalls": 0
   }
@@ -714,6 +695,27 @@
   "id": "AstrahanRuSport.ru@SD",
   "group": "Sports",
   "lang": "rus",
+  "url": "https://streaming.astrakhan.ru/astrakhanrusporthd/tracks-v3a1/index.m3u8",
+  "site": "https://sport.astrakhan.ru/",
+  "logo": "https://i.imgur.com/BKaEtqL.png",
+  "upstream": "https://github.com/nikoxp/iptv",
+  "recognised": "sound",
+  "played": {
+   "at": 1798013007,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "854x480",
+   "kbps": 2138,
+   "ttff": 2.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Astrahan.Ru Sport",
+  "id": "AstrahanRuSport.ru@SD",
+  "group": "Sports",
+  "lang": "rus",
   "url": "https://streaming.astrakhan.ru/astrakhanrusporthd/tracks-v1a1/index.m3u8",
   "site": "https://sport.astrakhan.ru/",
   "logo": "https://i.imgur.com/BKaEtqL.png",
@@ -752,27 +754,6 @@
   }
  },
  {
-  "name": "Astrahan.Ru Sport",
-  "id": "AstrahanRuSport.ru@SD",
-  "group": "Sports",
-  "lang": "rus",
-  "url": "https://streaming.astrakhan.ru/astrakhanrusporthd/tracks-v3a1/index.m3u8",
-  "site": "https://sport.astrakhan.ru/",
-  "logo": "https://i.imgur.com/BKaEtqL.png",
-  "upstream": "https://github.com/nikoxp/iptv",
-  "recognised": "sound",
-  "played": {
-   "at": 1798013007,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "854x480",
-   "kbps": 2138,
-   "ttff": 2.9,
-   "stalls": 0
-  }
- },
- {
   "name": "AyM Sports",
   "id": "AyMSports.mx",
   "group": "Sports",
@@ -800,13 +781,13 @@
   "upstream": "https://github.com/martinez-x25/Listas-Premium-XD",
   "recognised": "seen",
   "played": {
-   "at": 1798117068,
+   "at": 1798463454,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5231,
-   "ttff": 2.3,
+   "kbps": 5212,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -819,13 +800,13 @@
   "upstream": "https://github.com/Kinoraaa/Kinora",
   "recognised": "seen",
   "played": {
-   "at": 1798024228,
+   "at": 1798462158,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3700,
-   "ttff": 1.4,
+   "kbps": 3711,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -839,13 +820,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "seen",
   "played": {
-   "at": 1798025651,
+   "at": 1798462344,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4163,
-   "ttff": 2.1,
+   "kbps": 4134,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -877,12 +858,12 @@
   "upstream": "https://github.com/iptvjs/m3u",
   "recognised": "seen",
   "played": {
-   "at": 1798015808,
+   "at": 1798461779,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4501,
+   "kbps": 4528,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -896,13 +877,13 @@
   "upstream": "https://github.com/Lu-a-png/Lista-IPTV",
   "recognised": "seen",
   "played": {
-   "at": 1798116157,
+   "at": 1798463321,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4519,
-   "ttff": 1.6,
+   "kbps": 4524,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -991,13 +972,13 @@
   "upstream": "https://github.com/judy-gotv/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798010592,
+   "at": 1798467746,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4716,
-   "ttff": 1.1,
+   "kbps": 4745,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -1188,12 +1169,12 @@
   "upstream": "https://github.com/aravind9643/iptv-playlists",
   "recognised": "logo",
   "played": {
-   "at": 1798115034,
+   "at": 1798463019,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3052,
+   "kbps": 2860,
    "ttff": 1.2,
    "stalls": 0
   }
@@ -1226,13 +1207,13 @@
   "upstream": "https://github.com/tunnabri-ops/bdstreamhub-admin",
   "recognised": "picture",
   "played": {
-   "at": 1798109679,
+   "at": 1798463454,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "640x360",
-   "kbps": 888,
-   "ttff": 1.7,
+   "kbps": 884,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -1245,13 +1226,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798004798,
+   "at": 1798461470,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4526,
-   "ttff": 1.2,
+   "kbps": 4522,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -1266,13 +1247,13 @@
   "upstream": "https://github.com/judy-gotv/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798010133,
+   "at": 1798467746,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4669,
-   "ttff": 1.3,
+   "kbps": 4663,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -1293,13 +1274,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798108967,
+   "at": 1798463019,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 1645,
-   "ttff": 3.7,
+   "kbps": 1632,
+   "ttff": 3.6,
    "stalls": 0
   }
  },
@@ -1331,13 +1312,13 @@
   "upstream": "https://github.com/bartcctv/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798008839,
+   "at": 1798461779,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4260,
-   "ttff": 1.2,
+   "kbps": 4270,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -1369,12 +1350,12 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798112173,
+   "at": 1798468285,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2956,
+   "kbps": 2786,
    "ttff": 1.2,
    "stalls": 0
   }
@@ -1430,12 +1411,12 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798011001,
+   "at": 1798468021,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4250,
+   "kbps": 4244,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -1451,13 +1432,13 @@
   "upstream": "https://github.com/cgyegcvcecvoc/PremiumTV",
   "recognised": "sound",
   "played": {
-   "at": 1798011972,
+   "at": 1798468764,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4249,
-   "ttff": 1.2,
+   "kbps": 4248,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -1632,12 +1613,12 @@
   "upstream": "https://github.com/levi-45/iptvstream",
   "recognised": "sound",
   "played": {
-   "at": 1798009407,
+   "at": 1798466831,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4515,
+   "kbps": 4525,
    "ttff": 1.4,
    "stalls": 0
   }
@@ -1653,13 +1634,13 @@
   "upstream": "https://github.com/sesukyothole/My-Stuff",
   "recognised": "sound",
   "played": {
-   "at": 1798010133,
-   "seconds": 120,
+   "at": 1798467507,
+   "seconds": 126,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2951,
-   "ttff": 1.3,
+   "kbps": 2944,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -1672,12 +1653,12 @@
   "upstream": "https://github.com/mohdzufar/IPTV",
   "recognised": "picture",
   "played": {
-   "at": 1798018446,
+   "at": 1798461910,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4463,
+   "kbps": 4459,
    "ttff": 1.7,
    "stalls": 0
   }
@@ -1691,13 +1672,13 @@
   "upstream": "https://github.com/hermens16/plex-tv",
   "recognised": "seen",
   "played": {
-   "at": 1798019743,
+   "at": 1798461910,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5346,
-   "ttff": 1.6,
+   "kbps": 5146,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -1729,12 +1710,12 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798004656,
+   "at": 1798461197,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3957,
+   "kbps": 3880,
    "ttff": 1.6,
    "stalls": 0
   }
@@ -1748,12 +1729,12 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798011001,
+   "at": 1798468155,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3009,
+   "kbps": 3029,
    "ttff": 1.6,
    "stalls": 0
   }
@@ -1767,13 +1748,13 @@
   "upstream": "https://github.com/cgyegcvcecvoc/PremiumTV",
   "recognised": "picture",
   "played": {
-   "at": 1798012540,
+   "at": 1798469041,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3010,
-   "ttff": 2.2,
+   "kbps": 3021,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -1786,13 +1767,13 @@
   "upstream": "https://github.com/barbosa-a/IPTV",
   "recognised": "sound",
   "played": {
-   "at": 1798025028,
+   "at": 1798466970,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3146,
-   "ttff": 1.5,
+   "kbps": 3155,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -1805,13 +1786,13 @@
   "upstream": "https://github.com/barbosa-a/IPTV",
   "recognised": "sound",
   "played": {
-   "at": 1798025230,
+   "at": 1798467108,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3157,
-   "ttff": 1.4,
+   "kbps": 3159,
+   "ttff": 1.0,
    "stalls": 0
   }
  },
@@ -1826,13 +1807,13 @@
   "upstream": "https://github.com/judy-gotv/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798010133,
+   "at": 1798467746,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2710,
-   "ttff": 1.0,
+   "kbps": 2707,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -1866,13 +1847,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798011583,
+   "at": 1798468155,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4161,
-   "ttff": 2.1,
+   "kbps": 4145,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
@@ -1885,13 +1866,13 @@
   "upstream": "https://github.com/thomraider12/canaistvpt",
   "recognised": "seen",
   "played": {
-   "at": 1798026171,
+   "at": 1798462477,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4157,
-   "ttff": 2.0,
+   "kbps": 4147,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -1969,13 +1950,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798011351,
+   "at": 1798468419,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2802,
-   "ttff": 1.4,
+   "kbps": 2831,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -1988,13 +1969,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798011001,
+   "at": 1798468021,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4134,
-   "ttff": 1.6,
+   "kbps": 4047,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -2007,13 +1988,13 @@
   "upstream": "https://github.com/antoniodias33/ListaM3u",
   "recognised": "picture",
   "played": {
-   "at": 1798012231,
+   "at": 1798468764,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4154,
-   "ttff": 1.9,
+   "kbps": 3946,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -2106,13 +2087,13 @@
   "upstream": "https://github.com/lucaswyte/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798011583,
+   "at": 1798468419,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3991,
-   "ttff": 1.9,
+   "kbps": 4269,
+   "ttff": 1.8,
    "stalls": 0
   }
  },
@@ -2127,13 +2108,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008456,
+   "at": 1798466112,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2601,
-   "ttff": 2.0,
+   "kbps": 2318,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -2194,13 +2175,13 @@
   "upstream": "https://github.com/barbosa-a/IPTV",
   "recognised": "picture",
   "played": {
-   "at": 1798009407,
+   "at": 1798467108,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4470,
-   "ttff": 1.6,
+   "kbps": 4481,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -2251,13 +2232,13 @@
   "upstream": "https://github.com/akiralereal/iptv",
   "recognised": "seen",
   "played": {
-   "at": 1798115838,
+   "at": 1798463168,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4473,
-   "ttff": 2.4,
+   "kbps": 4474,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -2270,13 +2251,13 @@
   "upstream": "https://github.com/rafa00001/prueba-3",
   "recognised": "sound",
   "played": {
-   "at": 1798009827,
+   "at": 1798467264,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3916,
-   "ttff": 1.8,
+   "kbps": 3842,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -2310,13 +2291,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008456,
+   "at": 1798466112,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3990,
-   "ttff": 1.4,
+   "kbps": 4122,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -2331,13 +2312,13 @@
   "upstream": "https://github.com/judy-gotv/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798010592,
+   "at": 1798467746,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4326,
-   "ttff": 1.9,
+   "kbps": 4320,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -2411,13 +2392,13 @@
   "upstream": "https://github.com/marcelomeirele5/iptvlista2",
   "recognised": "sound",
   "played": {
-   "at": 1798010133,
+   "at": 1798467507,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2733,
-   "ttff": 1.0,
+   "kbps": 2717,
+   "ttff": 0.9,
    "stalls": 0
   }
  },
@@ -2450,12 +2431,12 @@
   "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
   "recognised": "sound",
   "played": {
-   "at": 1798010592,
+   "at": 1798467882,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5213,
+   "kbps": 5224,
    "ttff": 1.7,
    "stalls": 0
   }
@@ -2530,13 +2511,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008839,
+   "at": 1798466554,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4154,
-   "ttff": 2.1,
+   "kbps": 4129,
+   "ttff": 2.3,
    "stalls": 0
   }
  },
@@ -2570,13 +2551,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798011129,
+   "at": 1798468285,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2991,
-   "ttff": 1.2,
+   "kbps": 2786,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -2589,13 +2570,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "picture",
   "played": {
-   "at": 1798025780,
+   "at": 1798462344,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4281,
-   "ttff": 1.8,
+   "kbps": 4344,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -2610,13 +2591,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008839,
+   "at": 1798466694,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5874,
-   "ttff": 2.3,
+   "kbps": 1252,
+   "ttff": 2.6,
    "stalls": 0
   }
  },
@@ -2631,12 +2612,12 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008839,
+   "at": 1798466694,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5907,
+   "kbps": 5938,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -2658,13 +2639,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108362,
+   "at": 1798461626,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2336,
-   "ttff": 4.1,
+   "kbps": 2302,
+   "ttff": 4.2,
    "stalls": 0
   }
  },
@@ -2798,13 +2779,13 @@
   "upstream": "https://github.com/iptv-ch/iptv-ch.github.io",
   "recognised": "seen",
   "played": {
-   "at": 1798108574,
+   "at": 1798462608,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3105,
-   "ttff": 1.4,
+   "kbps": 3042,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -2836,13 +2817,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798004000,
+   "at": 1798461056,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5681,
-   "ttff": 1.4,
+   "kbps": 5658,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
@@ -2874,13 +2855,13 @@
   "upstream": "https://github.com/AdeelWajid/iptv_validated_list",
   "recognised": "sound",
   "played": {
-   "at": 1798010592,
+   "at": 1798467746,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4334,
-   "ttff": 1.5,
+   "kbps": 4320,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -2920,13 +2901,13 @@
   "upstream": "https://github.com/KaneenApp/NeuroSources",
   "recognised": "sound",
   "played": {
-   "at": 1798112041,
+   "at": 1798467264,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5318,
-   "ttff": 1.3,
+   "kbps": 5328,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -3077,13 +3058,13 @@
   "upstream": "https://github.com/uzzirulzz-cyber/ebuzz",
   "recognised": "picture",
   "played": {
-   "at": 1798009603,
+   "at": 1798466970,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3027,
-   "ttff": 1.7,
+   "kbps": 2813,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3096,13 +3077,13 @@
   "upstream": "https://github.com/maximmur/iptvlist",
   "recognised": "sound",
   "played": {
-   "at": 1798009827,
+   "at": 1798467264,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3079,
-   "ttff": 2.3,
+   "kbps": 3087,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -3115,13 +3096,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798011001,
+   "at": 1798468021,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3098,
-   "ttff": 1.4,
+   "kbps": 3113,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -3153,13 +3134,13 @@
   "upstream": "https://github.com/judy-gotv/iptv",
   "recognised": "sound",
   "played": {
-   "at": 1798010592,
+   "at": 1798467746,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4454,
-   "ttff": 1.2,
+   "kbps": 4455,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -3172,13 +3153,13 @@
   "upstream": "https://github.com/appeloper/contents",
   "recognised": "sound",
   "played": {
-   "at": 1798112315,
+   "at": 1798468764,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3052,
-   "ttff": 1.5,
+   "kbps": 3146,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -3239,12 +3220,12 @@
   "upstream": "https://github.com/maximmur/iptvlist",
   "recognised": "sound",
   "played": {
-   "at": 1798009827,
+   "at": 1798467264,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4430,
+   "kbps": 4429,
    "ttff": 1.0,
    "stalls": 0
   }
@@ -3279,12 +3260,12 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008839,
+   "at": 1798466694,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4269,
+   "kbps": 4247,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -3300,12 +3281,12 @@
   "upstream": "https://github.com/faya-a/simud",
   "recognised": "sound",
   "played": {
-   "at": 1798112173,
+   "at": 1798468764,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4652,
+   "kbps": 4683,
    "ttff": 1.5,
    "stalls": 0
   }
@@ -3321,13 +3302,13 @@
   "upstream": "https://github.com/cgyegcvcecvoc/PremiumTV",
   "recognised": "sound",
   "played": {
-   "at": 1798013007,
+   "at": 1798469041,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4676,
-   "ttff": 1.4,
+   "kbps": 4674,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3342,13 +3323,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798009407,
+   "at": 1798466831,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4317,
-   "ttff": 1.3,
+   "kbps": 4324,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3399,13 +3380,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798004000,
+   "at": 1798461056,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3043,
-   "ttff": 1.4,
+   "kbps": 3090,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -3438,13 +3419,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798011001,
+   "at": 1798467882,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5742,
-   "ttff": 1.9,
+   "kbps": 5730,
+   "ttff": 2.2,
    "stalls": 0
   }
  },
@@ -3476,12 +3457,12 @@
   "upstream": "https://github.com/lucaswyte/iptv",
   "recognised": "picture",
   "played": {
-   "at": 1798005430,
+   "at": 1798461470,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3940,
+   "kbps": 3416,
    "ttff": 2.0,
    "stalls": 0
   }
@@ -3495,13 +3476,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "seen",
   "played": {
-   "at": 1798025521,
+   "at": 1798462344,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2670,
-   "ttff": 1.3,
+   "kbps": 2565,
+   "ttff": 1.0,
    "stalls": 0
   }
  },
@@ -3516,13 +3497,13 @@
   "upstream": "https://github.com/LeandroGodoyy/TV",
   "recognised": "sound",
   "played": {
-   "at": 1798009603,
+   "at": 1798467108,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3640,
-   "ttff": 1.6,
+   "kbps": 3638,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -3535,13 +3516,13 @@
   "upstream": "https://github.com/jonasskynet-eng/cine-pro-tv-2026",
   "recognised": "picture",
   "played": {
-   "at": 1798109679,
+   "at": 1798463454,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2425,
-   "ttff": 1.1,
+   "kbps": 2413,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3554,13 +3535,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798008839,
+   "at": 1798466831,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4744,
-   "ttff": 1.1,
+   "kbps": 4731,
+   "ttff": 1.0,
    "stalls": 0
   }
  },
@@ -3575,13 +3556,13 @@
   "upstream": "https://github.com/maximmur/iptvlist",
   "recognised": "picture",
   "played": {
-   "at": 1798009827,
+   "at": 1798467264,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4749,
-   "ttff": 1.2,
+   "kbps": 4770,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -3642,13 +3623,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108202,
+   "at": 1798461626,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 1687,
-   "ttff": 3.8,
+   "kbps": 1751,
+   "ttff": 3.9,
    "stalls": 0
   }
  },
@@ -3669,12 +3650,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108362,
+   "at": 1798461779,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2055,
+   "kbps": 2038,
    "ttff": 4.0,
    "stalls": 0
   }
@@ -3750,13 +3731,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109539,
+   "at": 1798463168,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 1584,
-   "ttff": 3.6,
+   "kbps": 1646,
+   "ttff": 3.7,
    "stalls": 0
   }
  },
@@ -3777,12 +3758,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109107,
+   "at": 1798463168,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 1175,
+   "kbps": 1952,
    "ttff": 2.3,
    "stalls": 0
   }
@@ -3804,13 +3785,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109107,
+   "at": 1798463168,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2118,
-   "ttff": 2.4,
+   "kbps": 2042,
+   "ttff": 2.3,
    "stalls": 0
   }
  },
@@ -3831,12 +3812,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108967,
+   "at": 1798463019,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2880,
+   "kbps": 2895,
    "ttff": 3.6,
    "stalls": 0
   }
@@ -3858,13 +3839,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109539,
+   "at": 1798463321,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "480x320",
-   "kbps": 813,
-   "ttff": 2.7,
+   "kbps": 943,
+   "ttff": 2.6,
    "stalls": 0
   }
  },
@@ -3879,13 +3860,13 @@
   "upstream": "https://github.com/hermens16/h",
   "recognised": "picture",
   "played": {
-   "at": 1798009827,
+   "at": 1798467264,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 9775,
-   "ttff": 4.4,
+   "kbps": 9768,
+   "ttff": 4.2,
    "stalls": 0
   }
  },
@@ -4041,13 +4022,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109107,
+   "at": 1798463168,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
-   "size": "1920x1080",
-   "kbps": 1775,
-   "ttff": 4.9,
+   "size": "1280x720",
+   "kbps": 1662,
+   "ttff": 4.8,
    "stalls": 0
   }
  },
@@ -4089,13 +4070,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108574,
+   "at": 1798462744,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
-   "size": "1280x720",
-   "kbps": 1004,
-   "ttff": 2.3,
+   "size": "",
+   "kbps": 240,
+   "ttff": 2.1,
    "stalls": 0
   }
  },
@@ -4197,13 +4178,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109385,
+   "at": 1798463168,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
-   "size": "640x360",
-   "kbps": 387,
-   "ttff": 4.0,
+   "size": "1280x720",
+   "kbps": 638,
+   "ttff": 3.9,
    "stalls": 0
   }
  },
@@ -4224,13 +4205,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108362,
+   "at": 1798461626,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2638,
-   "ttff": 4.0,
+   "kbps": 2650,
+   "ttff": 4.1,
    "stalls": 0
   }
  },
@@ -4270,13 +4251,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798004656,
+   "at": 1798461336,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3090,
-   "ttff": 1.7,
+   "kbps": 3018,
+   "ttff": 1.8,
    "stalls": 0
   }
  },
@@ -4289,13 +4270,13 @@
   "upstream": "https://github.com/puttyroot/attempt",
   "recognised": "seen",
   "played": {
-   "at": 1798018446,
+   "at": 1798461910,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4262,
-   "ttff": 1.6,
+   "kbps": 4250,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -4310,13 +4291,13 @@
   "upstream": "https://github.com/levi-45/iptvstream",
   "recognised": "sound",
   "played": {
-   "at": 1798009407,
+   "at": 1798466970,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3760,
-   "ttff": 1.0,
+   "kbps": 3715,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -4382,13 +4363,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798112173,
+   "at": 1798468285,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4225,
-   "ttff": 1.4,
+   "kbps": 4326,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -4409,13 +4390,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798109539,
+   "at": 1798463321,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5921,
-   "ttff": 4.4,
+   "kbps": 6267,
+   "ttff": 4.3,
    "stalls": 0
   }
  },
@@ -4510,13 +4491,13 @@
   "upstream": "https://github.com/cgyegcvcecvoc/PremiumTV",
   "recognised": "picture",
   "played": {
-   "at": 1798006857,
+   "at": 1798461470,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5157,
-   "ttff": 2.0,
+   "kbps": 5129,
+   "ttff": 2.3,
    "stalls": 0
   }
  },
@@ -4529,7 +4510,7 @@
   "upstream": "https://github.com/proefem/titel1",
   "recognised": "sound",
   "played": {
-   "at": 1798011583,
+   "at": 1798468419,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
@@ -4595,13 +4576,13 @@
   "upstream": "https://github.com/streamline-iptv/iptv-playlists",
   "recognised": "sound",
   "played": {
-   "at": 1798009407,
+   "at": 1798466831,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3940,
-   "ttff": 1.3,
+   "kbps": 3823,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -4633,12 +4614,12 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798004656,
+   "at": 1798461336,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3576,
+   "kbps": 3933,
    "ttff": 1.5,
    "stalls": 0
   }
@@ -4671,13 +4652,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "seen",
   "played": {
-   "at": 1798026043,
+   "at": 1798462477,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2943,
-   "ttff": 1.3,
+   "kbps": 2882,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -4710,34 +4691,13 @@
   "upstream": "https://github.com/levi-45/iptvstream",
   "recognised": "picture",
   "played": {
-   "at": 1797997515,
+   "at": 1798463639,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 1349,
-   "ttff": 1.2,
-   "stalls": 0
-  }
- },
- {
-  "name": "Acerfi TV",
-  "id": "AcerfiTV.cm",
-  "group": "General",
-  "lang": "fra",
-  "url": "https://streamtv.acerfi.net/hls/acerfitv/index.m3u8",
-  "site": "https://tv.acerfi.net/",
-  "logo": "https://i.imgur.com/exX5djJ.png",
-  "upstream": "https://github.com/Phoenix89S/IpTV_playlist_2026Ru",
-  "recognised": "seen",
-  "played": {
-   "at": 1798007471,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "854x480",
-   "kbps": 718,
-   "ttff": 1.4,
+   "kbps": 1301,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -4758,13 +4718,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798110008,
+   "at": 1798463639,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2103,
-   "ttff": 1.7,
+   "kbps": 2096,
+   "ttff": 1.8,
    "stalls": 0
   }
  },
@@ -4785,13 +4745,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111488,
+   "at": 1798464598,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2573,
-   "ttff": 2.2,
+   "kbps": 2612,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
@@ -4874,13 +4834,13 @@
   "upstream": "https://github.com/delmitv/lista-IPTV",
   "recognised": "seen",
   "played": {
-   "at": 1798110504,
+   "at": 1798464305,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3382,
-   "ttff": 1.3,
+   "kbps": 3168,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -4894,13 +4854,13 @@
   "upstream": "https://github.com/delmitv/lista-IPTV",
   "recognised": "picture",
   "played": {
-   "at": 1798110757,
+   "at": 1798464305,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4753,
-   "ttff": 1.9,
+   "kbps": 3696,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -4963,12 +4923,12 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798111207,
+   "at": 1798464598,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 1915,
+   "kbps": 1911,
    "ttff": 1.1,
    "stalls": 0
   }
@@ -4982,13 +4942,13 @@
   "upstream": "https://github.com/xykt-fix/xykt-fix.github.io",
   "recognised": "seen",
   "played": {
-   "at": 1798018588,
+   "at": 1798464042,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4251,
-   "ttff": 1.3,
+   "kbps": 4272,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -5001,13 +4961,13 @@
   "upstream": "https://github.com/amazeyourself/m3u",
   "recognised": "seen",
   "played": {
-   "at": 1798110374,
+   "at": 1798464169,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4252,
-   "ttff": 2.6,
+   "kbps": 4268,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5156,13 +5116,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798110757,
+   "at": 1798464456,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3528,
-   "ttff": 1.3,
+   "kbps": 4916,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -5288,12 +5248,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111621,
+   "at": 1798464730,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "854x480",
-   "kbps": 448,
+   "kbps": 745,
    "ttff": 1.6,
    "stalls": 0
   }
@@ -5336,13 +5296,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111621,
+   "at": 1798464730,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "640x360",
-   "kbps": 903,
-   "ttff": 1.1,
+   "kbps": 902,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5466,13 +5426,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798111621,
+   "at": 1798464730,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3148,
-   "ttff": 1.4,
+   "kbps": 3110,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -5581,12 +5541,12 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798111771,
+   "at": 1798465103,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 1576,
+   "kbps": 1650,
    "ttff": 2.1,
    "stalls": 0
   }
@@ -5627,13 +5587,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798111488,
+   "at": 1798464598,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "854x480",
-   "kbps": 934,
-   "ttff": 1.4,
+   "kbps": 932,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5673,12 +5633,12 @@
   "upstream": "https://github.com/M3UCurator/IPTVList",
   "recognised": "seen",
   "played": {
-   "at": 1798018446,
+   "at": 1798464042,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3743,
+   "kbps": 3647,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -5780,13 +5740,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111352,
+   "at": 1798464598,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2357,
-   "ttff": 2.4,
+   "kbps": 2384,
+   "ttff": 2.0,
    "stalls": 0
   }
  },
@@ -5828,13 +5788,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111771,
+   "at": 1798465103,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4099,
-   "ttff": 1.4,
+   "kbps": 4095,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -5937,13 +5897,13 @@
   "upstream": "https://github.com/delmitv/lista-IPTV",
   "recognised": "seen",
   "played": {
-   "at": 1798110757,
+   "at": 1798464305,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5311,
-   "ttff": 2.0,
+   "kbps": 5331,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -6014,13 +5974,13 @@
   "upstream": "https://github.com/Raisanbd/moive-rplex",
   "recognised": "seen",
   "played": {
-   "at": 1798019743,
+   "at": 1798464042,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4173,
-   "ttff": 1.5,
+   "kbps": 4146,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -6041,13 +6001,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798109866,
+   "at": 1798463639,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "854x480",
-   "kbps": 603,
-   "ttff": 2.4,
+   "kbps": 606,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -6083,12 +6043,12 @@
   "upstream": "https://github.com/antoniodias33/ListaM3u",
   "recognised": "seen",
   "played": {
-   "at": 1798008097,
+   "at": 1798463906,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4277,
+   "kbps": 4331,
    "ttff": 1.5,
    "stalls": 0
   }
@@ -6104,13 +6064,13 @@
   "upstream": "https://github.com/antoniodias33/ListaM3u",
   "recognised": "seen",
   "played": {
-   "at": 1798008456,
+   "at": 1798463906,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4326,
-   "ttff": 1.3,
+   "kbps": 4345,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -6163,13 +6123,13 @@
   "upstream": "https://github.com/iptvjs/m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798015808,
+   "at": 1798463906,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5378,
-   "ttff": 1.6,
+   "kbps": 5356,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -6190,13 +6150,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798110142,
+   "at": 1798463773,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3657,
-   "ttff": 4.0,
+   "kbps": 3654,
+   "ttff": 3.4,
    "stalls": 0
   }
  },
@@ -6217,12 +6177,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111352,
+   "at": 1798464598,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2769,
+   "kbps": 2955,
    "ttff": 1.0,
    "stalls": 0
   }
@@ -6244,13 +6204,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111488,
+   "at": 1798464598,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2138,
-   "ttff": 1.8,
+   "kbps": 2142,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -6307,13 +6267,13 @@
   "upstream": "https://github.com/AdeelWajid/iptv_validated_list",
   "recognised": "seen",
   "played": {
-   "at": 1798007471,
+   "at": 1798463773,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4175,
-   "ttff": 1.2,
+   "kbps": 4158,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -6328,13 +6288,13 @@
   "upstream": "https://github.com/appeloper/contents",
   "recognised": "seen",
   "played": {
-   "at": 1798008097,
+   "at": 1798464960,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4162,
-   "ttff": 1.5,
+   "kbps": 4159,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -6355,12 +6315,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798111771,
+   "at": 1798464960,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 4317,
+   "kbps": 4315,
    "ttff": 2.8,
    "stalls": 0
   }
@@ -6500,13 +6460,13 @@
   "upstream": "https://github.com/amazeyourself/m3u",
   "recognised": "seen",
   "played": {
-   "at": 1798110504,
+   "at": 1798464169,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4266,
-   "ttff": 2.3,
+   "kbps": 4261,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
