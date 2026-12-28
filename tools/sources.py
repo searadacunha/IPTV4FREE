@@ -69,7 +69,7 @@ def bare(url):
     """A free platform's address without what serves its advertisers: only the channel's number stays, where the path names nobody.
     Measured on 2026-12-28 on eight streams of each of forty servers: 31 play the same without any parameter. shortcut: the others
     (NEW ID, Aniview, FUNKE...) want keys or more parameters and are lost; worth a rule of their own if a wanted channel is only there."""
-    head, _, query = url.partition("#")[0].partition("?")
+    head, _, query = re.sub(r"(//jmp2\.uk/plu-[0-9a-f]{24})-alt\b", r"\1", url).partition("#")[0].partition("?")
     kept = [f for f in query.split("&") if CHANNEL.fullmatch(f) and not re.search(r"[\[{]|%5B|%7B", f, re.I)]  # "[CHANNEL]" is for the TV to fill in
     return head + ("?" + "&".join(kept) if kept else "")
 

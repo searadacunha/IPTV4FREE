@@ -172,6 +172,7 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(sources.bare("https://stream.ads.ottera.tv/playlist.m3u8?network_id=13952&did=[DEVICE_ID]&avod=1"), "https://stream.ads.ottera.tv/playlist.m3u8?network_id=13952")
         self.assertEqual(sources.bare("https://a.amagi.tv/x/playlist.m3u8?ads.token=1&channel_id=[ID]"), "https://a.amagi.tv/x/playlist.m3u8")
         self.assertEqual(sources.bare("https://jmp2.uk/stvp-AT1#fb:somebody"), "https://jmp2.uk/stvp-AT1")
+        self.assertEqual(sources.bare("https://jmp2.uk/plu-63a0e33a45264d000850ed7e-alt.m3u8"), "https://jmp2.uk/plu-63a0e33a45264d000850ed7e.m3u8")
         self.assertEqual([h.platform(u) for u in ("https://jmp2.uk/stvp-AT1", "https://jmp2.uk/sam-AT1.m3u8", "https://epg.provider.plex.tv/library/parts/5e20-68a7.m3u8", "https://notsamsungtv.plus/x")], [True, False, True, False])
         self.assertEqual(self.offer("Goal Boxing TV", "http://a.wurl.tv/goal/playlist.m3u8?did=%5BID%5D", headers=True), "new")
         self.assertTrue(self.stream("https://a.wurl.tv/goal/playlist.m3u8")["rights"])
@@ -193,10 +194,11 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(base.find("xtra.fast", "The Xtra beIN Sports Espanol")[0]["id"], "Xtra.us")  # look() then wants the same sound, or it is "other"
         s = {"key": "k", "url": "https://jmp2.uk/stvp-US8", "id": "cbsgolazo.fast", "name": "CBS Sports Golazo Network", "identity": "", "how": "line-up", "site": ""}
         played = {"status": "PLAYS", "media": 120, "silent": 0, "frozen": 0, "black": 0}
-        for same, into in ((True, "Golazo.us"), (False, "")):
+        for same, told in ((True, ("picture", "Golazo.us")), (False, ("", ""))):  # not the same sound: a look decides
             with patch.object(h.cs, "variant", return_value=("v", "a", True)), patch.object(h, "ffmpeg"), patch.object(h, "read_text", return_value=[]), patch.object(h.logos, "logo", return_value=None), \
                     patch.object(h, "on_picture", return_value=True), patch.object(h, "same_sound", return_value=same), tempfile.TemporaryDirectory() as d, patch.object(h, "FRAMES", Path(d)):
-                self.assertEqual(h.look(s, played, base, CTX)["into"], into)
+                r = h.look(s, played, base, CTX)
+                self.assertEqual((r["identity"], r.get("into", "")), told)
         with patch.object(h.cs, "variant", return_value=("v", "a", True)), patch.object(h, "ffmpeg"), patch.object(h, "read_text", return_value=[]), patch.object(h.logos, "logo", return_value=None), \
                 patch.object(h, "on_picture", return_value=False), tempfile.TemporaryDirectory() as d, patch.object(h, "FRAMES", Path(d)), patch.object(h, "LOGOS", Path(d)):
             self.assertEqual(h.look({**s, "name": "Fight Eins"}, played, base, CTX)["identity"], "")  # a line-up says where it comes from, not what is on the screen

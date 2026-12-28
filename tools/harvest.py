@@ -998,7 +998,10 @@ def look(s, r, base, ctx):
         how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
     if not how and s["how"] in ("stream", "browser") and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
         how = "page"  # the channel's own page plays this very stream
-    twin = next((i for i in base.near(s["name"]) if not ps.is_youtube(i["u"]) and same_sound(s["url"], i["u"])), None) if how and not item else None
+    near = [i for i in base.near(s["name"]) if not ps.is_youtube(i["u"])] if how and not item else []
+    twin = next((i for i in near if same_sound(s["url"], i["u"])), None)
+    if near and not twin:
+        return {"identity": "", "text": text}  # Golazo Network, CBS Sports Golazo Network: one platform starts each viewer elsewhere, so the ear cannot say no; somebody looks
     if how:
         if how != "other":
             learn()
