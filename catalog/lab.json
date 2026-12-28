@@ -260,7 +260,8 @@
    {"n": "VoA TV China", "u": "https://voa-ingest.akamaized.net/hls/live/2033878/tvmc08/playlist.m3u8", "l": "https://i.imgur.com/XCTZkoq.png", "id": "VoATVChina.cn@SD", "q": "1080p avc1.640028,mp4a.40.2", "p": "host", "c": "cn"},
    {"n": "Vocea Basarabiei TV", "u": "https://media.voceabasarabiei.md/vocea/bitrate_1080p.m3u8", "l": "https://i.imgur.com/irP8QLs.png", "id": "VoceaBasarabieiTV.md@SD", "p": "host", "c": "md"},
    {"n": "VSiN", "u": "https://vsin-sgrewind.streamguys1.com/scte/live-2k/playlist.m3u8", "l": "https://i.imgur.com/C4wIRxg.png", "id": "VSiN.us@SD", "q": "1080p avc1.640028,mp4a.40.2", "p": "host", "c": "us"},
-   {"n": "W24", "u": "https://ms01.w24.at/W24/smil:liveevent.smil/playlist.m3u8", "l": "https://i.imgur.com/FpVNrxk.png", "id": "W24.at@SD", "q": "720p", "p": "host", "c": "at"}
+   {"n": "W24", "u": "https://ms01.w24.at/W24/smil:liveevent.smil/playlist.m3u8", "l": "https://i.imgur.com/FpVNrxk.png", "id": "W24.at@SD", "q": "720p", "p": "host", "c": "at"},
+   {"n": "Taste Made Home", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00047-tastemade-tastemadehome24i-ono/playlist.m3u8", "id": "tastemadehome.fast", "q": "1080p", "p": "host"}
   ]},
   {"cat": "live", "row": "other", "items": [
    {"n": "EbS", "u": "https://streams.prd.commavservices.eu/live/ebs/index.m3u8", "l": "https://i.imgur.com/DIIRPNN.png", "id": "EbS.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
