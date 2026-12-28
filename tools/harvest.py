@@ -969,10 +969,12 @@ def look(s, r, base, ctx):
     the way it was recognised (identity) and the catalog's channel it is a spare source of (into)."""
     if not passes(r):
         return {}
-    video, _, hls = cs.variant(s["url"])
     FRAMES.mkdir(parents=True, exist_ok=True)
-    ffmpeg(video, hls, "-an", "-vf", "fps=1/10,scale='min(1280,iw)':-2", "-frames:v", "4", "-q:v", "4", "-y", f"{FRAMES}/{s['key']}_%d.jpg", timeout=100)
-    pictures = sorted(FRAMES.glob(f"{s['key']}_*.jpg"))
+    for _ in range(2):  # jmp2.uk may take nine seconds to say where a channel is: once more
+        video, _, hls = cs.variant(s["url"])
+        ffmpeg(video, hls, "-an", "-vf", "fps=1/10,scale='min(1280,iw)':-2", "-frames:v", "4", "-q:v", "4", "-y", f"{FRAMES}/{s['key']}_%d.jpg", timeout=100)
+        if pictures := sorted(FRAMES.glob(f"{s['key']}_*.jpg")):
+            break
     texts = read_text(pictures)
     texts, plain = texts, [re.sub(r"(?m)^\d+ \d+\t", "", t) for t in texts]
     text = " | ".join(" ".join(t.split())[:120] for t in plain)
