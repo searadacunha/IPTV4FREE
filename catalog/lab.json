@@ -267,6 +267,9 @@
    {"n": "EbS+", "u": "https://streams.prd.commavservices.eu/live/ebsplus/index.m3u8", "l": "https://i.imgur.com/7V012zQ.png", "id": "EbSPlus.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
    {"n": "TV Padre Cicero", "u": "https://video01.logicahost.com.br/tvpadrecicero/tvpadrecicero/playlist.m3u8", "l": "https://i.imgur.com/Y7b29VG.png", "id": "TVPadreCicero.br@SD", "p": "https://player.logicahost.com.br/player.php?player=2152", "c": "br"}
   ]},
+  {"cat": "sport", "row": "por", "items": [
+   {"n": "Benfica FM (rádio)", "u": "https://default.benficaplay.cdn.videokit.cloud/out/v1/benficaplay-default/benficaplay_benficaplay-radio_08de155dbd06_audio/benficaplay_benficaplay-radio_08de155dbd06_hls/benficaplay-radio-hls.m3u8", "l": "https://files.app.benficaplay.pt/files/benfica-fm-background.jpg", "id": "BenficaFM.pt", "p": "https://www.slbenfica.pt/pt-pt/benficafm", "c": "pt"}
+  ]},
   {"cat": "sport", "row": "int", "items": [
    {"n": "Juventus Play", "u": "https://amg27604-amg27604c3-amgplt0148.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg27604-amg27604c3-amgplt0148/playlist.m3u8", "id": "juventusplay.fast", "p": "host"},
    {"n": "AYM Sports 2", "u": "https://aym-laspo.otteravision.com/aym/laspo/laspo.m3u8", "id": "aymsports2.fast", "p": "host"},
