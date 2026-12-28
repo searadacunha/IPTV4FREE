@@ -189,6 +189,21 @@ def rakuten_url(channel, lang):
 TF1_LINK = re.compile(r"^https://www\.tf1\.fr/(lci)/direct$")
 
 
+# franceinfo on its own site: France Télévisions' player gives every country the channel's world feed (no account, no DRM), then a
+# pass of six hours. Same calls as FranceTv in Platforms.kt. Its other channels are refused from Portugal (2026-12-24).
+FTV_LINK = re.compile(r"^https://www\.franceinfo\.fr/en-direct/tv\.html$")
+FTV_LIVE = "https://k7.ftven.fr/videos/35be22fb-1569-43ff-857c-99bf81defa2e?domain=www.franceinfo.fr&browser=media3"
+
+
+def ftv_url():
+    code, _, _, body = fetch(FTV_LIVE)
+    v = json.loads(body)["video"] if code == 200 else {}
+    if not v or v.get("drm"):
+        raise OSError(f"France Télévisions: {'DRM' if v else code}")
+    code, _, _, body = fetch(v["token"]["akamai"] + "&url=" + urllib.parse.quote(v["url"], safe=""))
+    return json.loads(body)["url"]
+
+
 # TVI's group: its site gives every visitor a pass of one day, without an account; the address is the one its pages name
 IOL_LINK = re.compile(r"^https://video-auth\d\.iol\.pt/live_\w+/\w+/playlist\.m3u8$")
 _iol = {"lock": threading.Lock(), "pass": ""}
@@ -213,12 +228,14 @@ def tf1_url(channel):
 
 
 def platform_url(url):
-    """The playable address of a channel of Pluto TV, Plex, Rakuten TV, TVI's or TF1's site; any other address as it is.
+    """The playable address of a channel of Pluto TV, Plex, Rakuten TV, TVI's, TF1's or franceinfo's site; any other address as it is.
     Same calls in Platforms.kt."""
     if IOL_LINK.match(url):
         return url + "?wmsAuthSign=" + iol_pass()
     if m := TF1_LINK.match(url):
         return tf1_url(m.group(1))
+    if FTV_LINK.match(url):
+        return ftv_url()
     if m := PLUTO_LINK.match(url):
         return pluto_url(m.group(1))
     if PLEX_LINK.match(url):
@@ -667,7 +684,7 @@ PROTECTED = re.compile(r"^(?:sport ?tv ?[\d+]|(?:zona )?dazn(?: ?(?:\d|f1|laliga
 RELAYS = re.compile(r"(^|\.)(cdn-redge\.media|omxx\.net|antik\.sk|netplus\.ch|ranapkz\.site|aynaott\.com|boldmss\.com|iptvperu\.tv|stmify\.com|rundle\.tv|"
                     r"giatvcdn\.com|sattvgo\.com\.br|tvnow247\.today|freem3u\.xyz|streambox\.fr|smartplaytv\.in)$")
 # fan-made or unlicensed channels on a domain of their own: the name matches, the rights do not exist
-UNLICENSED = {"toonamiaftermath.com", "thatsoretro.com", "x1co.com.br"}
+UNLICENSED = {"toonamiaftermath.com", "thatsoretro.com", "x1co.com.br", "x1colegal.com"}
 # a subscription service whose streams answer without the subscription (NBA and NHL AntenaPlay): open by mistake
 SUBSCRIBERS = {"antenaplay.ro"}
 
@@ -686,7 +703,8 @@ def registrable(host):
 
 # EU Council Regulation 2022/350 and its extensions forbid broadcasting RT and Sputnik in the EU, the internet included
 SANCTIONED_NAME = re.compile(r"^(rt|russia today|sputnik)\b", re.I)
-SANCTIONED_HOST = re.compile(r"(^|\.)(rttv\.com|rt\.com|sputniknews\.com)$")
+# since 2022-06: RTR Planeta, Rossiya 24, TV Centre; since 2022-12: NTV, Rossiya 1, REN TV, Pervy Kanal. By their servers: Turkey has an NTV too
+SANCTIONED_HOST = re.compile(r"(^|\.)(rttv\.com|rt\.com|sputniknews\.com|ntv\.ru|smotrim\.ru|vgtrk\.com|ren\.tv|1tv\.(ru|com)|tvc\.ru)$")
 
 
 def sanctioned(name, url):
@@ -769,6 +787,21 @@ def group(entries):
             yield same[0], alts
 
 
+def keep_apart(items, address):
+    """Takes out of a channel's fallbacks what another channel plays first: after a failure DW in English must not become DW in
+    Spanish. address: what tells one stream from another (sources.address). Returns how many were taken out."""
+    first, out = {address(i["u"]): identity(i.get("id", "")) or i["n"] for i in items}, 0
+    for i in items:
+        me = identity(i.get("id", "")) or i["n"]
+        alts = [u for u in i.get("a", []) if first.get(address(u), me) == me]
+        out += len(i.get("a", [])) - len(alts)
+        if alts:
+            i["a"] = alts
+        else:
+            i.pop("a", None)
+    return out
+
+
 def label(name):
     """Display name without list markers, and whether a list flags it geo-blocked (iptv-org "[Geo-blocked]", Free-TV Ⓖ)."""
     clean = re.sub(r"\s*[ⓈⒼⓎⒹ]\s*|\s*\((?:\d{3,4}[pi]|[^)]*Geo-blocked[^)]*)\)|\s*\[(?:Geo-blocked|Not 24/7)\]", "", name).strip()
@@ -805,9 +838,15 @@ def categories(lists, cand):
                            | ({"News"} if c["group"] == "News" else set()) | ({"Documentary"} if c["group"].startswith("Documentaries") else set()))
 
 
+# cartoons that are not for children, whatever "Animation" says: Pluto TV alone has two dozen South Park channels
+GROWN_UP = re.compile(r"(?i)\bsouth park\b|\badult\b|\bdeath note\b|\bbeavis\b|\bfamily guy\b|\bfuturama\b|\brick (?:and|&) morty\b")
+
+
 def row_of(c):
     """The catalog row of a candidate, by its kinds, its language and its country."""
     theme = next((THEMES[k] for k in c["cats"] if k in THEMES), None)
+    if not theme and any(LIVE_ROWS.get(k) == "kids" for k in c["cats"]) and GROWN_UP.search(c.get("name", "")):
+        theme = "series"  # the children's row is opened by children
     if theme:
         return theme, c["lang"] if c["lang"] in ("por", "fra") else "int"
     special = next((LIVE_ROWS[k] for k in c["cats"] if k in LIVE_ROWS), None)
@@ -947,6 +986,7 @@ def main():
         same[identity(c["id"]) or c["url"]].append(c)
     for c, alts in group([c for k, l in same.items() for c in choose(l, last.get(k), score)]):
         rows[row_of(c)].append(item_of(c, alts, geo_ids))
+    keep_apart([i for items in rows.values() for i in items], sources.address)
     today = datetime.date.today().isoformat()
     catalog = {"checked": today, "at": round(time.time()), "rows": [{"cat": t, "row": r, "items": rows[(t, r)]} for t, r in ROW_ORDER if rows[(t, r)]]}
     out.parent.mkdir(parents=True, exist_ok=True)

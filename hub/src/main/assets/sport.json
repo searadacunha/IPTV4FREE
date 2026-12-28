@@ -49,6 +49,14 @@
    "n": "Portugal"
   }
  ],
+ "home": {
+  "soccer/por.1": {
+   "Moreirense": [
+    "id:TVI.pt",
+    "id:VPlusTVI.pt"
+   ]
+  }
+ },
  "pt": {
   "soccer/afc.champions": [
    "id:Canal11.pt",

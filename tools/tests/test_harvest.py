@@ -85,6 +85,12 @@ class HarvestTest(unittest.TestCase):
         self.valid("https://w2.amagi.tv/a.m3u8", "WorldofFreesports.de", "World of Freesports")
         self.assertEqual(len({s["id"] for s in h.chosen(self.db, self.base)}), 1)
 
+    def test_a_shared_name_or_simulcast_does_not_merge_national_feeds(self):
+        self.valid("https://a.amagi.tv/a.m3u8", "WorldPokerTour.br", "World Poker Tour")
+        self.valid("https://b.amagi.tv/b.m3u8", "WorldPokerTour.fr", "World Poker Tour")
+        self.valid("https://c.amagi.tv/c.m3u8", "France24.fr@Arabic", "France 24", into="France24.fr@French")
+        self.assertEqual({s["id"] for s in h.chosen(self.db, self.base)}, {"WorldPokerTour.br", "WorldPokerTour.fr"})
+
     def test_a_free_platforms_channel_no_database_names_keeps_its_own_name_for_sport_and_children_only(self):
         sofast = "https://streams2.sofast.tv/v1/master/1/fight/manifest.m3u8"
         self.assertEqual(self.offer("US | Fight TV HD", sofast, group="Sports"), "new")

@@ -98,3 +98,16 @@ Six available lists: Portugal, Brazil, Angola, Mozambique, Portuguese-language a
 These addresses are now checked one by one by `tools/harvest.py` (`docs/HARVEST.md`), with those of the GitHub
 repositories it finds. Lists without a licence only tell it that an address exists: names, ids and logos come from the
 iptv-org database, and the right to use a stream from its broadcaster's own site.
+
+## Players and gateways for a subscription's formats (2026-12-24)
+
+Looked at for `tools/lineup.py` and for running on a Fire TV: how they read an account (Xtream-compatible API, M3U, Stalker portal). The two calls
+the tool needs, `get_live_categories` and `get_live_streams`, are written here from the servers' answers; no code was copied.
+
+| Project | Licence | What it is | Use |
+|---|---|---|---|
+| [Amitk2108/tiviate](https://github.com/Amitk2108/tiviate) | GPL-3.0 | Android TV and Fire TV player (Fire OS 7 and 8): M3U, Xtream, Stalker, guide | None in the code (this repository is MIT); shows that one APK serves Fire TV and Google TV |
+| [oxyroid/M3UAndroid](https://github.com/oxyroid/M3UAndroid) | GPL-3.0 | Android and Android TV player, M3U and Xtream | None, same reason |
+| [euzu/tuliprox](https://github.com/euzu/tuliprox) | MIT | Self-hosted gateway: M3U, Xtream, HDHomeRun, with fallbacks | None: IPTV4FREE needs no server at home |
+| [ozankaraali/QiTV](https://github.com/ozankaraali/QiTV) | MIT | Desktop client for Stalker portals and Xtream | None yet; the one to read if a line-up only comes from a portal |
+| [TNT-Likely/xplayer](https://github.com/TNT-Likely/xplayer) | MIT | M3U player for Android TV, iOS and desktops, with iptv-org built in | None: same lists |

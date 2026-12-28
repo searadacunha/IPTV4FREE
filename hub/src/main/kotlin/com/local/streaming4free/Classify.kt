@@ -185,6 +185,14 @@ val TNT = listOf("tf1.fr", "france2.fr", "france3.fr", "canalplus.fr", "france5.
 /** Position on the TNT, or -1. */
 fun tntRank(tvgId: String) = TNT.indexOf(channelKey(tvgId))
 
+/** Access cards stay outside the stream catalog and never replace a playable feed. */
+internal fun missingTnt(library: List<Channel>, registry: List<Channel>): List<Channel> {
+    val present = library.mapTo(HashSet()) { channelKey(it.id) }
+    if ("lachaineparlementaire.fr" in present) present += "lcp.fr" // the lists' id of the same channel
+    return registry.filter { it.blocked.isNotEmpty() && tntRank(it.id) >= 0 && present.add(channelKey(it.id)) }
+        .sortedBy { tntRank(it.id) }
+}
+
 /** Portugal's channels, in the order of its TV sets. */
 val TDT = listOf("rtp1.pt", "rtp2.pt", "sic.pt", "tvi.pt", "rtpnoticias.pt", "sicnoticias.pt", "cnnportugal.pt", "vplustvi.pt", "canal11.pt", "portocanal.pt",
     "rtpmemoria.pt", "artv.pt", "tvireality.pt", "tvificcao.pt", "sicaltadefinicao.pt", "sicreplay.pt", "euronewsportuguese.fr", "rtpacores.pt", "rtpmadeira.pt",

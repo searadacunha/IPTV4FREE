@@ -18,6 +18,7 @@ class RegistryTest(unittest.TestCase):
     def test_shipped_registry_is_consistent(self):
         entries = json.loads((ROOT / "hub/src/main/assets/registry.json").read_text())["channels"]
         self.assertEqual(len({e["id"] for e in entries}), len(entries))
+        self.assertFalse(any(e["id"].split("@")[0] == "DAZN6.uk" and "PT" in e["countries"] for e in entries))
         for e in entries:
             self.assertIn(e["status"], STATUSES)
             self.assertEqual(e["status"] == "AVAILABLE", bool(e["sources"]), e["id"])  # listed is not accessible

@@ -208,26 +208,62 @@ internal fun moved(saved: List<Item>, before: Set<String>, now: Set<String>, byI
 }.distinctBy { it.key }
 
 /**
- * The channels checked from the TV's own network by tools/probe_streams.py: shipped inside the app, and refreshed every
- * six hours from the project's `health` branch (tools/maintain.py publish). A downloaded catalog is only taken when it is
- * newer and has not lost more than 40 % of the shipped one's channels; the one before it stays on the TV and comes back
- * by itself when the new one cannot be read. A refresh shows at the next start.
+ * The channels checked from the TV's own network by tools/probe_streams.py: shipped inside the app, and kept the same on
+ * every TV of an edition (public, lab) by the `health` branch, which tools/catalog_sync.py alone writes. Its manifest.json
+ * gives each edition's version, number of channels, digest of their ids and SHA-256, and the commit that holds the file: a
+ * download that is not that very file is refused. Asked at every start and every two hours in the background ([SyncJob]).
+ * A catalog that lost more than 40 % of the shipped one's channels is refused too; the one before stays on the TV and
+ * comes back by itself when the new one cannot be read. A refresh shows when the app is opened again ([pending]).
  */
 object Catalog {
     class Row(val cat: String, val row: String, val items: List<Channel>)
 
-    private const val REMOTE = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/health/catalog.json"
+    /** One edition's catalog, as the manifest describes it. */
+    internal class Published(val at: Long, val channels: Int, val ids: String, val sha256: String, val url: String)
+
+    private const val REPO = "https://raw.githubusercontent.com/searadacunha/IPTV4FREE/"
+    private const val MANIFEST = "manifest.json"
     private const val CURRENT = "catalog.json"
     private const val PREVIOUS = "catalog.previous.json"
+    private const val REJECTED = "catalog.rejected.json"
+    private val COMMIT = Regex("[0-9a-f]{40}")
+    private val NAME = Regex("[a-z-]+\\.json")
 
     var checked = ""
         private set
+    /** SHA-256 of the catalog on screen: the same on two TVs, the same channels. */
+    var digest = ""
+        private set
+    /** A newer catalog than the one on screen is on the TV: [reload] shows it. */
+    @Volatile var pending = false
+        private set
     private var rows: List<Row> = emptyList()
+    private var bundled = JSONObject()
     /** URL -> country code the probe gave, for the menu's country and language sections. */
     var countries: Map<String, String> = emptyMap()
         private set
 
     internal fun size(o: JSONObject) = o.getJSONArray("rows").objects().sumOf { it.getJSONArray("items").length() }
+
+    /** Digest of the channels' unique identifiers, whatever their order: same rule as ids() in tools/catalog_sync.py. */
+    internal fun ids(o: JSONObject) = sha256(o.getJSONArray("rows").objects().flatMap { it.getJSONArray("items").objects() }
+        .map { it.optString("id").ifEmpty { it.getString("u") } }.toSortedSet().joinToString("\n").toByteArray())
+
+    /** The manifest's entry for [edition], or null: unreadable, of another format, or without a fixed commit. */
+    internal fun published(manifest: String, edition: String): Published? = try {
+        val o = JSONObject(manifest)
+        val e = o.getJSONObject("editions").getJSONObject(edition)
+        val commit = e.getString("commit")
+        val file = e.getString("file")
+        Published(e.getLong("at"), e.getInt("channels"), e.getString("ids"), e.getString("sha256"), "$REPO$commit/$file")
+            .takeIf { o.getInt("v") == 1 && COMMIT.matches(commit) && NAME.matches(file) }
+    } catch (e: JSONException) {
+        null
+    }
+
+    /** [text] is the very catalog [p] describes: same bytes, same number of channels, same identifiers. */
+    internal fun matches(text: String, p: Published): Boolean =
+        sha256(text.toByteArray()) == p.sha256 && JSONObject(text).let { it.getLong("at") == p.at && size(it) == p.channels && ids(it) == p.ids }
 
     /** [text] as a catalog that may replace [shipped], or null: unreadable, older, or far smaller (a failed run is not a catalog). */
     internal fun accept(text: String, shipped: JSONObject): JSONObject? = try {
@@ -242,49 +278,107 @@ object Catalog {
         null
     }
 
-    private fun shipped(c: Context) = JSONObject(c.assets.open(CURRENT).bufferedReader().use { it.readText() })
+    /** The newest catalog did not load: out of the way, but remembered, so that the next check does not bring it straight back. */
+    internal fun setAside(dir: File, now: Long) {
+        File(dir, REJECTED).delete()
+        if (File(dir, CURRENT).renameTo(File(dir, REJECTED))) File(dir, REJECTED).setLastModified(now)
+    }
+
+    /** That catalog was set aside less than a day ago (a TV unplugged while it was loading deserves another try). */
+    internal fun refused(dir: File, sha256: String, now: Long) = File(dir, REJECTED).let { it.isFile && !playlistCacheExpired(it.lastModified(), now, 24 * 3600_000L) && sha256(it.readBytes()) == sha256 }
+
+    /** [text] becomes the newest catalog, the one it replaces stays as `previous`. */
+    @Throws(IOException::class)
+    internal fun store(dir: File, text: String) {
+        val file = File(dir, CURRENT)
+        val tmp = File(dir, "catalog.tmp")
+        tmp.writeText(text)
+        if (file.isFile) file.copyTo(File(dir, PREVIOUS), overwrite = true)
+        if (!tmp.renameTo(file)) throw IOException("cannot store the catalog")
+    }
+
+    /** The newest catalog of [dir] that may replace [shipped], else the one before it, or null. */
+    internal fun stored(dir: File, shipped: JSONObject): Pair<String, JSONObject>? =
+        listOf(CURRENT, PREVIOUS).firstNotNullOfOrNull { f -> File(dir, f).takeIf { it.isFile }?.readText()?.let { t -> accept(t, shipped)?.let { t to it } } }
+
+    private fun shipped(c: Context) = c.assets.open(CURRENT).bufferedReader().use { it.readText() }.let { it to JSONObject(it) }
 
     /** The downloaded catalog if it is usable, else the one before it, else the shipped one. */
-    private fun read(c: Context): JSONObject {
+    private fun read(c: Context): Pair<String, JSONObject> {
         val shipped = shipped(c)
         if (Store.catalogTrial > 0) { // the last start never finished with the newest one: it goes
             Log.w(TAG, "catalog ${Store.catalogTrial} did not load last time: back to the one before")
-            File(c.filesDir, CURRENT).delete()
+            setAside(c.filesDir, System.currentTimeMillis())
         }
-        val o = listOf(CURRENT, PREVIOUS).firstNotNullOfOrNull { f -> File(c.filesDir, f).takeIf { it.isFile }?.let { accept(it.readText(), shipped) } }
-        Store.catalogTrial = o?.optLong("at") ?: 0
-        return o ?: shipped
+        val kept = stored(c.filesDir, shipped.second)
+        Store.catalogTrial = kept?.second?.optLong("at") ?: 0
+        return kept ?: shipped
     }
 
     /** The menu is built: the catalog in use is sound. */
     fun settled() { if (Store.catalogTrial > 0) Store.catalogTrial = 0 }
 
-    /** Blocking. Downloads the published catalog when the copy is older than six hours; an unusable one is left out. */
+    /**
+     * Blocking. Asks the manifest, at most every ten minutes unless [force]d, and downloads the catalog only when it is another
+     * one. True when a newer catalog was stored; offline or refused, the last good one stays.
+     */
     fun refresh(c: Context, force: Boolean = false): Boolean {
-        val file = File(c.filesDir, CURRENT)
-        if (!force && !playlistCacheExpired(file.lastModified(), System.currentTimeMillis(), 6 * 3600_000L)) return false
+        val dir = c.filesDir
+        val manifest = File(dir, MANIFEST)
+        val now = System.currentTimeMillis()
+        if (!force && !playlistCacheExpired(manifest.lastModified(), now, 600_000L)) return false
+        val edition = c.getString(R.string.edition)
         return try {
-            val text = httpText(REMOTE)
-            if (file.isFile && file.readText() == text) { // the same one: the copy kept as `previous` must stay a different one
-                file.setLastModified(System.currentTimeMillis())
-                return false
+            val text = httpText(REPO + "health/" + MANIFEST)
+            val p = published(text, edition) ?: throw IOException("no $edition catalog in the manifest")
+            val shipped = shipped(c).second
+            val mine = stored(dir, shipped)
+            val new = if (mine != null && (sha256(mine.first.toByteArray()) == p.sha256 || mine.second.getLong("at") > p.at)) null else { // a cache may serve an old manifest
+                if (refused(dir, p.sha256, now)) throw IOException("version ${p.at} did not load on this TV")
+                httpText(p.url).also { if (accept(it, shipped) == null || !matches(it, p)) throw IOException("version ${p.at} is not the one of the manifest") }
             }
-            accept(text, shipped(c)) ?: throw IOException("not a newer catalog")
-            val tmp = File(c.filesDir, "catalog.tmp")
-            tmp.writeText(text)
-            if (file.isFile) file.copyTo(File(c.filesDir, PREVIOUS), overwrite = true)
-            tmp.renameTo(file)
-        } catch (e: IOException) {
-            Log.i(TAG, "catalog: $e")
+            if (new != null) synchronized(this) {
+                store(dir, new)
+                pending = rows.isNotEmpty()
+            }
+            manifest.writeText(text)
+            val used = new?.let { it to JSONObject(it) } ?: mine!!
+            Log.i(TAG, state(edition, used)) // read by tools/catalog_parity.py
+            new != null
+        } catch (e: Exception) { // no network, a portal, a cut download
+            Log.i(TAG, "catalog-sync $edition failed: $e")
             false
         }
+    }
+
+    internal fun state(edition: String, used: Pair<String, JSONObject>) =
+        "catalog-sync $edition at=${used.second.getLong("at")} channels=${size(used.second)} ids=${ids(used.second)} sha256=${sha256(used.first.toByteArray())}"
+
+    /** Forgets the catalog on screen: the next reading takes the newest one. The menu must be rebuilt after it. */
+    fun reload() {
+        synchronized(this) {
+            rows = emptyList()
+            flat = emptyList()
+            pending = false
+        }
+        Registry.forget() // outside the lock: both take it while they hold their own
+        Library.forget()
+    }
+
+    /** What the catalog brings with its channels ("registry", "youtube"), else the file of that name in the app: older catalogs have none. */
+    @Synchronized
+    fun part(c: Context, name: String): JSONObject {
+        rows(c)
+        return bundled.optJSONObject(name) ?: JSONObject(c.assets.open("$name.json").bufferedReader().use { it.readText() })
     }
 
     @Synchronized
     fun rows(c: Context): List<Row> {
         if (rows.isEmpty()) {
-            val o = read(c)
+            val (text, o) = read(c)
             checked = o.getString("checked")
+            digest = sha256(text.toByteArray())
+            bundled = JSONObject().put("registry", o.opt("registry")).put("youtube", o.opt("youtube"))
             val codes = HashMap<String, String>()
             rows = o.getJSONArray("rows").objects().map { r ->
                 Row(r.getString("cat"), r.getString("row"), r.getJSONArray("items").objects().map {
@@ -334,11 +428,14 @@ object Registry {
 
     @Synchronized
     private fun entries(c: Context) = entries ?: try {
-        JSONObject(c.assets.open("registry.json").bufferedReader().use { it.readText() }).getJSONArray("channels").objects()
+        Catalog.part(c, "registry").getJSONArray("channels").objects()
     } catch (e: IOException) {
         Log.w(TAG, "no registry: $e")
         emptyList()
     }.also { entries = it }
+
+    @Synchronized
+    fun forget() { entries = null }
 
     fun channels(c: Context, group: String): List<Channel> {
         val all = Catalog.all(c)

@@ -103,6 +103,8 @@ def build(seed, channels, feeds, catalog, listed, today):
             seen.add(ch["id"])
             over = seed.get("overrides", {}).get(ch["id"], {})
             vs = variants(ch, by_channel.get(ch["id"], []), set(g.get("countries", [])))
+            for country in over.get("discontinued", {}):
+                vs.pop(country, None)
             by_feed = {}  # one entry per variant: a feed broadcast in several countries stays one channel
             for cc, f in sorted(vs.items()):
                 by_feed.setdefault(f["id"] if f else "", (f, []))[1].append(cc)
@@ -110,7 +112,7 @@ def build(seed, channels, feeds, catalog, listed, today):
                 cc = iso(ch["country"]) if iso(ch["country"]) in ccs else ccs[0]
                 # the only variant of a channel takes any source of that channel; among several, the country decides
                 mine = [i for i in sources.get(ch["id"], []) if len(by_feed) == 1 or not i.get("c") or iso(i["c"]) in ccs]
-                access = [] if mine else list(provider.get("access", []))
+                access = [] if mine else list(over.get("access", provider.get("access", [])))
                 if not mine and ch["id"] in listed:
                     access.append("SOURCE_NOT_AUTHORIZED")
                 if not mine and not access:

@@ -47,6 +47,15 @@ class SourcesTest {
         assertThrows(IOException::class.java) { Tf1.stream(JSONObject("""{"delivery":{"code":200,"url":"u","drms":[{"name":"widevine"}]}}""")) }
     }
 
+    @Test fun `franceinfo is asked from its own site's player, for the feed it gives the world`() {
+        val page = "https://www.franceinfo.fr/en-direct/tv.html"
+        assertTrue(Platforms.handles(page) && !Platforms.handles("https://www.franceinfo.fr/en-direct/radio.html"))
+        assertEquals("application/x-mpegURL", Platforms.mime(page))
+        fun answer(drm: Boolean) = JSONObject("""{"video":{"drm":$drm,"url":"https://live/monde/index.m3u8?a=1","token":{"akamai":"https://pass/TA?format=json"}}}""")
+        assertEquals("https://pass/TA?format=json&url=https%3A%2F%2Flive%2Fmonde%2Findex.m3u8%3Fa%3D1", FranceTv.pass(answer(false)))
+        assertThrows(IOException::class.java) { FranceTv.pass(answer(true)) }
+    }
+
     // ---------- the library ----------
 
     @Test fun `one entry per channel, what does not play here left out`() {
@@ -177,5 +186,23 @@ class SourcesTest {
         }
         assertTrue(OPERATORS.all { id -> APPS.any { it.id == id } })
         assertTrue(listOf("sporttv", "dazn", "bein", "canalplus", "eurosport", "rmcsport", "espn", "skysports", "tntsports", "portugal", "france").all { g -> l.any { it.getString("group") == g } })
+    }
+
+    // ---------- channels live round the clock on YouTube ----------
+
+    @Test fun `a permanent YouTube channel opens its live of the moment, and a marathon is not the channel`() {
+        val o = JSONObject("""{"permanent":[{"n":"Telefe","c":"UCHc3el42hXKKhjs_1vzWk9A","l":"es","proof":"x"},{"n":"Boomerang France","c":"UC0123456789012345678901","l":"fr","loop":true,"proof":"y"}]}""")
+        val (antenna, loop) = YouTubeLives.permanent(o)
+        assertEquals("https://www.youtube.com/channel/UCHc3el42hXKKhjs_1vzWk9A/live", antenna.ch.url)
+        assertTrue(antenna.ch.isYouTube && !antenna.loop && loop.loop)
+        assertTrue(YouTubeLives.permanent(JSONObject("{}")).isEmpty())
+    }
+
+    @Test fun `every permanent channel shipped says who it is and what proves it`() {
+        val l = JSONObject(File("src/main/assets/youtube.json").readText()).optJSONArray("permanent")?.objects().orEmpty()
+        for (o in l) {
+            assertTrue(o.getString("n"), Regex("UC[\\w-]{22}").matches(o.getString("c")) && o.getString("l").length == 2 && o.getString("proof").isNotEmpty() && o.getString("n").isNotBlank())
+        }
+        assertEquals(l.size, l.map { it.getString("c") }.toSet().size)
     }
 }

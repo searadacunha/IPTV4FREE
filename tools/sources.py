@@ -52,6 +52,17 @@ SAME = {
 MAX_LIST = 64 * 1024 * 1024
 
 
+# servers where one path gives every channel: the parameter that says which one (Ottera and Publica, NEW ID, Xumo)
+CHANNEL = re.compile(r"(?:^|&)((?:ads\.)?(?:network_id|channel_id|xumo_channelId))=([^&]+)")
+
+
+def address(url):
+    """What tells one stream from another: provenance.key(), plus the channel's number where the path alone names nobody. Without it
+    every channel of such a server took the identity of the first one a list named, and served as the others' fallback."""
+    m = CHANNEL.search(urllib.parse.urlsplit(url).query)
+    return provenance.key(url) + (f"?{m[1]}={m[2]}" if m else "")
+
+
 def _get(url, headers):
     req = urllib.request.Request(url, headers={"User-Agent": ps.UA, **headers})
     try:
@@ -122,7 +133,7 @@ class SourceAdapter:
 
     def authorised(self, c):
         """Provenance gate, applied before any ranking: a stream that fails it never reaches the app."""
-        return not self.report_only and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) \
+        return not self.report_only and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) and ps.registrable(ps.host_of(c["url"])) not in ps.UNLICENSED | ps.SUBSCRIBERS \
             and not ps.sanctioned(c["name"], c["url"]) and provenance.key(c["url"]) not in WRONG and bool(self.rights(c))
 
     def discover(self, ctx, refresh=False):
@@ -143,7 +154,7 @@ class M3UPT(SourceAdapter):
     scope = "Portuguese and lusophone broadcasters' own streams, listed by M3UPT"
 
     def select(self, c, ctx):
-        known = ctx["id_of"].get(provenance.key(c["url"]), "")
+        known = ctx["id_of"].get(address(c["url"]), "")
         if known and ps.country(known) not in (ps.country(c["id"]), *LUSO):  # "TVE24h.pt" is Spain's 24 Horas: the address tells which channel it is
             c["id"] = known
         # TVI's group comes from its own site (tools/official.m3u): the passes M3UPT republishes in files of its own are refused once old
@@ -226,7 +237,7 @@ class TDTChannels(SourceAdapter):
     def select(self, c, ctx):
         # the tvg-id iptv-org gives this very address, else this very name in this country: for the guide and the fallbacks
         # else one of its own: the addresses of a row of the table are one channel and its fallbacks, not as many channels
-        c["id"] = ctx["id_of"].get(provenance.key(c["url"])) or ctx["id_named"].get((ps.plain_name(c["name"]), c["cc"])) or ps.plain_name(c["name"]) + ".tdt"
+        c["id"] = ctx["id_of"].get(address(c["url"])) or ctx["id_named"].get((ps.plain_name(c["name"]), c["cc"])) or ps.plain_name(c["name"]) + ".tdt"
         return c["group"] != "Music"
 
     def lang(self, c, ctx):
@@ -394,7 +405,7 @@ class Lineup(SourceAdapter):
     def select(self, c, ctx):
         """Its tvg-id: the one the lists give that very address, else the listed channel of its name. In a country's own
         language, that channel must speak it too: "TV Flow" of Brazil is not Britain's, nor a dubbed series its original."""
-        c["id"] = ctx.get("id_of", {}).get(provenance.key(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
+        c["id"] = ctx.get("id_of", {}).get(address(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
         base = ps.base_id(c["id"])
         c["said"], known = self.speaks(c), ctx.get("langs_of", {}).get(base, ())
         if c["group"] == "Sports" and known and c["said"] not in known:
@@ -602,8 +613,45 @@ class Harvested(AuditedPublic):
         return super().entries(refresh) if self.manifest.is_file() else []
 
 
+class Wanted(Harvested):
+    """What tools/lineup.py found for the channels of a line-up: same origin rule, same two minutes, whatever the language."""
+    name = "Wanted"
+    scope = "validated by tools/lineup.py: shown by the broadcaster or on an official platform, played two minutes from the home line"
+    manifest = Path(__file__).resolve().parent / "wanted_sources.json"
+    # where the platforms themselves serve the channels of their line-ups; Pluto TV's link is only its channel's number (ps.pluto_url)
+    SERVED = re.compile(r"^https://(?:[\w.-]+\.)?(?:samsungtv\.plus|amagi\.tv|wurl\.(?:com|tv)|frequency\.stream|otteravision\.com|ottera\.tv|transmit\.live|getpublica\.com|its-newid\.net|daiconnect\.com|sofast\.tv|"
+                        r"fast\.rakuten\.tv|mediatailor\.[\w-]+\.amazonaws\.com)/|^https://jmp2\.uk/plu-[0-9a-f]{24}\.m3u8$")
+
+    def rights(self, c):
+        """The harvest's rule, or a domain that carries the channel's name (tv-trt1.medya.trt.com.tr); a shared CDN never does. A pay
+        brand is not refused by its name: what its own site plays for any visitor is free (an open day, a free version of it)."""
+        if found := super().rights(c):
+            return found
+        if (c.get("proof") or {}).get("how") == "line-up":  # a platform's own list of channels names it (tools/review.py extra)
+            url = urllib.parse.urlsplit(c["url"])
+            if url.fragment or url.username or url.password or c.get("headers"):
+                return ""
+            if url.query and not all(CHANNEL.fullmatch(field) for field in url.query.split("&")):
+                return ""
+            return "official platform" if self.SERVED.search(c["url"]) and not ps.PROTECTED.match(c["name"].strip()) and not c.get("drm") else ""
+        if brand := ps.PROTECTED.match(c["name"].strip()):
+            proof, brand = c.get("proof") or {}, re.sub(r"[^a-z]", "", ps.plain_name(brand[0]).replace("+", "plus"))
+            page = urllib.parse.urlsplit(proof.get("page", ""))
+            domain = ps.registrable(page.hostname)
+            if page.scheme != "https" or not domain or domain != ps.registrable(ps.host_of(c.get("site", ""))):
+                return ""
+            try:
+                fresh = 0 <= (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days < provenance.MAX_AGE
+            except (KeyError, ValueError, TypeError):
+                return ""
+            return "given free by the brand's own site" if Doubo.plain_manifest({"headers": False, "drm": False, **c}) and proof.get("how") in ("stream", "browser") and fresh \
+                and ps.identity(proof.get("id", "")) == ps.identity(c["id"]) and len(brand) > 2 and brand in re.sub(r"[^a-z]", "", domain) else ""
+        plain = Doubo.plain_manifest({"headers": False, "drm": False, **c}) and provenance.allowed(c)
+        return "own domain" if plain and not ps.FAST_HOSTS.search(ps.host_of(c["url"])) and ps.official(c["name"], c["url"]) else ""
+
+
 # AuditedPublic and Doubo only feed tools/harvest.py: nothing they list reaches the catalog before it was played and looked at
-PUBLIC += [Harvested()]
+PUBLIC += [Harvested(), Wanted()]
 
 
 def language_index(refresh=False):
@@ -632,19 +680,30 @@ def context(refresh=False):
     for c in index:
         if c["id"] and c["url"] in lang_of:
             langs_of.setdefault(ps.base_id(c["id"]), set()).add(lang_of[c["url"]])
-    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {provenance.key(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
+    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {address(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
             "id_index": {n: next(iter(ids.values())) for n, ids in by_name.items() if len(ids) == 1},
             "site_of": {c["id"]: c["website"] for c in database if c.get("website")},
             "channel_meta": {c["id"]: c for c in database}}
 
 
+def adult_names(database):
+    """Names, of two words at least, that only channels the iptv-org database marks as adult bear."""
+    names = lambda c: {ps.plain_name(n) for n in (c["name"], *(c.get("alt_names") or [])) if len(n.split()) > 1}  # noqa: E731
+    adult, others = set(), set()
+    for c in database:
+        (adult if c.get("is_nsfw") else others).update(names(c))
+    return adult - others
+
+
 def discover_all(refresh=False, adapters=PUBLIC):
-    """(entries per source, candidates) of every adapter; candidates carry lang, scope, site, rights and authorised."""
+    """(entries per source, candidates) of every adapter; candidates carry lang, scope, site, rights and authorised. No adult
+    channel, whatever id a list gives it: Miami TV came in under TDTChannels' own."""
     ctx = context(refresh)
+    adult = adult_names(ctx["channel_meta"].values())
     lists, cand = {}, []
     for a in adapters:
         lists[a.name], found = a.discover(ctx, refresh)
-        cand += found
+        cand += [c for c in found if ps.plain_name(c["name"]) not in adult and not re.match(r"(?i)miami ?tv\b", c["name"]) and not (ctx["channel_meta"].get(ps.base_id(c["id"])) or {}).get("is_nsfw")]
     return lists, cand
 
 

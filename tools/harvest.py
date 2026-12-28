@@ -95,6 +95,7 @@ create table if not exists repos(name text primary key, branch text, licence tex
 create table if not exists blobs(sha text primary key);
 create table if not exists asked(q text primary key, at int);
 create table if not exists sites(site text primary key, at int, shown int);
+create table if not exists accounts(site text, account text, page text, at int, primary key(site, account));
 create table if not exists kv(k text primary key, v text);
 create table if not exists checks(key text, at int, status text, seconds real, stalls int, stalled real, size text, kbps int, ttff real);
 create table if not exists streams(key text primary key, url text, id text, name text, grp text, lang text, site text, logo text, upstream text, prio int, added int, geo int default 0,
@@ -126,7 +127,7 @@ def git(*args, timeout=120, check=True):
 def database(path=None):
     if path is None:
         STATE.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path or STATE / "harvest.db", timeout=30)
+    db = sqlite3.connect(path or STATE / "harvest.db", timeout=120)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
     return db
@@ -160,7 +161,7 @@ class Base:
 
     def __init__(self, catalog):
         self.items = [i for r in catalog["rows"] for i in r["items"]]
-        self.known = {provenance.key(u) for i in self.items for u in [i["u"], *i.get("a", [])]}
+        self.known = {sources.address(u) for i in self.items for u in [i["u"], *i.get("a", [])]}
         self.identity, self.channel, self.name = {}, {}, {}
         for i in self.items:
             if i.get("id"):
@@ -322,7 +323,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
         return "relay"
     k = cs.url_key(url)
     old = db.execute("select rights from streams where key=?", (k,)).fetchone()
-    if provenance.key(url) in base.known or old and (old[0] or not proof):
+    if sources.address(url) in base.known or old and (old[0] or not proof):
         return "known"
     cid = resolve(c, ctx)
     meta = ctx["channel_meta"].get(ps.base_id(cid)) or platform_channel(c)
@@ -333,7 +334,7 @@ def offer(db, base, ctx, c, upstream, proof=None):
     prio = focus(meta, lang)
     if prio is None:
         return "off topic"
-    if pay(c["name"]) or pay(meta["name"]):
+    if not proof and (pay(c["name"]) or pay(meta["name"])):  # a list's word is worth nothing here; what the channel's own site plays goes on to the gate
         return "pay channel"
     item, _ = base.find(cid, meta["name"])
     mates = [u for (u,) in db.execute("select url from streams where key<>? and lower(id||'@') like ?", (k, ps.base_id(cid).lower() + "@%"))] + ([item["u"], *item.get("a", [])] if item else [])
@@ -451,28 +452,36 @@ def github(db, base, ctx, now):
 
 # ---------------------------------------------------------------- (3) official sites
 
-def read_site(site, wanted):
-    """({wanted address: page that shows it}, {plain stream address: page}) of an official site, read as a visitor."""
+ACCOUNT = re.compile(r"youtube\.com/(?:embed/live_stream\?channel=)?(channel/UC[\w-]{22}|UC[\w-]{22}|@[\w.-]{3,}|(?:user|c)/[\w.-]{3,})")
+
+
+def read_site(site, wanted, accounts=None):
+    """({wanted address: page that shows it}, {plain stream address: page}) of an official site, read as a visitor. [accounts]
+    receives the YouTube accounts it links to, each with the page."""
     shown = {}
 
     def reading(url, limit):
         code, final, kind, body = ps.fetch(url, limit)
         body = re.sub(rb":443(?=\\?/)", b"", body)  # the same address, written in full
-        for a in ADDRESS.findall(provenance.plain(body.decode("utf-8", "replace"))):
+        text = provenance.plain(body.decode("utf-8", "replace"))
+        for a in ADDRESS.findall(text):
             shown.setdefault(a, url)
+        for a in ACCOUNT.findall(text) if accounts is not None else ():
+            accounts.setdefault("channel/" + a if a.startswith("UC") else a, url)
         return code, final, kind, body
     hits = provenance.search(site, wanted or ["https://none.invalid/-"], reading)
     return {u: page for u, (page, how) in hits.items() if how == "stream"}, shown
 
 
-def sites(db, base, ctx, now):
-    """Looks for the candidates on their channels' sites, then reads the sites of channels the catalog lacks. A few at a time."""
+def sites(db, base, ctx, now, asked=None):
+    """Looks for the candidates on their channels' sites, then reads the sites of channels the catalog lacks. A few at a time;
+    [asked]: these sites instead (tools/review.py)."""
     at = dict(db.execute("select site, at from sites"))
     waiting = collections.defaultdict(list)
     for s in db.execute("select * from streams where site<>'' and identity not in ('wrong','other') and (rights='' or how<>'' and proved<?) order by prio", ((datetime.date.today() - datetime.timedelta(days=20)).isoformat(),)):
         waiting[s["site"]].append(s)
-    todo = [u for u in waiting if now - at.get(u, 0) > 14 * DAY]
-    if len(todo) < 40:
+    todo = [u for u in waiting if now - at.get(u, 0) > 14 * DAY] if asked is None else asked
+    if len(todo) < 40 and asked is None:
         lacking = []
         for m in ctx["channel_meta"].values():
             site = (m.get("website") or "").replace("http://", "https://", 1)
@@ -481,16 +490,17 @@ def sites(db, base, ctx, now):
                 lacking.append((prio, site))
         todo += [u for _, u in sorted(set(lacking))]
     todo = [u for u in dict.fromkeys(todo) if not provenance.SHARED.search(u)][:40]
-    chrome = next((c for c in provenance.CHROMES if shutil.which(c)), None)
+    chrome, accounts = next((c for c in provenance.CHROMES if shutil.which(c)), None), collections.defaultdict(dict)
 
     def one(site):
         try:
-            return read_site(site, [s["url"] for s in waiting.get(site, [])])
+            return read_site(site, [s["url"] for s in waiting.get(site, [])], accounts[site])
         except Exception as e:  # one broken site must not stop the others
             log(f"{site}: {type(e).__name__}")
             return {}, {}
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(8 if asked is None else 48) as pool:
         found = dict(zip(todo, pool.map(one, todo)))
+    db.executemany("insert or ignore into accounts values(?,?,?,?)", [(site, a, page, now) for site, l in accounts.items() for a, page in l.items()])
     silent = [u for u in todo if not found[u][0] and not found[u][1]]
     today, browsed = datetime.date.today().isoformat(), 0
     for site in todo:
@@ -800,7 +810,9 @@ def chosen(db, base):
     out, count, rows = [], collections.Counter(), []
     for s in map(dict, db.execute("select * from streams where valid=1")):
         item, same_feed = base.find(s["id"], s["name"])
-        if not s["into_id"] and item and provenance.key(s["url"]) not in base.known:  # the catalog gained this channel since
+        if s["into_id"] and ps.identity(s["id"]) != ps.identity(s["into_id"]):
+            continue  # a simulcast or a shared logo is no proof of the same feed
+        if not s["into_id"] and item and sources.address(s["url"]) not in base.known:  # the catalog gained this channel since
             if not same_feed:
                 continue  # another feed of a channel it has: neither new nor spare
             s["into_id"] = item["id"]
@@ -809,8 +821,13 @@ def chosen(db, base):
     ours, taken = {s["url"] for s in rows}, collections.defaultdict(set)
     height = lambda s: int((json.loads(s["played"]).get("size") or "0x0").split("x")[1])  # noqa: E731
     for s in sorted(rows, key=lambda s: (s["prio"], ps.identity(s["into_id"] or s["id"]), -int(ps.reliability(s) * 4), -min(height(s), 1080), s["added"])):
-        if not s["into_id"]:  # one new channel under two names a letter apart
-            s["id"] = next((x["id"] for x in out if not x["into_id"] and alike(squeeze(x["name"]), squeeze(s["name"]))), s["id"])
+        if not s["into_id"]:
+            for x in out:
+                if x["into_id"] or x["lang"] != s["lang"] or not (s["id"].endswith(".fast") or x["id"].endswith(".fast")):
+                    continue
+                if alike(squeeze(x["name"]), squeeze(s["name"])):
+                    s["id"] = x["id"]
+                    break
         k = ps.identity(s["into_id"] or s["id"])
         item = base.identity.get(k) if s["into_id"] else None
         has = [u for u in [item["u"], *item.get("a", [])] if u not in ours] if item else []
@@ -835,7 +852,7 @@ def merge(catalog, entries):
     base, rows, new, spare = Base(catalog), {(r["cat"], r["row"]): r for r in catalog["rows"]}, 0, 0
     for e in entries:
         item = base.identity.get(ps.identity(e["id"]))
-        if provenance.key(e["url"]) in base.known:
+        if sources.address(e["url"]) in base.known:
             continue
         if item:
             if len(item.get("a", [])) >= 3 or ps.is_youtube(e["url"]):
@@ -851,7 +868,7 @@ def merge(catalog, entries):
             rows[where]["items"].append(item)
             base.identity[ps.identity(e["id"])] = item
             new += 1
-        base.known.add(provenance.key(e["url"]))
+        base.known.add(sources.address(e["url"]))
     return new, spare
 
 

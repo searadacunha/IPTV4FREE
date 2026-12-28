@@ -12,6 +12,7 @@
     <string name="lang_de" translatable="false">Deutsch</string>
     <string name="lang_it" translatable="false">Italiano</string>
     <string name="lang_ar" translatable="false">العربية</string>
+    <string name="edition" translatable="false">public</string>
     <string name="default_ui_lang" translatable="false"></string>
     <string name="default_audio_langs" translatable="false"></string>
     <string name="terms_free">Free</string>
@@ -100,6 +101,7 @@
     <string name="kind_not_media">not a video</string>
     <string name="kind_drm">DRM-protected</string>
     <string name="kind_codec">format not supported by the TV</string>
+    <string name="kind_device">the TV is off or its decoder is busy; if it lasts, restart the device</string>
     <string name="kind_server">server down</string>
     <string name="kind_timeout">not responding</string>
     <string name="kind_network">server unreachable</string>
@@ -345,6 +347,8 @@
     <string name="app_operator">live TV of your Portuguese TV package</string>
     <string name="row_live_int">General channels, other languages</string>
     <string name="yt_official">Official channels live now</string>
+    <string name="yt_channels">TV channels live round the clock</string>
+    <string name="yt_loops">Children: episodes round the clock</string>
     <string name="checked_answers">Answered on %1$s (%2$s), playback not checked</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">LIVE SPORT</string>

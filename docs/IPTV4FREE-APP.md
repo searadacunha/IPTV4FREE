@@ -9,8 +9,15 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
 |---|---|
 | Project | [`hub/`](../hub/) (Gradle, Kotlin, Media3) — one APK, one entry point (`MainActivity`) |
 | Package | `com.local.streaming4free`, kept on purpose: the update installs over the hub and keeps its favorites, history, resume positions and settings |
-| Version | 4.0 (versionCode 8); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
+| Version | 4.1 (versionCode 9); one app since 2.0 (2026-11-23); every version is signed by the release key of [`signing/release-cert.sha256`](../signing/release-cert.sha256) |
 | Label and tile | `IPTV4FREE`, official logo (built by [`hub/make_art.py`](../hub/make_art.py) from `iptv-tv-preview/assets/branding/IPTV4FREE-original.png`) |
+
+## What 4.1 adds (2026-12-24)
+
+- **Channels asked for by name**: `tools/lineup.py` reads the names of a TV line-up and looks for the official free stream of each, in any
+  language ([LINEUP.md](LINEUP.md)). They are in TÉLÉVISION → Internationale, by country and by language, and in SPORT.
+- **Fire TV**: the same APK. YouTube is Amazon's build of the app there, and an app that is not installed opens in Amazon's store when the TV has no Play Store.
+- Everything that was waiting in its own pull request: the channels found and repaired since 4.0, free sport in Portugal every 15 minutes, the tests on the TV.
 
 ## What 4.0 changes (2026-12-22)
 
@@ -50,7 +57,8 @@ interface showed. Kodi is no longer needed to watch IPTV4FREE.
   YouTube app.
 - **TÉLÉVISION → Portugal → National** and **France → TNT** also list the national channels without a source here (SIC,
   CMTV, TF1, France 2...) with the reason, so a missing channel is never a silent one.
-- The catalog and its checks are downloaded at most every six hours; a refresh shows at the next start. Favourites and
+- The checks are downloaded at most every six hours, the catalog as soon as its manifest changes, also in the background
+  ([one catalog on every TV](CATALOG-SYNC.md)); it shows when the app is opened again. Favourites and
   history keep their place when a channel's source changes.
 - **Settings → Data → My personal list** takes M3U or JSON, and uses the guide the list names.
 - A channel's details say "playback checked" only when its picture was decoded, "answered" otherwise.
@@ -96,7 +104,7 @@ in the preview box; OK on that channel (or PLAY) goes back to full screen. CH+/C
 
 | Source | In the app | Notes |
 |---|---|---|
-| Checked catalog | `hub/src/main/assets/catalog.json`, 2 300 channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
+| Checked catalog | `hub/src/main/assets/catalog.json`, 2 538 channels, refreshed from the branch `health` | Its other addresses are used when a stream fails ([source engine](SOURCE-ENGINE.md)) |
 | The owner's lists (France, Portugal) | the lab folder `~/.local/state/iptv4free/lab/`, outside the repository ([lab](LAB.md)) | **Lab build only**: some are relays the public catalog excludes. `tools/clean_lists.py` keeps what was seen playing; the public build never reads them, and `tools/check_apk.py` fails a public APK that holds any |
 | M3UPT, Free-TV, iptv-org | CHAÎNES → Public lists, not checked. Downloaded by the TV, kept 12 h | As their authors publish them, relays included |
 

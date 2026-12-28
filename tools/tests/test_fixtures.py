@@ -5,6 +5,7 @@ import re
 import shutil
 import sys
 import threading
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -54,15 +55,31 @@ class DashFixtureTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(FIX / "dash"))
+        cls.sandbox = tempfile.TemporaryDirectory()
+        site = Path(cls.sandbox.name)
+        shutil.copytree(FIX / "dash", site / "dash")
+        shutil.copyfile(FIX / "h264_no_idr_open_gop.ts", site / "sample.ts")
+        (site / "live.m3u8").write_text("#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\nsample.ts\n")
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
         handler.log_message = lambda *a: None
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.url = f"http://127.0.0.1:{cls.server.server_address[1]}/manifest.mpd"
+        cls.root = f"http://127.0.0.1:{cls.server.server_address[1]}"
+        cls.url = cls.root + "/dash/manifest.mpd"
 
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
+        cls.server.server_close()
+        cls.sandbox.cleanup()
+
+    def test_parallel_hls_and_dash_use_real_local_segments(self):
+        hls = self.root + "/live.m3u8"
+        with patch.object(ps, "ALLOW_PRIVATE", True):
+            results = ps.probe_all([hls, self.url], workers=2, per_host=2, second=False)
+        self.assertEqual(["OK", "OK"], [results[url]["status"] for url in (hls, self.url)])
+        self.assertTrue(results[hls]["detail"].startswith("HLS "))
+        self.assertEqual(results[self.url]["detail"], "DASH segments")
 
     def test_probe_fetches_a_media_segment(self):
         with patch.object(ps, "ALLOW_PRIVATE", True):  # the lab's local test server
