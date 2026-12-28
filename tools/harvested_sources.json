@@ -751,29 +751,55 @@
   }
  },
  {
-  "name": "auto motor und sport channel",
-  "id": "automotorundsportchannel.de",
+  "name": "Athletics Plus",
+  "id": "athleticsplus.fast",
   "group": "Sports",
-  "lang": "deu",
-  "url": "https://jmp2.uk/stvp-DEAK0500452A",
-  "site": "https://www.auto-motor-und-sport.de/",
-  "logo": "https://i.imgur.com/o8wOvJ7.png",
-  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "lang": "eng",
+  "url": "https://amg36086-amg36086c1-amgplt0035.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg36086-amg36086c1-amgplt0035/playlist.m3u8",
+  "logo": "https://d3bd0tgyk368z1.cloudfront.net/oasis/oasislogo400x200.png",
+  "upstream": "https://www.apsattv.com/dklg.m3u",
   "proof": {
-   "id": "automotorundsportchannel.de",
+   "id": "athleticsplus.fast",
    "how": "line-up",
-   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "page": "https://www.apsattv.com/dklg.m3u",
    "date": "2026-12-28"
   },
-  "recognised": "picture",
+  "recognised": "seen",
   "played": {
-   "at": 1798494382,
+   "at": 1798494733,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3913,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Automoto la chaine",
+  "id": "Automotolachaine.fr",
+  "group": "Sports",
+  "lang": "fra",
+  "url": "https://jmp2.uk/plu-6971fc6dca441014e4600f2c.m3u8",
+  "site": "https://www.automoto-lachaine.fr/",
+  "logo": "https://i.imgur.com/ebf2uc7.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "Automotolachaine.fr",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494472,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 1740,
-   "ttff": 1.3,
+   "kbps": 2515,
+   "ttff": 1.8,
    "stalls": 0
   }
  },
@@ -851,6 +877,32 @@
    "size": "1920x1080",
    "kbps": 4134,
    "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Azteca Deportes Network",
+  "id": "AztecaDeportesNetwork.mx",
+  "group": "Sports",
+  "lang": "spa",
+  "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=13772",
+  "logo": "https://match-images.icdb.tv/5913207f2494844101287828e87625eb.jpg",
+  "upstream": "https://www.apsattv.com/mxlg.m3u",
+  "proof": {
+   "id": "AztecaDeportesNetwork.mx",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/mxlg.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494858,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2648,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -960,6 +1012,58 @@
    "size": "1920x1080",
    "kbps": 4524,
    "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BET25 Live+",
+  "id": "bet25live+.fast",
+  "group": "Sports",
+  "lang": "dan",
+  "url": "https://jmp2.uk/plu-675c0762f433320008707f68.m3u8",
+  "logo": "https://images.pluto.tv/channels/675c0762f433320008707f68/colorLogoPNG.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "bet25live+.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798494613,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2507,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BET25 LIVE",
+  "id": "bet25live+.fast",
+  "group": "Sports",
+  "lang": "dan",
+  "url": "https://jmp2.uk/plu-6405d444d200410008009419.m3u8",
+  "logo": "https://images.pluto.tv/channels/6405d444d200410008009419/colorLogoPNG.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "bet25live+.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798494603,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2504,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -1458,6 +1562,32 @@
   }
  },
  {
+  "name": "DP World Tour",
+  "id": "DPWorldTour.uk",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg12058-amg12058c7-rakuten-gb-8002.playouts.now.amagi.tv/playlist/amg12058-c15medianetworkslimitedfast-dpworldtourgolflive-rakutengb/playlist.m3u8",
+  "site": "https://www.c15.studio/channels/dp-world-tour/",
+  "upstream": "https://www.apsattv.com/rakuten_ie.m3u",
+  "proof": {
+   "id": "DPWorldTour.uk",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/rakuten_ie.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494881,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4157,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
   "name": "DraftKings Network",
   "id": "DraftKingsNetwork.us@SD",
   "group": "Sports",
@@ -1575,6 +1705,32 @@
    "size": "1216x684",
    "kbps": 2559,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Estrella TV Deportes",
+  "id": "estrelladeportes.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/rok-b3c06fdf730b2bc048507d096111d6c5.m3u8",
+  "logo": "https://images.sr.roku.com/idType/roku-trc/context/trc/id/b3c06fdf730b2bc048507d096111d6c5/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1787946349723_DETV_260x147_01_horizontal_DB_1CW_.png",
+  "upstream": "https://i.mjh.nz/Roku/.channels.json.gz",
+  "proof": {
+   "id": "estrelladeportes.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/Roku/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494746,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5222,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -2471,6 +2627,32 @@
   }
  },
  {
+  "name": "Mecum TV",
+  "id": "mecum.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/rok-11b69d01eadbc0259b0d05042a49f842.m3u8",
+  "logo": "https://images.sr.roku.com/idType/roku-trc/context/trc/id/11b69d01eadbc0259b0d05042a49f842/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1751557780578_MecumTV-Circle-260x147_HUD-01.png",
+  "upstream": "https://i.mjh.nz/Roku/.channels.json.gz",
+  "proof": {
+   "id": "mecum.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/Roku/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494614,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5228,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Mistérios sem Solução",
   "id": "misteriossemsolucao.fast",
   "group": "Documentary",
@@ -2865,6 +3047,33 @@
    "size": "1216x684",
    "kbps": 2462,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pluto TV Motor",
+  "id": "plutomotor.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-68ac52b05190a45dc990ee39.m3u8",
+  "site": "https://pluto.tv/live-tv/pluto-tv-motor-dk/details",
+  "logo": "https://images.pluto.tv/channels/68ac51dede4a734954b5a67a/colorLogoPNG_1761126157471.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "plutomotor.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494476,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2432,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -3356,6 +3565,32 @@
   }
  },
  {
+  "name": "Sabor & Arte",
+  "id": "saborarte.fast",
+  "group": "General",
+  "lang": "por",
+  "url": "https://acfefcd2.wurl.com/master/319dc4325e352117ff2ba16d22f2fb8968990c39/TEctYnJfTmV3Y28tU2Fib3JBcnRlX0hMUw/master.m3u8",
+  "logo": "http://img.platform.wurl.dev/channel/2390/lg/1dfcb9/LG-Logo-PNG-100x100_v1.png",
+  "upstream": "https://www.apsattv.com/brlg.m3u",
+  "proof": {
+   "id": "saborarte.fast",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/brlg.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494747,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3293,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Saga Music",
   "id": "sagamusic.fast",
   "group": "Music",
@@ -3390,6 +3625,33 @@
    "size": "1920x1080",
    "kbps": 5661,
    "ttff": 2.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Scripps Sports Network",
+  "id": "ScrippsSportsNetwork.us",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://wurlewscripps.global.transmit.live/hls/699df66287f734395f248b2b/v1/e_w_scripps_scrippssports_1/lg_us/latest/main/hls/playlist.m3u8",
+  "site": "https://scrippssportsnetwork.com/",
+  "logo": "https://ewscripps.brightspotcdn.com/1a/18/0296aa52411992eb24e657bf120b/sports-logo-2x.png",
+  "upstream": "https://www.apsattv.com/uslg.m3u",
+  "proof": {
+   "id": "ScrippsSportsNetwork.us",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/uslg.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494870,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3009,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3493,6 +3755,31 @@
    "size": "1920x1080",
    "kbps": 5297,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Sportelevision Motori",
+  "id": "sportelevisionmotori.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://sportelevision-motori-ch.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-heddymedia-4-playout/master.m3u8?channel_id=6",
+  "upstream": "https://www.apsattv.com/rakuten_ch.m3u",
+  "proof": {
+   "id": "sportelevisionmotori.fast",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/rakuten_ch.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798494872,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4689,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3933,6 +4220,25 @@
    "size": "1920x1080",
    "kbps": 4159,
    "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "The Explorers",
+  "id": "theexplorers.fast",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/manifest.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "picture",
+  "played": {
+   "at": 1798495412,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3208,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -4794,6 +5100,31 @@
    "size": "1920x1080",
    "kbps": 1806,
    "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TyC Sports FAN",
+  "id": "tycsportsfan.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://streams2.sofast.tv/ptnr-whaletv/title-TYC-SPORTS-LATMA_WHALETV/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/bbb22b2a-0588-4acb-98cc-0ec6dd6b1774/manifest.m3u8",
+  "upstream": "https://www.apsattv.com/whaletvplus_all.m3u",
+  "proof": {
+   "id": "tycsportsfan.fast",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/whaletvplus_all.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798495005,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5158,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -6152,13 +6483,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798125828,
+   "at": 1798494703,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 920,
-   "ttff": 2.9,
+   "kbps": 930,
+   "ttff": 2.7,
    "stalls": 0
   }
  },
