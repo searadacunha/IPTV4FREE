@@ -371,6 +371,25 @@
   }
  },
  {
+  "name": "Goal TV",
+  "id": "goal.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://streams2.sofast.tv/sofast/goaltv/goaltv_3500k.m3u8",
+  "upstream": "https://github.com/QingYan1012/streamtv-sources",
+  "recognised": "sound",
+  "played": {
+   "at": 1798479931,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2994,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Hong Kong Fight Club",
   "id": "hongkongfightclub.fast",
   "group": "Sports",
@@ -1180,6 +1199,25 @@
   }
  },
  {
+  "name": "Choppertown",
+  "id": "Choppertown.us@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://linear-11.frequency.stream/dist/sportstribaltv/11/hls/master/playlist.m3u8",
+  "upstream": "https://github.com/LeandroGodoyy/TV",
+  "recognised": "sound",
+  "played": {
+   "at": 1798480241,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2821,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Chrono",
   "id": "chrono.fast",
   "group": "General",
@@ -1397,6 +1435,27 @@
    "size": "1920x1080",
    "kbps": 8691,
    "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "FloHockey",
+  "id": "FloHockey.us@HD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://amg02278-amg02278c2-flosports-worldwide-9916.playouts.now.amagi.tv/1080p-cc/index.m3u8",
+  "site": "https://flosports.tv/",
+  "logo": "https://images.fubo.tv/channel-config-ui/station-logos/on-dark/flohockey-white.png",
+  "upstream": "https://github.com/QingYan1012/streamtv-sources",
+  "recognised": "picture",
+  "played": {
+   "at": 1798479931,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4253,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -3548,6 +3607,27 @@
   }
  },
  {
+  "name": "Trace Brazuca",
+  "id": "TraceBrazuca.fr@HD",
+  "group": "Music",
+  "lang": "por",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00520-tcl-tracebrazuca-tcl/playlist.m3u8",
+  "site": "https://trace.company/activities/television/trace-brazuca/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Trace_Brasil_logo.PNG",
+  "upstream": "https://github.com/joaquinito2036-rgb/iptvfast",
+  "recognised": "logo",
+  "played": {
+   "at": 1798482680,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3651,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
   "name": "TRACE SPORT IN",
   "id": "tracesportin.fast",
   "group": "Sports",
@@ -4272,13 +4352,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798108202,
+   "at": 1798481343,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 1802,
-   "ttff": 2.5,
+   "kbps": 1806,
+   "ttff": 2.6,
    "stalls": 0
   }
  },
@@ -4364,33 +4444,6 @@
    "size": "1920x1080",
    "kbps": 2131,
    "ttff": 3.1,
-   "stalls": 0
-  }
- },
- {
-  "name": "VV8 TV",
-  "id": "VV8TV.br",
-  "group": "General",
-  "lang": "por",
-  "url": "https://video01.brascast.com/seap8272/seap8272/playlist.m3u8",
-  "site": "https://vv8.tv.br/",
-  "logo": "https://i.imgur.com/TxHWAeD.png",
-  "upstream": "https://github.com/hermens16/h",
-  "proof": {
-   "id": "VV8TV.br",
-   "how": "stream",
-   "page": "https://live.brascast.com/player/seap8272",
-   "date": "2026-12-23"
-  },
-  "recognised": "picture",
-  "played": {
-   "at": 1798108053,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "720x480",
-   "kbps": 2763,
-   "ttff": 3.7,
    "stalls": 0
   }
  },
@@ -4576,32 +4629,6 @@
    "size": "1920x1080",
    "kbps": 4629,
    "ttff": 1.1,
-   "stalls": 0
-  }
- },
- {
-  "name": "WooHoo",
-  "id": "WooHoo.br",
-  "group": "General",
-  "lang": "por",
-  "url": "https://live01.woohoo.cportal.com.br/WhFAST/HLS/stream.m3u8",
-  "site": "https://woohoo.com.br/",
-  "logo": "https://i.imgur.com/me622pa.png",
-  "upstream": "https://woohoo.com.br/",
-  "proof": {
-   "id": "WooHoo.br",
-   "how": "stream",
-   "page": "https://woohoo.com.br/",
-   "date": "2026-12-23"
-  },
-  "recognised": "page",
-  "played": {
-   "at": 1798108967,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1280x720",
-   "ttff": 7.5,
    "stalls": 0
   }
  },
@@ -4943,6 +4970,27 @@
   }
  },
  {
+  "name": "Anime x HIDIVE",
+  "id": "AnimexHIDIVE.us@SD",
+  "group": "Animation",
+  "lang": "eng",
+  "url": "https://wurlrainbowmedia.global.transmit.live/hls/68c497de18e2a74e37774fb3/v1/amc_anime_x_hidive_1/lg_us/latest/main/hls/playlist.m3u8",
+  "site": "https://welcome.hidive.com/",
+  "logo": "https://i.imgur.com/v0BlxCa.png",
+  "upstream": "https://github.com/judy-gotv/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798481541,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1701,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Baby Shark TV",
   "id": "BabySharkTV.us@SD",
   "group": "Kids",
@@ -4953,13 +5001,13 @@
   "upstream": "https://github.com/maximmur/iptvlist",
   "recognised": "picture",
   "played": {
-   "at": 1798131878,
+   "at": 1798478051,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2881,
-   "ttff": 1.5,
+   "kbps": 3022,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -4974,13 +5022,13 @@
   "upstream": "https://github.com/maximmur/iptvlist",
   "recognised": "picture",
   "played": {
-   "at": 1798131878,
+   "at": 1798478183,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2854,
-   "ttff": 1.9,
+   "kbps": 2810,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -5167,13 +5215,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798131745,
+   "at": 1798478051,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 17384,
-   "ttff": 1.8,
+   "kbps": 17974,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -5914,13 +5962,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "logo",
   "played": {
-   "at": 1798130747,
+   "at": 1798476608,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2874,
-   "ttff": 1.3,
+   "kbps": 1341,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -5935,13 +5983,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "logo",
   "played": {
-   "at": 1798131177,
+   "at": 1798477079,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3165,
-   "ttff": 1.0,
+   "kbps": 2231,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -5956,12 +6004,12 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "logo",
   "played": {
-   "at": 1798131878,
+   "at": 1798478183,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2389,
+   "kbps": 2153,
    "ttff": 1.3,
    "stalls": 0
   }
