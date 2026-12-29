@@ -64,6 +64,7 @@ ASSETS = ["hub/src/main/assets/catalog.json", "hub/src/main/assets/registry.json
 SECONDS = 120
 HOUR, DAY = 3600, 86400
 FLOOR = 2e9  # bytes of disk left free: playing writes next to nothing, but a full disk would break the databases (owner's choice, 2026-12-23; 12 GB before)
+BATTERY = 50  # % kept when the Mac is unplugged: in the night of 2026-12-28 playing emptied it, and every job on it stopped for seven hours
 OTHERS = re.compile(r"ffmpeg|gradle|(check_streams|probe_streams|media3_check|maintain)\.py", re.I)
 SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M3UPT", "streamline-iptv/iptv-playlists"}  # adapters of their own
 FIGHT_FOOT = re.compile(r"foot|futebol|f[uú]tbol|soccer|fifa|\bgoal|\bbox(e|ing|eo)?\b|fight|combat|\b(mma|ufc|pfl)\b|wrestl|kickbox", re.I)
@@ -523,7 +524,7 @@ def sites(db, base, ctx, now):
 
 def room():
     """(streams that may be decoded at once now, why): six on a quiet Mac, three while other work plays or builds, one when it is
-    loaded, none under the disk floor."""
+    loaded, none under the disk floor or on a battery half empty."""
     parent, commands = {}, {}
     for line in run(["ps", "-axo", "pid=,ppid=,pcpu=,command="]).stdout.splitlines():
         pid, ppid, busy, command = (line.split(None, 3) + [""])[:4]
@@ -538,11 +539,18 @@ def room():
     others = sum(1 for pid, c in commands.items() if parent[pid] > 1 and OTHERS.search(c) and not mine(pid))
     level = run(["sysctl", "-n", "kern.memorystatus_vm_pressure_level"]).stdout.strip()
     load, free = os.getloadavg()[0], shutil.disk_usage(STATE).free
-    return readers(others, int(level) if level.isdigit() else 1, load, free, os.cpu_count() or 4), f"{others} other jobs, memory level {level}, load {load:.0f}, {free / 1e9:.0f} GB free"
+    battery = charge(run(["pmset", "-g", "batt"]).stdout)
+    return readers(others, int(level) if level.isdigit() else 1, load, free, os.cpu_count() or 4, battery), f"{others} other jobs, memory level {level}, load {load:.0f}, {free / 1e9:.0f} GB free, battery {battery} %"
 
 
-def readers(others, level, load, free, cpus):
-    if free < FLOOR or level >= 4:
+def charge(text):
+    """The % left when `pmset -g batt` says this Mac is unplugged, else 100."""
+    m = re.search(r"(\d+)%", text) if "Battery Power" in text else None
+    return int(m[1]) if m else 100
+
+
+def readers(others, level, load, free, cpus, battery=100):
+    if free < FLOOR or level >= 4 or battery < BATTERY:
         return 0
     if level > 1:
         return 1
