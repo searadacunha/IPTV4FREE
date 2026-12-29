@@ -163,6 +163,9 @@ class SourcesTest {
         assertEquals(0L, YouTubeLives.read(page("OK", "\"BR\",\"PT\""))?.second)
         assertNull("rights for Brazil only", YouTubeLives.read(page("OK", "\"BR\"")))
         assertNull("refused by YouTube here", YouTubeLives.read(page("UNPLAYABLE", "\"PT\"")))
+        assertEquals("Relato do jogo\n\"dérbi\"", YouTubeLives.about(""""videoDetails":{"title":"x","shortDescription":"Relato do jogo\n\"d\u00e9rbi\"","isCrawlable":true}"""))
+        assertEquals("the longest one YouTube takes", 5000, YouTubeLives.about(""""shortDescription":"${"é\\n".repeat(2500)}","x":1""").length)
+        assertEquals("", YouTubeLives.about("a page without a description"))
     }
 
     @Test fun `every official YouTube channel comes with its proof`() {

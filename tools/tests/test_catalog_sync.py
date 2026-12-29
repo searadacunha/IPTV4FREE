@@ -69,6 +69,14 @@ class Rules(unittest.TestCase):
             with self.assertRaises(ValueError, msg=str(change)):
                 s.with_lab(BASE, lab(**change))
 
+    def test_a_newspaper_is_no_broadcaster_in_the_lab_only(self):  # A BOLA, 2026-12-29: "Benfica x Sporting" told without its pictures
+        public = dict(BASE, youtube={"channels": [{"n": "A BOLA", "c": "UCa", "g": "sport"}, {"n": "VoleiTV", "c": "UCv", "g": "sport"}, {"n": "RTP", "c": "UCr", "g": "news"}]})
+        got = s.with_lab(public, dict(lab(), youtube={"UCa": "news"}))
+        self.assertEqual({"UCa": "news", "UCv": "sport", "UCr": "news"}, {c["c"]: c["g"] for c in got["youtube"]["channels"]})
+        self.assertEqual("sport", public["youtube"]["channels"][0]["g"])  # the public edition keeps its own
+        with self.assertRaises(ValueError):
+            s.with_lab(public, dict(lab(), youtube={"UCa": "press"}))
+
     def test_digest_of_the_ids(self):  # same vector in CatalogSyncTest.kt
         c = {"rows": [{"items": [{"id": "b", "u": "x"}, {"id": "\u00e9", "u": "y"}]}, {"items": [{"id": "a", "u": "z"}]}]}
         self.assertEqual(s.ids(c), "304e68ef0e0ff11cfc1cfc839baaf0d761d926dc8053b655a54aeb3d5940f463")

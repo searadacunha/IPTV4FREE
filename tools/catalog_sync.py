@@ -121,7 +121,11 @@ def with_lab(public, lab):
                 continue
             have.add(i["id"].lower())
             by[r["cat"], r["row"]]["items"].append({k: v for k, v in i.items() if k != "p"})
-    return dict(public, rows=rows)
+    out, other = dict(public, rows=rows), lab.get("youtube") or {}  # {account: its other group}: a newspaper that tells matches without their pictures is "news", and never offered as the match
+    if other and "youtube" in out:
+        check(set(other.values()) <= {c["g"] for c in public["youtube"]["channels"]}, "YouTube group the app has no title for")
+        out["youtube"] = dict(public["youtube"], channels=[dict(c, g=other.get(c["c"], c["g"])) for c in public["youtube"]["channels"]])
+    return out
 
 
 def prepare(c, baseline, old, now):

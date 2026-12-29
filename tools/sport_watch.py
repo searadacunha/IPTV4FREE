@@ -63,6 +63,8 @@ STUDIO = re.compile(r"informa|antevis|rescaldo|not[ií]cias|magazine|resumo", re
 NOT_LIVE = re.compile(r"re-?air|replay|re-?run|recorded|rediff|gravado|highlights|resumo|(jogo|partido|match) (completo|complet|entier)|full (match|game|event|fight(?! card))|"
                       r"watch ?-?(party|parties|along)|sem imagens|sin im[aá]genes|sans images|no (footage|pictures)|\b(r[aá]dio|[aá]udio|relato)\b|react|rea[cç]|"
                       r"simula|e-?football|\bea ?(sports )?fc\b|gameplay|podcast|antevis|rescaldo|preview|24/7", re.I)
+# a live under the match's own title whose description says that people tell it, without its pictures (A BOLA, 2026-12-29): Sport.TOLD in the app
+TALK = re.compile(r"\brelato (do|da|em|ao|completo)\b|watch ?-?(party|parties|along)|sem imagens|sin im[aá]genes|sans images|no (footage|pictures)|\baudio only\b", re.I)
 RESERVE = re.compile(r"\bb\b|\bsub[- ]?\d\d|\bu-?\d\d\b|femin|\bfem\b|frauen|women|\(f\)|next gen", re.I)
 SPORTISH = re.compile(r"futebol|futsal|voleibol|andebol|basquet|h[oó]quei|r[aâ]guebi|rugby|t[eé]nis|boxe|liga|ta[cç]a|campeonato|mundial|europeu|supertaca", re.I)
 OWN = re.compile(r"liga 3|liga bpi|campeonato de portugal|ta[cç]a de portugal|liga placard|next gen|sele[cç][aã]o", re.I)  # the federation's own: Canal 11 shows them everywhere
@@ -287,7 +289,7 @@ def scheduled(page):
 
 
 def video(page):
-    """What the light page of a video says from this country: state ok, waiting, refused or over; its start (0: unknown)."""
+    """What the light page of a video says from this country: state ok, waiting, refused, talk (no pictures of the match) or over; its start (0: unknown)."""
     status = (re.search(r'"playabilityStatus":\{"status":"(\w+)"', page) or [0, ""])[1]
     start = int((re.search(r'"scheduledStartTime":"(\d+)"', page) or [0, "0"])[1])
     where, countries = re.search(r'"GL":"(\w\w)"', page), re.search(r'"availableCountries":\[([^\]]*)]', page)
@@ -295,6 +297,8 @@ def video(page):
         raise OSError("YouTube video page without a status")
     if status not in ("OK", "LIVE_STREAM_OFFLINE") or where and countries and f'"{where[1]}"' not in countries[1]:
         return {"state": "refused", "start": start}
+    if TALK.search(json.loads('"' + (re.search(r'"shortDescription":"((?:[^"\\]|\\.)*)"', page) or [0, ""])[1] + '"')):
+        return {"state": "talk", "start": start}
     if status == "OK":
         return {"state": "ok" if '"isLive":true' in page or '"isLiveNow":true' in page else "over", "start": start}
     return {"state": "waiting", "start": start}

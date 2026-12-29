@@ -30,7 +30,8 @@ repository, newest revision its CI passed                    branch `health`    
 
 ## Public and lab
 
-`catalog/lab.json` holds channels the lab has and the public catalog does not have yet. This repository is public, so that file
+`catalog/lab.json` holds channels the lab has and the public catalog does not have yet; its `youtube` gives an account another
+group in the lab only (a newspaper is `news`: the app shows its lives, and never offers one as a match). This repository is public, so that file
 is too: each entry carries the proof of its origin (`p`: `host` when the address itself is the broadcaster's or a free platform's,
 else the page of the official site that shows the stream), and `why_not()` refuses relays, bare IPs, anonymous hosts, pay,
 unlicensed and sanctioned channels, and addresses with a credential.

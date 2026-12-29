@@ -42,6 +42,8 @@ object Sport {
     /** Two names, but not their match: people talking over a match they cannot show ("WATCHPARTY ... SEM IMAGENS"), or an old one. */
     private val NO_MATCH = Regex("(?i)watch ?-?(party|parties|along)|sem imagens|sin im[aá]genes|sans images|no (footage|pictures)|\\b(r[aá]dio|[aá]udio|relato)\\b|react|rea[cç]|" +
         "(jogo|partido|match) (completo|complet|entier)|full (match|game|event|fight(?! card))|gameplay|e-?football|podcast")
+    /** The match's own title, but a description that says people tell it, without its pictures (A BOLA, 29/12): TALK in tools/sport_watch.py. */
+    private val TOLD = Regex("(?i)\\brelato (do|da|em|ao|completo)\\b|watch ?-?(party|parties|along)|sem imagens|sin im[aá]genes|sans images|no (footage|pictures)|\\baudio only\\b")
     private val VERSUS = Regex("(?i)\\s+(?:–|x|vs?\\.?|@)\\s+")
     private val LIVE = Regex("(?i)direto|direct|\\blive\\b|ao vivo|en vivo|\\(d\\)")
     private val NON_WORD = Regex("[^a-z0-9]+")
@@ -284,7 +286,7 @@ object Sport {
     }
 
     /** The YouTube lives that show a match or a fight (two names), not a podcast, a draw or a replay. */
-    internal fun youtube(lives: List<YouTubeLives.Live>, now: Long): List<Airing> = lives.filter { sides(it.title).size == 2 && !REPLAY.containsMatchIn(it.title) && !NO_MATCH.containsMatchIn(it.title) }.map { l ->
+    internal fun youtube(lives: List<YouTubeLives.Live>, now: Long): List<Airing> = lives.filter { sides(it.title).size == 2 && !REPLAY.containsMatchIn(it.title) && !NO_MATCH.containsMatchIn(it.title) && !TOLD.containsMatchIn(it.about) }.map { l ->
         val start = if (l.start > 0) l.start else now
         Airing(start, start + 3 * HOUR, l.title, "YouTube", "", Channel(l.ch.source, l.ch.url, l.ch.logo, l.ch.group, l.ch.source), onAir = l.start == 0L)
     }

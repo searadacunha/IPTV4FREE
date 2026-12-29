@@ -1,5 +1,6 @@
 {
  "about": "Channels of the lab edition that the public catalog does not have (yet): own streams of their broadcasters or of free platforms, played without a stall. p: the proof of the origin, \"host\" or the page of the official site that shows the stream. Read by tools/catalog_sync.py.",
+ "youtube": {"UClLezIYClTchcd4_jGFQ0Cg": "news"},
  "rows": [
   {"cat": "live", "row": "fra", "items": [
    {"n": "franceinfo", "u": "https://www.franceinfo.fr/en-direct/tv.html", "l": "https://i.imgur.com/eITXz6A.png", "id": "Franceinfo.fr", "p": "host", "c": "fr"},
