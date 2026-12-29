@@ -455,6 +455,11 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, ("goal boxing TV", "GOAL BOXING TV 2-1")), ("picture", ""))
         self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None), ("", ""))
         self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, how="stream", site="https://goal.example/live"), ("page", ""))
+        own = {"site": "https://goal.example/live", "rights": "broadcaster's own domain"}
+        self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, **own), ("domain", ""))  # its own server, which has no other channel
+        self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, ("Not available in your country",) * 2, **own)[0], "CARD")
+        with patch.dict(CTX["tenants"], {"goal.example": ["Goal.us", "Other.us"]}):
+            self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, **own), ("", ""))  # which of the two?
         self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, ("Not available in your country",) * 2)[0], "CARD")
 
     def test_other_work_and_a_loaded_computer_come_first(self):

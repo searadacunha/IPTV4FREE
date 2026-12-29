@@ -12,8 +12,8 @@ only a candidate once iptv-org's database, or a free platform, names its channel
 free platform, or the channel's official site showing that very stream (tools/provenance.py), which also gives streams no
 list has; (4) what is allowed is played for two minutes from this line (tools/check_streams.py: picture, sound, stalls,
 codecs of the TV), and only while this line is in Portugal; (5) the channel is recognised: its name on the picture, the
-same sound at the same minute as the catalog's own source, the logo of a stream already recognised (tools/logos.py), or the
-official page; otherwise its pictures wait for somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
+same sound at the same minute as the catalog's own source, the logo of a stream already recognised (tools/logos.py), the
+official page, or the broadcaster's own server when it has one channel or the address names it; otherwise its pictures wait for somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
 branch, never to another one, never forced, never merged.
 
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
@@ -1057,8 +1057,8 @@ def look(s, r, base, ctx):
     if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
         same = same_sound(s["url"], item["u"])
         how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
-    if not how and s["how"] in ("stream", "browser") and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
-        how = "page"  # the channel's own page plays this very stream
+    if not how and (s["how"] in ("stream", "browser") or s.get("rights") in ("broadcaster's own domain", "own domain")) and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
+        how = "page" if s["how"] else "domain"  # the channel's own page plays this very stream, or its own server has no other channel
     near = [i for i in base.near(s["name"]) if not ps.is_youtube(i["u"])] if how and not item else []
     twin = next((i for i in near if same_sound(s["url"], i["u"])), None)
     if near and not twin:
