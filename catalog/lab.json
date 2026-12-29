@@ -101,7 +101,10 @@
    {"n": "Zoey 101", "u": "https://jmp2.uk/plu-6511a53f473a54000854e2ee.m3u8", "l": "https://images.pluto.tv/channels/6511a53f473a54000854e2ee/colorLogoPNG.png", "id": "zoey101.fast", "q": "720p", "p": "host"},
    {"n": "Ketchup Girl Power", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-3tp4vf9kgcpyb.m3u8", "l": "https://www.freeview.co.uk/sites/default/files/styles/255_wide/public/2019-12/yaas-logo250x144.png", "id": "ketchupgirlpower.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-GB340000289"]},
    {"n": "Om Nom TV", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=34", "id": "omnom.fast", "q": "720p", "p": "host"},
-   {"n": "Pokémon en español", "u": "https://jmp2.uk/plu-69e6be40fde57cd5ba562b29.m3u8", "l": "https://images.pluto.tv/channels/69e6be40fde57cd5ba562b29/colorLogoPNG_1777592109830.png", "id": "pokemonenespanol.fast", "q": "684p", "p": "host"}
+   {"n": "Pokémon en español", "u": "https://jmp2.uk/plu-69e6be40fde57cd5ba562b29.m3u8", "l": "https://images.pluto.tv/channels/69e6be40fde57cd5ba562b29/colorLogoPNG_1777592109830.png", "id": "pokemonenespanol.fast", "q": "684p", "p": "host"},
+   {"n": "ABC Kids", "u": "https://amg00672-amg00672c12-amgplt0023.playout.now3.amagi.tv/ts-us-w2-n2/playlist/amg00672-amg00672c12-amgplt0023/playlist.m3u8", "l": "https://d3bd0tgyk368z1.cloudfront.net/abcau/Lglogos/ABC-Kids-Logo-400x200px.png", "id": "ABCKids.au", "q": "1080p", "p": "host", "c": "au"},
+   {"n": "Afrokiddos", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=16484", "id": "Afrokiddos.za", "q": "1080p", "p": "host", "c": "za"},
+   {"n": "Lassie", "u": "https://jmp2.uk/rok-8c36c765b4415db78a85078c37df4a5f.m3u8", "id": "lassie.fast", "q": "1080p", "p": "host"}
   ]},
   {"cat": "live", "row": "music", "items": [
    {"n": "Qwest TV Jazz & Beyond", "u": "https://samsungau-qwestjazz-samsungtv-zw2jc.amagi.tv/playlist/samsungau-qwestjazz-samsungtv/playlist.m3u8", "l": "https://i.imgur.com/89yWH5L.png", "id": "QwestTVJazzBeyond.fr@SD", "p": "host", "c": "fr"},
@@ -345,7 +348,8 @@
    {"n": "SN TV", "u": "https://linear-502.frequency.stream/dist/plex/502/hls/master/playlist.m3u8", "id": "sn.fast", "q": "720p", "p": "host"},
    {"n": "Vevo 90s & 00s", "u": "https://amg00056-amg00056c12-rakuten-it-3240.playouts.now.amagi.tv/playlist.m3u8", "id": "vevo90s00s.fast", "q": "1080p", "p": "host"},
    {"n": "The Indie Beat Television", "u": "https://tv.theindiebeat.fm/hls/stream.m3u8", "id": "TheIndieBeatTelevision.us@HD", "q": "720p", "p": "host", "c": "us"},
-   {"n": "The Explorers", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/manifest.m3u8", "id": "theexplorers.fast", "q": "1080p", "p": "host"}
+   {"n": "The Explorers", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/manifest.m3u8", "id": "theexplorers.fast", "q": "1080p", "p": "host"},
+   {"n": "Family Feud Classic", "u": "https://jmp2.uk/plu-643f03b9d8436e0008edf021.m3u8", "id": "familyfeudclassic.fast", "q": "720p", "p": "host"}
   ]},
   {"cat": "live", "row": "other", "items": [
    {"n": "EbS", "u": "https://streams.prd.commavservices.eu/live/ebs/index.m3u8", "l": "https://i.imgur.com/DIIRPNN.png", "id": "EbS.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
@@ -522,7 +526,8 @@
    {"n": "Urban Action TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/7ad8ce96-5a3f-413e-ae15-7c2cef7bc8f8/manifest.m3u8", "id": "urbanaction.fast", "q": "1080p", "p": "host"},
    {"n": "Movie Hub", "u": "https://jmp2.uk/rok-d32267711c6a5cf36520716c96b5b3fa.m3u8", "id": "moviehub.fast", "q": "1080p", "p": "host"},
    {"n": "Movie Hub Action", "u": "https://jmp2.uk/rok-c5cbd4129753f5732d7160596440404f.m3u8", "id": "moviehubaction.fast", "q": "1080p", "p": "host"},
-   {"n": "RUNTIME ACTION", "u": "https://run-ra-es.otteravision.com:443/run/ra_es/ra_es_720.m3u8", "id": "runtimeaction.fast", "q": "720p", "p": "host"}
+   {"n": "RUNTIME ACTION", "u": "https://run-ra-es.otteravision.com:443/run/ra_es/ra_es_720.m3u8", "id": "runtimeaction.fast", "q": "720p", "p": "host"},
+   {"n": "Moviedome Family", "u": "https://samsunguk-kochmedia-moviedomefamily-samsunguk-vl9ot.amagi.tv/playlist/samsunguk-kochmedia-moviedomefamily-samsunguk/playlist.m3u8", "id": "moviedomefamily.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-ATBA330002946"]}
   ]},
   {"cat": "series", "row": "fra", "items": [
    {"n": "Ridiculousness (Germany)", "u": "https://jmp2.uk/plu-5f8eb8a8b2619a000710605c.m3u8", "l": "https://images.pluto.tv/channels/5f8eb8a8b2619a000710605c/colorLogoPNG.png", "id": "Ridiculousness.de@FR", "p": "host", "c": "de"},
