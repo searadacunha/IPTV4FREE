@@ -77,6 +77,8 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(h.names(META["NewsRussian.fr"]), ["Globe Russian"])  # not "Globe"
         self.assertEqual(who("Fight", "https://a.example/a.m3u8"), "Fight.us")
         self.assertEqual(who("Fight TV", "https://a.example/a.m3u8"), "")  # another channel
+        with patch.dict(META, {"Plus.cm": {"id": "Plus.cm", "name": "Africa+ News", "alt_names": ["Africa Plus News"], "country": "FR", "categories": ["news"], "website": None}}), patch.dict(CTX["bearers"], {"africanews": {"Plus.cm"}}):
+            self.assertEqual((who("Africanews", "https://a.amagi.tv/a.m3u8"), who("Africa+ News", "https://a.amagi.tv/a.m3u8")), ("", "Plus.cm"))
         self.assertEqual(who("Fight", "https://a.example/a.m3u8", "Goal.us"), "Fight.us")
         self.assertEqual(who("Goal Boxing", "https://a.example/a.m3u8", "News.pt"), "Goal.us")
         self.assertEqual([h.clean(n) for n in ("US | Fight TV FHD [24/7]", "RTP - 1 (720p)", "Canal 11 HD", "Swerve Combat alt", "One FC via Canela.tv Geo")],

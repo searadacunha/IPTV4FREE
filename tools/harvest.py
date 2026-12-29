@@ -293,6 +293,9 @@ def resolve(c, ctx):
     if len(given | who) > 1:
         who = {i for i in given | who if ps.registrable(ps.host_of(metas[i].get("website") or "")) == ps.registrable(ps.host_of(c["url"]))}
     found = next(iter(who)) if len(who) == 1 else ""
+    written = [n for n in names(metas[found]) if squeeze(clean(n)) == squeeze(clean(c["name"]))] if found and found not in given else []
+    if written and "+" not in c["name"] and all("+" in n for n in written):
+        return ""  # Africanews, of Euronews, is not Cameroon's Africa+ News
     if found and found not in given and GATE.PLATFORMS.search(ps.host_of(c["url"])) and metas[found]["country"].lower() not in MARKETS:
         return ""  # Cartoon TV of Angola, MBS of Madagascar: another channel of that name, on a platform that is not there
     return found
