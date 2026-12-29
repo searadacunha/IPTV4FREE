@@ -3,21 +3,21 @@
  "editions": {
   "public": {
    "file": "catalog.json",
-   "commit": "60c8ccc8b45c5f45965ba47e88a12cebccc9dc74",
+   "commit": "ed0cb166805a254fc20b632ad73bc25368186140",
    "at": 1798199208,
    "channels": 2595,
    "ids": "5375ffcdb31954a5052de4928058dbfa6d0b8151d27ba1e6ecac45da5d2f9b97",
    "sha256": "6115781a9ed24877f4df18e5d5edf5e36fa69a0b1511c22b10daaed0f36e1ce5",
-   "source": "6d099d858d95"
+   "source": "dc15534f2d5b"
   },
   "lab": {
    "file": "catalog-lab.json",
-   "commit": "60c8ccc8b45c5f45965ba47e88a12cebccc9dc74",
-   "at": 1798540623,
-   "channels": 3022,
-   "ids": "f9a586b01cd47de555d3b99362605fc8bd5c39be19a0d3dd9a3fd13cccf9786b",
-   "sha256": "e188e1e31e30e4e787635a362850c6b3c842cba1ed5a1ce3896ba0d5067764d8",
-   "source": "6d099d858d95"
+   "commit": "ed0cb166805a254fc20b632ad73bc25368186140",
+   "at": 1798547027,
+   "channels": 3078,
+   "ids": "4112f7a58bc51311610ad6c826c2f2224158fdf280ae60131b6f2c2f692e9857",
+   "sha256": "a4017a481fb52c60f87e1b70e7cc6018ec330624de3ece1cf1be3a74fcfe3152",
+   "source": "dc15534f2d5b"
   }
  }
 }
