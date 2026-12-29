@@ -39,6 +39,8 @@ FILES = {"public": "catalog.json", "lab": "catalog-lab.json"}
 GUIDE = "guide.txt.gz"
 STATE = Path(os.environ.get("IPTV4FREE_SYNC", Path.home() / ".local/state/iptv4free/updates")) / "catalog-state.json"
 CREDENTIAL = re.compile(r"token|pass(word)?|username|secret|auth|api.?key|signature|^sig$|hdnts", re.I)
+# free platforms' own servers, where an address names one channel of theirs (sources.Harvested, whose origin rule let it in)
+PLATFORM = re.compile(r"^https://(?:(?:[\w-]+\.)+(?:samsungtv\.plus|fast\.rakuten\.tv|ottera\.tv)/|epg\.provider\.plex\.tv/library/parts/[0-9a-f-]+\.m3u8$)")
 # hosts never to publish whatever the repository says, one per line: kept outside it, since naming them is already telling
 BLOCKED = STATE.parent / "blocked-hosts"
 TNT = set("cnews.fr bfmtv.fr rmcdecouverte.fr rmclife.fr rmcstory.fr lci.fr gulli.fr lequipe.fr tf1.fr m6.fr france2.fr france3.fr france4.fr france5.fr "
@@ -103,7 +105,7 @@ def why_not(item, row):
         return "pay or unlicensed channel"
     if "kids" in row and ps.GROWN_UP.search(name):
         return "not for children"
-    if not (ps.official(name, url) or ps.hosted(name, url) if item.get("p") == "host" else re.match(r"https?://[\w.-]+\.\w{2,}(/|$)", item.get("p", ""))):
+    if not (ps.official(name, url) or ps.hosted(name, url) or PLATFORM.match(url) if item.get("p") == "host" else re.match(r"https?://[\w.-]+\.\w{2,}(/|$)", item.get("p", ""))):
         return "origin not established"
 
 
