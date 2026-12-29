@@ -98,12 +98,16 @@
    {"n": "Teen Nick (Deutsch)", "u": "https://jmp2.uk/stvp-ATAJ700004UZ", "l": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ATAJ700004UZ_20250603T004826SQUARE.png&h=250", "id": "teennickdeutsch.fast", "q": "720p", "p": "host"},
    {"n": "The Jungle Book", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-ejho8u2ccl6im.m3u8", "l": "https://pash.ink/storage/uploads/JungleBook_Logo.png", "id": "TheJungleBook.in", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-IN25000020M"], "c": "in"},
    {"n": "Toon Goggles en Espanol", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=17322", "l": "https://lge-static.ottera.tv/prod/tg/linear_channel/anamorphic-logo/400x200/tg_espagnol_400x200px.png", "id": "ToonGogglesenEspanol.us", "q": "720p", "p": "host", "c": "us"},
-   {"n": "Zoey 101", "u": "https://jmp2.uk/plu-6511a53f473a54000854e2ee.m3u8", "l": "https://images.pluto.tv/channels/6511a53f473a54000854e2ee/colorLogoPNG.png", "id": "zoey101.fast", "q": "720p", "p": "host"}
+   {"n": "Zoey 101", "u": "https://jmp2.uk/plu-6511a53f473a54000854e2ee.m3u8", "l": "https://images.pluto.tv/channels/6511a53f473a54000854e2ee/colorLogoPNG.png", "id": "zoey101.fast", "q": "720p", "p": "host"},
+   {"n": "Ketchup Girl Power", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-3tp4vf9kgcpyb.m3u8", "l": "https://www.freeview.co.uk/sites/default/files/styles/255_wide/public/2019-12/yaas-logo250x144.png", "id": "ketchupgirlpower.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-GB340000289"]},
+   {"n": "Om Nom TV", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=34", "id": "omnom.fast", "q": "720p", "p": "host"},
+   {"n": "Pokémon en español", "u": "https://jmp2.uk/plu-69e6be40fde57cd5ba562b29.m3u8", "l": "https://images.pluto.tv/channels/69e6be40fde57cd5ba562b29/colorLogoPNG_1777592109830.png", "id": "pokemonenespanol.fast", "q": "684p", "p": "host"}
   ]},
   {"cat": "live", "row": "music", "items": [
    {"n": "Qwest TV Jazz & Beyond", "u": "https://samsungau-qwestjazz-samsungtv-zw2jc.amagi.tv/playlist/samsungau-qwestjazz-samsungtv/playlist.m3u8", "l": "https://i.imgur.com/89yWH5L.png", "id": "QwestTVJazzBeyond.fr@SD", "p": "host", "c": "fr"},
    {"n": "Fun Vision", "u": "https://funradiovisionhd.vedge.infomaniak.com/livecast/ik:funradiovisionhd/manifest.m3u8", "l": "https://i.imgur.com/AhkKr7Y.png", "id": "FunVision.be@SD", "p": "https://funradio.be/rise-api/videoplayers/live.php?autoplay=on", "c": "be"},
-   {"n": "TikTok Radio Brasil", "u": "https://jmp2.uk/plu-63dac32bda711800088a2ba3.m3u8", "l": "https://images.pluto.tv/channels/63dac32bda711800088a2ba3/colorLogoPNG_1758347017431.png", "id": "TikTokRadioBrasil.br", "q": "720p", "p": "host", "c": "br"}
+   {"n": "TikTok Radio Brasil", "u": "https://jmp2.uk/plu-63dac32bda711800088a2ba3.m3u8", "l": "https://images.pluto.tv/channels/63dac32bda711800088a2ba3/colorLogoPNG_1758347017431.png", "id": "TikTokRadioBrasil.br", "q": "720p", "p": "host", "c": "br"},
+   {"n": "Stingray Hinos de Futebol", "u": "https://lotus.stingray.com/ads/ose-347ads-montreal/lgchannels/master.m3u8", "l": "https://epg.sam.stingray.com/IMAGE/347ADS-PT/lg-direct/Channel_Logo_400x300.png", "id": "stingrayhinosdefutebol.fast", "q": "1080p", "p": "host"}
   ]},
   {"cat": "live", "row": "news", "items": [
    {"n": "Sky News Extra 3", "u": "https://skynewsau-live.akamaized.net/hls/live/2002691/skynewsau-extra3/master.m3u8", "l": "https://i.imgur.com/ZsPb8nL.png", "id": "SkyNewsExtra3.au@SD", "p": "host", "c": "au"},
@@ -442,7 +446,8 @@
    {"n": "Your Sports News", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-x4v8ranj5fj9j.m3u8", "id": "yoursportsnews.fast", "q": "1080p", "p": "host"},
    {"n": "MSG SportsZone", "u": "https://37ed58e7.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTVNHU3BvcnRzWm9uZV9ITFM/69941b2b-d4fa-45c0-99e9-bb320feab1e7/4.m3u8", "id": "msgsportszone.fast", "q": "1080p", "p": "host"},
    {"n": "Pluto TV Velocidad", "u": "https://jmp2.uk/plu-5dd6dc7480e3550009133d4a.m3u8", "id": "PlutoTVVelocidad.us@LatAm", "q": "720p", "p": "host", "c": "us"},
-   {"n": "Unanimo Deportes", "u": "https://amg26268-amg26268c37-amgplt0201.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg26268-amg26268c37-amgplt0201/playlist.m3u8", "id": "unanimodeportes.fast", "q": "1080p", "p": "host"}
+   {"n": "Unanimo Deportes", "u": "https://amg26268-amg26268c37-amgplt0201.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg26268-amg26268c37-amgplt0201/playlist.m3u8", "id": "unanimodeportes.fast", "q": "1080p", "p": "host"},
+   {"n": "Salto Ostacoli", "u": "https://d28j1jdx26ss52.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-f85qk4neky7f6-ssai-prd/index.m3u8", "l": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBC3000007XK_20250415T022319SQUARE.png&h=250", "id": "saltoostacoli.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-ITBC3000007XK"]}
   ]},
   {"cat": "docs", "row": "por", "items": [
    {"n": "Acumuladores Obsessivos", "u": "https://jmp2.uk/plu-656e2a4b4261ca00083aa99e.m3u8", "l": "https://images.pluto.tv/channels/656e2a4b4261ca00083aa99e/colorLogoPNG.png", "id": "acumuladoresobsessivos.fast", "q": "684p", "p": "host"},
@@ -514,7 +519,10 @@
    {"n": "MyTime Movie Network Brazil", "u": "https://appletree-mytime-samsungbrazil.amagi.tv/playlist360p.m3u8", "id": "mytimemovienetworkbrazil.fast", "q": "360p", "p": "host"},
    {"n": "Outer Vision Channel", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/ea1ad8da-7c74-4dc3-999f-15088a0d942a/master.m3u8", "id": "outervisionchannel.fast", "q": "1080p", "p": "host"},
    {"n": "Sci-Fi World", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/a985e052-6868-4365-ac45-52afe9008b25/manifest.m3u8", "id": "scifiworld.fast", "q": "1080p", "p": "host"},
-   {"n": "Urban Action TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/7ad8ce96-5a3f-413e-ae15-7c2cef7bc8f8/manifest.m3u8", "id": "urbanaction.fast", "q": "1080p", "p": "host"}
+   {"n": "Urban Action TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/7ad8ce96-5a3f-413e-ae15-7c2cef7bc8f8/manifest.m3u8", "id": "urbanaction.fast", "q": "1080p", "p": "host"},
+   {"n": "Movie Hub", "u": "https://jmp2.uk/rok-d32267711c6a5cf36520716c96b5b3fa.m3u8", "id": "moviehub.fast", "q": "1080p", "p": "host"},
+   {"n": "Movie Hub Action", "u": "https://jmp2.uk/rok-c5cbd4129753f5732d7160596440404f.m3u8", "id": "moviehubaction.fast", "q": "1080p", "p": "host"},
+   {"n": "RUNTIME ACTION", "u": "https://run-ra-es.otteravision.com:443/run/ra_es/ra_es_720.m3u8", "id": "runtimeaction.fast", "q": "720p", "p": "host"}
   ]},
   {"cat": "series", "row": "fra", "items": [
    {"n": "Ridiculousness (Germany)", "u": "https://jmp2.uk/plu-5f8eb8a8b2619a000710605c.m3u8", "l": "https://images.pluto.tv/channels/5f8eb8a8b2619a000710605c/colorLogoPNG.png", "id": "Ridiculousness.de@FR", "p": "host", "c": "de"},
