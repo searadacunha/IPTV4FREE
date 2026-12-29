@@ -21,5 +21,11 @@
  },
  "https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8": {
   "row": "sport/int"
+ },
+ "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2241": {
+  "a": [
+   "https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2241"
+  ],
+  "u": "https://epg.provider.plex.tv/library/parts/5e20b730f2f8d5003d739db7-616df1be2cf008a748c8cb53.m3u8"
  }
 }
