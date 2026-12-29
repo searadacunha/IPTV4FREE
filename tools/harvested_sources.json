@@ -728,6 +728,32 @@
   }
  },
  {
+  "name": "Stingray Hinos de Futebol",
+  "id": "stingrayhinosdefutebol.fast",
+  "group": "Music",
+  "lang": "por",
+  "url": "https://lotus.stingray.com/ads/ose-347ads-montreal/lgchannels/master.m3u8",
+  "logo": "https://epg.sam.stingray.com/IMAGE/347ADS-PT/lg-direct/Channel_Logo_400x300.png",
+  "upstream": "https://www.apsattv.com/brlg.m3u",
+  "proof": {
+   "id": "stingrayhinosdefutebol.fast",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/brlg.m3u",
+   "date": "2026-12-29"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798547670,
+   "seconds": 125,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 1466,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
   "name": "UFC",
   "id": "ufc.fast",
   "group": "Sports",
@@ -3684,6 +3710,44 @@
   }
  },
  {
+  "name": "Movie Hub",
+  "id": "moviehub.fast",
+  "group": "Movies",
+  "lang": "eng",
+  "url": "https://jmp2.uk/rok-d32267711c6a5cf36520716c96b5b3fa.m3u8",
+  "upstream": "https://github.com/QingYan1012/streamtv-sources",
+  "recognised": "picture",
+  "played": {
+   "at": 1798548070,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5014,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Movie Hub Action",
+  "id": "moviehubaction.fast",
+  "group": "Movies",
+  "lang": "eng",
+  "url": "https://jmp2.uk/rok-c5cbd4129753f5732d7160596440404f.m3u8",
+  "upstream": "https://github.com/QingYan1012/streamtv-sources",
+  "recognised": "picture",
+  "played": {
+   "at": 1798548070,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5189,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
   "name": "MSG SportsZone",
   "id": "msgsportszone.fast",
   "group": "Sports",
@@ -4685,6 +4749,25 @@
   }
  },
  {
+  "name": "RUNTIME ACTION",
+  "id": "runtimeaction.fast",
+  "group": "Movies",
+  "lang": "eng",
+  "url": "https://run-ra-es.otteravision.com:443/run/ra_es/ra_es_720.m3u8",
+  "upstream": "https://github.com/jonasskynet-eng/cine-pro-tv-2026",
+  "recognised": "seen",
+  "played": {
+   "at": 1798543572,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2713,
+   "ttff": 0.9,
+   "stalls": 0
+  }
+ },
+ {
   "name": "RYZ Sports Network",
   "id": "ryzsportsnetwork.fast",
   "group": "Sports",
@@ -4764,6 +4847,32 @@
    "size": "1920x1080",
    "kbps": 5661,
    "ttff": 2.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Salto Ostacoli",
+  "id": "saltoostacoli.fast",
+  "group": "Sports",
+  "lang": "ita",
+  "url": "https://jmp2.uk/stvp-ITBC3000007XK",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBC3000007XK_20250415T022319SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "saltoostacoli.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-29"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798548454,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3655,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -7027,13 +7136,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798511778,
+   "at": 1798547670,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4698,
-   "ttff": 2.1,
+   "kbps": 4717,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -7072,13 +7181,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503406,
+   "at": 1798547074,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 6215,
-   "ttff": 2.9,
+   "kbps": 6207,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -7966,13 +8075,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503406,
+   "at": 1798547074,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5228,
-   "ttff": 1.4,
+   "kbps": 5217,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -8810,13 +8919,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503962,
+   "at": 1798547074,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 6678,
-   "ttff": 1.1,
+   "kbps": 6671,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -8905,6 +9014,28 @@
    "size": "1920x1080",
    "kbps": 4165,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Ketchup Girl Power",
+  "id": "ketchupgirlpower.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-GB340000289",
+  "site": "https://yaaas.tv",
+  "logo": "https://www.freeview.co.uk/sites/default/files/styles/255_wide/public/2019-12/yaas-logo250x144.png",
+  "upstream": "https://github.com/maximmur/iptvlist",
+  "geo": true,
+  "recognised": "seen",
+  "played": {
+   "at": 1798549099,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4478,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -9066,13 +9197,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798509471,
+   "at": 1798547326,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 2369,
-   "ttff": 2.7,
+   "kbps": 2285,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -9321,13 +9452,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503164,
+   "at": 1798547074,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2719,
-   "ttff": 1.2,
+   "kbps": 3022,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -9726,6 +9857,25 @@
   }
  },
  {
+  "name": "Om Nom TV",
+  "id": "omnom.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=34",
+  "upstream": "https://github.com/TributeLLC/205522",
+  "recognised": "seen",
+  "played": {
+   "at": 1798549099,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2507,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
   "name": "ORTB TV",
   "id": "ORTBTV.bj@SD",
   "group": "General",
@@ -9985,6 +10135,67 @@
   }
  },
  {
+  "name": "Pluto TV Kids Animation",
+  "id": "PlutoTVKidsAnimation.us",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-5f8eba14a4ffb8000764e950.m3u8",
+  "logo": "https://i.imgur.com/l1d9j4d.png",
+  "upstream": "https://github.com/Matnos2/listas",
+  "recognised": "seen",
+  "played": {
+   "at": 1798548708,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2512,
+   "ttff": 3.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pluto TV Kids Series",
+  "id": "PlutoTVKidsSeries.us",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-5f8eb99ff17815000784a3b0.m3u8",
+  "logo": "https://i.imgur.com/pvYpPvs.png",
+  "upstream": "https://github.com/Matnos2/listas",
+  "recognised": "seen",
+  "played": {
+   "at": 1798549099,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2500,
+   "ttff": 3.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pluto TV Toons Clasico",
+  "id": "PlutoTVToonsClasico.us",
+  "group": "Kids",
+  "lang": "spa",
+  "url": "https://jmp2.uk/plu-609e7e423e9173000706a681.m3u8",
+  "site": "https://pluto.tv/en/live-tv/pluto-tv-toons-clasico-es",
+  "logo": "https://i.imgur.com/gQcuJSE.png",
+  "upstream": "https://github.com/Matnos2/listas",
+  "recognised": "seen",
+  "played": {
+   "at": 1798548708,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
   "name": "pocket.watch",
   "id": "pocketwatch.us",
   "group": "Kids",
@@ -10021,6 +10232,32 @@
    "size": "1920x1080",
    "kbps": 5349,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Pokémon en español",
+  "id": "pokemonenespanol.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-69e6be40fde57cd5ba562b29.m3u8",
+  "logo": "https://images.pluto.tv/channels/69e6be40fde57cd5ba562b29/colorLogoPNG_1777592109830.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "pokemonenespanol.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-29"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798548848,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1216x684",
+   "kbps": 2465,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -10410,13 +10647,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798509868,
+   "at": 1798547326,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 2382,
-   "ttff": 2.2,
+   "kbps": 2412,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -11157,13 +11394,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798509868,
+   "at": 1798547326,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2510,
-   "ttff": 3.3,
+   "kbps": 2507,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
