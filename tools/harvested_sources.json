@@ -5984,6 +5984,85 @@
   }
  },
  {
+  "name": "AKIBA ANIME",
+  "id": "AKIBAANIME.de",
+  "group": "Animation",
+  "lang": "deu",
+  "url": "https://amg01866-amg01866c13-amgplt0146.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01866-amg01866c13-amgplt0146/playlist.m3u8",
+  "site": "https://akiba-anime.de",
+  "upstream": "https://www.apsattv.com/rakuten_at.m3u",
+  "proof": {
+   "id": "AKIBAANIME.de",
+   "how": "line-up",
+   "page": "https://www.apsattv.com/rakuten_at.m3u",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798511418,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4035,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "AKIBA ANIME",
+  "id": "AKIBAANIME.de",
+  "group": "Animation",
+  "lang": "deu",
+  "url": "https://jmp2.uk/plu-69690c6ea1b03f531587d2c2.m3u8",
+  "site": "https://akiba-anime.de",
+  "logo": "https://images.pluto.tv/channels/69690c6ea1b03f531587d2c2/colorLogoPNG_1784549597168.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "AKIBAANIME.de",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798508882,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 5.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "All My Children",
+  "id": "allmychildren.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-69b03041cafd86d9dc5763c3.m3u8",
+  "logo": "https://images.pluto.tv/channels/69b03041cafd86d9dc5763c3/colorLogoPNG_1776352106678.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "allmychildren.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798508506,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2505,
+   "ttff": 3.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Animation+",
   "id": "AnimationPlus.us",
   "group": "Animation",
@@ -6611,6 +6690,33 @@
   }
  },
  {
+  "name": "Epic Kids",
+  "id": "EpicKids.in",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-IN800021X7",
+  "site": "https://www.in10media.com/gubbare",
+  "logo": "https://dtil.tmsimg.com/assets/GNLZZGG0032BVSR.png?lock=720x540",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "EpicKids.in",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798504798,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4079,
+   "ttff": 4.8,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Etele",
   "id": "Etele.bj",
   "group": "General",
@@ -6648,12 +6754,12 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "sound",
   "played": {
-   "at": 1798158740,
+   "at": 1798505727,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3390,
+   "kbps": 3298,
    "ttff": 1.3,
    "stalls": 0
   }
@@ -6766,6 +6872,58 @@
    "size": "1920x1080",
    "kbps": 5140,
    "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Hooray Kids",
+  "id": "hooraykids.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-IN4600009F9",
+  "logo": "https://tvpdotcomdynamiclogopus.samsungcloud.tv/resize?url=https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN4600009F9_20260623T015044SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "hooraykids.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798504998,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4600,
+   "ttff": 3.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "INA 70",
+  "id": "ina70.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/plu-639b54404cfdf7000729b3c1.m3u8",
+  "logo": "https://images.pluto.tv/channels/639b54404cfdf7000729b3c1/colorLogoPNG.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "ina70.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798510096,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2500,
+   "ttff": 4.1,
    "stalls": 0
   }
  },
@@ -7425,13 +7583,13 @@
   "upstream": "https://github.com/jmbozo/iptv-lista",
   "recognised": "picture",
   "played": {
-   "at": 1798158740,
+   "at": 1798505727,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5325,
-   "ttff": 1.1,
+   "kbps": 5349,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
