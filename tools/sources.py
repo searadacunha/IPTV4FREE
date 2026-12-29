@@ -15,9 +15,11 @@ import argparse
 import datetime
 import gzip
 import html
+import io
 import json
 import re
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.parse
@@ -289,6 +291,21 @@ class IptvOrg(SourceAdapter):
                 and not provenance.SHARED.search(c["site"]) and ps.registrable(ps.host_of(c["url"])) not in ps.UNLICENSED | ps.SUBSCRIBERS:
             return "official site's domain"
         return "shown by the official site" if provenance.key(c["url"]) in self.proofs else ""
+
+
+class IptvOrgWhole(IptvOrg):
+    """The repository itself: every stream of every country, those its index leaves out included (closed to some countries, not always
+    on, without an id): 18 270 against 11 148 on 2026-12-29. Read in memory, nothing is unpacked on the disk."""
+    name, url = "iptv-org-repository", "https://codeload.github.com/iptv-org/iptv/tar.gz/refs/heads/master"
+
+    def text(self, refresh):
+        def unpacked(url, headers):
+            code, body, h = _get(url, headers)
+            if code == 200:
+                with tarfile.open(fileobj=io.BytesIO(body)) as t:
+                    body = b"\n".join(t.extractfile(m).read() for m in t if m.isfile() and re.fullmatch(r"[^/]+/streams/[^/]+\.m3u", m.name))
+            return code, body, h
+        return fetch_list(self.name, self.url, refresh, get=unpacked)
 
 
 RENAMED = {"The World Poker Tour": "WorldPokerTour.us", "Strongman Champions": "StrongmanChampionsLeague.uk", "FRANCE 24": "France24.fr@English", "Euronews": "EuronewsEnglish.fr",
@@ -625,15 +642,20 @@ class Harvested(AuditedPublic):
     def rights(self, c):
         """The rule of the audited list, and two for the free platforms, whose addresses may lack an extension or name the channel in a
         parameter (Samsung TV Plus, Ottera, Xumo): their own servers; else a CDN that their line-up, read less than a month ago, names
-        for this channel. Never a pay brand, a key, nor a parameter that says something else."""
+        for this channel. Never a pay brand, a key, nor a parameter that says something else. A platform answers for its films and series
+        too; elsewhere nothing shows who holds their rights (provenance.allowed)."""
         url, proof = urllib.parse.urlsplit(c["url"]), c.get("proof") or {}
-        if url.scheme == "https" and c["url"] == bare(c["url"]) and not (url.fragment or url.username or c.get("headers") or c.get("drm")) and provenance.allowed(c):
+        if url.scheme == "https" and c["url"] == bare(c["url"]) and not (url.fragment or url.username or c.get("headers") or c.get("drm")) and not ps.PROTECTED.match(c["name"].strip()):
             if self.PLATFORMS.search(url.hostname or "") or self.OWN.match(c["url"]):
                 return "official platform"
             if proof.get("how") == "line-up" and 0 <= (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days < provenance.MAX_AGE \
                     and (ps.official(c["name"], c["url"]) or Lineup.HOSTS.search(url.hostname or "")):
                 return "official platform"
-        return super().rights(c)
+        if found := super().rights(c):
+            return found
+        if c.get("upstream") != "https://github.com/iptv-org/iptv" or not Doubo.plain_manifest({"headers": False, "drm": False, **c}) or not provenance.allowed(c):
+            return ""  # from that list alone, as IptvOrg does for the public catalog: a domain, or a space at a provider, that carries the channel's name
+        return "own domain" if ps.official(c["name"], c["url"]) and not ps.FAST_HOSTS.search(url.hostname) else "its own space at a streaming provider" if ps.hosted(c["name"], c["url"]) else ""
 
     def entries(self, refresh):
         return super().entries(refresh) if self.manifest.is_file() else []

@@ -6,18 +6,19 @@
     python3 tools/harvest.py seen KEY ok|wrong [what] [--group Sports|Kids|Movies|Music|News|...]   # after a look at state/frames/KEY_*.jpg
     python3 tools/harvest.py merge CATALOG OUT             # a catalog plus what was validated: nothing it holds changes
 
-A round: (1) the free platforms' line-ups, the lists of AuditedPublic and Doubo, and some GitHub repositories more, give addresses; (2) an address is
+A round: (1) the free platforms' line-ups, the lists of AuditedPublic and Doubo, all of iptv-org's repository (every country, language and
+kind), and some GitHub repositories more, give addresses; (2) an address is
 only a candidate once iptv-org's database, or a free platform, names its channel and says what it shows; (3) its origin is checked: the broadcaster's own domain, a
 free platform, or the channel's official site showing that very stream (tools/provenance.py), which also gives streams no
 list has; (4) what is allowed is played for two minutes from this line (tools/check_streams.py: picture, sound, stalls,
 codecs of the TV), and only while this line is in Portugal; (5) the channel is recognised: its name on the picture, the
-same sound at the same minute as the catalog's own source, the logo of a stream already recognised (tools/logos.py), or the
-official page; otherwise its pictures wait for somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
+same sound at the same minute as the catalog's own source, the logo of a stream already recognised (tools/logos.py), the
+official page, or the broadcaster's own server when it has one channel or the address names it; otherwise its pictures wait for somebody's look; (6) what passed all of it goes to tools/harvested_sources.json, tested, committed and pushed to this
 branch, never to another one, never forced, never merged.
 
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
 days. Everything is in state/harvest.db, written after each stream, so a stop loses two minutes at most. Other work on
-this computer comes first: three readers at most while something else uses FFmpeg or Gradle, one when memory or processors
+this computer comes first: five readers at most while something else uses FFmpeg or Gradle, one when memory or processors
 are short, none under 2 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
 """
 import argparse
@@ -65,7 +66,7 @@ SECONDS = 120
 HOUR, DAY = 3600, 86400
 RULES = 2  # one more when what offer() accepts changes: every list already read is then read again
 FLOOR = 2e9  # bytes of disk left free: playing writes next to nothing, but a full disk would break the databases (owner's choice, 2026-12-23; 12 GB before)
-BATTERY = 50  # % kept when the Mac is unplugged: in the night of 2026-12-28 playing emptied it, and every job on it stopped for seven hours
+BATTERY = 75  # % kept when the Mac is unplugged: in the night of 2026-12-28 playing emptied it, and every job on it stopped for seven hours
 OTHERS = re.compile(r"ffmpeg|gradle|(check_streams|probe_streams|media3_check|maintain)\.py", re.I)
 SEEN_REPOS = {"iptv-org/iptv", "Free-TV/IPTV", "LaQuay/TDTChannels", "LITUATUI/M3UPT", "streamline-iptv/iptv-playlists"}  # adapters of their own
 LETTERS = str.maketrans({"ß": "ss", "ø": "o", "æ": "ae", "œ": "oe", "đ": "d", "ł": "l", "ı": "i", "þ": "th", "ð": "d"})  # those Unicode does not take apart
@@ -135,6 +136,7 @@ create table if not exists sites(site text primary key, at int, shown int);
 create table if not exists accounts(site text, account text, page text, at int, primary key(site, account));
 create table if not exists kv(k text primary key, v text);
 create table if not exists lineups(platform text, number text, url text, name text, said text default '', verdict text default '', first int, last int, primary key(platform, number, url));
+create table if not exists changes(at int, platform text, what text, name text, url text);
 create table if not exists checks(key text, at int, status text, seconds real, stalls int, stalled real, size text, kbps int, ttff real);
 create table if not exists streams(key text primary key, url text, id text, name text, grp text, lang text, site text, logo text, upstream text, prio int, added int, geo int default 0,
   rights text default '', how text default '', page text default '', proved text default '', status text default '', r text default '', next int default 0,
@@ -324,7 +326,7 @@ def platform_channel(c, ctx=None):
     if len(squeeze(name)) < 3 and not (lined and fold(name).strip()) or not (lined or platform(c["url"])):
         return None
     what, by = subject(name, c["group"], c.get("about", ""), (ctx or {}).get("events", {}).get(c.get("number"), 0))
-    if not what and c.get("said") not in ("por", "fra"):
+    if not what and c.get("said") not in ("por", "fra") and not c.get("whole"):
         return None
     if by == "heading" and not lined and kind(name, "") not in ("Sports", "Kids", "General"):
         return None  # "Sports" over a news channel, in somebody's list
@@ -350,6 +352,15 @@ def focus(meta, lang, events=0):
     if cc == "fr" or lang == "fra" or cats & {"kids", "animation"}:
         return 3
     return None
+
+
+def rest(meta, lang):
+    """The place in the queue of what focus() leaves out, for a repository taken whole (owner's choice, 2026-12-29: no limit of kind, country or
+    language): films and series, shopping and faith included. None for a closed channel and for adults' ones: children use this app."""
+    if meta.get("closed") or meta.get("is_nsfw") or "xxx" in (meta.get("categories") or []):
+        return None
+    cc = meta["country"].lower()
+    return 0 if cc == "pt" else 2 if cc in sources.LUSO or lang == "por" else 3 if cc == "fr" or lang == "fra" else 4
 
 
 def pay(name):
@@ -432,6 +443,8 @@ def offer(db, base, ctx, c, upstream, proof=None):
         meta = {**meta, "categories": [*(meta.get("categories") or []), "sports"]}
     lang = c["said"] if c.get("lined") and not meta["country"] else tongue(cid, meta["country"], url, ctx)
     prio = focus(meta, lang, ctx.get("events", {}).get(ps.base_id(cid), 0))
+    if prio is None and c.get("whole"):
+        prio = rest(meta, lang)
     if prio is None:
         return "off topic"
     if not proof and (pay(c["name"]) or pay(meta["name"])):  # a list's word is worth nothing here; what the channel's own site plays goes on to the gate
@@ -481,10 +494,41 @@ def lists(db, base, ctx, now):
     """The audited list and the licensed directory of the pull request, asked again every six hours."""
     if now - get(db, "lists") < 6 * HOUR:
         return
-    for a, home in (sources.AuditedPublic(), ""), (sources.Doubo(), "streamline-iptv/iptv-playlists"), (sources.IptvOrg(), "iptv-org/iptv"):
+    for a, home in (sources.AuditedPublic(), ""), (sources.Doubo(), "streamline-iptv/iptv-playlists"):
         n = collections.Counter(offer(db, base, ctx, c, c.get("upstream") or f"https://github.com/{home}") for c in a.entries(True))
         log(f"{a.name}: {dict(n)}")
     put(db, "lists", now)
+
+
+def whole(db, base, ctx, now):
+    """Every six hours, all of iptv-org's repository. `lineups` keeps the day each of its lines was first and last there, `changes` what
+    appeared, left, came back or was edited: a stream that failed is played again at once when its line comes back or changes, and a
+    channel's new address before the others."""
+    if now - get(db, "whole", {"at": 0})["at"] < 6 * HOUR:
+        return
+    a, n, rows = sources.IptvOrgWhole(), collections.Counter(), {}
+    known = {r["url"]: r for r in db.execute("select number, name, url, last from lineups where platform=?", (a.name,))}
+    for c in a.entries(True):
+        c.update(whole=True, url=re.sub(r"^http://([^/:]+)/", r"https://\1/", c["url"]))  # many answer both; the others fail as any stream does
+        said = c["name"]
+        verdict = offer(db, base, ctx, c, "https://github.com/iptv-org/iptv")
+        n[verdict] += 1
+        rows[c["url"]] = (a.name, c["id"] or squeeze(said) or said, c["url"], said, "", verdict, now, now)
+    latest = max((r["last"] for r in known.values()), default=0)
+    before = {u for u, r in known.items() if r["last"] == latest}
+    fresh, gone, back = rows.keys() - known.keys(), before - rows.keys(), rows.keys() & known.keys() - before
+    edited = {u for u in rows.keys() & before if rows[u][3] != known[u]["name"]}
+    left = {known[u]["number"] for u in gone}
+    moved = {u for u in fresh if rows[u][1] in left}
+    db.execute("delete from lineups where platform=? and url in (select value from json_each(?))", (a.name, json.dumps([u for u in rows if u in known and known[u]["number"] != rows[u][1]])))  # the same address under another id
+    db.executemany("insert into lineups values(?,?,?,?,?,?,?,?) on conflict(platform, number, url) do update set name=excluded.name, verdict=excluded.verdict, last=excluded.last", rows.values())
+    if known:  # the first reading is no news
+        for what, l in ("appeared", fresh - moved), ("moved", moved), ("left", gone), ("came back", back), ("edited", edited):
+            db.executemany("insert into changes values(?,?,?,?,?)", [(now, a.name, what, (rows[u][3] if u in rows else known[u]["name"]), u) for u in sorted(l)])
+        db.executemany("update streams set next=0 where key=? and valid=0 and r like '%0'", [(cs.url_key(u),) for u in back | edited])
+    put(db, "whole", {"at": now, "read": len(rows), "verdicts": n, "moved": [cs.url_key(u) for u in moved], "changes": {"apparues": len(fresh - moved) if known else 0, "changées d'adresse": len(moved), "disparues": len(gone), "revenues": len(back), "modifiées": len(edited)}})
+    log(f"{a.name}: {len(rows)} streams, {dict(n)}, {len(fresh)} not seen before, {len(gone)} gone, {len(back)} back, {len(edited)} edited")
+    return n["new"]
 
 
 def platforms(db, base, ctx, now):
@@ -692,7 +736,7 @@ def sites(db, base, ctx, now, asked=None):
             if site and prio is not None and now - at.get(site, 0) > 30 * DAY and not provenance.SHARED.search(site) and not pay(m["name"]) and not base.find(m["id"], m["name"])[0]:
                 lacking.append((prio, site))
         todo += [u for _, u in sorted(set(lacking))]
-    todo = [u for u in dict.fromkeys(todo) if not provenance.SHARED.search(u)][:40]
+    todo = [u for u in dict.fromkeys(todo) if not provenance.SHARED.search(u)][:240 if len(waiting) > 240 else 40]  # reading costs little, and nothing is played without an origin
     chrome, accounts = next((c for c in provenance.CHROMES if shutil.which(c)), None), collections.defaultdict(dict)
 
     def one(site):
@@ -701,7 +745,7 @@ def sites(db, base, ctx, now, asked=None):
         except Exception as e:  # one broken site must not stop the others
             log(f"{site}: {type(e).__name__}")
             return {}, {}
-    with concurrent.futures.ThreadPoolExecutor(8 if asked is None else 48) as pool:
+    with concurrent.futures.ThreadPoolExecutor(24 if asked is None else 48) as pool:
         found = dict(zip(todo, pool.map(one, todo)))
     db.executemany("insert or ignore into accounts values(?,?,?,?)", [(site, a, page, now) for site, l in accounts.items() for a, page in l.items()])
     silent = [u for u in todo if not found[u][0] and not found[u][1]]
@@ -735,8 +779,12 @@ def sites(db, base, ctx, now, asked=None):
 # ---------------------------------------------------------------- (4) two minutes of playback
 
 def room():
-    """(streams that may be decoded at once now, why): six on a quiet Mac, three while other work plays or builds, one when it is
-    loaded, none under the disk floor or on a battery half empty."""
+    """(streams that may be decoded at once now, why): eight on a quiet Mac, five while other work plays or builds, fewer as it is loaded, none
+    under the disk floor, on a battery that has begun to empty, or between the two times of the file state/quiet (a match this Mac watches)."""
+    with contextlib.suppress(OSError, ValueError):
+        start, end = map(float, (STATE / "quiet").read_text().split())
+        if start <= time.time() < end:
+            return 0, "quiet hours until " + time.strftime("%H:%M", time.localtime(end))
     parent, commands = {}, {}
     for line in run(["ps", "-axo", "pid=,ppid=,pcpu=,command="]).stdout.splitlines():
         pid, ppid, busy, command = (line.split(None, 3) + [""])[:4]
@@ -766,7 +814,7 @@ def readers(others, level, load, free, cpus, battery=100):
         return 0
     if level > 1:
         return 1
-    return max(1, min(3 if others else 6, int(cpus + 2 - load)))
+    return max(1, min(5 if others else 8, int(cpus + 2 - load)))
 
 
 def here():
@@ -800,7 +848,7 @@ def play(db, base, ctx, now):
         return 0
     spares = collections.Counter(s[0] for s in db.execute("select into_id from streams where valid=1 and into_id<>''"))
     waiting = [(dict(s), base.find(s["id"], s["name"])[0]) for s in db.execute("select * from streams where rights<>'' and identity not in ('wrong','other') and next<=?", (now,))]
-    moved = set(get(db, "moved", []))
+    moved = {*get(db, "moved", []), *get(db, "whole", {}).get("moved", [])}
     waiting.sort(key=lambda w: (not w[0]["valid"], w[1] is not None and w[0]["key"] not in moved, w[0]["prio"], w[0]["r"] != "", w[0]["added"]))
     due, per = [], collections.Counter()
     for s, item in waiting:
@@ -821,6 +869,9 @@ def play(db, base, ctx, now):
         r = fast[s["url"]]
         if r["status"] == "OK":
             ready.append(s)
+        elif r["status"].endswith("429"):  # its server asks to wait: that says nothing of the channel
+            db.execute("update streams set next=? where key=?", (now + HOUR, s["key"]))
+            db.commit()
         else:
             record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
     end, done = time.monotonic() + (20 if len(waiting) > 48 else 8) * 60, 0  # a long queue: more playing, less looking for more
@@ -1006,8 +1057,8 @@ def look(s, r, base, ctx):
     if item and (not how or not same_feed) and not ps.is_youtube(item["u"]):
         same = same_sound(s["url"], item["u"])
         how = "sound" if same else how if same_feed else "other" if same is False else ""  # another feed only counts when it plays the same thing
-    if not how and s["how"] in ("stream", "browser") and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
-        how = "page"  # the channel's own page plays this very stream
+    if not how and (s["how"] in ("stream", "browser") or s.get("rights") in ("broadcaster's own domain", "own domain")) and not item and (len(ctx["tenants"].get(ps.registrable(ps.host_of(s["site"])), [])) == 1 or named(meta, s["url"])):
+        how = "page" if s["how"] else "domain"  # the channel's own page plays this very stream, or its own server has no other channel
     near = [i for i in base.near(s["name"]) if not ps.is_youtube(i["u"])] if how and not item else []
     twin = next((i for i in near if same_sound(s["url"], i["u"])), None)
     if near and not twin:
@@ -1187,6 +1238,7 @@ def report(db, base, ctx, now):
     f = figures(db, base)
     conflict = get(db, "conflict", [])
     n, why = room()
+    org = get(db, "whole", None) or {"read": 0, "verdicts": {}, "changes": {}}
     lined = get(db, "lineup", None) or {"read": 0, "channels": 0, "verdicts": {}, "said": {}, "fresh": [], "moved": []}
     (STATE / "bilan.json").write_text(json.dumps(f, ensure_ascii=False, indent=1))
     look_at = db.execute("select key, name, id, url from streams where valid=0 and identity='' and played<>'' and r like '%1' order by prio, name").fetchall()
@@ -1220,6 +1272,11 @@ Lecteurs possibles maintenant : {n} ({why}).
 Ce qui dit leur sujet : {', '.join(f'{k} {v}' for k, v in lined['said'].items())}.
 Arrivées depuis la lecture précédente : {', '.join(lined['fresh']) or 'aucune'}.
 Adresses changées : {', '.join(lined['moved']) or 'aucune'}.
+
+## Dépôt iptv-org entier, relu toutes les six heures
+
+{org['read']} flux lus. Ce qu'en a fait la recherche : {', '.join(f'{k} {v}' for k, v in org['verdicts'].items())}.
+Depuis la lecture précédente : {', '.join(f'{v} {k}' for k, v in org['changes'].items())} (historique : table `changes` de harvest.db).
 
 ## Chaînes à reconnaître (`python3 tools/harvest.py seen CLÉ ok|wrong`, images dans `{FRAMES}`)
 
@@ -1289,7 +1346,7 @@ def one_round(db):
     ctx = context(refresh, get(db, "events", {}))
     if refresh:
         put(db, "context", now)
-    for step in (tidy, guides, platforms, lists, github, sites, play, deliver, prepare, report):
+    for step in (tidy, guides, platforms, lists, whole, github, sites, play, deliver, prepare, report):
         put(db, "step", [step.__name__, round(time.time())])
         try:
             busy += step(db, base, ctx, round(time.time())) or 0
