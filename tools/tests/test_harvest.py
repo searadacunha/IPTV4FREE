@@ -427,6 +427,8 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(h.readers(0, 1, 18, 50e9, 8), 1)
         self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
         self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 1e9, 8), h.readers(0, 1, 1, 5e9, 8)), (0, 0, 6))
+        self.assertEqual((h.readers(0, 1, 1, 50e9, 8, 49), h.readers(0, 1, 1, 50e9, 8, 50)), (0, 6))
+        self.assertEqual((h.charge("Now drawing from 'Battery Power'\n -x\t53%; discharging"), h.charge("Now drawing from 'AC Power'\n -x\t9%; charging"), h.charge("")), (53, 100, 100))
 
     def test_a_paused_job_asks_nothing_to_anybody(self):
         with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
