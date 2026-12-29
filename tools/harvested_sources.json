@@ -107,6 +107,58 @@
   "id": "barca24h.fast",
   "group": "Sports",
   "lang": "eng",
+  "url": "https://jmp2.uk/plu-6793ac47f5c74bff95d18a99.m3u8",
+  "logo": "https://images.pluto.tv/channels/6793ac47f5c74bff95d18a99/colorLogoPNG_1793609335793.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "barca24h.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798495086,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2479,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Barça 24H",
+  "id": "barca24h.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-67a52c8397782f00081879aa.m3u8",
+  "logo": "https://images.pluto.tv/channels/67a52c8397782f00081879aa/colorLogoPNG_1793619685355.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "barca24h.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "seen",
+  "played": {
+   "at": 1798495293,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2503,
+   "ttff": 1.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Barça 24H",
+  "id": "barca24h.fast",
+  "group": "Sports",
+  "lang": "eng",
   "url": "https://jmp2.uk/stvp-BR1000025AQ",
   "logo": "https://tvpdotcomdynamiclogopus.samsungcloud.tv/resize?url=https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/BR1000025AQ_20261117T051801SQUARE.png&h=250",
   "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
@@ -438,13 +490,13 @@
   "upstream": "https://github.com/QingYan1012/streamtv-sources",
   "recognised": "sound",
   "played": {
-   "at": 1798479931,
+   "at": 1798501698,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2994,
-   "ttff": 2.2,
+   "kbps": 3129,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -730,6 +782,33 @@
   }
  },
  {
+  "name": "AHSAA TV Network",
+  "id": "AHSAATVNetwork.us@SD",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://2-fss-2.themediacdn.com/pl_118/amlst:206412-3214190/playlist.m3u8",
+  "site": "https://wotm.tv/ahsaa-live/",
+  "logo": "https://www.ahsaa.com/portals/0/Untitled-3.jpg",
+  "upstream": "https://github.com/pimentelaj/canal-mix",
+  "proof": {
+   "id": "AHSAATVNetwork.us@SD",
+   "how": "stream",
+   "page": "https://c.themediacdn.com/embed/media/W3s3aN/iT0QhvMsAZt/iJTJ7TsW0eI_5",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798499946,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 4186,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Astrahan.Ru Sport",
   "id": "AstrahanRuSport.ru@SD",
   "group": "Sports",
@@ -857,6 +936,25 @@
    "size": "1280x720",
    "kbps": 3711,
    "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "AYM Sports 6",
+  "id": "aymsports6.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://aym-bltv.otteravision.com/aym/bltv/bltv.m3u8",
+  "upstream": "https://github.com/martinez-x25/Listas-Premium-XD",
+  "recognised": "seen",
+  "played": {
+   "at": 1798500166,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5233,
+   "ttff": 3.0,
    "stalls": 0
   }
  },
@@ -1396,6 +1494,25 @@
   }
  },
  {
+  "name": "Classic Car Auctions by History",
+  "id": "classiccarauctionsbyhistory.fast",
+  "group": "Documentary",
+  "lang": "eng",
+  "url": "https://amg00276-amg00276c27-vidaa-us-11222.playouts.now.amagi.tv/ts-us-w2-n1/playlist/amg00276-aetelevisionnetworksfast-classiccarauctions-vidaaus/playlist.m3u8",
+  "upstream": "https://github.com/iprtl/R",
+  "recognised": "picture",
+  "played": {
+   "at": 1798498762,
+   "seconds": 126,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4030,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Come Dine With Me",
   "id": "comedinewithme.fast",
   "group": "General",
@@ -1532,6 +1649,58 @@
    "size": "1216x684",
    "kbps": 2474,
    "ttff": 3.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Dominance FC TV",
+  "id": "dominancefc.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-67a23b899a300a00086f3371.m3u8",
+  "logo": "https://images.pluto.tv/channels/67a23b899a300a00086f3371/colorLogoPNG_1750773360727.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "dominancefc.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798496080,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1216x684",
+   "kbps": 2400,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Dominance FC TV",
+  "id": "dominancefc.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-67a23bb777796f00080edaec.m3u8",
+  "logo": "https://images.pluto.tv/channels/67a23bb777796f00080edaec/colorLogoPNG_1750773346598.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "dominancefc.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "logo",
+  "played": {
+   "at": 1798496226,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1216x684",
+   "kbps": 2454,
+   "ttff": 4.8,
    "stalls": 0
   }
  },
@@ -1793,13 +1962,13 @@
   "upstream": "https://github.com/QingYan1012/streamtv-sources",
   "recognised": "picture",
   "played": {
-   "at": 1798479931,
+   "at": 1798501830,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4253,
-   "ttff": 1.2,
+   "kbps": 4245,
+   "ttff": 2.6,
    "stalls": 0
   }
  },
@@ -2432,6 +2601,32 @@
   "id": "jaktarjakt.fast",
   "group": "Sports",
   "lang": "eng",
+  "url": "https://jmp2.uk/plu-62e7ba25be69bc0007b77fdc.m3u8",
+  "logo": "https://images.pluto.tv/channels/62e7ba25be69bc0007b77fdc/colorLogoPNG.png",
+  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+  "proof": {
+   "id": "jaktarjakt.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798496226,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2403,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Jakt är Jakt",
+  "id": "jaktarjakt.fast",
+  "group": "Sports",
+  "lang": "eng",
   "url": "https://jmp2.uk/plu-62e7babea3e6270007f5564a.m3u8",
   "logo": "https://images.pluto.tv/channels/62e7babea3e6270007f5564a/colorLogoPNG.png",
   "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
@@ -2462,13 +2657,13 @@
   "upstream": "https://github.com/cavannastefano-sudo/lista.m3u",
   "recognised": "picture",
   "played": {
-   "at": 1798154833,
+   "at": 1798501698,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4461,
-   "ttff": 1.4,
+   "kbps": 4445,
+   "ttff": 3.6,
    "stalls": 0
   }
  },
@@ -2806,6 +3001,25 @@
   }
  },
  {
+  "name": "Nature Moments",
+  "id": "naturemoments.fast",
+  "group": "Documentary",
+  "lang": "eng",
+  "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00090-blueantllc-naturemomentsuhd-vizious/playlist.m3u8",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "picture",
+  "played": {
+   "at": 1798496853,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4275,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "News 12",
   "id": "news12.fast",
   "group": "News",
@@ -2840,6 +3054,27 @@
    "size": "1920x1080",
    "kbps": 4474,
    "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Nick Teen",
+  "id": "NickTeen.us",
+  "group": "Kids",
+  "lang": "por",
+  "url": "https://jmp2.uk/plu-5fab09a8749b1a00077d35d2.m3u8",
+  "site": "https://pluto.tv/en/live-tv/nick-teen-ptv1",
+  "logo": "https://i.imgur.com/vEqN90z.png",
+  "upstream": "https://github.com/Matnos2/listas",
+  "recognised": "seen",
+  "played": {
+   "at": 1798495167,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2509,
+   "ttff": 3.1,
    "stalls": 0
   }
  },
@@ -3892,13 +4127,13 @@
   "upstream": "https://github.com/cavannastefano-sudo/lista.m3u",
   "recognised": "sound",
   "played": {
-   "at": 1798155044,
+   "at": 1798501698,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4336,
-   "ttff": 1.5,
+   "kbps": 4348,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -3995,13 +4230,13 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798131745,
+   "at": 1798500350,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3008,
-   "ttff": 2.4,
+   "kbps": 2839,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -4258,6 +4493,25 @@
    "size": "1920x1080",
    "kbps": 4162,
    "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "The Smurfs",
+  "id": "thesmurfs.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4065",
+  "upstream": "https://github.com/antonio-bravo/m3u",
+  "recognised": "seen",
+  "played": {
+   "at": 1798495354,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2728,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -4748,13 +5002,13 @@
   },
   "recognised": "sound",
   "played": {
-   "at": 1798128788,
+   "at": 1798497564,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4507,
-   "ttff": 3.4,
+   "kbps": 4371,
+   "ttff": 3.5,
    "stalls": 0
   }
  },
@@ -5581,13 +5835,13 @@
   "upstream": "https://github.com/QingYan1012/streamtv-sources",
   "recognised": "picture",
   "played": {
-   "at": 1798476371,
+   "at": 1798499044,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3101,
-   "ttff": 2.1,
+   "kbps": 3114,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -5600,13 +5854,32 @@
   "upstream": "https://github.com/QingYan1012/streamtv-sources",
   "recognised": "picture",
   "played": {
-   "at": 1798476371,
+   "at": 1798499044,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3101,
-   "ttff": 2.1,
+   "kbps": 3112,
+   "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Your Sports News",
+  "id": "yoursportsnews.fast",
+  "group": "Sports",
+  "lang": "eng",
+  "url": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-x4v8ranj5fj9j.m3u8",
+  "upstream": "https://github.com/oaatiq/tv-playlist",
+  "recognised": "picture",
+  "played": {
+   "at": 1798499784,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6664,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -5627,6 +5900,32 @@
    "size": "1920x1080",
    "kbps": 1301,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Adrenaline Spica Life",
+  "id": "adrenalinespicalife.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR1400005J7",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR1400005J7_20260929T041423SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "adrenalinespicalife.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503406,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6215,
+   "ttff": 2.9,
    "stalls": 0
   }
  },
@@ -5788,6 +6087,32 @@
   }
  },
  {
+  "name": "Ardivision",
+  "id": "ardivision.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FRBD300000170",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBD300000170_20260929T041428SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "ardivision.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503819,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5211,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Baby Shark TV",
   "id": "BabySharkTV.us@SD",
   "group": "Kids",
@@ -5911,12 +6236,12 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798151882,
+   "at": 1798499193,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "960x540",
-   "kbps": 1689,
+   "kbps": 1688,
    "ttff": 1.2,
    "stalls": 0
   }
@@ -5938,13 +6263,39 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798151408,
+   "at": 1798497564,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "960x540",
-   "kbps": 1729,
-   "ttff": 1.1,
+   "kbps": 1775,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BFM Grands Reportages",
+  "id": "BFMGrandsReportages.fr",
+  "group": "News",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-BE3300002ZE",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/BE3300002ZE_20251202T002445SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "BFMGrandsReportages.fr",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798501153,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6674,
+   "ttff": 2.8,
    "stalls": 0
   }
  },
@@ -5965,13 +6316,39 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798151544,
+   "at": 1798497564,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "960x540",
-   "kbps": 1750,
-   "ttff": 1.1,
+   "kbps": 1719,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Bons Plans et Arnaques",
+  "id": "bonsplansetarnaques.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FRBC3900003ZH",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC3900003ZH_20260616T034218SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "bonsplansetarnaques.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503819,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3723,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -6077,6 +6454,33 @@
   }
  },
  {
+  "name": "Cap Terre",
+  "id": "CapTerre.es",
+  "group": "Documentary",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FRBC3900004DS",
+  "site": "https://lovetvchannels.com/en/our-channels/#planet",
+  "logo": "https://d3b6luslimvglo.cloudfront.net/images/79/rlaxximages/channels-rescaled/icon-white/capterre_white.png",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "CapTerre.es",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798502618,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4261,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Cartoon Classics",
   "id": "cartoonclassics.fast",
   "group": "Kids",
@@ -6104,13 +6508,13 @@
   "upstream": "https://github.com/OwnerPlugins/HasBahCa",
   "recognised": "logo",
   "played": {
-   "at": 1798151271,
+   "at": 1798497564,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3111,
-   "ttff": 1.3,
+   "kbps": 3086,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -6138,6 +6542,31 @@
    "size": "1280x720",
    "kbps": 2660,
    "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Cuisine Ouverte",
+  "id": "cuisineouverte.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR26000146V",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "cuisineouverte.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503406,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5228,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -6288,13 +6717,13 @@
   "upstream": "https://github.com/melocalex/lighteye",
   "recognised": "picture",
   "played": {
-   "at": 1798151749,
+   "at": 1798499044,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2417,
-   "ttff": 0.9,
+   "kbps": 2411,
+   "ttff": 0.8,
    "stalls": 0
   }
  },
@@ -6341,6 +6770,58 @@
   }
  },
  {
+  "name": "Incroyables Fortunes",
+  "id": "incroyablesfortunes.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR600001I2",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR600001I2_20260707T051718SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "incroyablesfortunes.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503164,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2701,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "J'irai dormir chez vous",
+  "id": "jiraidormirchezvous.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FRBD4800001P4",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBD4800001P4_20260310T031732SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "jiraidormirchezvous.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503962,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6678,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Just For Laughs Gags",
   "id": "JustforLaughsGags.us",
   "group": "Kids",
@@ -6349,12 +6830,12 @@
   "upstream": "https://github.com/Raisanbd/moive-rplex",
   "recognised": "sound",
   "played": {
-   "at": 1798131567,
+   "at": 1798500350,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2437,
+   "kbps": 2467,
    "ttff": 1.4,
    "stalls": 0
   }
@@ -6425,6 +6906,32 @@
    "size": "1920x1080",
    "kbps": 4165,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Ketchup Junior",
+  "id": "ketchupjunior.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-GB3400003A9",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GB3400003A9_20250107T031143SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "ketchupjunior.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798504103,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4492,
+   "ttff": 2.9,
    "stalls": 0
   }
  },
@@ -6567,6 +7074,32 @@
   }
  },
  {
+  "name": "Mission Intervention",
+  "id": "missionintervention.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR700002UP",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR700002UP_20261110T043826SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "missionintervention.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503164,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2719,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Monaco Info",
   "id": "MonacoInfo.mc@SD",
   "group": "News",
@@ -6583,13 +7116,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798152161,
+   "at": 1798499193,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4627,
-   "ttff": 1.5,
+   "kbps": 4609,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -6724,13 +7257,39 @@
   },
   "recognised": "sound",
   "played": {
-   "at": 1798152009,
+   "at": 1798499193,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2246,
+   "kbps": 2190,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Passion Novelas",
+  "id": "PassionNovelas.ci",
+  "group": "Entertainment",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FRBD15000024B",
+  "logo": "https://i.imgur.com/boo9jmf.png",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "PassionNovelas.ci",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503819,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4572,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -6963,6 +7522,110 @@
   }
  },
  {
+  "name": "RMC alerte secours",
+  "id": "rmcalertesecours.fast",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR30000271",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR30000271_20260721T035912SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "rmcalertesecours.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798502763,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6672,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RMC Mystere",
+  "id": "RMCMystere.fr",
+  "group": "Documentary",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR300006GF",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR300006GF_20241106T142644SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "RMCMystere.fr",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503164,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6696,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RMC Talk Info",
+  "id": "RMCTalkInfo.fr",
+  "group": "News",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR300005WY",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR300005WY_20241015T042807SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "RMCTalkInfo.fr",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798503017,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6668,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "RMC Wow",
+  "id": "RMCWow.fr",
+  "group": "Documentary",
+  "lang": "fra",
+  "url": "https://jmp2.uk/stvp-FR300001M1",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR300001M1_20241015T042812SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "RMCWow.fr",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798502763,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6642,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "ROI TV",
   "id": "roi.fast",
   "group": "General",
@@ -7118,6 +7781,58 @@
   }
  },
  {
+  "name": "StoryZoo & Friends",
+  "id": "storyzoofriends.fast",
+  "group": "Kids",
+  "lang": "deu",
+  "url": "https://jmp2.uk/stvp-AT14000022I",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/AT14000022I_20260811T045227SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "storyzoofriends.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798500766,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6653,
+   "ttff": 1.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "StoryZoo & Friends",
+  "id": "storyzoofriends.fast",
+  "group": "Kids",
+  "lang": "deu",
+  "url": "https://jmp2.uk/stvp-CH24000017D",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CH24000017D_20260811T045245SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "storyzoofriends.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-28"
+  },
+  "recognised": "logo",
+  "played": {
+   "at": 1798501515,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6660,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Tele Pacific",
   "id": "TelePacific.ht",
   "group": "General",
@@ -7154,13 +7869,13 @@
   "upstream": "https://github.com/AuthenticSm1les/tvplus-playlist",
   "recognised": "seen",
   "played": {
-   "at": 1798477590,
+   "at": 1798500350,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 3095,
-   "ttff": 1.7,
+   "kbps": 2720,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
