@@ -145,4 +145,64 @@ class SportTest {
         assertTrue(Sport.BOXING.containsMatchIn("DAZN Boxing"))
         assertFalse(Sport.BOXING.containsMatchIn("EM DIRETO BOXING DAY HULL CITY X LIVERPOOL | PREMIER LEAGUE 2026/2027"))
     }
+
+    // ---------- free events (RTP Play, YouTube and tools/sport_watch.py, 2026-12-22) ----------
+
+    @Test
+    fun rtpsEventChannelsInPortugueseTime() {
+        val now = Sport.time("2026-12-22T20:00Z")!!
+        val page = """<a  title="Emiss&atilde;o em direto RTP Desporto 1 - 13 JAN | 16H30 Sérvia x Uruguai | IHF Campeonato do Mundo Andebol Masculino 2027"  href="/play/direto/rtpdesporto1" class="item">
+            <a title="Emiss&atilde;o em direto RTP Desporto 2 - Portugal x Suécia | Futsal" href="/play/direto/rtpdesporto2"><a title="Emiss&atilde;o em direto RTP1 - Telejornal" href="/play/direto/rtp1">"""
+        val (a, b) = Grids.rtp(page, now)
+        assertEquals("Sérvia – Uruguai" to Sport.time("2027-01-13T16:30Z"), a.title to a.start)
+        assertEquals("https://streaming-live.rtp.pt/liverepeater/smil:desporto1HD.smil/playlist.m3u8", a.ch.url)
+        assertFalse(a.onAir)
+        assertTrue("without a date it is on now", b.onAir && b.start == now)
+        assertEquals(2, Grids.rtp(page, now).size)
+    }
+
+    @Test
+    fun theCheckedFreeEvents() {
+        val now = 1_797_970_000_000L
+        val file = JSONObject("""{"at":$now,"events":[{"t":"Hull City – Liverpool","l":"Premier League","s":"","a":${now + 5},"z":${now + 9},"x":[
+            {"k":"youtube","n":"LiveModeTV","u":"https://www.youtube.com/watch?v=ptbtuz1gIlE","alts":[]},{"k":"stream","n":"RTP","u":"https://r/1.m3u8","alts":["https://r/2.m3u8","http://r/3.m3u8"]},
+            {"k":"stream","n":"no","u":"http://r/1.m3u8","alts":[]},{"k":"paid","n":"no","u":"https://p","alts":[]}]}]}""")
+        val l = Grids.watched(file, now)
+        assertEquals(listOf("LiveModeTV", "RTP"), l.map { it.ch.title })
+        assertTrue(l[0].ch.isYouTube)
+        assertEquals(listOf("https://r/2.m3u8"), l[1].ch.alts)
+        assertEquals("a file of the day before yesterday says nothing", 0, Grids.watched(file, now + 48 * 3600_000L).size)
+    }
+
+    @Test
+    fun aWatchpartyWithoutPicturesIsNoMatch() {
+        fun live(title: String) = YouTubeLives.Live(Channel(title, "https://www.youtube.com/watch?v=x", source = "LiveModeTV"), 5, title)
+        assertEquals(listOf("HULL CITY X LIVERPOOL | PREMIER LEAGUE"), Sport.youtube(listOf(live("WATCHPARTY: O DÉRBI LISBOETA | SLBENFICA X SPORTING CP | INIMIGOS DO FIM (SEM IMAGENS)"),
+            live("NOTTINGHAM FOREST X EVERTON | JOGO COMPLETO"), live("O'Malley vs Vera 2 | UFC 299 | FULL EVENT"), live("HULL CITY X LIVERPOOL | PREMIER LEAGUE")), 1).map { it.title })
+    }
+
+    @Test
+    fun moreirenseAtHomeIsOnTvi() {
+        val clubs = JSONObject("""{"Moreirense":["id:TVI.pt","id:VPlusTVI.pt"]}""")
+        assertEquals(listOf("id:TVI.pt", "id:VPlusTVI.pt"), Sport.atHome(clubs, match("Moreirense", "Arouca")))
+        assertEquals("away, the match belongs to the other club", emptyList<String>(), Sport.atHome(clubs, match("Arouca", "Moreirense")))
+        assertEquals(emptyList<String>(), Sport.atHome(null, match("Moreirense", "Arouca")))
+    }
+
+    @Test
+    fun canal11OnlyIsCertainOfWhatTheFederationOwns() {
+        val feed = Channel("Canal 11 Internacional", "https://c", id = "Canal11.pt")
+        assertTrue(Sport.certain(feed, "Liga 3 Placard - AD Fafe x Leça (Direto)"))
+        assertFalse(Sport.certain(feed, "AFC Champions League Elite - Al Nassr x Al Wasl (Direto)"))
+        assertTrue(Sport.certain(Channel("TVI", "https://t", id = "TVI.pt"), "Liga Portugal Betclic - Moreirense x Arouca (Direto)"))
+        assertEquals(listOf("FULHAM", "ARSENAL"), Sport.sides("OS CAMPEÕES JOGAM NA LIVEMODETV | FULHAM X ARSENAL| Premier League 2026/2027"))
+    }
+
+    @Test
+    fun aUsualBroadcasterIsNotAFreeMatch() {
+        val rtp = Channel("RTP 1", "https://r")
+        assertFalse(Sport.costsNothing(listOf(Sport.Source(rtp, 0, false), Sport.Source(Channel("SPORT TV1", "https://s"), 2, true))))
+        assertTrue(Sport.costsNothing(listOf(Sport.Source(rtp, 0, true))))
+        assertTrue("a free DAZN account", Sport.costsNothing(listOf(Sport.Source(rtp, 1, true))))
+    }
 }

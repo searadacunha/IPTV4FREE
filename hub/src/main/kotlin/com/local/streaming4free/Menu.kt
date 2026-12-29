@@ -82,6 +82,8 @@ class Menu(private val c: Context, private val lib: List<Info>) {
     private val intl = { i: Info -> i.list != "france" && i.list != "portugal" && i.country != "fr" && i.country != "pt" }
     private val themes = listOf(Genre.MOVIES, Genre.SERIES, Genre.KIDS, Genre.SPORT, Genre.DOCS, Genre.MUSIC, Genre.RELIGION, Genre.OTHER)
 
+    private val tntAccess = missingTnt(lib.map { it.ch }, Registry.channels(c, "france"))
+
     /** The channels that play here first; what needs an account, then what leaves the app, at the end. */
     val rail: List<Section> = listOf(tv(), sport(), sportLive(), movies(), series(), docs(),
         favorites(), resume(), Section("search", t(R.string.rail_search)) { emptyList() }, guide(), all(), pay(), outside(), settings())
@@ -91,7 +93,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         val frLabel = t(R.string.tv_france)
         val ptLabel = t(R.string.tv_portugal)
         val france = node("tv/fr", frLabel, tvLabel, listOf(
-            leaf("tv/fr/tnt", t(R.string.tv_tnt), frLabel, chans { fr(it) && tntRank(it.ch.id) >= 0 }),
+            leaf("tv/fr/tnt", t(R.string.tv_tnt), frLabel, chans { fr(it) && tntRank(it.ch.id) >= 0 } + tntAccess),
             leaf("tv/fr/fav", t(R.string.tv_fav_list), frLabel, chans { "France · Favoris" in it.groups }),
             leaf("tv/fr/news", t(R.string.g_news), frLabel, chans { fr(it) && it.has(Genre.NEWS) && !isFrenchRegional(it.ch.title) }),
             leaf("tv/fr/regional", t(R.string.tv_regional), frLabel, chans { fr(it) && it.country in setOf("fr", "") && isFrenchRegional(it.ch.title) }),
@@ -185,7 +187,13 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         val kids = listOfNotNull(
             leaf("st/sites", t(R.string.st_sites), label, APPS.filter { it.site != null }),
             Section("st/youtube", yt, label) {
+                val always = YouTubeLives.permanent(c)
+                val ui = uiLocale()
                 listOfNotNull(
+                    node("st/youtube/tv", t(R.string.yt_channels), yt, listOf(leaf("st/youtube/tv/loops", t(R.string.yt_loops), yt, always.filter { it.loop }.map { it.ch })) +
+                        always.filter { !it.loop }.groupBy { it.lang }.entries.sortedWith(compareBy({ listOf("pt", "fr").indexOf(it.key).let { i -> if (i < 0) 9 else i } }, { -it.value.size })).map { (lang, l) ->
+                            leaf("st/youtube/tv/$lang", Locale(lang).getDisplayLanguage(ui).replaceFirstChar { it.titlecase(ui) }, yt, l.map { it.ch })
+                        }),
                     live("st/youtube/official", t(R.string.yt_official), yt, true) { YouTubeLives.now(c, "sport", "news", "docs", "kids") },
                     Section("st/youtube/live", t(R.string.row_youtube_live), yt, slow = true) {
                         val freeTv = Playlists.SOURCES.first { it.name == "Free-TV" } // the only list with official YouTube live channels
@@ -388,7 +396,7 @@ class Menu(private val c: Context, private val lib: List<Info>) {
             live("set/about", t(R.string.set_about), label) {
                 listOf(Setting("", t(R.string.version), pm.getPackageInfo(c.packageName, 0).versionName.orEmpty()),
                     Setting("", c.getString(R.string.about_lists, lib.size)),
-                    Setting("", c.getString(R.string.catalog_info, Catalog.all(c).size), Catalog.checked),
+                    Setting("", c.getString(R.string.catalog_info, Catalog.all(c).size), Catalog.checked + " · " + Catalog.digest.take(8)),
                     Setting("", c.getString(R.string.about_guide, Guide.channels())))
             },
         )
@@ -402,11 +410,11 @@ class Menu(private val c: Context, private val lib: List<Info>) {
         val n = fold(q.trim())
         val label = t(R.string.rail_search)
         val now = System.currentTimeMillis()
-        val channels = lib.filter { fold(it.ch.title).contains(n) }.map { it.ch }.take(400)
+        val channels = (lib.asSequence().map { it.ch } + tntAccess).filter { fold(it.title).contains(n) }.take(400).toList()
         val progs = guided(null).flatMap { (i, l) -> l.filter { it.stop > now && fold(it.title).contains(n) }.map { Programme(i.ch, it) } }
             .sortedBy { it.prog.start }.take(200)
         val apps = APPS.filter { it.visible(pm) && fold(it.title).contains(n) }
-        val known = channels.mapTo(HashSet()) { (it as Channel).url }
+        val known = channels.mapTo(HashSet()) { it.url }
         val lists = Playlists.all().flatMap { Playlists.loaded(it) }.filter { it.url !in known && fold(it.title).contains(n) }.distinctBy { it.url }.take(300)
         val youtube = Channel(c.getString(R.string.search_youtube, q.trim()), "https://www.youtube.com/results?search_query=" + Uri.encode(q.trim()))
         return listOfNotNull(

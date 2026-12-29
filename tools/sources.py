@@ -13,6 +13,8 @@ source is one class below; the app needs no change. No LLM anywhere.
 """
 import argparse
 import datetime
+import gzip
+import html
 import json
 import re
 import sys
@@ -50,6 +52,26 @@ SAME = {
     "veja+.br": "VEJAPlusTV.br@HD", "cindie.br": "CINDIETV.br@HD", "sftcombat.fast": "sftcombat.br", "sobrevivi.fast": "sobrevivi.br", "ohomemqueveiodoceu.fast": "ohomemqueveiodoceu.br",
     "BondiRescue.us": "BondiRescue.us@CA", "RakutenViki.us@Poland": "RakutenViki.us"}
 MAX_LIST = 64 * 1024 * 1024
+
+
+# servers where one path gives every channel: the parameter that says which one (Ottera and Publica, NEW ID, Xumo)
+CHANNEL = re.compile(r"(?:^|&)((?:ads\.)?(?:network_id|channel_id|xumo_channelId))=([^&]+)")
+
+
+def address(url):
+    """What tells one stream from another: provenance.key(), plus the channel's number where the path alone names nobody. Without it
+    every channel of such a server took the identity of the first one a list named, and served as the others' fallback."""
+    m = CHANNEL.search(urllib.parse.urlsplit(url).query)
+    return provenance.key(url) + (f"?{m[1]}={m[2]}" if m else "")
+
+
+def bare(url):
+    """A free platform's address without what serves its advertisers: only the channel's number stays, where the path names nobody.
+    Measured on 2026-12-28 on eight streams of each of forty servers: 31 play the same without any parameter. shortcut: the others
+    (NEW ID, Aniview, FUNKE...) want keys or more parameters and are lost; worth a rule of their own if a wanted channel is only there."""
+    head, _, query = re.sub(r"(//jmp2\.uk/plu-[0-9a-f]{24})-alt\b", r"\1", url).partition("#")[0].partition("?")
+    kept = [f for f in query.split("&") if CHANNEL.fullmatch(f) and not re.search(r"[\[{]|%5B|%7B", f, re.I)]  # "[CHANNEL]" is for the TV to fill in
+    return head + ("?" + "&".join(kept) if kept else "")
 
 
 def _get(url, headers):
@@ -122,7 +144,7 @@ class SourceAdapter:
 
     def authorised(self, c):
         """Provenance gate, applied before any ranking: a stream that fails it never reaches the app."""
-        return not self.report_only and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) \
+        return not self.report_only and not ps.bare_ip(c["url"]) and not ps.RELAYS.search(ps.host_of(c["url"])) and ps.registrable(ps.host_of(c["url"])) not in ps.UNLICENSED | ps.SUBSCRIBERS \
             and not ps.sanctioned(c["name"], c["url"]) and provenance.key(c["url"]) not in WRONG and bool(self.rights(c))
 
     def discover(self, ctx, refresh=False):
@@ -143,7 +165,7 @@ class M3UPT(SourceAdapter):
     scope = "Portuguese and lusophone broadcasters' own streams, listed by M3UPT"
 
     def select(self, c, ctx):
-        known = ctx["id_of"].get(provenance.key(c["url"]), "")
+        known = ctx["id_of"].get(address(c["url"]), "")
         if known and ps.country(known) not in (ps.country(c["id"]), *LUSO):  # "TVE24h.pt" is Spain's 24 Horas: the address tells which channel it is
             c["id"] = known
         # TVI's group comes from its own site (tools/official.m3u): the passes M3UPT republishes in files of its own are refused once old
@@ -226,7 +248,7 @@ class TDTChannels(SourceAdapter):
     def select(self, c, ctx):
         # the tvg-id iptv-org gives this very address, else this very name in this country: for the guide and the fallbacks
         # else one of its own: the addresses of a row of the table are one channel and its fallbacks, not as many channels
-        c["id"] = ctx["id_of"].get(provenance.key(c["url"])) or ctx["id_named"].get((ps.plain_name(c["name"]), c["cc"])) or ps.plain_name(c["name"]) + ".tdt"
+        c["id"] = ctx["id_of"].get(address(c["url"])) or ctx["id_named"].get((ps.plain_name(c["name"]), c["cc"])) or ps.plain_name(c["name"]) + ".tdt"
         return c["group"] != "Music"
 
     def lang(self, c, ctx):
@@ -394,7 +416,7 @@ class Lineup(SourceAdapter):
     def select(self, c, ctx):
         """Its tvg-id: the one the lists give that very address, else the listed channel of its name. In a country's own
         language, that channel must speak it too: "TV Flow" of Brazil is not Britain's, nor a dubbed series its original."""
-        c["id"] = ctx.get("id_of", {}).get(provenance.key(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
+        c["id"] = ctx.get("id_of", {}).get(address(c["url"])) or same_channel(c, ctx, *self.cc, "us", "uk")
         base = ps.base_id(c["id"])
         c["said"], known = self.speaks(c), ctx.get("langs_of", {}).get(base, ())
         if c["group"] == "Sports" and known and c["said"] not in known:
@@ -597,13 +619,139 @@ class Harvested(AuditedPublic):
     # platforms that only carry channels handed to them by their owners; a general CDN (CloudFront, Akamai...) is not one
     PLATFORMS = re.compile(r"(^|\.)(amagi\.tv|wurl\.(com|tv)|frequency\.stream|otteravision\.com|ottera\.tv|sofast\.tv|transmit\.live|"
                            r"getpublica\.com|its-newid\.net|daiconnect\.com)$")
+    # a platform's own servers, whole addresses; jmp2.uk only redirects a channel's number to its platform
+    OWN = re.compile(r"^https?://(?:(?:[\w-]+\.)+(?:samsungtv\.plus|fast\.rakuten\.tv)/|jmp2\.uk/(?:stvp|plu|rok)-\w+|epg\.provider\.plex\.tv/library/parts/[0-9a-f-]+\.m3u8$)")
+
+    def rights(self, c):
+        """The rule of the audited list, and two for the free platforms, whose addresses may lack an extension or name the channel in a
+        parameter (Samsung TV Plus, Ottera, Xumo): their own servers; else a CDN that their line-up, read less than a month ago, names
+        for this channel. Never a pay brand, a key, nor a parameter that says something else."""
+        url, proof = urllib.parse.urlsplit(c["url"]), c.get("proof") or {}
+        if url.scheme == "https" and c["url"] == bare(c["url"]) and not (url.fragment or url.username or c.get("headers") or c.get("drm")) and provenance.allowed(c):
+            if self.PLATFORMS.search(url.hostname or "") or self.OWN.match(c["url"]):
+                return "official platform"
+            if proof.get("how") == "line-up" and 0 <= (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days < provenance.MAX_AGE \
+                    and (ps.official(c["name"], c["url"]) or Lineup.HOSTS.search(url.hostname or "")):
+                return "official platform"
+        return super().rights(c)
 
     def entries(self, refresh):
         return super().entries(refresh) if self.manifest.is_file() else []
 
 
-# AuditedPublic and Doubo only feed tools/harvest.py: nothing they list reaches the catalog before it was played and looked at
-PUBLIC += [Harvested()]
+class Wanted(Harvested):
+    """What tools/lineup.py found for the channels of a line-up: same origin rule, same two minutes, whatever the language."""
+    name = "Wanted"
+    scope = "validated by tools/lineup.py: shown by the broadcaster or on an official platform, played two minutes from the home line"
+    manifest = Path(__file__).resolve().parent / "wanted_sources.json"
+    # where the platforms themselves serve the channels of their line-ups; Pluto TV's link is only its channel's number (ps.pluto_url)
+    SERVED = re.compile(r"^https://(?:[\w.-]+\.)?(?:samsungtv\.plus|amagi\.tv|wurl\.(?:com|tv)|frequency\.stream|otteravision\.com|ottera\.tv|transmit\.live|getpublica\.com|its-newid\.net|daiconnect\.com|sofast\.tv|"
+                        r"fast\.rakuten\.tv|mediatailor\.[\w-]+\.amazonaws\.com)/|^https://jmp2\.uk/plu-[0-9a-f]{24}\.m3u8$")
+
+    def rights(self, c):
+        """The audited list's rule, or a domain that carries the channel's name (tv-trt1.medya.trt.com.tr); a shared CDN never does. A pay
+        brand is not refused by its name: what its own site plays for any visitor is free (an open day, a free version of it)."""
+        if found := AuditedPublic.rights(self, c):
+            return found
+        if (c.get("proof") or {}).get("how") == "line-up":  # a platform's own list of channels names it (tools/review.py extra)
+            url = urllib.parse.urlsplit(c["url"])
+            if url.fragment or url.username or url.password or c.get("headers"):
+                return ""
+            if url.query and not all(CHANNEL.fullmatch(field) for field in url.query.split("&")):
+                return ""
+            return "official platform" if self.SERVED.search(c["url"]) and not ps.PROTECTED.match(c["name"].strip()) and not c.get("drm") else ""
+        if brand := ps.PROTECTED.match(c["name"].strip()):
+            proof, brand = c.get("proof") or {}, re.sub(r"[^a-z]", "", ps.plain_name(brand[0]).replace("+", "plus"))
+            page = urllib.parse.urlsplit(proof.get("page", ""))
+            domain = ps.registrable(page.hostname)
+            if page.scheme != "https" or not domain or domain != ps.registrable(ps.host_of(c.get("site", ""))):
+                return ""
+            try:
+                fresh = 0 <= (datetime.date.today() - datetime.date.fromisoformat(proof["date"])).days < provenance.MAX_AGE
+            except (KeyError, ValueError, TypeError):
+                return ""
+            return "given free by the brand's own site" if Doubo.plain_manifest({"headers": False, "drm": False, **c}) and proof.get("how") in ("stream", "browser") and fresh \
+                and ps.identity(proof.get("id", "")) == ps.identity(c["id"]) and len(brand) > 2 and brand in re.sub(r"[^a-z]", "", domain) else ""
+        plain = Doubo.plain_manifest({"headers": False, "drm": False, **c}) and provenance.allowed(c)
+        return "own domain" if plain and not ps.FAST_HOSTS.search(ps.host_of(c["url"])) and ps.official(c["name"], c["url"]) else ""
+
+
+class Directory(SourceAdapter):
+    """A free platform's channels in every country it serves, with their descriptions and their programmes, as the public directory
+    i.mjh.nz copies them from the platform each day. A channel's address is its number there: no account, no token; DRM left out."""
+    BASE = "https://i.mjh.nz/{}/{}"
+
+    def __init__(self, name, folder, link):
+        self.name, self.folder, self.link, self.url = name, folder, link, self.BASE.format(folder, ".channels.json.gz")
+        self.scope = f"{name}: the platform's own free ad-funded line-up, every country"
+
+    def text(self, refresh):
+        def unzipped(url, headers):
+            code, body, h = _get(url, headers)
+            return code, gzip.decompress(body) if code == 200 else body, h
+        return fetch_list(self.name.replace(" ", "-") + "-directory", self.url, refresh, get=unzipped, entries=lambda t: t.count('"name"'))
+
+    def entries(self, refresh):
+        return self.parse(self.text(refresh))
+
+    def parse(self, text):
+        d, out = json.loads(text), {}
+        where = [(cc, i, c) for cc, r in (d.get("regions") or {}).items() for i, c in r.get("channels", {}).items()] + \
+                [(cc, i, c) for i, c in d.get("channels", {}).items() for cc in c.get("regions") or ["us"]]
+        for cc, i, c in where:
+            e = out.setdefault(i, {"name": c["name"], "source": self.name, "number": i, "id": "", "url": self.link.format(i), "logo": c.get("logo", ""), "markets": [], "headers": False,
+                                   "group": " ".join(c.get("groups") or [c.get("group") or ""]).strip(), "about": c.get("description") or "", "drm": bool(c.get("license_url"))})
+            e["markets"].append(cc)
+        return list(out.values())
+
+    def guide(self):
+        """The programmes the platform announces, for a day or two: see guide()."""
+        return guide(self.BASE.format(self.folder, "all.xml.gz"))
+
+
+def guide(url):
+    """Yields (channel id, its name, start, title and subtitle) for each programme of an XMLTV guide, read as it comes: some hold
+    a million. A name is known once its channel was read, before the programmes in every guide seen."""
+    said = lambda what, text: " ".join(html.unescape(x).strip() for x in re.findall(rf"<(?:{what})\b[^>]*>(.*?)</", text, re.S))  # noqa: E731
+    names, rest = {}, b""
+    with ps.OPENER.open(urllib.request.Request(url, headers={"User-Agent": ps.UA}), timeout=60) as r:
+        body = gzip.GzipFile(fileobj=r) if url.endswith(".gz") else r
+        while chunk := body.read(1 << 20):
+            rest += chunk
+            end = max(rest.rfind(b"</programme>") + 12, rest.rfind(b"</channel>") + 10)
+            if end < 13:
+                continue
+            text, rest = rest[:end].decode("utf-8", "replace"), rest[end:]
+            for i, x in re.findall(r'<channel\b[^>]*?id="([^"]+)"[^>]*>(.*?)</channel>', text, re.S):
+                names[i] = said("display-name", x)
+            for head, x in re.findall(r"<programme\b([^>]*)>(.*?)</programme>", text, re.S):
+                i, start = (re.search(k + r'="([^"]+)"', head) for k in ("channel", "start"))
+                if i and start:
+                    yield html.unescape(i[1]), names.get(i[1], ""), start[1], said("title|sub-title", x)
+
+
+# Where each platform's line-up of a country is listed (apsattv.com), and the language of that country. Small aggregators, whose rights
+# nothing shows, are left out.
+SPOKEN = {"at": "deu", "de": "deu", "ch": "deu", "fr": "fra", "be": "fra", "lu": "fra", "br": "por", "es": "spa", "mx": "spa", "ar": "spa", "cl": "spa", "co": "spa", "pe": "spa", "it": "ita",
+          "nl": "nld", "dk": "dan", "no": "nor", "se": "swe", "fi": "fin", "pl": "pol", "kr": "kor", "jp": "jpn", "gr": "ell", "ro": "ron", "bg": "bul", "hr": "hrv", "rs": "srp", "sk": "slk",
+          "cz": "ces", "lt": "lit", "ee": "est", "al": "sqi", "ae": "ara"}  # elsewhere, Portugal included: mostly in English
+DIRECTORIES = [Directory("Samsung TV Plus", "SamsungTVPlus", "https://jmp2.uk/stvp-{}"), Directory("Pluto TV", "PlutoTV", "https://jmp2.uk/plu-{}.m3u8"),
+               Directory("Plex", "Plex", "https://epg.provider.plex.tv/library/parts/{}.m3u8"), Directory("The Roku Channel", "Roku", "https://jmp2.uk/rok-{}.m3u8")]
+COUNTRIES = [Lineup(f"{name} {cc.upper()}", file.format(cc), SPOKEN.get(cc, "eng"), [], (cc,)) for name, file, where in (
+    ("LG Channels", "{}lg", "ae ar at au be br ca ch cl co de dk es fi fr gb ie in it jp kr lu mx nl no nz pe pl pt se sg us"),
+    ("Rakuten TV", "rakuten_{}", "al at be bg ch cz de dk ee es fi fr gr hr ie it lt nl no pl pt ro rs se sk uk")) for cc in where.split()] + \
+    [Lineup(f"Samsung TV Plus {cc.upper()}", "ssung" + file, SPOKEN.get(cc, "eng"), [], (cc,)) for cc, file in {
+        "br": "bra", "mx": "mex", "no": "nor", "fi": "fin", "dk": "den", "se": "swe", "pt": "por", "lu": "lux", "be": "belg", "ie": "ire", "nl": "neth", "nz": "nz", "au": "aus", "sg": "sg", "ph": "ph", "th": "th"}.items()] + \
+    [Lineup(name, file, "eng", []) for name, file in {"Xiaomi TV+": "xiaomi", "TCL TV+": "tclplus", "TCL Channel": "tcl", "TCL Channel BR": "tclbr", "VIDAA": "vidaa", "Vizio WatchFree+": "vizio", "Whale TV+": "whaletvplus_all",
+                                                     "Fire TV Channels": "firetv", "HP TV+": "hp", "Xumo Play": "xumo", "Free Live Sports": "freelivesports", "Kogan TV+": "kogantvplus", "9Now": "9fast"}.items()]
+
+# the television of a country, channel by channel: which generalists show sport now and then
+GUIDES = {cc.lower()[:2]: f"https://epgshare01.online/epgshare01/epg_ripper_{cc}.xml.gz" for cc in
+          "AE1 AL1 AR1 AT1 AU1 BA1 BE2 BG1 BR1 CA2 CH1 CL1 CO1 CR1 CY1 CZ1 DE1 DK1 DO1 EC1 ES1 FI1 FR1 GR1 HK1 HR1 HU1 ID1 IE1 IL1 IN1 IT1 JP1 KE1 KR1 KZ1 LT1 LU1 LV1 MN1 MT1 MX1 MY1 NG1 NL1 NO1 NZ1 PA1 PE1 PH2 PL1 PT1 RO1 RS1 SA2 SE1 SG1 SK1 SV1 TH1 TR1 UA1 UK1 US2 UY1 VN1 ZA1".split()}
+
+# AuditedPublic and Doubo only feed tools/harvest.py: nothing they list reaches the catalog before it was played and looked at. So do
+# DIRECTORIES and COUNTRIES
+PUBLIC += [Harvested(), Wanted()]
 
 
 def language_index(refresh=False):
@@ -632,19 +780,30 @@ def context(refresh=False):
     for c in index:
         if c["id"] and c["url"] in lang_of:
             langs_of.setdefault(ps.base_id(c["id"]), set()).add(lang_of[c["url"]])
-    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {provenance.key(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
+    return {"lang_of": lang_of, "langs_of": langs_of, "ids": {c["id"] for c in index}, "id_of": {address(c["url"]): c["id"] for c in index if c["id"]}, "id_named": named,
             "id_index": {n: next(iter(ids.values())) for n, ids in by_name.items() if len(ids) == 1},
             "site_of": {c["id"]: c["website"] for c in database if c.get("website")},
             "channel_meta": {c["id"]: c for c in database}}
 
 
+def adult_names(database):
+    """Names, of two words at least, that only channels the iptv-org database marks as adult bear."""
+    names = lambda c: {ps.plain_name(n) for n in (c["name"], *(c.get("alt_names") or [])) if len(n.split()) > 1}  # noqa: E731
+    adult, others = set(), set()
+    for c in database:
+        (adult if c.get("is_nsfw") else others).update(names(c))
+    return adult - others
+
+
 def discover_all(refresh=False, adapters=PUBLIC):
-    """(entries per source, candidates) of every adapter; candidates carry lang, scope, site, rights and authorised."""
+    """(entries per source, candidates) of every adapter; candidates carry lang, scope, site, rights and authorised. No adult
+    channel, whatever id a list gives it: Miami TV came in under TDTChannels' own."""
     ctx = context(refresh)
+    adult = adult_names(ctx["channel_meta"].values())
     lists, cand = {}, []
     for a in adapters:
         lists[a.name], found = a.discover(ctx, refresh)
-        cand += found
+        cand += [c for c in found if ps.plain_name(c["name"]) not in adult and not re.match(r"(?i)miami ?tv\b", c["name"]) and not (ctx["channel_meta"].get(ps.base_id(c["id"])) or {}).get("is_nsfw")]
     return lists, cand
 
 

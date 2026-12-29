@@ -24,7 +24,8 @@ import kotlin.math.abs
 /**
  * Plays addresses with the app's own player, several at a time, and writes what it measured: one JSON line each in
  * probe.jsonl, then "DONE" in the log. Debug builds only; driven by tools/media3_check.py. Extras: urls (a file of this
- * app's external folder, one "address<TAB>name" per line), seconds (of playback after the first picture), parallel.
+ * app's external folder, one "address<TAB>name" per line), seconds (of playback after the first picture), parallel, zap (one
+ * player, the next address opened ahead as the app does: its time to the first picture is the zapping's).
  * The picture on screen is read back every five seconds: a frozen or black one shows even when frames keep coming, and
  * the last one is kept (<url key>.jpg) to see which channel it is. The sound is muted: nobody asked to hear the check.
  */
@@ -33,6 +34,7 @@ class ProbeActivity : Activity() {
     private val todo = ArrayDeque<Pair<String, String>>()
     private lateinit var out: File
     private var running = 0
+    private val zap by lazy { intent.getBooleanExtra("zap", false) }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -87,17 +89,20 @@ class ProbeActivity : Activity() {
 
         private fun watch() {
             val now = SystemClock.elapsedRealtime()
-            if (playback.started && startedAt == 0L) startedAt = now
+            if (playback.started && startedAt == 0L) {
+                startedAt = now
+                if (zap) todo.firstOrNull()?.let { (url, title) -> playback.prepare(Channel(title.ifEmpty { "?" }, url)) }
+            }
             if (playback.started && playback.measures().optInt("stalls") > stalledAt.size) stalledAt += ((now - startedAt) / 1000).toInt()
             if (playback.started && now - shotAt >= 5_000) { shotAt = now; shoot() }
             val over = playback.failed || startedAt > 0 && now - startedAt >= seconds * 1000L || now - openedAt > 60_000L + seconds * 1000L
             if (!over) { ui.postDelayed(::watch, 500); return }
-            val r = playback.measures().put("url", playback.channel?.url).put("name", name).put("failed", playback.failed)
+            val r = playback.measures().put("url", playback.channel?.url).put("name", name).put("failed", playback.failed).put("zap", zap)
                 .put("played_s", if (startedAt > 0) (now - startedAt) / 1000.0 else 0.0)
                 .put("stalled_at", JSONArray(stalledAt)).put("shots", shots).put("same", same).put("black", black)
             out.appendText(r.toString() + "\n")
             Log.w(TAG, "probe ${todo.size} left: $name ${if (playback.failed) "FAILED" else "ok"}")
-            playback.stop()
+            if (!zap || todo.isEmpty()) playback.stop() // stop() would give back the one opened ahead
             ui.post(::next)
         }
 

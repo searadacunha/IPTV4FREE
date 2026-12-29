@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The lab build (docs/LAB.md): French interface and French then Portuguese audio until changed in Settings. -->
 <resources>
+    <string name="edition" translatable="false">lab</string>
     <string name="default_ui_lang" translatable="false">fr</string>
     <string name="default_audio_langs" translatable="false">fr,pt</string>
 </resources>

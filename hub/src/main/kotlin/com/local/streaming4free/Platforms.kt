@@ -4,18 +4,19 @@ import androidx.media3.common.MimeTypes
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.UUID
 
 /**
- * The free platforms whose channels are opened through a session: Pluto TV, Plex, Rakuten TV, and the channels live on TVI's
- * and TF1's own sites. The catalog names a channel by a lasting address, which stays its
+ * The free platforms whose channels are opened through a session: Pluto TV, Plex, Rakuten TV, and the channels live on TVI's,
+ * TF1's and France Télévisions' own sites. The catalog names a channel by a lasting address, which stays its
  * identity (favourites, checks); the playable one is asked from the platform's own server when the channel opens, as its
  * site does in a browser: no account, the TV's true location, the platform's own ads. Same calls in
  * tools/probe_streams.py (platform_url), so the checks test what the TV plays.
  */
 object Platforms {
     fun handles(url: String) = Pluto.channel(url) != null || Plex.handles(url) || Rakuten.channel(url) != null ||
-        Tf1.channel(url) != null || Iol.handles(url)
+        Tf1.channel(url) != null || Iol.handles(url) || FranceTv.handles(url)
 
     /** What the platform answers with: its address in the catalog is a page's and does not say. Null for any other address. */
     fun mime(url: String): String? = if (Tf1.channel(url) != null) MimeTypes.APPLICATION_MPD else MimeTypes.APPLICATION_M3U8.takeIf { handles(url) }
@@ -24,7 +25,7 @@ object Platforms {
     @Throws(IOException::class)
     fun open(url: String): String? = try {
         Pluto.channel(url)?.let(Pluto::open) ?: Tf1.channel(url)?.let(Tf1::open)
-            ?: if (Plex.handles(url)) Plex.open(url) else if (Iol.handles(url)) Iol.open(url) else Rakuten.channel(url)?.let { (id, lang) -> Rakuten.open(id, lang) }
+            ?: if (Plex.handles(url)) Plex.open(url) else if (Iol.handles(url)) Iol.open(url) else if (FranceTv.handles(url)) FranceTv.open() else Rakuten.channel(url)?.let { (id, lang) -> Rakuten.open(id, lang) }
     } catch (e: JSONException) {
         throw IOException("platform session: $e")
     }
@@ -119,4 +120,25 @@ object Tf1 {
     }
 
     fun open(channel: String): String = stream(JSONObject(httpText("https://mediainfo.tf1.fr/mediainfocombo/L_${channel.uppercase()}?context=MYTF1&pver=5010000")))
+}
+
+/**
+ * franceinfo, on its own site: France Télévisions' player gives every country the channel's world feed, without an account or a
+ * DRM (2026-12-24, from Portugal). Its other channels are refused there: France 3, 4 and 5 by the player, France 2 by its segments.
+ */
+object FranceTv {
+    private const val PAGE = "https://www.franceinfo.fr/en-direct/tv.html"
+    private const val LIVE = "https://k7.ftven.fr/videos/35be22fb-1569-43ff-857c-99bf81defa2e?domain=www.franceinfo.fr&browser=media3"
+
+    fun handles(url: String) = url == PAGE
+
+    /** Where the feed gets its pass of six hours, from the player's answer; a refusal or a DRM is a failure. */
+    @Throws(IOException::class)
+    internal fun pass(o: JSONObject): String {
+        val v = o.getJSONObject("video")
+        if (v.optBoolean("drm")) throw IOException("France Télévisions: DRM")
+        return v.getJSONObject("token").getString("akamai") + "&url=" + URLEncoder.encode(v.getString("url"), "UTF-8")
+    }
+
+    fun open(): String = JSONObject(httpText(pass(JSONObject(httpText(LIVE))))).getString("url")
 }

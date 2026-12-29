@@ -1,5 +1,44 @@
 # Changelog
 
+## 4.2.5 (versionCode 15), 2026-12-25 · candidate
+
+- **One catalog on every TV** ([docs/CATALOG-SYNC.md](docs/CATALOG-SYNC.md)). The app follows a manifest: version, number of channels, digest of their ids,
+  SHA-256 and the commit that holds the file. Channels, addresses, logos, rows, tvg-ids, priority entries and YouTube accounts change without a new APK.
+- Checked at the start and every two hours in the background, also after the TV restarted. A new catalog shows when the app is opened again, never while something plays.
+- A catalog the app could not load is set aside for a day and the one before it comes back; `catalog_sync.py --rollback` does the same on every TV.
+- The lab edition has its own catalog: the public one and `catalog/lab.json`, 231 channels each with the proof of its origin. The owner's private lists are neither published nor synchronised.
+- The guide of the catalog's channels (`guide.txt.gz`) is published twice a day.
+- `tools/catalog_parity.py` compares every connected TV with the manifest without showing anything on it.
+- From 4.2.1 to 4.2.4: franceinfo from its own site, official access of the TNT channels without a free stream here, a stuck Fire TV decoder told apart from a dead stream.
+
+## 4.2 (versionCode 10), 2026-12-24 · candidate
+
+- 2,595 catalog channels including 287 sports channels. The 57 additions and one extra TV9 Telugu fallback each passed a two-minute home playback check in Portugal and a visual review. The previous 2,538 entries retain their primary addresses.
+- The sports additions include DAZN TV on Pluto TV Canada, After Foot TV, So Foot+ and TNA Wrestling. The DAZN feed has its own schedule. DAZN 6 is [discontinued in Portugal](https://forum.nos.pt/televisao-nos-5/canais-de-desporto-premium-bilhete-anual-dazn-45466?postid=387099).
+- A separate YouTube row opens 44 broadcaster live pages and identifies 14 children's episode loops. The checks cover the official accounts and live pages from Portugal. Playback depends on the YouTube app.
+- The sport watcher revisits pay-only events 24 hours, three hours and 30 minutes before kickoff and at kickoff. Its watchlist includes the sports accounts from PR #24.
+- [Private line-up review](docs/REVIEW.md) keeps research and playback evidence across restarts. A brand name alone no longer ends a search. Local news streams are labelled separately from full US stations. National versions remain separate even when their names match.
+- Candidate validation on Android TV and Fire TV is pending.
+
+## 4.1 (versionCode 9), 2026-12-24
+
+- **Channels asked for by name** (`tools/lineup.py`, [docs/LINEUP.md](docs/LINEUP.md)). Give it the names of a TV line-up: it says which of its
+  channels are already here, which are pay channels, and looks for the official free stream of the others on their own sites, in any
+  language. 69 channels came in that way, each played two minutes from the home line and looked at. No address, account or password of the line-up is kept.
+- **One address, several channels.** On four free platforms (Ottera, Publica, NEW ID, Xumo) every channel has the same path and a number says which. The
+  number was not read: 114 streams had another channel's identity, most of them had vanished, and the few left served as each other's
+  fallback. 43 channels are back with 35 fallbacks, all played a minute: Sky News International Americas, K-Star Golf, World Billiards TV, Robocar POLI, a dozen
+  Stingray channels... Fifteen others do not play today (DFB Play, Motorvision, EASL TV...) and stay out until they do.
+- **A fallback is the same channel.** DW no longer turns into a children's channel nor into DW in Spanish, KidsFlix into local stations, France 24 in
+  Arabic into English and French, Tabii Spor into TRT 1. `keep_apart()` holds the builder to it, and a test holds the catalog.
+- **The children's row is for children.** South Park (22 channels), Adult Animation and Death Note were filed there under "Animation": they are in SÉRIES. Two
+  adult channels and two run by fans without rights (Toonami Aftermath, NickOnline) are gone, and no list can bring them back. The Russian channels the EU suspended are refused by their servers.
+- **LCI**, live and without an account on TF1's site, in Portugal too: the player knew how to open it, the catalog did not have it.
+- **Fire TV** (Fire OS 6 to 8): the same APK, YouTube's Amazon build, and Amazon's store when there is no Play Store. Not tried on a Fire TV yet.
+- What was waiting apart is in this version: the channels found and repaired since 4.0, free sport in Portugal every 15 minutes (`tools/sport_watch.py`), the
+  catalog played on the real TV when nobody uses it (`tools/tv_watch.py`).
+- Catalog: 2 538 channels, 372 with a fallback, 266 of sport.
+
 ## 4.0 (versionCode 8), 2026-12-22
 
 An IPTV app first: it opens on channels that play, not on a directory of services.

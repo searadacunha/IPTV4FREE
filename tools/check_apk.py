@@ -24,7 +24,7 @@ LAN = re.compile(rb"(?<![0-9.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])
 SECRET_FILES = re.compile(r"(\.p12|\.jks|\.keystore|signing\.properties|\.env)$", re.I)
 DEBUGGABLE = b"\x0f\x00\x01\x01"  # android:debuggable in the binary manifest's list of attributes: a release has none
 # looked at by hand, public: tvg-ids of the registry that read like hosts, and an official site a YouTube proof names
-REVIEWED = {"sic.pt", "sicnoticias.pt", "www.cnews.fr"}  # 2026-12-21
+REVIEWED = {"sic.pt", "sicnoticias.pt", "www.cnews.fr", "www.franceinfo.fr"}  # 2026-12-21, 2026-12-25
 
 
 def hosts_in_text(text):

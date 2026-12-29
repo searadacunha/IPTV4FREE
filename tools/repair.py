@@ -128,7 +128,10 @@ def due(db, catalog, now):
 
 def notice(url):
     """What the pictures of a stream say when it is a card and not the channel, else ""."""
-    video, _, hls = cs.variant(url)
+    try:
+        video, _, hls = cs.variant(url)
+    except cs.PlutoUnavailable as error:
+        return False, f"notice check unavailable: {error}"
     folder = STATE / "frames"
     folder.mkdir(parents=True, exist_ok=True)
     key = cs.url_key(url)

@@ -86,6 +86,7 @@
     <string name="kind_not_media">kein Video</string>
     <string name="kind_drm">DRM-geschützt</string>
     <string name="kind_codec">Format vom Fernseher nicht unterstützt</string>
+    <string name="kind_device">der Fernseher ist aus oder sein Decoder ist belegt; falls es anhält, Gerät neu starten</string>
     <string name="kind_server">Server ausgefallen</string>
     <string name="kind_timeout">antwortet nicht</string>
     <string name="kind_network">Server nicht erreichbar</string>
@@ -331,6 +332,8 @@
     <string name="app_operator">Live-TV Ihres portugiesischen TV-Pakets</string>
     <string name="row_live_int">Vollprogramme, andere Sprachen</string>
     <string name="yt_official">Offizielle Kanäle, jetzt live</string>
+    <string name="yt_channels">TV-Sender rund um die Uhr live</string>
+    <string name="yt_loops">Kinder: Folgen rund um die Uhr</string>
     <string name="checked_answers">Hat am %1$s geantwortet (%2$s), Wiedergabe nicht geprüft</string>
     <!-- Sport en direct (Sport.kt) -->
     <string name="rail_sport_live">LIVE-SPORT</string>

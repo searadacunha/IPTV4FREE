@@ -117,6 +117,11 @@ class CauseTest(unittest.TestCase):
 
 
 class DeepTest(unittest.TestCase):
+    def test_pluto_refusal_never_falls_back_to_the_list_redirector(self):
+        url = "https://jmp2.uk/plu-0123456789abcdef01234567.m3u8"
+        with patch.object(cs.ps, "public_url", return_value=True), fetch_from({".m3u8": (403, "")}):
+            self.assertEqual(cs.deep_once(url, run=self.fail)["status"], "HTTP403")
+
     def test_variant_is_the_best_up_to_1080p_with_its_audio_rendition(self):
         with fetch_from({"/master.m3u8": (200, MASTER)}):
             self.assertEqual(("http://x/hd.m3u8", "http://x/audio.m3u8", True), cs.variant("http://x/master.m3u8"))
@@ -284,6 +289,13 @@ class BookkeepingTest(unittest.TestCase):
         self.assertEqual("PLAYS", home["s"]["0456c9d924a3"])  # same key as Kotlin's urlKey (ReliabilityTest)
         self.assertEqual(3, len(home["s"]))
         self.assertEqual({"PLAYS", "HTTP404"}, set(cs.health_file(res, "github-actions", 1)["s"].values()))
+
+    def test_wrong_language_or_territory_cannot_rescue_a_failed_feed(self):
+        for a, b in [("English", "Arabic"), ("Australia", "SD"), ("Portugal", "Spain")]:
+            entries = [{"list": "catalog", "url": "a", "id": "Channel.us@" + a},
+                       {"list": "catalog", "url": "b", "id": "Channel.us@" + b}]
+            states = {"a": {"status": "HTTP404"}, "b": {"status": "PLAYS"}}
+            self.assertEqual("HTTP404", cs.channel_status(entries, states, {})[("catalog", "a")])
 
     def test_a_channel_works_through_a_catalog_alternate_with_the_same_tvg_id(self):
         entries = [{"list": "portugal", "url": "dead", "id": "TVI.pt@HD"}, {"list": "catalog", "url": "ok", "id": "TVI.pt"},

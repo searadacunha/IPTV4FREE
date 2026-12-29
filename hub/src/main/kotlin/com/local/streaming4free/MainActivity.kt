@@ -182,6 +182,7 @@ class MainActivity : Activity() {
 
         val app = applicationContext
         Checks.init(app)
+        SyncJob.schedule(app)
         IO.execute {
             val m = try {
                 val t = longArrayOf(SystemClock.elapsedRealtime(), 0, 0)
@@ -807,10 +808,10 @@ class MainActivity : Activity() {
             s.id == "refresh" -> {
                 Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
                 IO.execute {
-                    Catalog.refresh(app, force = true) // shows at the next start
+                    Catalog.refresh(app, force = true)
                     val lists = Playlists.all()
                     val ok = lists.count { src -> try { Playlists.folders(app, src, true); true } catch (e: Exception) { Log.w(TAG, "refresh ${src.name}: $e"); false } }
-                    ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, lists.size), Toast.LENGTH_LONG).show() }
+                    ui.post { Toast.makeText(app, app.getString(R.string.refresh_done, ok, lists.size), Toast.LENGTH_LONG).show(); if (!isDestroyed) showNewCatalog() }
                 }
             }
             s.id == "guide" -> {
@@ -1068,8 +1069,16 @@ class MainActivity : Activity() {
 
     // ---------- lifecycle ----------
 
+    /** The channels a refresh brought, once nothing plays: the menu is built again, as after a change of the display settings. */
+    private fun showNewCatalog() {
+        if (!Catalog.pending || playback.channel != null) return
+        Catalog.reload()
+        recreate()
+    }
+
     override fun onStart() {
         super.onStart()
+        if (menu != null) showNewCatalog()
         if (resumeFull && playback.channel != null) {
             resumeFull = false
             playback.resume()
