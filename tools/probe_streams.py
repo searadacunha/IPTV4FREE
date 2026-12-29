@@ -144,17 +144,21 @@ RAKUTEN_LINK = re.compile(r"^https://www\.rakuten\.tv/pt/live_channels/([\w-]+)#
 RAKUTEN_API = "https://gizmo.rakuten.tv/v3/"
 RAKUTEN_VIEW = {"classification_id": 64, "device_identifier": "web", "device_stream_audio_quality": "2.0", "device_stream_hdr_type": "NONE",
                 "device_stream_video_quality": "FHD", "disable_dash_legacy_packages": "false", "locale": "pt", "market_code": "pt"}
-_plex = {"lock": threading.Lock(), "token": "", "next": 0.0}
-PLEX_PACE = 0.4  # seconds between two requests: its server answers 429 to a burst, never to one viewer
+_plex = {"lock": threading.Lock(), "token": ""}
+# seconds between two requests to servers that answer 429 to a burst, never to one viewer. jmp2.uk is one volunteer's redirector, and the
+# TVs of the house ask it from the same line: 205 refusals out of 600 openings on 2026-12-29
+PACES = {"epg.provider.plex.tv": 0.4, "jmp2.uk": 2.0}
+_turns = {"lock": threading.Lock()}
 
 
 def pace(url):
-    """Holds a request to Plex's server until its turn."""
-    if urllib.parse.urlsplit(url).hostname != "epg.provider.plex.tv":
+    """Holds a request to such a server until its turn."""
+    host = urllib.parse.urlsplit(url).hostname
+    if host not in PACES:
         return
-    with _plex["lock"]:
-        turn = max(time.monotonic(), _plex["next"])
-        _plex["next"] = turn + PLEX_PACE
+    with _turns["lock"]:
+        turn = max(time.monotonic(), _turns.get(host, 0.0))
+        _turns[host] = turn + PACES[host]
     time.sleep(max(0.0, turn - time.monotonic()))
 
 

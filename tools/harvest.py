@@ -865,6 +865,9 @@ def play(db, base, ctx, now):
         r = fast[s["url"]]
         if r["status"] == "OK":
             ready.append(s)
+        elif r["status"].endswith("429"):  # its server asks to wait: that says nothing of the channel
+            db.execute("update streams set next=? where key=?", (now + HOUR, s["key"]))
+            db.commit()
         else:
             record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
     end, done = time.monotonic() + (20 if len(waiting) > 48 else 8) * 60, 0  # a long queue: more playing, less looking for more

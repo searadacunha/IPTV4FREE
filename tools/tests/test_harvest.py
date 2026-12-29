@@ -466,6 +466,18 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual((h.readers(0, 1, 1, 50e9, 8, h.BATTERY - 1), h.readers(0, 1, 1, 50e9, 8, h.BATTERY)), (0, 6))
         self.assertEqual((h.charge("Now drawing from 'Battery Power'\n -x\t53%; discharging"), h.charge("Now drawing from 'AC Power'\n -x\t9%; charging"), h.charge("")), (53, 100, 100))
 
+    def test_a_server_that_asks_to_wait_says_nothing_of_the_channel_and_is_asked_slowly(self):
+        self.offer("Goal Boxing TV", "https://jmp2.uk/stvp-GB1")
+        with patch.object(h, "room", return_value=(3, "")), patch.object(h, "here", return_value="PT"), patch.object(h.cs, "local_network_ok", return_value=True), \
+                patch.object(ps, "probe_all", return_value={"https://jmp2.uk/stvp-GB1": {"status": "HTTP429"}}):
+            h.play(self.db, self.base, CTX, 1000)
+        s = self.stream("https://jmp2.uk/stvp-GB1")
+        self.assertEqual((s["r"], s["next"]), ("", 1000 + h.HOUR))
+        with patch.object(ps, "_turns", {"lock": ps._turns["lock"]}), patch.object(ps.time, "sleep") as slept, patch.object(ps.time, "monotonic", return_value=50.0):
+            for url in ("https://jmp2.uk/stvp-GB1", "https://jmp2.uk/rok-1", "https://a.amagi.tv/a.m3u8"):
+                ps.pace(url)
+        self.assertEqual([c.args[0] for c in slept.call_args_list], [0.0, ps.PACES["jmp2.uk"]])
+
     def test_a_paused_job_asks_nothing_to_anybody(self):
         with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
             self.assertEqual(h.play(self.db, self.base, CTX, 1), 0)
