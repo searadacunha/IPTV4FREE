@@ -22,7 +22,8 @@
   ]},
   {"cat": "live", "row": "por", "items": [
    {"n": "Sabor & Arte", "u": "https://acfefcd2.wurl.com/master/319dc4325e352117ff2ba16d22f2fb8968990c39/TEctYnJfTmV3Y28tU2Fib3JBcnRlX0hMUw/master.m3u8", "l": "http://img.platform.wurl.dev/channel/2390/lg/1dfcb9/LG-Logo-PNG-100x100_v1.png", "id": "saborarte.fast", "q": "720p", "p": "host"},
-   {"n": "TV Alese", "u": "https://tvalese.al.se.leg.br/hls/tvalese/index.m3u8", "id": "TVAlese.br", "q": "1080p", "p": "https://al.se.leg.br/", "c": "br"}
+   {"n": "TV Alese", "u": "https://tvalese.al.se.leg.br/hls/tvalese/index.m3u8", "id": "TVAlese.br", "q": "1080p", "p": "https://al.se.leg.br/", "c": "br"},
+   {"n": "REDE SBC", "u": "https://video01.brascast.com/rede1250/rede1250/playlist.m3u8", "l": "https://i.ibb.co/wFN65L6s/IMG-20261221-WA0000.jpg", "id": "REDESBC.br@HD", "q": "1080p", "p": "https://redesbc.com", "c": "br"}
   ]},
   {"cat": "live", "row": "kids", "items": [
    {"n": "Pluto TV Kids Club", "u": "https://jmp2.uk/plu-611e6ddc7fcd580007d1eb5f.m3u8", "l": "https://images.pluto.tv/channels/611e6ddc7fcd580007d1eb5f/colorLogoPNG.png", "id": "plutotvkidsclub.fast", "p": "host"},
@@ -345,7 +346,15 @@
   {"cat": "live", "row": "other", "items": [
    {"n": "EbS", "u": "https://streams.prd.commavservices.eu/live/ebs/index.m3u8", "l": "https://i.imgur.com/DIIRPNN.png", "id": "EbS.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
    {"n": "EbS+", "u": "https://streams.prd.commavservices.eu/live/ebsplus/index.m3u8", "l": "https://i.imgur.com/7V012zQ.png", "id": "EbSPlus.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
-   {"n": "TV Padre Cicero", "u": "https://video01.logicahost.com.br/tvpadrecicero/tvpadrecicero/playlist.m3u8", "l": "https://i.imgur.com/Y7b29VG.png", "id": "TVPadreCicero.br@SD", "p": "https://player.logicahost.com.br/player.php?player=2152", "c": "br"}
+   {"n": "TV Padre Cicero", "u": "https://video01.logicahost.com.br/tvpadrecicero/tvpadrecicero/playlist.m3u8", "l": "https://i.imgur.com/Y7b29VG.png", "id": "TVPadreCicero.br@SD", "p": "https://player.logicahost.com.br/player.php?player=2152", "c": "br"},
+   {"n": "Mana Church Online", "u": "https://w2.manasat.com/church-online/smil:church-online.smil/playlist.m3u8", "l": "https://i.imgur.com/FRDJSim.png", "id": "ManaChurchOnline.pt@SD", "q": "1080p", "p": "https://www.igreja-online.co.uk/", "c": "pt"},
+   {"n": "Mana Cirkev Online", "u": "https://w2.manasat.com/cirkev-online/smil:cirkev-online.smil/playlist.m3u8", "l": "https://i.imgur.com/tYhXeRq.png", "id": "ManaCirkevOnline.pt@SD", "q": "484p", "p": "https://cirkev-online.sk/", "c": "pt"},
+   {"n": "Mana Eglise Online", "u": "https://w2.manasat.com/eglise-online/smil:eglise-online.smil/playlist.m3u8", "l": "https://i.imgur.com/xQYly8O.png", "id": "ManaEgliseOnline.pt@SD", "q": "1080p", "p": "https://eglise-online.tv/", "c": "pt"},
+   {"n": "Mana Iglesia Online", "u": "https://w2.manasat.com/iglesia-online/smil:iglesia-online.smil/playlist.m3u8", "l": "https://i.imgur.com/0IUvfcJ.png", "id": "ManaIglesiaOnline.pt@SD", "q": "574p", "p": "https://www.iglesia-online.es/", "c": "pt"},
+   {"n": "Mana Igreja Online", "u": "https://w1.manasat.com/igrejaonline/smil:igrejaonline.smil/playlist.m3u8", "l": "https://i.imgur.com/0IUvfcJ.png", "id": "ManaIgrejaOnline.pt@SD", "q": "1080p", "p": "https://www.igreja-online.tv", "c": "pt"},
+   {"n": "TV Mana English", "u": "https://w1.manasat.com/tvmana-english/smil:tvmana-english.smil/playlist.m3u8", "l": "https://i.imgur.com/I66IkCw.png", "id": "TVManaEnglish.pt@SD", "q": "1080p", "p": "https://tvmana-english.ar/", "c": "pt"},
+   {"n": "KK TV", "u": "https://w1.manasat.com/ktv-angola/smil:ktv-angola.smil/playlist.m3u8", "l": "https://i.imgur.com/jWOB0oU.png", "id": "KKTV.ao@SD", "q": "1080p", "p": "https://kktv.co.ao/", "c": "ao"},
+   {"n": "TV Pai Eterno", "u": "https://video09.logicahost.com.br/paieterno/paieterno/playlist.m3u8", "l": "https://i.imgur.com/iuoXchN.png", "id": "TVPaiEterno.br@SD", "q": "1080p", "p": "https://www.paieterno.com.br/", "c": "br"}
   ]},
   {"cat": "sport", "row": "por", "items": [
    {"n": "Benfica FM (rádio)", "u": "https://default.benficaplay.cdn.videokit.cloud/out/v1/benficaplay-default/benficaplay_benficaplay-radio_08de155dbd06_audio/benficaplay_benficaplay-radio_08de155dbd06_hls/benficaplay-radio-hls.m3u8", "l": "https://files.app.benficaplay.pt/files/benfica-fm-background.jpg", "id": "BenficaFM.pt", "p": "https://www.slbenfica.pt/pt-pt/benficafm", "c": "pt"},
@@ -480,7 +489,8 @@
   ]},
   {"cat": "movies", "row": "fra", "items": [
    {"q": "1080p", "n": "Adaptations Littéraires - Rakuten TV", "u": "https://literary-adaptations-rakuten-tv-be.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-8253-playout/master.m3u8?channel_id=8254", "id": "adaptationslitterairesrakuten.fast", "p": "host"},
-   {"l": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR1800003VF_20260707T051611SQUARE.png&h=250", "q": "1080p", "n": "Shadowz", "u": "https://jmp2.uk/stvp-FR1800003VF", "id": "shadowz.fast", "p": "host"}
+   {"l": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR1800003VF_20260707T051611SQUARE.png&h=250", "q": "1080p", "n": "Shadowz", "u": "https://jmp2.uk/stvp-FR1800003VF", "id": "shadowz.fast", "p": "host"},
+   {"n": "Monstres & Créatures TV", "u": "https://monstres-creatures-tv-be.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-ace-7-playout/master.m3u8?channel_id=8", "id": "monstrescreatures.fast", "q": "1080p", "p": "host", "a": ["https://monstres-creatures-tv-fr.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-ace-7-playout/master.m3u8?channel_id=7"]}
   ]},
   {"cat": "movies", "row": "int", "items": [
    {"n": "Runtime", "u": "https://jmp2.uk/plu-6086d3f420fc8500075f8dbf.m3u8", "l": "https://i.imgur.com/2USCMvP.png", "id": "Runtime.us@SD", "p": "host", "c": "us"},
@@ -489,7 +499,22 @@
    {"n": "Pluto TV Cine Crimen", "u": "https://jmp2.uk/plu-624af40c004f8000079b784d.m3u8", "l": "https://images.pluto.tv/channels/624af40c004f8000079b784d/colorLogoPNG.png", "id": "PlutoTVCineCrimen.us@LatAm", "p": "host", "c": "us"},
    {"n": "BET Cinema", "u": "https://jmp2.uk/plu-58af4c093a41ca9d4ecabe96.m3u8", "l": "https://images.pluto.tv/channels/58af4c093a41ca9d4ecabe96/colorLogoPNG_1759338280891.png", "id": "BETCinema.us@SD", "p": "host", "c": "us"},
    {"n": "Star Trek: Deep Space Nine", "u": "https://jmp2.uk/plu-65c69bbfd77d450008c7ffee.m3u8", "l": "https://images.pluto.tv/channels/65c69bbfd77d450008c7ffee/colorLogoPNG_1758310416057.png", "id": "StarTrekDeepSpaceNine.us@SD", "p": "host", "c": "us"},
-   {"n": "Bhojpuri Cinema", "u": "https://live-bhojpuri.akamaized.net/liveabr/playlist.m3u8", "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_BHOJPURI_CINEMA/images/LOGO_HD/image.png", "id": "BhojpuriCinema.in@SD", "q": "720p avc1.4d401f,mp4a.40.2", "p": "host", "c": "in"}
+   {"n": "Bhojpuri Cinema", "u": "https://live-bhojpuri.akamaized.net/liveabr/playlist.m3u8", "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_BHOJPURI_CINEMA/images/LOGO_HD/image.png", "id": "BhojpuriCinema.in@SD", "q": "720p avc1.4d401f,mp4a.40.2", "p": "host", "c": "in"},
+   {"n": "Amasia", "u": "https://splendid-film-amasia-1-eu.rakuten.wurl.tv/playlist.m3u8", "id": "amasia.fast", "q": "720p", "p": "host"},
+   {"n": "Bang Bang TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/6a98fce2-bf4c-4bfb-91f4-c43851bb3801/manifest.m3u8", "id": "bangbang.fast", "q": "1080p", "p": "host", "a": ["https://streams.sofast.tv/ptnr-yupptv/title-BANG-BANG-TV-ENG_yupptv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/6a98fce2-bf4c-4bfb-91f4-c43851bb3801/manifest.m3u8"]},
+   {"n": "Best Action TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/9a4a5412-ca99-48d3-9013-d1811b95b9d2/manifest.m3u8", "id": "bestaction.fast", "q": "1080p", "p": "host"},
+   {"n": "Best Thriller TV", "u": "https://streams2.sofast.tv/ptnr-yupptv/title-BEST_THRILLER_YUPPTV/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/ce168a85-c8d4-41d6-a597-cc8fd7baddd9/manifest.m3u8", "id": "bestthriller.fast", "q": "1080p", "p": "host", "a": ["https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/ce168a85-c8d4-41d6-a597-cc8fd7baddd9/manifest.m3u8"]},
+   {"n": "Cine EstrellaTV", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00567-estrellamedia-cineestrella-lgus/playlist.m3u8", "id": "cineestrellatv.fast", "q": "1080p", "p": "host"},
+   {"n": "Colour Blind", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/7e58f6fd-62bc-49bc-9ec6-2766ed521743/manifest.m3u8", "id": "colourblind.fast", "q": "1080p", "p": "host"},
+   {"n": "Cowboy Movie Channel", "u": "https://streams2.sofast.tv/sofastplayout/32eb332e-f644-46e5-ad91-e55ad80d14f7_0_HLS/master.m3u8", "id": "cowboymoviechannel.fast", "q": "1080p", "p": "host"},
+   {"n": "DEFA TV", "u": "https://wdrmediagroup-defatv-1-eu.rakuten.wurl.tv/playlist.m3u8", "id": "defa.fast", "q": "720p", "p": "host"},
+   {"n": "Filmgold", "u": "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8", "id": "Filmgold.de", "q": "1080p", "p": "host", "c": "de"},
+   {"n": "Kung Fu+", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/06862a07-6a92-4b4d-abc3-5fea131713b5/manifest.m3u8", "id": "kungfu+.fast", "q": "1080p", "p": "host"},
+   {"n": "Lifetime Holiday Movie Favorites", "u": "https://5ee29b66.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fSG9saWRheU1vdmllRmF2b3JpdGVzYnlMaWZldGltZV9ITFM/playlist.m3u8", "id": "lifetimeholidaymoviefavorites.fast", "q": "1080p", "p": "host"},
+   {"n": "MyTime Movie Network Brazil", "u": "https://appletree-mytime-samsungbrazil.amagi.tv/playlist360p.m3u8", "id": "mytimemovienetworkbrazil.fast", "q": "360p", "p": "host"},
+   {"n": "Outer Vision Channel", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/ea1ad8da-7c74-4dc3-999f-15088a0d942a/master.m3u8", "id": "outervisionchannel.fast", "q": "1080p", "p": "host"},
+   {"n": "Sci-Fi World", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/a985e052-6868-4365-ac45-52afe9008b25/manifest.m3u8", "id": "scifiworld.fast", "q": "1080p", "p": "host"},
+   {"n": "Urban Action TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/7ad8ce96-5a3f-413e-ae15-7c2cef7bc8f8/manifest.m3u8", "id": "urbanaction.fast", "q": "1080p", "p": "host"}
   ]},
   {"cat": "series", "row": "fra", "items": [
    {"n": "Ridiculousness (Germany)", "u": "https://jmp2.uk/plu-5f8eb8a8b2619a000710605c.m3u8", "l": "https://images.pluto.tv/channels/5f8eb8a8b2619a000710605c/colorLogoPNG.png", "id": "Ridiculousness.de@FR", "p": "host", "c": "de"},
@@ -519,7 +544,26 @@
    {"n": "Comedy.TV", "u": "https://a-cdn.klowdtv.com/live2/comedytv_720p/playlist.m3u8", "l": "https://i.imgur.com/KLfXnba.png", "id": "ComedyTV.us@SD", "q": "720p avc1.4d401f,mp4a.40.2", "p": "host", "c": "us"},
    {"n": "Dry Bar Comedy+", "u": "https://drybar-drybarcomedy-1-au.samsung.wurl.tv/playlist.m3u8", "l": "https://i.imgur.com/3N2C60N.png", "id": "DryBarComedyPlus.us@SD", "q": "720p avc1.4d0029,mp4a.40.2", "p": "host", "c": "us"},
    {"n": "RiffTrax", "u": "https://wurlrifftrax.global.transmit.live/hls/68222b9cbe836edbe6f39e74/playlist.m3u8", "l": "https://i.imgur.com/hM4yKMn.png", "id": "RiffTrax.us@US", "q": "720p avc1.4d0029,mp4a.40.2", "p": "host", "c": "us"},
-   {"n": "Thalaa TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/2069c593-3c07-4d62-9d44-746be5c3a5d6/manifest.m3u8", "l": "https://d229kpbsb5jevy.cloudfront.net/yuppfast/content/common/channel/logos/thalaa-tv.png", "id": "ThalaaTV.in@HD", "q": "1080p avc1.640028,mp4a.40.2", "p": "host", "c": "in"}
+   {"n": "Thalaa TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/2069c593-3c07-4d62-9d44-746be5c3a5d6/manifest.m3u8", "l": "https://d229kpbsb5jevy.cloudfront.net/yuppfast/content/common/channel/logos/thalaa-tv.png", "id": "ThalaaTV.in@HD", "q": "1080p avc1.640028,mp4a.40.2", "p": "host", "c": "in"},
+   {"n": "ARD Plus Krimi", "u": "https://4dad3dcf.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0FSRFBsdXNLcmltaV9ITFM/playlist.m3u8", "id": "ardpluskrimi.fast", "q": "720p", "p": "host"},
+   {"n": "Ax Men", "u": "https://8d46229f.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQXhNZW5fSExT/playlist.m3u8", "id": "axmen.fast", "q": "1080p", "p": "host"},
+   {"n": "Comedy Tadka", "u": "https://streams2.sofast.tv/WiseM3U8_27/sofast/cleanhls/master.m3u8", "id": "comedytadka.fast", "q": "1080p", "p": "host"},
+   {"n": "Crimes Cults Killers", "u": "https://7fc4fb3d.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fS3JpbWluYWxfSExT/playlist.m3u8", "id": "crimescultskillers.fast", "q": "1080p", "p": "host"},
+   {"n": "Crime Thriller", "u": "https://28caa756.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEdfQ3JpbWVUaHJpbGxIZXJfSExT/playlist.m3u8", "id": "crimethriller.fast", "q": "720p", "p": "host", "a": ["https://6b9d2a66.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQ3JpbWVUaHJpbGxIZXJfSExT/playlist.m3u8"]},
+   {"n": "Four in a Bed", "u": "https://all3media-four-in-a-bed-1-au.samsung.wurl.tv/playlist.m3u8", "id": "fourinabed.fast", "q": "720p", "p": "host"},
+   {"n": "Ice Road Truckers", "u": "https://8e8fcf5b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fSWNlUm9hZFRydWNrZXJzX0hMUw/playlist.m3u8", "id": "iceroadtruckers.fast", "q": "1080p", "p": "host"},
+   {"n": "LG Channels Showcase", "u": "https://amg00497-amg00497c4-amgplt0023.playout.now3.amagi.tv/playlist/amg00497-amg00497c4-amgplt0023/playlist.m3u8", "id": "lgchannelsshowcase.fast", "q": "1080p", "p": "host"},
+   {"n": "Lindenstraße", "u": "https://ad2ef2da.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0FSRFBsdXNMaW5kZW5zdHJhZV9ITFM/playlist.m3u8", "id": "lindenstrae.fast", "q": "720p", "p": "host"},
+   {"n": "LOL TV", "u": "https://streams2.sofast.tv/ptnr-yupptv/title-LOL-TV-ENG_yupptv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fc63d5fd-b50e-4d3e-abdf-697d9b6cbf70/manifest.m3u8", "id": "lol.fast", "q": "1080p", "p": "host", "a": ["https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/fc63d5fd-b50e-4d3e-abdf-697d9b6cbf70/manifest.m3u8"]},
+   {"n": "Love 2 Hate TV", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4f3f3fb6-cec9-4a29-bc6c-90685947766e/manifest.m3u8", "id": "love2hate.fast", "q": "1080p", "p": "host"},
+   {"n": "Mundo Series", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/e3189902-0967-48a7-9d32-9401e34471c6/manifest.m3u8", "id": "mundoseries.fast", "q": "1080p", "p": "host"},
+   {"n": "National Lampoon Channel", "u": "https://linear-758.frequency.stream/dist/tcltv/758/hls/master/playlist.m3u8", "id": "nationallampoonchannel.fast", "q": "1080p", "p": "host"},
+   {"n": "TV One Crime & Justice", "u": "https://7c2bd3bc.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVFZPbmVDcmltZUp1c3RpY2VfSExT/playlist.m3u8", "id": "onecrimejustice.fast", "q": "1080p", "p": "host"},
+   {"n": "Sony Kal", "u": "https://e77bef9b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctY2FfU29ueUtBTF9ITFM/playlist.m3u8", "id": "sonykal.fast", "q": "1080p", "p": "host"},
+   {"n": "Todo Novelas Más Pasiones", "u": "https://448a93b8.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVG9kb05vdmVsYXNfSExT/playlist.m3u8", "id": "todonovelasmaspasiones.fast", "q": "1080p", "p": "host"},
+   {"n": "ADN Animation Digital Network", "u": "https://mtd-adn-netgem.otteravision.com/mtd/adn/adn_720p_high.m3u8", "id": "adnanimationdigitalnetwork.fast", "q": "720p", "p": "host"},
+   {"n": "Family Feud", "u": "https://amg00145-amg00145c23-samsung-gb-7654.playouts.now.amagi.tv/playlist.m3u8", "id": "familyfeud.fast", "q": "1080p", "p": "host"},
+   {"n": "TOP SERIEN", "u": "https://palatinmedia-cractiontv-lg.amagi.tv/playlist.m3u8", "id": "TOPSERIEN.de", "q": "1080p", "p": "host", "c": "de"}
   ]}
  ]
 }
