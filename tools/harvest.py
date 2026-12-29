@@ -857,7 +857,7 @@ def play(db, base, ctx, now):
             continue  # it has its three spare sources, or its turn this round
         per[channel] += 1
         due.append(s)
-    due = due[:48]
+    due = due[:96 if len(waiting) > 480 else 48]
     if not due:
         return 0
     with contextlib.redirect_stderr(io.StringIO()):
@@ -874,7 +874,7 @@ def play(db, base, ctx, now):
             db.commit()
         else:
             record(db, s, {"status": cs.cause(r["status"], r.get("detail", ""))}, now)
-    end, done = time.monotonic() + (20 if len(waiting) > 48 else 8) * 60, 0  # a long queue: more playing, less looking for more
+    end, done = time.monotonic() + (40 if len(waiting) > 480 else 20 if len(waiting) > 48 else 8) * 60, 0  # a long queue: more playing, less looking for more
     while ready and time.monotonic() < end:
         n, why = room()
         if not n:
