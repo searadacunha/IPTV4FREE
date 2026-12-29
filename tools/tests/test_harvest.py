@@ -458,12 +458,12 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(self.look("Goal.us", "Goal Boxing TV", None, ("Not available in your country",) * 2)[0], "CARD")
 
     def test_other_work_and_a_loaded_computer_come_first(self):
-        self.assertEqual(h.readers(0, 1, 1, 50e9, 8), 6)
-        self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 3)
+        self.assertEqual(h.readers(0, 1, 1, 50e9, 8), 8)
+        self.assertEqual(h.readers(3, 1, 1, 50e9, 8), 5)
         self.assertEqual(h.readers(0, 1, 18, 50e9, 8), 1)
         self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
-        self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 1e9, 8), h.readers(0, 1, 1, 5e9, 8)), (0, 0, 6))
-        self.assertEqual((h.readers(0, 1, 1, 50e9, 8, h.BATTERY - 1), h.readers(0, 1, 1, 50e9, 8, h.BATTERY)), (0, 6))
+        self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 1e9, 8), h.readers(0, 1, 1, 5e9, 8)), (0, 0, 8))
+        self.assertEqual((h.readers(0, 1, 1, 50e9, 8, h.BATTERY - 1), h.readers(0, 1, 1, 50e9, 8, h.BATTERY)), (0, 8))
         self.assertEqual((h.charge("Now drawing from 'Battery Power'\n -x\t53%; discharging"), h.charge("Now drawing from 'AC Power'\n -x\t9%; charging"), h.charge("")), (53, 100, 100))
 
     def test_a_server_that_asks_to_wait_says_nothing_of_the_channel_and_is_asked_slowly(self):
@@ -481,6 +481,13 @@ class HarvestTest(unittest.TestCase):
     def test_a_paused_job_asks_nothing_to_anybody(self):
         with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
             self.assertEqual(h.play(self.db, self.base, CTX, 1), 0)
+
+    def test_nothing_is_played_in_the_quiet_hours(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(h, "STATE", Path(d)), patch.object(h, "readers", return_value=5):
+            self.assertEqual(h.room()[0], 5)
+            for hours, n in ((-60, 60), 0), ((60, 120), 5), ((-120, -60), 5):
+                Path(d, "quiet").write_text(" ".join(str(h.time.time() + x) for x in hours))
+                self.assertEqual(h.room()[0], n)
 
     def test_one_process_at_a_time(self):
         with tempfile.TemporaryDirectory() as d, patch.object(h, "STATE", Path(d)), open(Path(d, "lock"), "w") as first:

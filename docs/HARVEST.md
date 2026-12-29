@@ -41,8 +41,8 @@ its logo serves to recognise the next streams of that channel. When the catalog 
 to the catalog's own source: only the same programme makes it a spare one. What a platform channel shows (sport, films, news) comes from
 its own name, never from the heading of a list alone.
 
-Other work comes first: six streams at once on a quiet computer, three while something else uses FFmpeg or Gradle, one when
-memory or processors are short, none under 2 GB of free disk or, unplugged, under three quarters of a battery (playing writes next to nothing). It never uses adb, so never the TV. The state is a SQLite
+Other work comes first: eight streams at once on a quiet computer, five while something else uses FFmpeg or Gradle, none between the two
+times (seconds) of `state/quiet`, one when memory or processors are short, none under 2 GB of free disk or, unplugged, under three quarters of a battery (playing writes next to nothing). It never uses adb, so never the TV. The state is a SQLite
 file written after each stream (`~/.local/state/iptv4free/harvest`); one process at a time; it starts again after a crash
 or at login. The app's own player (Media3) is not part of it: only the codecs are compared with the TV's decoders.
 

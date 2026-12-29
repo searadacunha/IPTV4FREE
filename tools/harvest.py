@@ -18,7 +18,7 @@ branch, never to another one, never forced, never merged.
 
 An address found is not a working channel: only (6) counts as one. A failure is tried again after 6 hours, then 1, 3 and 7
 days. Everything is in state/harvest.db, written after each stream, so a stop loses two minutes at most. Other work on
-this computer comes first: three readers at most while something else uses FFmpeg or Gradle, one when memory or processors
+this computer comes first: five readers at most while something else uses FFmpeg or Gradle, one when memory or processors
 are short, none under 2 GB of free disk. Never uses adb. State: ~/.local/state/iptv4free/harvest.
 """
 import argparse
@@ -779,8 +779,12 @@ def sites(db, base, ctx, now, asked=None):
 # ---------------------------------------------------------------- (4) two minutes of playback
 
 def room():
-    """(streams that may be decoded at once now, why): six on a quiet Mac, three while other work plays or builds, one when it is
-    loaded, none under the disk floor or on a battery half empty."""
+    """(streams that may be decoded at once now, why): eight on a quiet Mac, five while other work plays or builds, fewer as it is loaded, none
+    under the disk floor, on a battery that has begun to empty, or between the two times of the file state/quiet (a match this Mac watches)."""
+    with contextlib.suppress(OSError, ValueError):
+        start, end = map(float, (STATE / "quiet").read_text().split())
+        if start <= time.time() < end:
+            return 0, "quiet hours until " + time.strftime("%H:%M", time.localtime(end))
     parent, commands = {}, {}
     for line in run(["ps", "-axo", "pid=,ppid=,pcpu=,command="]).stdout.splitlines():
         pid, ppid, busy, command = (line.split(None, 3) + [""])[:4]
@@ -810,7 +814,7 @@ def readers(others, level, load, free, cpus, battery=100):
         return 0
     if level > 1:
         return 1
-    return max(1, min(3 if others else 6, int(cpus + 2 - load)))
+    return max(1, min(5 if others else 8, int(cpus + 2 - load)))
 
 
 def here():
