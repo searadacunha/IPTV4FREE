@@ -227,6 +227,42 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual((h.get(self.db, "lineup")["fresh"], h.get(self.db, "lineup")["moved"]), (["Tennis Neu (LG Channels DE)"], ["Fight Eins (LG Channels DE)"]))
         self.assertEqual(h.get(self.db, "moved"), [h.cs.url_key("https://b.amagi.tv/9.m3u8")])
 
+    def test_a_repository_taken_whole_is_read_for_every_kind_and_what_changes_there_is_told(self):
+        org, film = "https://github.com/iptv-org/iptv", "https://film-1.amagi.tv/a.m3u8"
+        self.assertEqual(self.offer("Film Max", film), "off topic")
+        self.assertEqual(h.offer(self.db, self.base, CTX, entry("Film Max", film, whole=True), org), "new")
+        self.assertEqual((self.stream(film)["prio"], self.stream(film)["rights"]), (4, "official platform"))
+        self.assertEqual([h.rest({"country": c, "categories": k}, "eng") for c, k in (("PT", ["movies"]), ("BR", ["shop"]), ("FR", ["series"]), ("DE", []), ("DE", ["xxx"]))], [0, 2, 3, 4, None])
+        self.assertIsNone(h.rest({"country": "PT", "is_nsfw": True}, "por"))
+        self.assertEqual(h.offer(self.db, self.base, CTX, entry("Nobody Knows", "https://nobody-1.amagi.tv/a.m3u8", whole=True), org), "new")  # on a platform, under its own name
+        self.assertEqual(h.offer(self.db, self.base, CTX, entry("Nobody Knows", "https://nobody.example/a.m3u8", whole=True), org), "unknown channel")
+
+        def reading(day, *lines):
+            with patch.object(sources.IptvOrgWhole, "entries", lambda a, refresh: [entry(n, u, i) for n, u, i in lines]), patch.object(h, "log"):
+                h.whole(self.db, self.base, CTX, day * h.DAY)
+            return self.db.execute("select what, name, url from changes where at=? order by what, url", (day * h.DAY,)).fetchall()
+        one, two = "https://live.canalum.pt/one/a.m3u8", "https://live.canalum.pt/two/a.m3u8"
+        self.assertEqual(reading(10, ("Canal Um [Not 24/7]", one.replace("https", "http"), "Canal.pt"), ("Fight", "https://f-1.amagi.tv/a.m3u8", "Fight.us")), [])  # the first is no news
+        self.db.execute("update streams set r='0', next=99 where url=?", (one,))
+        self.assertEqual([tuple(r) for r in reading(11, ("Canal Um", one.replace("https", "http"), "Canal.pt"), ("Goal", "https://g-1.amagi.tv/a.m3u8", "Goal.us"))],
+                         [("appeared", "Goal", "https://g-1.amagi.tv/a.m3u8"), ("edited", "Canal Um", one), ("left", "Fight", "https://f-1.amagi.tv/a.m3u8")])
+        self.assertEqual(self.stream(one)["next"], 0)  # it failed, its line changed: played again
+        self.assertEqual([tuple(r)[0] for r in reading(12, ("Canal Um", two, "Canal.pt"), ("Goal", "https://g-1.amagi.tv/a.m3u8", "Goal.us"), ("Fight", "https://f-1.amagi.tv/a.m3u8", "Fight.us"))], ["came back", "left", "moved"])
+        self.assertEqual(h.get(self.db, "whole")["moved"], [h.cs.url_key(two)])
+
+    def test_an_app_that_sells_nothing_of_its_own_gives_no_right(self):
+        """2026-12-29: all 18 044 lines of a list of the VAVOO app go to its own relay of pay channels, under the app's own signature."""
+        self.assertEqual(self.offer("Canal Um", "https://vavoo.to/play/51258455/index.m3u8"), "relay")
+        self.assertIn(self.offer("Canal Um", "https://vavoo.to/play/51258455/index.m3u8", headers=True), ("unusable", "relay"))
+
+    def test_a_domain_that_carries_the_channels_name_counts_from_iptv_org_only(self):
+        c = {"name": "Noroc TV", "id": "NorocTV.md", "group": "Music", "url": "https://live.noroc.tv/a.m3u8", "site": "", "headers": False, "drm": False}
+        self.assertEqual(h.GATE.rights({**c, "upstream": "https://github.com/x/y"}), "")
+        self.assertEqual(h.GATE.rights({**c, "upstream": "https://github.com/iptv-org/iptv"}), "own domain")
+        self.assertEqual(h.GATE.rights({**c, "group": "Movies", "upstream": "https://github.com/iptv-org/iptv"}), "")  # nothing shows who holds the films
+        self.assertEqual(h.GATE.rights({**c, "url": "https://noroc.cloudfront.net/a.m3u8", "upstream": "https://github.com/iptv-org/iptv"}), "")  # anybody's server
+        self.assertEqual(h.GATE.rights({**c, "name": "HBO", "url": "https://hbo-1.amagi.tv/a.m3u8", "group": "Movies"}), "")
+
     def test_lists_are_read_again_when_the_rules_change(self):
         self.db.execute("insert into repos(name, pushed, seen, checked) values('a/b', '1', '1', 5)")
         self.db.execute("insert into blobs values('sha')")
@@ -427,7 +463,7 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(h.readers(0, 1, 18, 50e9, 8), 1)
         self.assertEqual(h.readers(0, 2, 1, 50e9, 8), 1)
         self.assertEqual((h.readers(0, 4, 1, 50e9, 8), h.readers(0, 1, 1, 1e9, 8), h.readers(0, 1, 1, 5e9, 8)), (0, 0, 6))
-        self.assertEqual((h.readers(0, 1, 1, 50e9, 8, 49), h.readers(0, 1, 1, 50e9, 8, 50)), (0, 6))
+        self.assertEqual((h.readers(0, 1, 1, 50e9, 8, h.BATTERY - 1), h.readers(0, 1, 1, 50e9, 8, h.BATTERY)), (0, 6))
         self.assertEqual((h.charge("Now drawing from 'Battery Power'\n -x\t53%; discharging"), h.charge("Now drawing from 'AC Power'\n -x\t9%; charging"), h.charge("")), (53, 100, 100))
 
     def test_a_paused_job_asks_nothing_to_anybody(self):

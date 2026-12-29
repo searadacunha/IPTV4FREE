@@ -682,7 +682,7 @@ PROTECTED = re.compile(r"^(?:sport ?tv ?[\d+]|(?:zona )?dazn(?: ?(?:\d|f1|laliga
                        r"sic(?: not[ií]cias| radical| mulher| k| caras)?$)(?![a-z])", re.I)
 # operators' internal CDNs and known re-streamers: whatever list names them, the channel did not publish that address
 RELAYS = re.compile(r"(^|\.)(cdn-redge\.media|omxx\.net|antik\.sk|netplus\.ch|ranapkz\.site|aynaott\.com|boldmss\.com|iptvperu\.tv|stmify\.com|rundle\.tv|"
-                    r"giatvcdn\.com|sattvgo\.com\.br|tvnow247\.today|freem3u\.xyz|streambox\.fr|smartplaytv\.in)$")
+                    r"giatvcdn\.com|sattvgo\.com\.br|tvnow247\.today|freem3u\.xyz|streambox\.fr|smartplaytv\.in|vavoo\.to)$")
 # fan-made or unlicensed channels on a domain of their own: the name matches, the rights do not exist
 UNLICENSED = {"toonamiaftermath.com", "thatsoretro.com", "x1co.com.br", "x1colegal.com"}
 # a subscription service whose streams answer without the subscription (NBA and NHL AntenaPlay): open by mistake
