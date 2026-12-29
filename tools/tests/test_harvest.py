@@ -77,6 +77,8 @@ class HarvestTest(unittest.TestCase):
         self.assertEqual(h.names(META["NewsRussian.fr"]), ["Globe Russian"])  # not "Globe"
         self.assertEqual(who("Fight", "https://a.example/a.m3u8"), "Fight.us")
         self.assertEqual(who("Fight TV", "https://a.example/a.m3u8"), "")  # another channel
+        with patch.dict(META, {"Plus.cm": {"id": "Plus.cm", "name": "Africa+ News", "alt_names": ["Africa Plus News"], "country": "FR", "categories": ["news"], "website": None}}), patch.dict(CTX["bearers"], {"africanews": {"Plus.cm"}}):
+            self.assertEqual((who("Africanews", "https://a.amagi.tv/a.m3u8"), who("Africa+ News", "https://a.amagi.tv/a.m3u8")), ("", "Plus.cm"))
         self.assertEqual(who("Fight", "https://a.example/a.m3u8", "Goal.us"), "Fight.us")
         self.assertEqual(who("Goal Boxing", "https://a.example/a.m3u8", "News.pt"), "Goal.us")
         self.assertEqual([h.clean(n) for n in ("US | Fight TV FHD [24/7]", "RTP - 1 (720p)", "Canal 11 HD", "Swerve Combat alt", "One FC via Canela.tv Geo")],
@@ -482,6 +484,11 @@ class HarvestTest(unittest.TestCase):
             for url in ("https://jmp2.uk/stvp-GB1", "https://jmp2.uk/rok-1", "https://a.amagi.tv/a.m3u8"):
                 ps.pace(url)
         self.assertEqual([c.args[0] for c in slept.call_args_list], [0.0, ps.PACES["jmp2.uk"]])
+
+    def test_what_was_never_opened_goes_before_what_failed(self):
+        s = lambda name, prio, r="", valid=0: {"name": name, "prio": prio, "r": r, "valid": valid, "added": 1}  # noqa: E731
+        queue = [(s("spare", 0), True), (s("films", 4), False), (s("kids again", 2, "10"), False), (s("fight again", 1, "0"), False), (s("fight", 1), False), (s("kids", 3), False), (s("delivered", 4, "11", 1), False)]
+        self.assertEqual([x["name"] for x, spare in sorted(queue, key=lambda w: h.turn(*w))], ["delivered", "fight", "kids", "fight again", "films", "kids again", "spare"])
 
     def test_a_paused_job_asks_nothing_to_anybody(self):
         with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
