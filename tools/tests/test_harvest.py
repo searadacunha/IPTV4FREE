@@ -483,6 +483,11 @@ class HarvestTest(unittest.TestCase):
                 ps.pace(url)
         self.assertEqual([c.args[0] for c in slept.call_args_list], [0.0, ps.PACES["jmp2.uk"]])
 
+    def test_what_was_never_opened_goes_before_what_failed(self):
+        s = lambda name, prio, r="", valid=0: {"name": name, "prio": prio, "r": r, "valid": valid, "added": 1}  # noqa: E731
+        queue = [(s("spare", 0), True), (s("films", 4), False), (s("kids again", 2, "10"), False), (s("fight again", 1, "0"), False), (s("fight", 1), False), (s("kids", 3), False), (s("delivered", 4, "11", 1), False)]
+        self.assertEqual([x["name"] for x, spare in sorted(queue, key=lambda w: h.turn(*w))], ["delivered", "fight", "kids", "fight again", "films", "kids again", "spare"])
+
     def test_a_paused_job_asks_nothing_to_anybody(self):
         with patch.object(h, "room", return_value=(0, "disk")), patch.object(h, "log"), patch.object(h, "here", side_effect=AssertionError("asked")), patch.object(h.ps, "probe_all", side_effect=AssertionError("probed")):
             self.assertEqual(h.play(self.db, self.base, CTX, 1), 0)

@@ -836,6 +836,13 @@ def later(r, now, valid):
     return now + ([6 * HOUR, DAY, 3 * DAY, 7 * DAY][min(fails, 4) - 1] if fails else 6 * HOUR if len(r) == 1 else 4 * DAY if valid else 3 * DAY)
 
 
+def turn(s, spare):
+    """Who is played first: what was delivered, then new channels before spare sources, the most wanted first. An address that failed comes after
+    what nobody opened yet, but for a wanted sport one: 750 dead addresses kept 2 000 new ones waiting on 2026-12-29."""
+    fails = len(s["r"]) - len(s["r"].rstrip("0"))
+    return not s["valid"], spare, s["prio"] + 2.5 * min(fails, 2), s["r"] != "", s["added"]
+
+
 def play(db, base, ctx, now):
     """Plays what is due for some minutes: what was delivered, then channels the catalog lacks, then spare sources, the most wanted
     first. Returns how many streams were played."""
@@ -849,7 +856,7 @@ def play(db, base, ctx, now):
     spares = collections.Counter(s[0] for s in db.execute("select into_id from streams where valid=1 and into_id<>''"))
     waiting = [(dict(s), base.find(s["id"], s["name"])[0]) for s in db.execute("select * from streams where rights<>'' and identity not in ('wrong','other') and next<=?", (now,))]
     moved = {*get(db, "moved", []), *get(db, "whole", {}).get("moved", [])}
-    waiting.sort(key=lambda w: (not w[0]["valid"], w[1] is not None and w[0]["key"] not in moved, w[0]["prio"], w[0]["r"] != "", w[0]["added"]))
+    waiting.sort(key=lambda w: turn(w[0], w[1] is not None and w[0]["key"] not in moved))
     due, per = [], collections.Counter()
     for s, item in waiting:
         channel = ps.base_id(item["id"] if item else s["id"]).lower()
