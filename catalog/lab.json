@@ -155,7 +155,8 @@
    {"n": "News State MP & CHG", "u": "https://jmp2.uk/stvp-IN4000012ML", "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_NEWS_STATE_MADHYA_PRADESH_CHHATTISGARH/images/LOGO_HD/image.png", "id": "NewsStateMPCHG.in@SD", "q": "1080p avc1.640028,mp4a.40.2", "p": "host", "c": "in"},
    {"n": "FOX 29 Philadelphia", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox29philadelphiawtx-vizious/playlist.m3u8", "id": "fox29philadelphia.fast", "q": "1080p", "p": "host"},
    {"n": "FOX 2 Detroit", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox2detroitwjbk-vizious/playlist.m3u8", "id": "fox2detroit.fast", "q": "1080p", "p": "host"},
-   {"n": "Sterk TV", "u": "https://zindi.sterk.tv/live/sterk.m3u8", "l": "https://i.imgur.com/bIheNAI.png", "id": "SterkTV.be@SD", "q": "1080p", "p": "host", "c": "be"}
+   {"n": "Sterk TV", "u": "https://zindi.sterk.tv/live/sterk.m3u8", "l": "https://i.imgur.com/bIheNAI.png", "id": "SterkTV.be@SD", "q": "1080p", "p": "host", "c": "be"},
+   {"n": "CBC News Toronto", "u": "https://jmp2.uk/plu-6536721dbfbaec00088687c0.m3u8", "id": "cbcnewstoronto.fast", "q": "720p", "p": "host"}
   ]},
   {"cat": "live", "row": "int", "items": [
    {"n": "Oizmendi TB", "u": "https://zuzenean.oizmendi.eus/hls/z.m3u8", "l": "https://graph.facebook.com/oizmenditelebista/picture?width=200&height=200", "id": "OizmendiTelebista.es@SD", "p": "host", "c": "es"},
@@ -385,7 +386,21 @@
    {"n": "Unife TV", "u": "https://cdn.mycloudstream.io/hls/live/broadcast/pgv5kerk/index.m3u8", "l": "https://i.imgur.com/TLM592m.png", "id": "UnifeTV.ar@SD", "q": "720p", "p": "https://www.unifetv.com/", "c": "ar"},
    {"n": "Vilayet TV", "u": "https://nl.livekadeh.com/hls2/vilayet.m3u8", "l": "https://vilayet.tv/wp-content/uploads/elementor/thumbs/logo-q3w2md1u47q39x7d0004wqzz74xdv1glw356ex6ph0.png", "id": "VilayetTV.az@SD", "q": "720p", "p": "https://vilayet.tv/", "c": "az"},
    {"n": "Villa Mantero TV", "u": "https://micanal.ovh/livestreams/515.AUTOOAAZ721F.m3u8", "l": "https://i.imgur.com/mmEenTm.png", "id": "VillaManteroTV.ar@SD", "q": "540p", "p": "https://tv.villamantero.com.ar/", "c": "ar"},
-   {"n": "X 102.7 FM", "u": "https://live2.tensila.com/onair-v-1.xfm1027/hls/master.m3u8", "l": "https://i.imgur.com/28b810Y.png", "id": "X1027FM.aw@SD", "q": "720p", "p": "https://xfmaruba.com/", "c": "aw"}
+   {"n": "X 102.7 FM", "u": "https://live2.tensila.com/onair-v-1.xfm1027/hls/master.m3u8", "l": "https://i.imgur.com/28b810Y.png", "id": "X1027FM.aw@SD", "q": "720p", "p": "https://xfmaruba.com/", "c": "aw"},
+   {"n": "15.1 BPB", "u": "https://v2.tustreaming.cl/enlacebpbtv/index.m3u8", "l": "https://i.imgur.com/hyxkJYV.png", "id": "151BPB.cl@SD", "q": "720p", "p": "https://www.151.cl/", "c": "cl"},
+   {"n": "America's Funniest Home Videos", "u": "https://jmp2.uk/plu-69172f1699758a0f03459c5b.m3u8", "id": "americasfunniesthomevideos.fast", "q": "720p", "p": "host"},
+   {"n": "Bio Bio TV", "u": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/bbtv/bbtv.smil/playlist.m3u8", "l": "https://i.imgur.com/lhglEUP.png", "id": "BioBioTV.cl@SD", "q": "1080p", "p": "https://www.biobiochile.cl/biobiotv/", "c": "cl"},
+   {"n": "CTV", "u": "https://streaming.ctvbolivia.com/app/ctv/ts:master.m3u8", "l": "https://ctvbolivia.com/wp-content/uploads/2026/06/Red-Nacional.png", "id": "CTV.bo", "q": "480p", "p": "host", "c": "bo"},
+   {"n": "Dance Moms", "u": "https://jmp2.uk/plu-6540fec1770cf1000866b65b.m3u8", "id": "dancemoms.fast", "q": "720p", "p": "host"},
+   {"n": "Energia TV", "u": "https://sincerecloud.stream/loadbalancer/public/actMdyoE.m3u8", "l": "https://i.imgur.com/GVKjI5c.jpeg", "id": "EnergiaTV.bq@SD", "q": "720p", "p": "https://energiabonaire.com/", "c": "bq"},
+   {"n": "Guadalupe Media", "u": "https://guadalupemedia.com/nextgen/GUADALUPE_MEDIA/index.m3u8", "l": "https://i.imgur.com/EfaOwRE.png", "id": "GuadalupeMedia.bz@SD", "q": "720p", "p": "host", "c": "bz"},
+   {"n": "Hyder TV", "u": "https://cdn.live247stream.com/hyder/tv/playlist.m3u8", "l": "https://i.imgur.com/reHjjRZ.png", "id": "HyderTV.ca@SD", "q": "720p", "p": "https://www.hyder.tv/", "c": "ca"},
+   {"n": "Immaculata TV", "u": "https://g5nl63z8lpq6-hls-live.5centscdn.com/tvistream/a5586d8ea3b7b021120a05c60dc59876.sdp/playlist.m3u8", "l": "https://i.imgur.com/8WsYVpt.png", "id": "ImmaculataTV.ch@SD", "q": "720p", "p": "https://www.immaculata-tv.ch/", "c": "ch"},
+   {"n": "MTV Spankin' New", "u": "https://jmp2.uk/plu-6541010f770cf1000866be98.m3u8", "l": "https://i.imgur.com/thbvJd1.png", "id": "MTVSpankinNew.us@CA", "q": "720p", "p": "host", "c": "us"},
+   {"n": "RADIO DISCOunt TV", "u": "https://585b674743bbb.streamlock.net/9030/9030/playlist.m3u8", "l": "https://i.imgur.com/ScNYMmx.png", "id": "RADIODISCOuntTV.ch@SD", "q": "1080p", "p": "https://radio.discount/", "c": "ch"},
+   {"n": "Sivan TV", "u": "https://sivantv.livebox.co.in/sivantvhls/sivan.m3u8", "l": "https://i.ibb.co/b3HG9wm/Logo-site.png", "id": "SivanTV.ch@SD", "q": "1080p", "p": "https://sivantv.com/", "c": "ch"},
+   {"n": "STV", "u": "https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8", "l": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%B1%D0%B5%D0%BB%D0%BE%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%82%D0%B5%D0%BB%D0%B5%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%C2%AB%D0%A1%D0%A2%D0%92%C2%BB.svg/960px-%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%B1%D0%B5%D0%BB%D0%BE%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%82%D0%B5%D0%BB%D0%B5%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%C2%AB%D0%A1%D0%A2%D0%92%C2%BB.svg.png", "id": "STV.by@HD", "q": "720p", "p": "https://ctv.by/", "c": "by"},
+   {"n": "TSC", "u": "https://tscamd.akamaized.net/hls/live/503340/TSCLive/master.m3u8", "l": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/TSC_logo.svg/960px-TSC_logo.svg.png", "id": "TSC.ca@SD", "q": "720p", "p": "host", "c": "ca"}
   ]},
   {"cat": "live", "row": "other", "items": [
    {"n": "EbS", "u": "https://streams.prd.commavservices.eu/live/ebs/index.m3u8", "l": "https://i.imgur.com/DIIRPNN.png", "id": "EbS.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
@@ -533,7 +548,8 @@
    {"n": "Nature Moments", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00090-blueantllc-naturemomentsuhd-vizious/playlist.m3u8", "id": "naturemoments.fast", "q": "1080p", "p": "host"},
    {"n": "Modern Marvels by History", "u": "https://afa672a3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTW9kZXJuTWFydmVsc19ITFM/playlist.m3u8", "id": "modernmarvelsbyhistory.fast", "q": "1080p", "p": "host"},
    {"n": "Agro TV", "u": "https://restr2.bgtv.bg/agro/hls/agro.m3u8", "l": "https://i.imgur.com/tPMNDtD.png", "id": "AgroTV.bg@SD", "q": "1080p", "p": "https://agrotv.bg/", "c": "bg"},
-   {"n": "Aruba.TV", "u": "https://cdn01.setar.aw/Canal49/canal49/playlist.m3u8", "l": "https://i.imgur.com/9fWY09U.png", "id": "ArubaTV.aw@SD", "q": "1080p", "p": "https://aruba.tv/", "c": "aw"}
+   {"n": "Aruba.TV", "u": "https://cdn01.setar.aw/Canal49/canal49/playlist.m3u8", "l": "https://i.imgur.com/9fWY09U.png", "id": "ArubaTV.aw@SD", "q": "1080p", "p": "https://aruba.tv/", "c": "aw"},
+   {"n": "Agricultura TV", "u": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/playlist.m3u8", "l": "https://i.imgur.com/sxrYc3Q.png", "id": "AgriculturaTV.cl@SD", "q": "1080p", "p": "https://www.radioagricultura.cl/agricultura-tv/", "c": "cl"}
   ]},
   {"cat": "movies", "row": "fra", "items": [
    {"q": "1080p", "n": "Adaptations Littéraires - Rakuten TV", "u": "https://literary-adaptations-rakuten-tv-be.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-8253-playout/master.m3u8?channel_id=8254", "id": "adaptationslitterairesrakuten.fast", "p": "host"},
@@ -566,7 +582,8 @@
    {"n": "Movie Hub", "u": "https://jmp2.uk/rok-d32267711c6a5cf36520716c96b5b3fa.m3u8", "id": "moviehub.fast", "q": "1080p", "p": "host"},
    {"n": "Movie Hub Action", "u": "https://jmp2.uk/rok-c5cbd4129753f5732d7160596440404f.m3u8", "id": "moviehubaction.fast", "q": "1080p", "p": "host"},
    {"n": "RUNTIME ACTION", "u": "https://run-ra-es.otteravision.com:443/run/ra_es/ra_es_720.m3u8", "id": "runtimeaction.fast", "q": "720p", "p": "host"},
-   {"n": "Moviedome Family", "u": "https://samsunguk-kochmedia-moviedomefamily-samsunguk-vl9ot.amagi.tv/playlist/samsunguk-kochmedia-moviedomefamily-samsunguk/playlist.m3u8", "id": "moviedomefamily.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-ATBA330002946"]}
+   {"n": "Moviedome Family", "u": "https://samsunguk-kochmedia-moviedomefamily-samsunguk-vl9ot.amagi.tv/playlist/samsunguk-kochmedia-moviedomefamily-samsunguk/playlist.m3u8", "id": "moviedomefamily.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-ATBA330002946"]},
+   {"n": "Fresh Movies by VVS Films", "u": "https://jmp2.uk/plu-691e0561e32eb094b835c418.m3u8", "id": "freshmoviesbyvvsfilms.fast", "q": "720p", "p": "host"}
   ]},
   {"cat": "series", "row": "fra", "items": [
    {"n": "Ridiculousness (Germany)", "u": "https://jmp2.uk/plu-5f8eb8a8b2619a000710605c.m3u8", "l": "https://images.pluto.tv/channels/5f8eb8a8b2619a000710605c/colorLogoPNG.png", "id": "Ridiculousness.de@FR", "p": "host", "c": "de"},
@@ -615,7 +632,9 @@
    {"n": "Todo Novelas Más Pasiones", "u": "https://448a93b8.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVG9kb05vdmVsYXNfSExT/playlist.m3u8", "id": "todonovelasmaspasiones.fast", "q": "1080p", "p": "host"},
    {"n": "ADN Animation Digital Network", "u": "https://mtd-adn-netgem.otteravision.com/mtd/adn/adn_720p_high.m3u8", "id": "adnanimationdigitalnetwork.fast", "q": "720p", "p": "host"},
    {"n": "Family Feud", "u": "https://amg00145-amg00145c23-samsung-gb-7654.playouts.now.amagi.tv/playlist.m3u8", "id": "familyfeud.fast", "q": "1080p", "p": "host"},
-   {"n": "TOP SERIEN", "u": "https://palatinmedia-cractiontv-lg.amagi.tv/playlist.m3u8", "id": "TOPSERIEN.de", "q": "1080p", "p": "host", "c": "de"}
+   {"n": "TOP SERIEN", "u": "https://palatinmedia-cractiontv-lg.amagi.tv/playlist.m3u8", "id": "TOPSERIEN.de", "q": "1080p", "p": "host", "c": "de"},
+   {"n": "Crime Up Close", "u": "https://jmp2.uk/plu-6703a96763292d000836b4fa.m3u8", "id": "crimeupclose.fast", "q": "720p", "p": "host"},
+   {"n": "Hit Sitcoms", "u": "https://jmp2.uk/plu-69b83e4169056557a9252f61.m3u8", "id": "hitsitcoms.fast", "q": "720p", "p": "host"}
   ]}
  ]
 }
