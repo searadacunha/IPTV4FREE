@@ -106,7 +106,9 @@
    {"n": "ABC Kids", "u": "https://amg00672-amg00672c12-amgplt0023.playout.now3.amagi.tv/ts-us-w2-n2/playlist/amg00672-amg00672c12-amgplt0023/playlist.m3u8", "l": "https://d3bd0tgyk368z1.cloudfront.net/abcau/Lglogos/ABC-Kids-Logo-400x200px.png", "id": "ABCKids.au", "q": "1080p", "p": "host", "c": "au"},
    {"n": "Afrokiddos", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=16484", "id": "Afrokiddos.za", "q": "1080p", "p": "host", "c": "za"},
    {"n": "Lassie", "u": "https://jmp2.uk/rok-8c36c765b4415db78a85078c37df4a5f.m3u8", "id": "lassie.fast", "q": "1080p", "p": "host"},
-   {"n": "Hooray Rhymes", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-2trx7kpunxkv0.m3u8", "id": "hoorayrhymes.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-IN4600007TC"]}
+   {"n": "Hooray Rhymes", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-2trx7kpunxkv0.m3u8", "id": "hoorayrhymes.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-IN4600007TC"]},
+   {"n": "Duck TV", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=7617", "id": "duck.fast", "q": "720p", "p": "host"},
+   {"n": "Fix&Foxi und Freunde", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-dndwkdv3ce7io.m3u8", "id": "fixfoxiundfreunde.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-AT1300001GT"]}
   ]},
   {"cat": "live", "row": "music", "items": [
    {"n": "Qwest TV Jazz & Beyond", "u": "https://samsungau-qwestjazz-samsungtv-zw2jc.amagi.tv/playlist/samsungau-qwestjazz-samsungtv/playlist.m3u8", "l": "https://i.imgur.com/89yWH5L.png", "id": "QwestTVJazzBeyond.fr@SD", "p": "host", "c": "fr"},
@@ -152,7 +154,8 @@
    {"n": "Euronews Greek", "u": "https://cdn-euronews.akamaized.net/live/eds/euronews-el/25068/index.m3u8", "l": "https://i.imgur.com/8t9mdg9.png", "id": "EuronewsGreek.fr@SD", "q": "720p avc1.64001f,mp4a.40.2", "p": "host", "c": "fr"},
    {"n": "News State MP & CHG", "u": "https://jmp2.uk/stvp-IN4000012ML", "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_NEWS_STATE_MADHYA_PRADESH_CHHATTISGARH/images/LOGO_HD/image.png", "id": "NewsStateMPCHG.in@SD", "q": "1080p avc1.640028,mp4a.40.2", "p": "host", "c": "in"},
    {"n": "FOX 29 Philadelphia", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox29philadelphiawtx-vizious/playlist.m3u8", "id": "fox29philadelphia.fast", "q": "1080p", "p": "host"},
-   {"n": "FOX 2 Detroit", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox2detroitwjbk-vizious/playlist.m3u8", "id": "fox2detroit.fast", "q": "1080p", "p": "host"}
+   {"n": "FOX 2 Detroit", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-fox2detroitwjbk-vizious/playlist.m3u8", "id": "fox2detroit.fast", "q": "1080p", "p": "host"},
+   {"n": "Sterk TV", "u": "https://zindi.sterk.tv/live/sterk.m3u8", "l": "https://i.imgur.com/bIheNAI.png", "id": "SterkTV.be@SD", "q": "1080p", "p": "host", "c": "be"}
   ]},
   {"cat": "live", "row": "int", "items": [
    {"n": "Oizmendi TB", "u": "https://zuzenean.oizmendi.eus/hls/z.m3u8", "l": "https://graph.facebook.com/oizmenditelebista/picture?width=200&height=200", "id": "OizmendiTelebista.es@SD", "p": "host", "c": "es"},
@@ -352,7 +355,37 @@
    {"n": "The Indie Beat Television", "u": "https://tv.theindiebeat.fm/hls/stream.m3u8", "id": "TheIndieBeatTelevision.us@HD", "q": "720p", "p": "host", "c": "us"},
    {"n": "The Explorers", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/manifest.m3u8", "id": "theexplorers.fast", "q": "1080p", "p": "host"},
    {"n": "Family Feud Classic", "u": "https://jmp2.uk/plu-643f03b9d8436e0008edf021.m3u8", "id": "familyfeudclassic.fast", "q": "720p", "p": "host"},
-   {"n": "Al-Iman TV", "u": "https://live.aliman.id/live/livestream.m3u8", "l": "https://i.imgur.com/Qj1EFf1.png", "id": "AlImanTV.id", "q": "1080p", "p": "host", "c": "id"}
+   {"n": "Al-Iman TV", "u": "https://live.aliman.id/live/livestream.m3u8", "l": "https://i.imgur.com/Qj1EFf1.png", "id": "AlImanTV.id", "q": "1080p", "p": "host", "c": "id"},
+   {"n": "Argentinisima Satelital", "u": "https://stream1.sersat.com/hls/argentinisima.m3u8", "l": "https://i.imgur.com/xFgJawa.png", "id": "ArgentinisimaSatelital.ar@SD", "q": "576p", "p": "https://argentinisimatv.com.ar/", "c": "ar"},
+   {"n": "Ayaz TV", "u": "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8", "l": "https://www.ayaztv.com/storage/assets/site_logo.png", "id": "AyazTV.az@SD", "q": "1080p", "p": "https://www.ayaztv.com/tv", "c": "az"},
+   {"n": "Azad TV", "u": "https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8", "l": "https://i.imgur.com/rDYSoRL.png", "id": "AzadTV.az@HD", "q": "1080p", "p": "https://www.atv.az/", "c": "az"},
+   {"n": "Az Star TV", "u": "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8", "l": "https://i.imgur.com/di3XX5L.png", "id": "AzStarTV.ca", "q": "1080p", "p": "https://www.azstartv.com/", "c": "ca"},
+   {"n": "Cadena103.TV", "u": "https://streamlov.alsolnet.com/cadena103/live/playlist.m3u8", "l": "https://i.imgur.com/vBsry35.png", "id": "Cadena103TV.ar@SD", "q": "720p", "p": "https://www.cadena103.com.ar/", "c": "ar"},
+   {"n": "Canal 4 Villa Dolores", "u": "https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8", "l": "https://i.imgur.com/ZKSnGfw.png", "id": "Canal4VillaDolores.ar@SD", "q": "480p", "p": "https://canal4vd.com.ar/", "c": "ar"},
+   {"n": "Canal 5 Santa Fe", "u": "https://stream.arcast.com.ar/c5sf/c5sf/playlist.m3u8", "l": "https://i.imgur.com/WX0esjQ.png", "id": "Canal5SantaFe.ar@SD", "q": "720p", "p": "https://www.c5sf.com/", "c": "ar"},
+   {"n": "Canal 7 Neuquen", "u": "https://stream.arcast.com.ar/c7nq/ngrp:c7nq_all/playlist.m3u8", "l": "https://i.ibb.co/BrvQsWm/C7neuquenlogo2023.png", "id": "Canal7Neuquen.ar@SD", "q": "720p", "p": "https://www.c7neuquen.com.ar/", "c": "ar"},
+   {"n": "Canal Provincial", "u": "https://streaming.telered.com.ar/provincial/streaming/mystream.m3u8", "l": "https://i.imgur.com/bXHHtcb.png", "id": "CanalProvincial.ar@SD", "q": "480p", "p": "https://canalprovincial.com.ar/", "c": "ar"},
+   {"n": "Canal Santa Maria", "u": "https://streaming.telered.com.ar/santa-maria/streaming/mystream.m3u8", "l": "https://www.canalsantamaria.com.ar/images/santamaria_logo.jpg", "id": "CanalSantaMaria.ar@SD", "q": "480p", "p": "https://www.canalsantamaria.com.ar/", "c": "ar"},
+   {"n": "Cinerama Television", "u": "https://tv.cineramatvbo.com/hls/stream.m3u8", "l": "https://play-lh.googleusercontent.com/RJ49IeJve4VPALBXqrqJGeAYOEoLQIZZ4zWwtJhofisng6ZYwGemZ-VXCx9ZQ-u7fw", "id": "CineramaTelevision.bo@SD", "q": "360p", "p": "https://cineramatvbo.com/", "c": "bo"},
+   {"n": "Cool FM 98.9", "u": "https://live2.tensila.com/cool-v-1.arubara/hls/master.m3u8", "l": "https://i.imgur.com/uGE6lZ2.png", "id": "CoolFM989.aw@SD", "q": "1080p", "p": "https://coolaruba.com/", "c": "aw"},
+   {"n": "Fieri Tv", "u": "https://live.fieritv.com/hls/fieritv/index.m3u8", "l": "https://raw.githubusercontent.com/biptv/fieri-tv-logo/main/120.png", "id": "FieriTv.al@HD", "q": "720p", "p": "host", "c": "al"},
+   {"n": "Landle TV", "u": "https://streaming13.huberwebmedia.at/LiveApp/streams/985585225397790082777809.m3u8", "l": "https://i.imgur.com/omLVQ4r.png", "id": "LandleTV.at@SD", "q": "1080p", "p": "https://www.laendletv.com/", "c": "at"},
+   {"n": "MBC Persia", "u": "https://hls.mbcpersia.live/hls/stream.m3u8", "l": "https://i.imgur.com/4FXiyjn.png", "id": "MBCPersia.ae@SD", "q": "1080p", "p": "host", "c": "ae"},
+   {"n": "Power 101.7 FM", "u": "https://vcp11.myplaytv.com/powerfm/powerfm/playlist.m3u8", "l": "https://i.imgur.com/bkQrXjB.png", "id": "Power1017FM.aw@SD", "q": "720p", "p": "https://www.powerfm1017.com/", "c": "aw"},
+   {"n": "Primired", "u": "https://cdn.40mediagroup.com/live/c7eds/Primired/SA_LIVE_hls_enc/master.m3u8", "l": "https://primired.vercel.app/imgs/primired-logo.png", "id": "Primired.ar@HD", "q": "1080p", "p": "https://primired.vercel.app", "c": "ar"},
+   {"n": "Project Runway", "u": "https://amg02189-amg02189c1-samsung-au-5798.playouts.now.amagi.tv/playlist.m3u8", "id": "projectrunway.fast", "q": "1080p", "p": "host"},
+   {"n": "R9", "u": "https://ms01.w24.at/R9/smil:liveeventR9.smil/playlist.m3u8", "l": "https://i.imgur.com/SVJiXxh.png", "id": "R9.at@SD", "q": "720p", "p": "https://www.r-9.at/", "c": "at"},
+   {"n": "Rajdhani TV", "u": "https://stream.shariarsuvo.com/hls5/rajdhanicable.m3u8", "l": "https://i.imgur.com/MBm2gPz.jpeg", "id": "RajdhaniTV.bd@HD", "q": "1080p", "p": "https://rajdhani.tv/", "c": "bd"},
+   {"n": "Show Plus TV", "u": "https://rtmp.showplus.tv/hls/myshow.m3u8", "l": "https://i.imgur.com/Je2DGSG.jpg", "id": "ShowPlusTV.az@SD", "q": "1080p", "p": "host", "c": "az"},
+   {"n": "T5 Satelital", "u": "https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8", "l": "https://i.imgur.com/ZcD0rUP.png", "id": "T5Satelital.ar@SD", "q": "1080p", "p": "host", "c": "ar"},
+   {"n": "Telearuba", "u": "https://cdn01.setar.aw/Telearuba/telearuba/playlist.m3u8", "l": "https://i.imgur.com/PY3P0aM.png", "id": "Telearuba.aw@SD", "q": "1080p", "p": "https://telearuba.aw/", "c": "aw"},
+   {"n": "Telpin TV Canal 2 HD", "u": "https://mistserver.telpin.com.ar:8443/hls/telpinlive/index.m3u8", "l": "https://i.imgur.com/qcVSZvo.png", "id": "TelpinTVCanal2HD.ar@SD", "q": "720p", "p": "host", "c": "ar"},
+   {"n": "Tiankov Folk", "u": "https://streamer103.neterra.tv/tiankov-folk/live.m3u8", "l": "https://i.imgur.com/VKY4q64.png", "id": "TiankovFolk.bg@SD", "q": "576p", "p": "https://tiankov.com/watch-online/", "c": "bg"},
+   {"n": "TV Spravedliva Bulgariya", "u": "https://tv.tvsb.bg/112.m3u8", "l": "https://tvsb.bg/theme/images/logo.png", "id": "TVSpravedlivaBulgariya.bg@SD", "q": "1080p", "p": "https://tvsb.bg/", "c": "bg"},
+   {"n": "Unife TV", "u": "https://cdn.mycloudstream.io/hls/live/broadcast/pgv5kerk/index.m3u8", "l": "https://i.imgur.com/TLM592m.png", "id": "UnifeTV.ar@SD", "q": "720p", "p": "https://www.unifetv.com/", "c": "ar"},
+   {"n": "Vilayet TV", "u": "https://nl.livekadeh.com/hls2/vilayet.m3u8", "l": "https://vilayet.tv/wp-content/uploads/elementor/thumbs/logo-q3w2md1u47q39x7d0004wqzz74xdv1glw356ex6ph0.png", "id": "VilayetTV.az@SD", "q": "720p", "p": "https://vilayet.tv/", "c": "az"},
+   {"n": "Villa Mantero TV", "u": "https://micanal.ovh/livestreams/515.AUTOOAAZ721F.m3u8", "l": "https://i.imgur.com/mmEenTm.png", "id": "VillaManteroTV.ar@SD", "q": "540p", "p": "https://tv.villamantero.com.ar/", "c": "ar"},
+   {"n": "X 102.7 FM", "u": "https://live2.tensila.com/onair-v-1.xfm1027/hls/master.m3u8", "l": "https://i.imgur.com/28b810Y.png", "id": "X1027FM.aw@SD", "q": "720p", "p": "https://xfmaruba.com/", "c": "aw"}
   ]},
   {"cat": "live", "row": "other", "items": [
    {"n": "EbS", "u": "https://streams.prd.commavservices.eu/live/ebs/index.m3u8", "l": "https://i.imgur.com/DIIRPNN.png", "id": "EbS.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
@@ -498,7 +531,9 @@
    {"n": "Wicked Tuna", "u": "https://amg00353-amg00353c28-rakuten-us-4895.playouts.now.amagi.tv/playlist.m3u8", "id": "wickedtuna.fast", "q": "1080p", "p": "host"},
    {"n": "Classic Car Auctions by History", "u": "https://amg00276-amg00276c27-vidaa-us-11222.playouts.now.amagi.tv/ts-us-w2-n1/playlist/amg00276-aetelevisionnetworksfast-classiccarauctions-vidaaus/playlist.m3u8", "id": "classiccarauctionsbyhistory.fast", "q": "1080p", "p": "host"},
    {"n": "Nature Moments", "u": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00090-blueantllc-naturemomentsuhd-vizious/playlist.m3u8", "id": "naturemoments.fast", "q": "1080p", "p": "host"},
-   {"n": "Modern Marvels by History", "u": "https://afa672a3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTW9kZXJuTWFydmVsc19ITFM/playlist.m3u8", "id": "modernmarvelsbyhistory.fast", "q": "1080p", "p": "host"}
+   {"n": "Modern Marvels by History", "u": "https://afa672a3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTW9kZXJuTWFydmVsc19ITFM/playlist.m3u8", "id": "modernmarvelsbyhistory.fast", "q": "1080p", "p": "host"},
+   {"n": "Agro TV", "u": "https://restr2.bgtv.bg/agro/hls/agro.m3u8", "l": "https://i.imgur.com/tPMNDtD.png", "id": "AgroTV.bg@SD", "q": "1080p", "p": "https://agrotv.bg/", "c": "bg"},
+   {"n": "Aruba.TV", "u": "https://cdn01.setar.aw/Canal49/canal49/playlist.m3u8", "l": "https://i.imgur.com/9fWY09U.png", "id": "ArubaTV.aw@SD", "q": "1080p", "p": "https://aruba.tv/", "c": "aw"}
   ]},
   {"cat": "movies", "row": "fra", "items": [
    {"q": "1080p", "n": "Adaptations Littéraires - Rakuten TV", "u": "https://literary-adaptations-rakuten-tv-be.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-8253-playout/master.m3u8?channel_id=8254", "id": "adaptationslitterairesrakuten.fast", "p": "host"},
