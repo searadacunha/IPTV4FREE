@@ -24,5 +24,21 @@
  },
  "https://stream.ads.ottera.tv/playlist.m3u8?network_id=16484": {
   "l": "https://admango.cdn.mangomolo.com/analytics/uploads/188/66758af777.png"
+ },
+ "https://www.rakuten.tv/pt/live_channels/qello-concerts-by-stingray#ENG": {
+  "a": [
+   "https://lotus.stingray.com/manifest/qello-qello001-montreal/samsungtvplusbr/master.m3u8",
+   "https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?includeAssetTags=true&ads.xumo_channelId=99992074&ads.xumo_streamId=99992074&ads.channelId=99992074&ads.ad_tag_id=15708&ads.csid=lgchannels_fr_stingrayqelloeu_ssai&ads.channelName=StingrayQelloEU&ads.xumo_contentName=StingrayQelloEU&ads.xumo_contentId=3478&ads.xumo_providerName=StingrayQelloEU&ads.xumo_providerId=3478&ads.content_category=IAB1-6&ads.content_genre=Entertainment,Music,GV&ads.content_language=en&ads.content_rating=tv-g&ads.coppa=0&ads.livestream=0&ads.prodq=1&aws.brightLineAdSignalingEnabled=true",
+   "https://www.rakuten.tv/pt/live_channels/qello-concerts-by-stingray#ENG"
+  ],
+  "u": "https://lotus.stingray.com/manifest/qello-qello002-montreal/lgchannels/master.m3u8"
+ },
+ "https://www.rakuten.tv/pt/live_channels/stingray-naturescape#ENG": {
+  "a": [
+   "https://lotus.stingray.com/ads/naturescape-a003-losangeles/lgchannels/master.m3u8",
+   "https://lotus.stingray.com/manifest/naturescape-a003s-montreal/samsungbr/master.m3u8",
+   "https://www.rakuten.tv/pt/live_channels/stingray-naturescape#ENG"
+  ],
+  "u": "https://epg.provider.plex.tv/library/parts/5e20b730f2f8d5003d739db7-62fbf36c1567211fdb82e920.m3u8"
  }
 }
