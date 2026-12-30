@@ -3998,13 +3998,13 @@
   "upstream": "https://github.com/antonio-bravo/m3u",
   "recognised": "seen",
   "played": {
-   "at": 1798543837,
+   "at": 1798591626,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2528,
-   "ttff": 1.8,
+   "kbps": 4029,
+   "ttff": 1.9,
    "stalls": 0
   }
  },
@@ -8307,6 +8307,33 @@
   }
  },
  {
+  "name": "DRTV International",
+  "id": "DRTVInternational.cg",
+  "group": "General",
+  "lang": "fra",
+  "url": "https://hls.studioitech.org/radio-drn1/index.m3u8",
+  "site": "https://www.drtv.cg/",
+  "logo": "https://i.imgur.com/rGbTvtZ.png",
+  "upstream": "https://www.drtv.cg/",
+  "proof": {
+   "id": "DRTVInternational.cg",
+   "how": "stream",
+   "page": "https://www.drtv.cg/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798592160,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "",
+   "kbps": 132,
+   "ttff": 3.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "EBS Kids",
   "id": "EBSKids.kr",
   "group": "Kids",
@@ -8809,6 +8836,25 @@
    "size": "1920x1080",
    "kbps": 4373,
    "ttff": 1.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Hooray Rhymes",
+  "id": "hoorayrhymes.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-IN4600007TC",
+  "upstream": "https://github.com/raihan-rifat07/IPTV",
+  "recognised": "picture",
+  "played": {
+   "at": 1798589152,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4804,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -10347,6 +10393,33 @@
    "size": "854x480",
    "kbps": 606,
    "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Radio Tele Sentinel",
+  "id": "RadioTeleSentinel.us@SD",
+  "group": "Religious",
+  "lang": "fra",
+  "url": "https://59d39900ebfb8.streamlock.net/radiotelesentinel/radiotelesentinel/playlist.m3u8",
+  "site": "https://radiotelesentinel.com/",
+  "logo": "https://i.imgur.com/hy3BJxj.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "RadioTeleSentinel.us@SD",
+   "how": "stream",
+   "page": "https://radiotelesentinel.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798592584,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 953,
+   "ttff": 2.4,
    "stalls": 0
   }
  },
