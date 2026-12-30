@@ -349,7 +349,8 @@
    {"n": "Vevo 90s & 00s", "u": "https://amg00056-amg00056c12-rakuten-it-3240.playouts.now.amagi.tv/playlist.m3u8", "id": "vevo90s00s.fast", "q": "1080p", "p": "host"},
    {"n": "The Indie Beat Television", "u": "https://tv.theindiebeat.fm/hls/stream.m3u8", "id": "TheIndieBeatTelevision.us@HD", "q": "720p", "p": "host", "c": "us"},
    {"n": "The Explorers", "u": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/manifest.m3u8", "id": "theexplorers.fast", "q": "1080p", "p": "host"},
-   {"n": "Family Feud Classic", "u": "https://jmp2.uk/plu-643f03b9d8436e0008edf021.m3u8", "id": "familyfeudclassic.fast", "q": "720p", "p": "host"}
+   {"n": "Family Feud Classic", "u": "https://jmp2.uk/plu-643f03b9d8436e0008edf021.m3u8", "id": "familyfeudclassic.fast", "q": "720p", "p": "host"},
+   {"n": "Al-Iman TV", "u": "https://live.aliman.id/live/livestream.m3u8", "l": "https://i.imgur.com/Qj1EFf1.png", "id": "AlImanTV.id", "q": "1080p", "p": "host", "c": "id"}
   ]},
   {"cat": "live", "row": "other", "items": [
    {"n": "EbS", "u": "https://streams.prd.commavservices.eu/live/ebs/index.m3u8", "l": "https://i.imgur.com/DIIRPNN.png", "id": "EbS.be@SD", "p": "https://audiovisual.ec.europa.eu/", "c": "be"},
