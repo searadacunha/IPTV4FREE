@@ -246,6 +246,33 @@
   }
  },
  {
+  "name": "Al-Iman TV",
+  "id": "AlImanTV.id",
+  "group": "Religious",
+  "lang": "ind",
+  "url": "https://live.aliman.id/live/livestream.m3u8",
+  "site": "https://aliman.id/",
+  "logo": "https://i.imgur.com/Qj1EFf1.png",
+  "upstream": "https://aliman.id/live/",
+  "proof": {
+   "id": "AlImanTV.id",
+   "how": "stream",
+   "page": "https://aliman.id/live/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798588293,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2148,
+   "ttff": 3.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "AYM Sports 5",
   "id": "aymsports5.fast",
   "group": "Sports",
@@ -7359,13 +7386,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798508506,
+   "at": 1798588065,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2505,
-   "ttff": 3.4,
+   "kbps": 2506,
+   "ttff": 3.7,
    "stalls": 0
   }
  },
@@ -7513,13 +7540,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503819,
+   "at": 1798587073,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5211,
-   "ttff": 2.7,
+   "kbps": 5185,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -7565,13 +7592,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798503683,
+   "at": 1798586739,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4635,
-   "ttff": 1.2,
+   "kbps": 4509,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -7902,13 +7929,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503819,
+   "at": 1798587073,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3723,
-   "ttff": 1.4,
+   "kbps": 4225,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -8146,13 +8173,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798509657,
+   "at": 1798588293,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 2461,
-   "ttff": 3.2,
+   "kbps": 2240,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -8172,13 +8199,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798509329,
+   "at": 1798588293,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 1860,
-   "ttff": 3.2,
+   "kbps": 2518,
+   "ttff": 2.6,
    "stalls": 0
   }
  },
@@ -8217,13 +8244,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798504103,
+   "at": 1798587073,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3716,
-   "ttff": 1.2,
+   "kbps": 4232,
+   "ttff": 1.0,
    "stalls": 0
   }
  },
@@ -8243,13 +8270,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798508882,
+   "at": 1798588065,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 2504,
-   "ttff": 3.2,
+   "kbps": 2421,
+   "ttff": 3.1,
    "stalls": 0
   }
  },
@@ -8269,39 +8296,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798503406,
+   "at": 1798586605,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5232,
-   "ttff": 3.0,
-   "stalls": 0
-  }
- },
- {
-  "name": "Dora La Exploradora",
-  "id": "doralaexploradora.fast",
-  "group": "Kids",
-  "lang": "spa",
-  "url": "https://jmp2.uk/plu-656e28a2954b020008ed133a.m3u8",
-  "logo": "https://images.pluto.tv/channels/656e28a2954b020008ed133a/colorLogoPNG.png",
-  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
-  "proof": {
-   "id": "doralaexploradora.fast",
-   "how": "line-up",
-   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
-   "date": "2026-12-29"
-  },
-  "recognised": "seen",
-  "played": {
-   "at": 1798509107,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1216x684",
-   "kbps": 2276,
-   "ttff": 2.7,
+   "kbps": 5230,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -8342,13 +8343,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798502117,
+   "at": 1798586460,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
-   "size": "648x432",
-   "kbps": 658,
-   "ttff": 1.6,
+   "size": "1280x720",
+   "kbps": 1285,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -8495,13 +8496,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798506128,
+   "at": 1798587324,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4432,
-   "ttff": 1.3,
+   "kbps": 4698,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -8533,13 +8534,13 @@
   "upstream": "https://github.com/gozi-rim/Stream",
   "recognised": "seen",
   "played": {
-   "at": 1798555248,
+   "at": 1798586460,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2512,
-   "ttff": 1.6,
+   "kbps": 2513,
+   "ttff": 2.8,
    "stalls": 0
   }
  },
@@ -8697,13 +8698,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798507630,
+   "at": 1798588065,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 2476,
-   "ttff": 2.2,
+   "kbps": 2510,
+   "ttff": 2.9,
    "stalls": 0
   }
  },
@@ -8905,13 +8906,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798503544,
+   "at": 1798586605,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4558,
-   "ttff": 1.2,
+   "kbps": 4545,
+   "ttff": 1.4,
    "stalls": 0
   }
  },
@@ -8931,13 +8932,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798506270,
+   "at": 1798587665,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4542,
-   "ttff": 2.9,
+   "kbps": 4555,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -9104,32 +9105,6 @@
   }
  },
  {
-  "name": "Ketchup Junior",
-  "id": "ketchupjunior.fast",
-  "group": "Kids",
-  "lang": "eng",
-  "url": "https://jmp2.uk/stvp-GB3400003A9",
-  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GB3400003A9_20250107T031143SQUARE.png&h=250",
-  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
-  "proof": {
-   "id": "ketchupjunior.fast",
-   "how": "line-up",
-   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
-   "date": "2026-12-29"
-  },
-  "recognised": "picture",
-  "played": {
-   "at": 1798504103,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1920x1080",
-   "kbps": 4492,
-   "ttff": 2.9,
-   "stalls": 0
-  }
- },
- {
   "name": "Kiddo+",
   "id": "kiddo+.fast",
   "group": "Kids",
@@ -9164,13 +9139,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798504998,
+   "at": 1798587324,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5168,
-   "ttff": 3.2,
+   "kbps": 5084,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -9280,13 +9255,13 @@
   "upstream": "https://github.com/appeloper/contents",
   "recognised": "seen",
   "played": {
-   "at": 1798555248,
+   "at": 1798586460,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4470,
-   "ttff": 2.4,
+   "kbps": 4430,
+   "ttff": 2.2,
    "stalls": 0
   }
  },
@@ -9306,13 +9281,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798503683,
+   "at": 1798586739,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4507,
-   "ttff": 1.8,
+   "kbps": 4497,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -9728,13 +9703,13 @@
   "upstream": "https://github.com/gozi-rim/Stream",
   "recognised": "seen",
   "played": {
-   "at": 1798554930,
+   "at": 1798586460,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4254,
-   "ttff": 1.4,
+   "kbps": 4268,
+   "ttff": 4.7,
    "stalls": 0
   }
  },
@@ -9821,40 +9796,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798507306,
+   "at": 1798587665,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1216x684",
-   "kbps": 2478,
-   "ttff": 2.2,
-   "stalls": 0
-  }
- },
- {
-  "name": "Nick Pluto TV",
-  "id": "NickPlutoTV.us",
-  "group": "Kids",
-  "lang": "eng",
-  "url": "https://jmp2.uk/stvp-USBA3000158L",
-  "site": "https://pluto.tv/en/live-tv/nick-pluto-tv",
-  "logo": "https://i.imgur.com/N7rQyzN.png",
-  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
-  "proof": {
-   "id": "NickPlutoTV.us",
-   "how": "line-up",
-   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
-   "date": "2026-12-29"
-  },
-  "recognised": "seen",
-  "played": {
-   "at": 1798507306,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1280x720",
-   "kbps": 2504,
-   "ttff": 1.7,
+   "kbps": 2090,
+   "ttff": 2.8,
    "stalls": 0
   }
  },
@@ -9876,32 +9824,6 @@
    "size": "1920x1080",
    "kbps": 4166,
    "ttff": 1.5,
-   "stalls": 0
-  }
- },
- {
-  "name": "Nos années pension",
-  "id": "nosanneespension.fast",
-  "group": "Series",
-  "lang": "fra",
-  "url": "https://jmp2.uk/plu-691b3505e70325a3b15b12f0.m3u8",
-  "logo": "https://images.pluto.tv/channels/691b3505e70325a3b15b12f0/colorLogoPNG_1771923830629.png",
-  "upstream": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
-  "proof": {
-   "id": "nosanneespension.fast",
-   "how": "line-up",
-   "page": "https://i.mjh.nz/PlutoTV/.channels.json.gz",
-   "date": "2026-12-29"
-  },
-  "recognised": "seen",
-  "played": {
-   "at": 1798509868,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1216x684",
-   "kbps": 2310,
-   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -10020,13 +9942,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798503819,
+   "at": 1798587073,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4572,
-   "ttff": 1.1,
+   "kbps": 4622,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -10670,13 +10592,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798503406,
+   "at": 1798586605,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 5214,
-   "ttff": 2.8,
+   "kbps": 5200,
+   "ttff": 3.1,
    "stalls": 0
   }
  },
@@ -10750,13 +10672,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798506270,
+   "at": 1798587665,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "648x432",
-   "kbps": 653,
-   "ttff": 3.8,
+   "kbps": 628,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -10776,12 +10698,12 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798504663,
+   "at": 1798587324,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 1852,
+   "kbps": 2046,
    "ttff": 2.8,
    "stalls": 0
   }
@@ -10862,32 +10784,6 @@
    "size": "1920x1080",
    "kbps": 6658,
    "ttff": 1.2,
-   "stalls": 0
-  }
- },
- {
-  "name": "Strawberry Shortcake",
-  "id": "strawberryshortcake.fast",
-  "group": "Kids",
-  "lang": "eng",
-  "url": "https://jmp2.uk/stvp-GB3700002J0",
-  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GB3700002J0_20250819T032543SQUARE.png&h=250",
-  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
-  "proof": {
-   "id": "strawberryshortcake.fast",
-   "how": "line-up",
-   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
-   "date": "2026-12-29"
-  },
-  "recognised": "seen",
-  "played": {
-   "at": 1798504103,
-   "seconds": 120,
-   "status": "PLAYS",
-   "vantage": "home-pt",
-   "size": "1280x720",
-   "kbps": 2565,
-   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -10985,13 +10881,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798506270,
+   "at": 1798587665,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
-   "size": "648x432",
-   "kbps": 806,
-   "ttff": 3.7,
+   "size": "1280x720",
+   "kbps": 2208,
+   "ttff": 2.1,
    "stalls": 0
   }
  },
@@ -11011,13 +10907,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798509329,
+   "at": 1798588293,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 2496,
-   "ttff": 3.1,
+   "kbps": 2490,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -11084,13 +10980,13 @@
   },
   "recognised": "seen",
   "played": {
-   "at": 1798504798,
+   "at": 1798587324,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4145,
-   "ttff": 1.9,
+   "kbps": 4128,
+   "ttff": 4.0,
    "stalls": 0
   }
  },
