@@ -35,6 +35,7 @@ the clear-looking HLS address in the site's settings is an internal DRM test (`t
 
 - a pay channel, a video YouTube refuses in Portugal (the AFC's Al Nassr - Al Wasl on 27 December), a source that is down;
 - a "watchparty" or reaction with two team names but no pictures (LiveModeTV, Benfica - Sporting, 29 December), a replay;
+- a live under the match's own title whose description says that people tell it (A BOLA, the same match: "Relato do jogo");
 - SPORT TV+'s studio shows named after a match ("JOGO GRANDE");
 - a competition's usual broadcaster nobody confirms, and a match of others (the AFC's) on Canal 11's international feed:
   both are "to be confirmed";

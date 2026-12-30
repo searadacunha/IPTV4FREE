@@ -69,6 +69,22 @@ class Rules(unittest.TestCase):
             with self.assertRaises(ValueError, msg=str(change)):
                 s.with_lab(BASE, lab(**change))
 
+    def test_a_platforms_own_server_shows_the_origin_and_a_shared_one_does_not(self):
+        why = lambda u, n="Some Channel": s.why_not({"n": n, "u": u, "p": "host"}, "int")  # noqa: E731
+        for u in ("https://a.samsungtv.plus/x.m3u8", "https://b.fast.rakuten.tv/x.m3u8", "https://live-c.ottera.tv/x.m3u8", "https://epg.provider.plex.tv/library/parts/6a1610be-66635fc0.m3u8"):
+            self.assertIsNone(why(u), u)
+        for u in ("https://samsungtv.plus.example/x.m3u8", "https://epg.provider.plex.tv/library/parts/6a.m3u8?X-Plex-Token=1", "https://cdn.example/x.m3u8"):
+            self.assertEqual(why(u), "origin not established", u)
+        self.assertEqual(why("https://a.samsungtv.plus/x.m3u8", "DAZN 1"), "pay or unlicensed channel")
+
+    def test_a_newspaper_is_no_broadcaster_in_the_lab_only(self):  # A BOLA, 2026-12-29: "Benfica x Sporting" told without its pictures
+        public = dict(BASE, youtube={"channels": [{"n": "A BOLA", "c": "UCa", "g": "sport"}, {"n": "VoleiTV", "c": "UCv", "g": "sport"}, {"n": "RTP", "c": "UCr", "g": "news"}]})
+        got = s.with_lab(public, dict(lab(), youtube={"UCa": "news"}))
+        self.assertEqual({"UCa": "news", "UCv": "sport", "UCr": "news"}, {c["c"]: c["g"] for c in got["youtube"]["channels"]})
+        self.assertEqual("sport", public["youtube"]["channels"][0]["g"])  # the public edition keeps its own
+        with self.assertRaises(ValueError):
+            s.with_lab(public, dict(lab(), youtube={"UCa": "press"}))
+
     def test_digest_of_the_ids(self):  # same vector in CatalogSyncTest.kt
         c = {"rows": [{"items": [{"id": "b", "u": "x"}, {"id": "\u00e9", "u": "y"}]}, {"items": [{"id": "a", "u": "z"}]}]}
         self.assertEqual(s.ids(c), "304e68ef0e0ff11cfc1cfc839baaf0d761d926dc8053b655a54aeb3d5940f463")

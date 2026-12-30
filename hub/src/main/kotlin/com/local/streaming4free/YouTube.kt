@@ -19,15 +19,16 @@ object YouTubeLives {
     private val STATUS = Regex(""""playabilityStatus":\{"status":"(\w+)"""")
     private val START = Regex(""""scheduledStartTime":"(\d+)"""")
     private val TITLE = Regex(""""videoDetails":\{"videoId":"[\w-]+","title":("(?:[^"\\]|\\.)*")""")
+    private val ABOUT = Regex(""""shortDescription":("(?:[^"\\]++|\\.)*+")""") // possessive: 5 000 characters would overflow the stack
     private val HERE = Regex(""""GL":"([A-Z]{2})"""")
     private val COUNTRIES = Regex(""""availableCountries":\[([^\]]*)]""")
     private const val HEAD = 16_384
-    private const val PAGE = 1 shl 20 // the light page of a live is about 620 KB
+    private const val PAGE = 2 shl 20 // the light page of a live was 620 KB, 1.3 MB on 2026-12-29, what is read in it ending at 840 KB
     private const val FRESH = 5 * 60_000L
     private val cache = HashMap<String, Pair<Long, List<Live>>>()
 
-    /** The next or current live of a channel, under its video's [title]: [start] is 0 once on air. */
-    class Live(val ch: Channel, val start: Long, val title: String)
+    /** The next or current live of a channel, under its video's [title]: [start] is 0 once on air. [about]: its description. */
+    class Live(val ch: Channel, val start: Long, val title: String, val about: String = "")
 
     /** The id of the live a channel's page points to (on air or scheduled), or null when it has none. */
     internal fun video(page: String): String? = WATCH.find(page)?.groupValues?.get(1)
@@ -52,6 +53,8 @@ object YouTubeLives {
         if (here != null && countries != null && "\"$here\"" !in countries) return null
         return TITLE.find(page)?.groupValues?.get(1)?.let { JSONObject("{\"t\":$it}").getString("t") }.orEmpty() to start
     }
+
+    internal fun about(page: String): String = ABOUT.find(page)?.groupValues?.get(1)?.let { JSONObject("{\"t\":$it}").getString("t") }.orEmpty()
 
     /** What the channels of [groups] (sport, news, docs, kids) show now or next. Blocking, eight pages at a time; kept five minutes. */
     @Synchronized
@@ -87,9 +90,10 @@ object YouTubeLives {
     private fun live(o: JSONObject): Live? = try {
         val url = "https://m.youtube.com/channel/${o.getString("c")}/live"
         video(httpText(url, head = HEAD))?.let { id ->
-            read(httpText(url, head = PAGE))?.let { (title, start) ->
+            val page = httpText(url, head = PAGE)
+            read(page)?.let { (title, start) ->
                 Live(Channel(listOf(o.getString("n"), title).filter { it.isNotEmpty() }.joinToString(" · "), "https://www.youtube.com/watch?v=$id",
-                    "https://i.ytimg.com/vi/$id/mqdefault.jpg", "YouTube", o.getString("n")), start, title)
+                    "https://i.ytimg.com/vi/$id/mqdefault.jpg", "YouTube", o.getString("n")), start, title, about(page))
             }
         }
     } catch (e: Exception) { // one channel that does not answer never empties the row

@@ -106,6 +106,15 @@ class YouTubeTest(unittest.TestCase):
         for title in ("EM DIRETO 🔴 BOXING DAY HULL CITY X LIVERPOOL | PREMIER LEAGUE 2026/2027", "LIVE - LANDAU Lions v SL Benfica | FIBA Europe Cup 2026-27", "FULL FIGHT CARD LIVE | A vs B"):
             self.assertFalse(sw.NOT_LIVE.search(title), title)
 
+    def test_people_telling_a_match_under_its_own_title(self):  # A BOLA, 2026-12-29: "🔴 EM DIRETO | Benfica x Sporting", offered as the match itself
+        page = '"playabilityStatus":{"status":"LIVE_STREAM_OFFLINE"} "scheduledStartTime":"1798574400" "GL":"PT" "shortDescription":"%s","isCrawlable":true'
+        for about in (r"Relato do jogo entre Benfica e Sporting, o dérbi eterno, narrado por João Lotra e comentado por Nuno Travassos", r"Benfica x Sporting em direto!\nUma WATCH PARTY cheia de rivalidade", r"Acompanha connosco \u0026 comenta, sem imagens do jogo"):
+            self.assertEqual({"state": "talk", "start": 1798574400}, sw.video(page % about), about)
+        for about in ("", r"Transmissão em direto na Volei TV da 14ª Jornada, com \"narração\" e comentários", "Relatos: Rodolfo De Paoli. Comentarios: Diego Latorre", "Acompanha em direto na LiveModeTV um grande dérbi londrino"):
+            self.assertEqual("waiting", sw.video(page % about)["state"], about)
+        st = {"found": {}, "yt": {}, "videos": {"a": {"at": 0, "start": 0, "state": "new", "who": "A BOLA", "title": "🔴 EM DIRETO | Benfica x Sporting"}}}
+        self.assertEqual([], sw.youtube(st, 1798560000, get=lambda url: page % "Relato do jogo entre Benfica e Sporting", accounts=0))
+
     def test_a_replay_kept_from_before_goes(self):  # its title was not refused yet, or the account renamed it
         v = lambda title: {"at": NOW, "start": NOW + 9000, "state": "waiting", "who": "UFC", "title": title}
         st = {"found": {}, "yt": {}, "videos": {"a": v("O'Malley vs Vera 2 | UFC 299 | FULL EVENT"), "b": v("LANDAU Lions v SL Benfica | FIBA Europe Cup")}}

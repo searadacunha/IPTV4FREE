@@ -182,6 +182,13 @@ class SportTest {
     }
 
     @Test
+    fun peopleTellingAMatchUnderItsOwnTitleAreNoMatch() { // A BOLA, 29/12: offered as Benfica – Sporting itself
+        fun live(about: String) = YouTubeLives.Live(Channel("A BOLA", "https://www.youtube.com/watch?v=x", source = "A BOLA"), 5, "🔴 EM DIRETO | Benfica x Sporting", about)
+        assertEquals(0, Sport.youtube(listOf(live("Relato do jogo entre Benfica e Sporting, narrado por João Lotra")), 1).size)
+        assertEquals(2, Sport.youtube(listOf(live(""), live("Transmissão em direto, com narração e comentários")), 1).size)
+    }
+
+    @Test
     fun moreirenseAtHomeIsOnTvi() {
         val clubs = JSONObject("""{"Moreirense":["id:TVI.pt","id:VPlusTVI.pt"]}""")
         assertEquals(listOf("id:TVI.pt", "id:VPlusTVI.pt"), Sport.atHome(clubs, match("Moreirense", "Arouca")))
