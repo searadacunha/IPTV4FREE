@@ -18,7 +18,8 @@
    {"n": "RMC alerte secours", "u": "https://jmp2.uk/stvp-FR30000271", "l": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR30000271_20260721T035912SQUARE.png&h=250", "id": "rmcalertesecours.fast", "q": "1080p", "p": "host"},
    {"n": "RMC Talk Info", "u": "https://jmp2.uk/stvp-FR300005WY", "l": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR300005WY_20241015T042807SQUARE.png&h=250", "id": "RMCTalkInfo.fr", "q": "1080p", "p": "host", "c": "fr"},
    {"n": "INA 70", "u": "https://jmp2.uk/plu-639b54404cfdf7000729b3c1.m3u8", "l": "https://images.pluto.tv/channels/639b54404cfdf7000729b3c1/colorLogoPNG.png", "id": "ina70.fast", "q": "720p", "p": "host"},
-   {"n": "100% Comedy", "u": "https://amg02393-amg02393c10-amgplt0165.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg02393-amg02393c10-amgplt0165/playlist.m3u8", "id": "100comedy.fast", "q": "1080p", "p": "host"}
+   {"n": "100% Comedy", "u": "https://amg02393-amg02393c10-amgplt0165.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg02393-amg02393c10-amgplt0165/playlist.m3u8", "id": "100comedy.fast", "q": "1080p", "p": "host"},
+   {"n": "DRTV International", "u": "https://hls.studioitech.org/radio-drn1/index.m3u8", "l": "https://i.imgur.com/rGbTvtZ.png", "id": "DRTVInternational.cg", "q": "p", "p": "https://www.drtv.cg/", "c": "cg"}
   ]},
   {"cat": "live", "row": "por", "items": [
    {"n": "Sabor & Arte", "u": "https://acfefcd2.wurl.com/master/319dc4325e352117ff2ba16d22f2fb8968990c39/TEctYnJfTmV3Y28tU2Fib3JBcnRlX0hMUw/master.m3u8", "l": "http://img.platform.wurl.dev/channel/2390/lg/1dfcb9/LG-Logo-PNG-100x100_v1.png", "id": "saborarte.fast", "q": "720p", "p": "host"},
@@ -104,7 +105,8 @@
    {"n": "Pokémon en español", "u": "https://jmp2.uk/plu-69e6be40fde57cd5ba562b29.m3u8", "l": "https://images.pluto.tv/channels/69e6be40fde57cd5ba562b29/colorLogoPNG_1777592109830.png", "id": "pokemonenespanol.fast", "q": "684p", "p": "host"},
    {"n": "ABC Kids", "u": "https://amg00672-amg00672c12-amgplt0023.playout.now3.amagi.tv/ts-us-w2-n2/playlist/amg00672-amg00672c12-amgplt0023/playlist.m3u8", "l": "https://d3bd0tgyk368z1.cloudfront.net/abcau/Lglogos/ABC-Kids-Logo-400x200px.png", "id": "ABCKids.au", "q": "1080p", "p": "host", "c": "au"},
    {"n": "Afrokiddos", "u": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=16484", "id": "Afrokiddos.za", "q": "1080p", "p": "host", "c": "za"},
-   {"n": "Lassie", "u": "https://jmp2.uk/rok-8c36c765b4415db78a85078c37df4a5f.m3u8", "id": "lassie.fast", "q": "1080p", "p": "host"}
+   {"n": "Lassie", "u": "https://jmp2.uk/rok-8c36c765b4415db78a85078c37df4a5f.m3u8", "id": "lassie.fast", "q": "1080p", "p": "host"},
+   {"n": "Hooray Rhymes", "u": "https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-2trx7kpunxkv0.m3u8", "id": "hoorayrhymes.fast", "q": "1080p", "p": "host", "a": ["https://jmp2.uk/stvp-IN4600007TC"]}
   ]},
   {"cat": "live", "row": "music", "items": [
    {"n": "Qwest TV Jazz & Beyond", "u": "https://samsungau-qwestjazz-samsungtv-zw2jc.amagi.tv/playlist/samsungau-qwestjazz-samsungtv/playlist.m3u8", "l": "https://i.imgur.com/89yWH5L.png", "id": "QwestTVJazzBeyond.fr@SD", "p": "host", "c": "fr"},
@@ -363,7 +365,8 @@
    {"n": "Mana Igreja Online", "u": "https://w1.manasat.com/igrejaonline/smil:igrejaonline.smil/playlist.m3u8", "l": "https://i.imgur.com/0IUvfcJ.png", "id": "ManaIgrejaOnline.pt@SD", "q": "1080p", "p": "https://www.igreja-online.tv", "c": "pt"},
    {"n": "TV Mana English", "u": "https://w1.manasat.com/tvmana-english/smil:tvmana-english.smil/playlist.m3u8", "l": "https://i.imgur.com/I66IkCw.png", "id": "TVManaEnglish.pt@SD", "q": "1080p", "p": "https://tvmana-english.ar/", "c": "pt"},
    {"n": "KK TV", "u": "https://w1.manasat.com/ktv-angola/smil:ktv-angola.smil/playlist.m3u8", "l": "https://i.imgur.com/jWOB0oU.png", "id": "KKTV.ao@SD", "q": "1080p", "p": "https://kktv.co.ao/", "c": "ao"},
-   {"n": "TV Pai Eterno", "u": "https://video09.logicahost.com.br/paieterno/paieterno/playlist.m3u8", "l": "https://i.imgur.com/iuoXchN.png", "id": "TVPaiEterno.br@SD", "q": "1080p", "p": "https://www.paieterno.com.br/", "c": "br"}
+   {"n": "TV Pai Eterno", "u": "https://video09.logicahost.com.br/paieterno/paieterno/playlist.m3u8", "l": "https://i.imgur.com/iuoXchN.png", "id": "TVPaiEterno.br@SD", "q": "1080p", "p": "https://www.paieterno.com.br/", "c": "br"},
+   {"n": "Radio Tele Sentinel", "u": "https://59d39900ebfb8.streamlock.net/radiotelesentinel/radiotelesentinel/playlist.m3u8", "l": "https://i.imgur.com/hy3BJxj.png", "id": "RadioTeleSentinel.us@SD", "q": "720p", "p": "https://radiotelesentinel.com/", "c": "us"}
   ]},
   {"cat": "sport", "row": "por", "items": [
    {"n": "Benfica FM (rádio)", "u": "https://default.benficaplay.cdn.videokit.cloud/out/v1/benficaplay-default/benficaplay_benficaplay-radio_08de155dbd06_audio/benficaplay_benficaplay-radio_08de155dbd06_hls/benficaplay-radio-hls.m3u8", "l": "https://files.app.benficaplay.pt/files/benfica-fm-background.jpg", "id": "BenficaFM.pt", "p": "https://www.slbenfica.pt/pt-pt/benficafm", "c": "pt"},
