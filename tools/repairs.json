@@ -1,4 +1,7 @@
 {
+ "https://amg01866-amg01866c13-amgplt0146.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01866-amg01866c13-amgplt0146/playlist.m3u8": {
+  "l": "https://framerusercontent.com/images/YSStFEI9fN4jb9wa8G6CzRRLyc.png"
+ },
  "https://cdn.40mediagroup.com/live/c7eds/Primired/SA_LIVE_hls_enc/master.m3u8": {
   "row": "series/int"
  },
@@ -7,6 +10,9 @@
  },
  "https://jmp2.uk/plu-5dd6dc7480e3550009133d4a.m3u8": {
   "l": "https://i.imgur.com/4HNGHEf.png"
+ },
+ "https://jmp2.uk/plu-63a0e33a45264d000850ed7e.m3u8": {
+  "id": "CBSSportsGolazoNetwork.us@SD"
  },
  "https://linear-253.frequency.stream/mt/roku/253/hls/master/playlist.m3u8": {
   "a": [
@@ -27,6 +33,9 @@
  },
  "https://stream.ads.ottera.tv/playlist.m3u8?network_id=16484": {
   "l": "https://admango.cdn.mangomolo.com/analytics/uploads/188/66758af777.png"
+ },
+ "https://tv.theindiebeat.fm/hls/stream.m3u8": {
+  "l": "https://tv.theindiebeat.fm/logo"
  },
  "https://www.rakuten.tv/pt/live_channels/qello-concerts-by-stingray#ENG": {
   "a": [
