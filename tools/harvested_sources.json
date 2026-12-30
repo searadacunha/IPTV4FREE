@@ -262,13 +262,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798588293,
+   "at": 1798610714,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 2148,
-   "ttff": 3.2,
+   "kbps": 2147,
+   "ttff": 3.3,
    "stalls": 0
   }
  },
@@ -7307,13 +7307,13 @@
   "upstream": "https://github.com/QingYan1012/streamtv-sources",
   "recognised": "seen",
   "played": {
-   "at": 1798553543,
+   "at": 1798610917,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 3961,
-   "ttff": 1.6,
+   "kbps": 4112,
+   "ttff": 1.5,
    "stalls": 0
   }
  },
@@ -11547,6 +11547,60 @@
   }
  },
  {
+  "name": "15.1 BPB",
+  "id": "151BPB.cl@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://v2.tustreaming.cl/enlacebpbtv/index.m3u8",
+  "site": "https://www.151.cl/",
+  "logo": "https://i.imgur.com/hyxkJYV.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "151BPB.cl@SD",
+   "how": "stream",
+   "page": "https://www.151.cl/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798612463,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2125,
+   "ttff": 4.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Agricultura TV",
+  "id": "AgriculturaTV.cl@SD",
+  "group": "Outdoor",
+  "lang": "spa",
+  "url": "https://redirector.rudo.video/hls-video/ey6283je82983je9823je8jowowiekldk9838274/921tv/921tv.smil/playlist.m3u8",
+  "site": "https://www.radioagricultura.cl/agricultura-tv/",
+  "logo": "https://i.imgur.com/sxrYc3Q.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AgriculturaTV.cl@SD",
+   "how": "stream",
+   "page": "https://rudo.video/live/921tv/volume/0/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798612733,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3793,
+   "ttff": 3.8,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Agro TV",
   "id": "AgroTV.bg@SD",
   "group": "Outdoor",
@@ -11570,6 +11624,25 @@
    "size": "1920x1080",
    "kbps": 4595,
    "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "America's Funniest Home Videos",
+  "id": "americasfunniesthomevideos.fast",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-69172f1699758a0f03459c5b.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798606064,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2509,
+   "ttff": 2.4,
    "stalls": 0
   }
  },
@@ -11699,6 +11772,33 @@
    "size": "1920x1080",
    "kbps": 3124,
    "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Bio Bio TV",
+  "id": "BioBioTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/bbtv/bbtv.smil/playlist.m3u8",
+  "site": "https://www.biobiochile.cl/biobiotv/",
+  "logo": "https://i.imgur.com/lhglEUP.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "BioBioTV.cl@SD",
+   "how": "stream",
+   "page": "https://rudo.video/live/bbtv?autostart=1&volume=0&streamingLabel=home&tag=eyJwcmUiOiJodHRwczovL3B1YmFkcy5nLmRvdWJsZWNsaWNrLm5ldC9nYW1wYWQvYWRzP2l1PS8xMDk4Mzg1L2Jpb2Jpb3R2L2FkX3ZpZGVvJnRmY2Q9MCZucGE9MCZzej02NDB4NDgwJmN1c3RfcGFyYW1zPXRpcG8lM0Rob21lLWJidHYlMjZjYXRlZ29yeS1wcmltYXJ5JTNEcG9ydGFkYS1iYnR2JmdkZnBfcmVxPTEmb3V0cHV0PXZhc3QmdW52aWV3ZWRfcG9zaXRpb25fc3RhcnQ9MSZlbnY9dnAmaW1wbD1zJmNvcnJlbGF0b3I9JnZwbXV0ZT0wJnZwYT1jbGljayZ2cG9zPXByZXJvbGwiLCJwb3N0IjowLCJtaWQiOnsidGFnIjowfSwib3ZlciI6eyJ0YWciOjB9fQ==",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798612857,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3426,
+   "ttff": 2.3,
    "stalls": 0
   }
  },
@@ -11865,6 +11965,25 @@
   }
  },
  {
+  "name": "CBC News Toronto",
+  "id": "cbcnewstoronto.fast",
+  "group": "News",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-6536721dbfbaec00088687c0.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798606563,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Cinerama Television",
   "id": "CineramaTelevision.bo@SD",
   "group": "Entertainment",
@@ -11913,6 +12032,92 @@
   }
  },
  {
+  "name": "Crime Up Close",
+  "id": "crimeupclose.fast",
+  "group": "Series",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-6703a96763292d000836b4fa.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798607020,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2514,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "CTV",
+  "id": "CTV.bo",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://streaming.ctvbolivia.com/app/ctv/ts:master.m3u8",
+  "site": "https://ctvbolivia.com/",
+  "logo": "https://ctvbolivia.com/wp-content/uploads/2026/06/Red-Nacional.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798605378,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "854x480",
+   "kbps": 1116,
+   "ttff": 3.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Dance Moms",
+  "id": "dancemoms.fast",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-6540fec1770cf1000866b65b.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798607020,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2524,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Energia TV",
+  "id": "EnergiaTV.bq@SD",
+  "group": "General",
+  "lang": "pap",
+  "url": "https://sincerecloud.stream/loadbalancer/public/actMdyoE.m3u8",
+  "site": "https://energiabonaire.com/",
+  "logo": "https://i.imgur.com/GVKjI5c.jpeg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "EnergiaTV.bq@SD",
+   "how": "stream",
+   "page": "https://energiabonaire.com/live-tv",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798605520,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1929,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Fieri Tv",
   "id": "FieriTv.al@HD",
   "group": "General",
@@ -11930,6 +12135,119 @@
    "size": "1280x720",
    "kbps": 1636,
    "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Fresh Movies by VVS Films",
+  "id": "freshmoviesbyvvsfilms.fast",
+  "group": "Movies",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-691e0561e32eb094b835c418.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798607417,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2488,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Guadalupe Media",
+  "id": "GuadalupeMedia.bz@SD",
+  "group": "Religious",
+  "lang": "eng",
+  "url": "https://guadalupemedia.com/nextgen/GUADALUPE_MEDIA/index.m3u8",
+  "site": "https://www.guadalupemedia.com/",
+  "logo": "https://i.imgur.com/EfaOwRE.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798605839,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1877,
+   "ttff": 2.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Hit Sitcoms",
+  "id": "hitsitcoms.fast",
+  "group": "Series",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-69b83e4169056557a9252f61.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798608865,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2519,
+   "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Hyder TV",
+  "id": "HyderTV.ca@SD",
+  "group": "Culture",
+  "lang": "hin",
+  "url": "https://cdn.live247stream.com/hyder/tv/playlist.m3u8",
+  "site": "https://www.hyder.tv/",
+  "logo": "https://i.imgur.com/reHjjRZ.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "HyderTV.ca@SD",
+   "how": "stream",
+   "page": "https://www.hyder.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798605839,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2444,
+   "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Immaculata TV",
+  "id": "ImmaculataTV.ch@SD",
+  "group": "Religious",
+  "lang": "deu",
+  "url": "https://g5nl63z8lpq6-hls-live.5centscdn.com/tvistream/a5586d8ea3b7b021120a05c60dc59876.sdp/playlist.m3u8",
+  "site": "https://www.immaculata-tv.ch/",
+  "logo": "https://i.imgur.com/8WsYVpt.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ImmaculataTV.ch@SD",
+   "how": "stream",
+   "page": "https://stream3.i-tv.ch",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798612326,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2140,
+   "ttff": 1.3,
    "stalls": 0
   }
  },
@@ -11978,6 +12296,27 @@
    "size": "1920x1080",
    "kbps": 2608,
    "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "MTV Spankin' New",
+  "id": "MTVSpankinNew.us@CA",
+  "group": "Music",
+  "lang": "eng",
+  "url": "https://jmp2.uk/plu-6541010f770cf1000866be98.m3u8",
+  "site": "https://pluto.tv/en/live-tv/mtv-spankin-new",
+  "logo": "https://i.imgur.com/thbvJd1.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "logo",
+  "played": {
+   "at": 1798609612,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2507,
+   "ttff": 2.9,
    "stalls": 0
   }
  },
@@ -12082,6 +12421,33 @@
   }
  },
  {
+  "name": "RADIO DISCOunt TV",
+  "id": "RADIODISCOuntTV.ch@SD",
+  "group": "Music",
+  "lang": "ita",
+  "url": "https://585b674743bbb.streamlock.net/9030/9030/playlist.m3u8",
+  "site": "https://radio.discount/",
+  "logo": "https://i.imgur.com/ScNYMmx.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "RADIODISCOuntTV.ch@SD",
+   "how": "stream",
+   "page": "https://wz3.newradio.it:8080/VideoPlayer/9030?autoplay=1",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798612463,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 1791,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Rajdhani TV",
   "id": "RajdhaniTV.bd@HD",
   "group": "General",
@@ -12130,6 +12496,33 @@
   }
  },
  {
+  "name": "Sivan TV",
+  "id": "SivanTV.ch@SD",
+  "group": "Religious",
+  "lang": "tam",
+  "url": "https://sivantv.livebox.co.in/sivantvhls/sivan.m3u8",
+  "site": "https://sivantv.com/",
+  "logo": "https://i.ibb.co/b3HG9wm/Logo-site.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SivanTV.ch@SD",
+   "how": "stream",
+   "page": "https://sivantv.livebox.co.in/livebox/player/?chnl=sivantv",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798612463,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3156,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Sterk TV",
   "id": "SterkTV.be@SD",
   "group": "News",
@@ -12147,6 +12540,33 @@
    "size": "1920x1080",
    "kbps": 4693,
    "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "STV",
+  "id": "STV.by@HD",
+  "group": "General",
+  "lang": "rus",
+  "url": "https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8",
+  "site": "https://ctv.by/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%B1%D0%B5%D0%BB%D0%BE%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%82%D0%B5%D0%BB%D0%B5%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%C2%AB%D0%A1%D0%A2%D0%92%C2%BB.svg/960px-%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%B1%D0%B5%D0%BB%D0%BE%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%82%D0%B5%D0%BB%D0%B5%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%C2%AB%D0%A1%D0%A2%D0%92%C2%BB.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "STV.by@HD",
+   "how": "stream",
+   "page": "https://ctv.by/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798605839,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1836,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -12242,6 +12662,33 @@
    "vantage": "home-pt",
    "size": "720x576",
    "kbps": 2037,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TSC",
+  "id": "TSC.ca@SD",
+  "group": "Shop",
+  "lang": "eng",
+  "url": "https://tscamd.akamaized.net/hls/live/503340/TSCLive/master.m3u8",
+  "site": "https://www.tsc.ca/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/TSC_logo.svg/960px-TSC_logo.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TSC.ca@SD",
+   "how": "stream",
+   "page": "https://www.tsc.ca/dist/watchuslive.bundle.js?v=2026R10",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798606064,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2213,
    "ttff": 1.6,
    "stalls": 0
   }
