@@ -8334,6 +8334,25 @@
   }
  },
  {
+  "name": "Duck TV",
+  "id": "duck.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://stream.ads.ottera.tv/playlist.m3u8?network_id=7617",
+  "upstream": "https://github.com/LeandroGodoyy/TV",
+  "recognised": "logo",
+  "played": {
+   "at": 1798597376,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3019,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "EBS Kids",
   "id": "EBSKids.kr",
   "group": "Kids",
@@ -8595,6 +8614,25 @@
    "size": "640x360",
    "kbps": 902,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Fix&Foxi und Freunde",
+  "id": "fixfoxiundfreunde.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-AT1300001GT",
+  "upstream": "https://github.com/raihan-rifat07/IPTV",
+  "recognised": "logo",
+  "played": {
+   "at": 1798602479,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4227,
+   "ttff": 1.1,
    "stalls": 0
   }
  },
@@ -11505,6 +11543,835 @@
    "size": "1920x1080",
    "kbps": 4170,
    "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Agro TV",
+  "id": "AgroTV.bg@SD",
+  "group": "Outdoor",
+  "lang": "bul",
+  "url": "https://restr2.bgtv.bg/agro/hls/agro.m3u8",
+  "site": "https://agrotv.bg/",
+  "logo": "https://i.imgur.com/tPMNDtD.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AgroTV.bg@SD",
+   "how": "stream",
+   "page": "https://agrotv.bg/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798604676,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4595,
+   "ttff": 1.8,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Argentinisima Satelital",
+  "id": "ArgentinisimaSatelital.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://stream1.sersat.com/hls/argentinisima.m3u8",
+  "site": "https://argentinisimatv.com.ar/",
+  "logo": "https://i.imgur.com/xFgJawa.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ArgentinisimaSatelital.ar@SD",
+   "how": "stream",
+   "page": "https://argentinisimatv.com.ar/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798601476,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x576",
+   "kbps": 1068,
+   "ttff": 4.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Aruba.TV",
+  "id": "ArubaTV.aw@SD",
+  "group": "Travel",
+  "lang": "eng",
+  "url": "https://cdn01.setar.aw/Canal49/canal49/playlist.m3u8",
+  "site": "https://aruba.tv/",
+  "logo": "https://i.imgur.com/9fWY09U.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ArubaTV.aw@SD",
+   "how": "stream",
+   "page": "https://aruba.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798603158,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3863,
+   "ttff": 4.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Ayaz TV",
+  "id": "AyazTV.az@SD",
+  "group": "General",
+  "lang": "aze",
+  "url": "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8",
+  "site": "https://www.ayaztv.com/tv",
+  "logo": "https://www.ayaztv.com/storage/assets/site_logo.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AyazTV.az@SD",
+   "how": "stream",
+   "page": "https://www.ayaztv.com/tv",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798603827,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3075,
+   "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Azad TV",
+  "id": "AzadTV.az@HD",
+  "group": "General",
+  "lang": "aze",
+  "url": "https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8",
+  "site": "https://www.atv.az/",
+  "logo": "https://i.imgur.com/rDYSoRL.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798603977,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2075,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Az Star TV",
+  "id": "AzStarTV.ca",
+  "group": "General",
+  "lang": "aze",
+  "url": "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8",
+  "site": "https://www.azstartv.com/",
+  "logo": "https://i.imgur.com/di3XX5L.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AzStarTV.ca",
+   "how": "stream",
+   "page": "https://livestreamtv.ca/player/play.php?uid=2&sid=6",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798603977,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3124,
+   "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Cadena103.TV",
+  "id": "Cadena103TV.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://streamlov.alsolnet.com/cadena103/live/playlist.m3u8",
+  "site": "https://www.cadena103.com.ar/",
+  "logo": "https://i.imgur.com/vBsry35.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Cadena103TV.ar@SD",
+   "how": "stream",
+   "page": "https://closeradio.tv/cadena103/player.htm",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798601609,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1536,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal 4 Villa Dolores",
+  "id": "Canal4VillaDolores.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8",
+  "site": "https://canal4vd.com.ar/",
+  "logo": "https://i.imgur.com/ZKSnGfw.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Canal4VillaDolores.ar@SD",
+   "how": "stream",
+   "page": "https://playerv.livecastv.com/video/canal4vd/1/true/false/V1hwT1UyUkhVblJpUjNSaFZucG9ObFJITVRSalIxSjBWbTF3V2xkRk5IZGFSMnN4WVcxSmVVMUVNRDA9K1I=/16:9//nao",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798601963,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "854x480",
+   "kbps": 617,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal 5 Santa Fe",
+  "id": "Canal5SantaFe.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://stream.arcast.com.ar/c5sf/c5sf/playlist.m3u8",
+  "site": "https://www.c5sf.com/",
+  "logo": "https://i.imgur.com/WX0esjQ.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Canal5SantaFe.ar@SD",
+   "how": "stream",
+   "page": "https://arcast.com.ar/c5sf",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798601963,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1604,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal 7 Neuquen",
+  "id": "Canal7Neuquen.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://stream.arcast.com.ar/c7nq/ngrp:c7nq_all/playlist.m3u8",
+  "site": "https://www.c7neuquen.com.ar/",
+  "logo": "https://i.ibb.co/BrvQsWm/C7neuquenlogo2023.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Canal7Neuquen.ar@SD",
+   "how": "stream",
+   "page": "https://arcast.com.ar/c7nq",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798602106,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2683,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal Provincial",
+  "id": "CanalProvincial.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://streaming.telered.com.ar/provincial/streaming/mystream.m3u8",
+  "site": "https://canalprovincial.com.ar/",
+  "logo": "https://i.imgur.com/bXHHtcb.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CanalProvincial.ar@SD",
+   "how": "stream",
+   "page": "https://streaming.telered.com.ar/provincial/ssl_envivo_webframe.php",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798602106,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x480",
+   "kbps": 1639,
+   "ttff": 4.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Canal Santa Maria",
+  "id": "CanalSantaMaria.ar@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://streaming.telered.com.ar/santa-maria/streaming/mystream.m3u8",
+  "site": "https://www.canalsantamaria.com.ar/",
+  "logo": "https://www.canalsantamaria.com.ar/images/santamaria_logo.jpg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CanalSantaMaria.ar@SD",
+   "how": "stream",
+   "page": "https://streaming.telered.com.ar/santa-maria/ssl_envivo_webframe.php",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798602106,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x480",
+   "kbps": 1613,
+   "ttff": 5.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Cinerama Television",
+  "id": "CineramaTelevision.bo@SD",
+  "group": "Entertainment",
+  "lang": "spa",
+  "url": "https://tv.cineramatvbo.com/hls/stream.m3u8",
+  "site": "https://cineramatvbo.com/",
+  "logo": "https://play-lh.googleusercontent.com/RJ49IeJve4VPALBXqrqJGeAYOEoLQIZZ4zWwtJhofisng6ZYwGemZ-VXCx9ZQ-u7fw",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798605026,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "640x360",
+   "kbps": 916,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Cool FM 98.9",
+  "id": "CoolFM989.aw@SD",
+  "group": "Music",
+  "lang": "nld",
+  "url": "https://live2.tensila.com/cool-v-1.arubara/hls/master.m3u8",
+  "site": "https://coolaruba.com/",
+  "logo": "https://i.imgur.com/uGE6lZ2.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CoolFM989.aw@SD",
+   "how": "stream",
+   "page": "https://coolaruba.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798603283,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3730,
+   "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Fieri Tv",
+  "id": "FieriTv.al@HD",
+  "group": "General",
+  "lang": "sqi",
+  "url": "https://live.fieritv.com/hls/fieritv/index.m3u8",
+  "site": "https://www.fieritv.com",
+  "logo": "https://raw.githubusercontent.com/biptv/fieri-tv-logo/main/120.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798601476,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1636,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Landle TV",
+  "id": "LandleTV.at@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://streaming13.huberwebmedia.at/LiveApp/streams/985585225397790082777809.m3u8",
+  "site": "https://www.laendletv.com/",
+  "logo": "https://i.imgur.com/omLVQ4r.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "LandleTV.at@SD",
+   "how": "stream",
+   "page": "https://streaming7.huberwebmedia.at/player_landletv.php",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798602625,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4097,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "MBC Persia",
+  "id": "MBCPersia.ae@SD",
+  "group": "Entertainment",
+  "lang": "fas",
+  "url": "https://hls.mbcpersia.live/hls/stream.m3u8",
+  "site": "https://www.mbc.net/en/corporate/channels/mbc-persia.html",
+  "logo": "https://i.imgur.com/4FXiyjn.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798601085,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2608,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Power 101.7 FM",
+  "id": "Power1017FM.aw@SD",
+  "group": "Music",
+  "lang": "nld",
+  "url": "https://vcp11.myplaytv.com/powerfm/powerfm/playlist.m3u8",
+  "site": "https://www.powerfm1017.com/",
+  "logo": "https://i.imgur.com/bkQrXjB.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Power1017FM.aw@SD",
+   "how": "stream",
+   "page": "https://player.lorini.net/powerfm/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798603397,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2190,
+   "ttff": 3.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Primired",
+  "id": "Primired.ar@HD",
+  "group": "Entertainment",
+  "lang": "spa",
+  "url": "https://cdn.40mediagroup.com/live/c7eds/Primired/SA_LIVE_hls_enc/master.m3u8",
+  "site": "https://primired.vercel.app",
+  "logo": "https://primired.vercel.app/imgs/primired-logo.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Primired.ar@HD",
+   "how": "stream",
+   "page": "https://primired.vercel.app",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798602106,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3446,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Project Runway",
+  "id": "projectrunway.fast",
+  "group": "General",
+  "lang": "eng",
+  "url": "https://amg02189-amg02189c1-samsung-au-5798.playouts.now.amagi.tv/playlist.m3u8",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798603158,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4508,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "R9",
+  "id": "R9.at@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://ms01.w24.at/R9/smil:liveeventR9.smil/playlist.m3u8",
+  "site": "https://www.r-9.at/",
+  "logo": "https://i.imgur.com/SVJiXxh.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "R9.at@SD",
+   "how": "stream",
+   "page": "https://www.r-9.at/assets/scripts/main.js",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798602625,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1355,
+   "ttff": 2.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Rajdhani TV",
+  "id": "RajdhaniTV.bd@HD",
+  "group": "General",
+  "lang": "ben",
+  "url": "https://stream.shariarsuvo.com/hls5/rajdhanicable.m3u8",
+  "site": "https://rajdhani.tv/",
+  "logo": "https://i.imgur.com/MBm2gPz.jpeg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "RajdhaniTV.bd@HD",
+   "how": "stream",
+   "page": "https://rajdhani.tv/livetv",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798604558,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4259,
+   "ttff": 4.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Show Plus TV",
+  "id": "ShowPlusTV.az@SD",
+  "group": "Entertainment",
+  "lang": "aze",
+  "url": "https://rtmp.showplus.tv/hls/myshow.m3u8",
+  "site": "https://showplus.az/",
+  "logo": "https://i.imgur.com/Je2DGSG.jpg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798603977,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4690,
+   "ttff": 3.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Sterk TV",
+  "id": "SterkTV.be@SD",
+  "group": "News",
+  "lang": "kur",
+  "url": "https://zindi.sterk.tv/live/sterk.m3u8",
+  "site": "https://sterktv1.net/",
+  "logo": "https://i.imgur.com/bIheNAI.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798604558,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4693,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "T5 Satelital",
+  "id": "T5Satelital.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://stream.t5satelital.blog/hls/t5satelitalweb.m3u8",
+  "site": "https://t5satelital.com/",
+  "logo": "https://i.imgur.com/ZcD0rUP.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798602257,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6170,
+   "ttff": 5.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Telearuba",
+  "id": "Telearuba.aw@SD",
+  "group": "General",
+  "lang": "nld",
+  "url": "https://cdn01.setar.aw/Telearuba/telearuba/playlist.m3u8",
+  "site": "https://telearuba.aw/",
+  "logo": "https://i.imgur.com/PY3P0aM.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Telearuba.aw@SD",
+   "how": "stream",
+   "page": "https://telearuba.aw/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798603565,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 5138,
+   "ttff": 4.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Telpin TV Canal 2 HD",
+  "id": "TelpinTVCanal2HD.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://mistserver.telpin.com.ar:8443/hls/telpinlive/index.m3u8",
+  "site": "https://www.telpintv.com.ar/",
+  "logo": "https://i.imgur.com/qcVSZvo.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798602257,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2690,
+   "ttff": 4.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Tiankov Folk",
+  "id": "TiankovFolk.bg@SD",
+  "group": "Music",
+  "lang": "bul",
+  "url": "https://streamer103.neterra.tv/tiankov-folk/live.m3u8",
+  "site": "https://tiankov.com/watch-online/",
+  "logo": "https://i.imgur.com/VKY4q64.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TiankovFolk.bg@SD",
+   "how": "stream",
+   "page": "https://player.neterra.tv/tiankov/tiankov-folk.php",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798605026,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "720x576",
+   "kbps": 2037,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV Spravedliva Bulgariya",
+  "id": "TVSpravedlivaBulgariya.bg@SD",
+  "group": "General",
+  "lang": "bul",
+  "url": "https://tv.tvsb.bg/112.m3u8",
+  "site": "https://tvsb.bg/",
+  "logo": "https://tvsb.bg/theme/images/logo.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798605026,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2189,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Unife TV",
+  "id": "UnifeTV.ar@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://cdn.mycloudstream.io/hls/live/broadcast/pgv5kerk/index.m3u8",
+  "site": "https://www.unifetv.com/",
+  "logo": "https://i.imgur.com/TLM592m.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "UnifeTV.ar@SD",
+   "how": "stream",
+   "page": "https://www.unifetv.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798602625,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1963,
+   "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Vilayet TV",
+  "id": "VilayetTV.az@SD",
+  "group": "General",
+  "lang": "aze",
+  "url": "https://nl.livekadeh.com/hls2/vilayet.m3u8",
+  "site": "https://vilayet.tv/",
+  "logo": "https://vilayet.tv/wp-content/uploads/elementor/thumbs/logo-q3w2md1u47q39x7d0004wqzz74xdv1glw356ex6ph0.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "VilayetTV.az@SD",
+   "how": "stream",
+   "page": "https://vilayet.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798604320,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1596,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Villa Mantero TV",
+  "id": "VillaManteroTV.ar@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://micanal.ovh/livestreams/515.AUTOOAAZ721F.m3u8",
+  "site": "https://tv.villamantero.com.ar/",
+  "logo": "https://i.imgur.com/mmEenTm.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "VillaManteroTV.ar@SD",
+   "how": "stream",
+   "page": "https://tv.villamantero.com.ar/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798602625,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "960x540",
+   "kbps": 1488,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "X 102.7 FM",
+  "id": "X1027FM.aw@SD",
+  "group": "Music",
+  "lang": "eng",
+  "url": "https://live2.tensila.com/onair-v-1.xfm1027/hls/master.m3u8",
+  "site": "https://xfmaruba.com/",
+  "logo": "https://i.imgur.com/28b810Y.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "X1027FM.aw@SD",
+   "how": "stream",
+   "page": "https://live2.tensila.com/onair-v-1.xfm1027/player.html",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798603696,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1545,
+   "ttff": 2.4,
    "stalls": 0
   }
  }
