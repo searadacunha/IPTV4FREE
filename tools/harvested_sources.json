@@ -7104,6 +7104,32 @@
   }
  },
  {
+  "name": "100% Christmas - Rakuten TV",
+  "id": "100christmasrakuten.fast",
+  "group": "Kids",
+  "lang": "eng",
+  "url": "https://jmp2.uk/stvp-IE2600004ST",
+  "logo": "https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IE2600004ST_20261110T044031SQUARE.png&h=250",
+  "upstream": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+  "proof": {
+   "id": "100christmasrakuten.fast",
+   "how": "line-up",
+   "page": "https://i.mjh.nz/SamsungTVPlus/.channels.json.gz",
+   "date": "2026-12-29"
+  },
+  "recognised": "logo",
+  "played": {
+   "at": 1798616673,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4688,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "100% Comedy",
   "id": "100comedy.fast",
   "group": "Comedy",
@@ -8323,12 +8349,12 @@
   },
   "recognised": "page",
   "played": {
-   "at": 1798592160,
+   "at": 1798615972,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "",
-   "kbps": 132,
+   "kbps": 133,
    "ttff": 3.2,
    "stalls": 0
   }
@@ -8886,13 +8912,13 @@
   "upstream": "https://github.com/raihan-rifat07/IPTV",
   "recognised": "picture",
   "played": {
-   "at": 1798589152,
+   "at": 1798613501,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1920x1080",
-   "kbps": 4804,
-   "ttff": 1.6,
+   "kbps": 4611,
+   "ttff": 1.7,
    "stalls": 0
   }
  },
@@ -10451,13 +10477,13 @@
   },
   "recognised": "picture",
   "played": {
-   "at": 1798592584,
+   "at": 1798616119,
    "seconds": 120,
    "status": "PLAYS",
    "vantage": "home-pt",
    "size": "1280x720",
-   "kbps": 953,
-   "ttff": 2.4,
+   "kbps": 1006,
+   "ttff": 2.5,
    "stalls": 0
   }
  },
@@ -11628,6 +11654,60 @@
   }
  },
  {
+  "name": "Allgau TV",
+  "id": "AllgauTV.de@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://stream01.welocal.stream/stream/fhd-allgaeutv_25679/ngrp:stream_all/playlist.m3u8",
+  "site": "https://www.xn--allgu-jra.tv/",
+  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Allg%C3%A4u_TV_Logo_%282021%29.svg/960px-Allg%C3%A4u_TV_Logo_%282021%29.svg.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AllgauTV.de@SD",
+   "how": "stream",
+   "page": "https://www.xn--allgu-jra.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798619713,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3673,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Altenburg TV",
+  "id": "AltenburgTV.de@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://sdn-global-live-streaming-packager-cache.3qsdn.com/132661/132661_264_live.m3u8",
+  "site": "https://www.altenburg.tv/",
+  "logo": "https://i.imgur.com/3JriZGR.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AltenburgTV.de@SD",
+   "how": "stream",
+   "page": "https://altenburg.tv/regionales/am-21-dezember-18-00-uhr-live-buergersprechstunde-des-altenburger-oberbuergermeisters/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798619858,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4716,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
   "name": "America's Funniest Home Videos",
   "id": "americasfunniesthomevideos.fast",
   "group": "General",
@@ -11697,6 +11777,81 @@
    "size": "1920x1080",
    "kbps": 3863,
    "ttff": 4.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "ATV Colombia",
+  "id": "ATVColombia.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://movil.ejeserver.com/live/atvcol.m3u8",
+  "site": "https://atvcolombia.com/",
+  "logo": "https://i.imgur.com/C4KVCRp.jpeg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ATVColombia.co@SD",
+   "how": "stream",
+   "page": "https://ejeserver.com/video/user/?user=atvcol",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798617275,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1434,
+   "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Augsburg TV",
+  "id": "AugsburgTV.de@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://stream02.welocal.stream/stream/fhd-augsburgtv_104951/ngrp:stream_all/playlist.m3u8",
+  "site": "https://www.augsburg.tv/",
+  "logo": "https://i.imgur.com/27AKMUL.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "AugsburgTV.de@SD",
+   "how": "stream",
+   "page": "https://www.augsburg.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798619972,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3861,
+   "ttff": 1.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Augsburg TV",
+  "id": "AugsburgTV.de@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://augsburgtv.iptv-playoutcenter.de/augsburgtv/augsburgtv.stream_1/playlist.m3u8",
+  "site": "https://www.augsburg.tv/",
+  "logo": "https://i.imgur.com/27AKMUL.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "logo",
+  "played": {
+   "at": 1798620101,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3123,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
@@ -11776,6 +11931,27 @@
   }
  },
  {
+  "name": "BestClasicosTV",
+  "id": "BestClasicosTV.cr@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://acceso.mediosdecostarica.com:3873/hybrid/play.m3u8",
+  "site": "https://www.mediosdecostarica.com/2025/07/best-clasicos-tv.html",
+  "logo": "https://i.imgur.com/a/BRb8AVL.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798618602,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4246,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Bio Bio TV",
   "id": "BioBioTV.cl@SD",
   "group": "General",
@@ -11798,6 +11974,33 @@
    "vantage": "home-pt",
    "size": "1920x1080",
    "kbps": 3426,
+   "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "BUM Television",
+  "id": "BUMTelevision.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://movil.ejeserver.com/live/visiondorada.m3u8",
+  "site": "https://www.bumtelevision.com.co/",
+  "logo": "https://i.imgur.com/I0eGYI0.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "BUMTelevision.co@SD",
+   "how": "stream",
+   "page": "https://ejeserver.com/video/user/?user=visiondorada",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798617427,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1630,
    "ttff": 2.3,
    "stalls": 0
   }
@@ -11911,6 +12114,33 @@
   }
  },
  {
+  "name": "Canal Institucional",
+  "id": "CanalInstitucional.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://streaming.rtvc.gov.co/TV_CanalInstitucional_live/smil:live.smil/playlist.m3u8",
+  "site": "https://www.canalinstitucional.tv/",
+  "logo": "https://i.imgur.com/CKnf3Ua.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CanalInstitucional.co@SD",
+   "how": "stream",
+   "page": "https://media.rtvc.gov.co/kalturartvc/indexCI.html",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798617698,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1598,
+   "ttff": 1.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Canal Provincial",
   "id": "CanalProvincial.ar@SD",
   "group": "General",
@@ -11965,6 +12195,33 @@
   }
  },
  {
+  "name": "Canal Telefamilia",
+  "id": "CanalTelefamilia.co@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://stmv2.voxtvhd.com.br/telefamilia/telefamilia/playlist.m3u8",
+  "site": "https://canaltelefamilia.com/",
+  "logo": "https://i.imgur.com/D1s1Q3k.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CanalTelefamilia.co@SD",
+   "how": "stream",
+   "page": "https://canaltelefamilia.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798617698,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2681,
+   "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "CBC News Toronto",
   "id": "cbcnewstoronto.fast",
   "group": "News",
@@ -12005,6 +12262,75 @@
   }
  },
  {
+  "name": "CMB Television",
+  "id": "CMBTelevision.co@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://cdn1.cmbcolombia.tv/bethesda/video.m3u8",
+  "site": "https://www.cmbcolombia.tv/",
+  "logo": "https://i.imgur.com/akGKPsk.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798617698,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3919,
+   "ttff": 2.6,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "CNC Bugavision",
+  "id": "CNCBugavision.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://video.ejeserver.com/live/cncbuga.m3u8",
+  "site": "https://bugavision.com/",
+  "logo": "https://i.imgur.com/zJAwnvd.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CNCBugavision.co@SD",
+   "how": "stream",
+   "page": "https://movil.ejeserver.com/video/user/?user=cncbuga",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798617828,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1501,
+   "ttff": 2.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Conexion Positiva Television",
+  "id": "ConexionPositivaTelevision.cr@HD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://tvstream.conexionpositivaradio.com/memfs/69239c4d-4116-4f4f-b065-bf17e81b1411.m3u8",
+  "site": "https://conexionpositivaradio.com/",
+  "logo": "https://i.ibb.co/HSSyRDs/conexion-positiva.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798618602,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3006,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Cool FM 98.9",
   "id": "CoolFM989.aw@SD",
   "group": "Music",
@@ -12028,6 +12354,33 @@
    "size": "1920x1080",
    "kbps": 3730,
    "ttff": 2.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Coyhaique TV",
+  "id": "CoyhaiqueTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://v2.tustreaming.cl/coyhaiquetv/index.m3u8",
+  "site": "https://www.coyhaique-tv.cl/",
+  "logo": "https://cdn.m3u.cl/logo/1768_Coyhaique_TV.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "CoyhaiqueTV.cl@SD",
+   "how": "stream",
+   "page": "https://www.coyhaique-tv.cl/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798614714,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1611,
+   "ttff": 4.2,
    "stalls": 0
   }
  },
@@ -12091,6 +12444,33 @@
   }
  },
  {
+  "name": "El Mundo del Campo",
+  "id": "ElMundodelCampo.co@SD",
+  "group": "Outdoor",
+  "lang": "spa",
+  "url": "https://movil.ejeserver.com/live/elmundodelcampo.m3u8",
+  "site": "https://elmundodelcampo.tv/",
+  "logo": "https://i.imgur.com/xG2apUG.jpeg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ElMundodelCampo.co@SD",
+   "how": "stream",
+   "page": "https://elmundodelcampo.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798617828,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2138,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Energia TV",
   "id": "EnergiaTV.bq@SD",
   "group": "General",
@@ -12139,6 +12519,54 @@
   }
  },
  {
+  "name": "Frecuencia 7 TV",
+  "id": "Frecuencia7TV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://v2.tustreaming.cl/frecuencia7/index.m3u8",
+  "site": "https://www.frecuencia7tv.cl/",
+  "logo": "https://i.imgur.com/ZhwmWXD.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "Frecuencia7TV.cl@SD",
+   "how": "stream",
+   "page": "https://v2.tustreaming.cl:2000/VideoPlayer/frecuencia7",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798614714,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1612,
+   "ttff": 4.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Frecuencia F TV",
+  "id": "FrecuenciaFTV.co@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://tv.frecuenciaf.com/live/envivo_1080p4000kbs/index.m3u8",
+  "site": "https://www.frecuenciaf.com/canal",
+  "logo": "https://i.imgur.com/Cw5k96N.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798617978,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4174,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Fresh Movies by VVS Films",
   "id": "freshmoviesbyvvsfilms.fast",
   "group": "Movies",
@@ -12179,6 +12607,27 @@
   }
  },
  {
+  "name": "Guangzhou TV",
+  "id": "GuangzhouTV.cn@SD",
+  "group": "General",
+  "lang": "zho",
+  "url": "https://tencentplaybusiness.gztv.com/live/zonghes.m3u8",
+  "site": "https://www.gztv.com/",
+  "logo": "https://i.imgur.com/ff3KQXp.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798616976,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1100,
+   "ttff": 4.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Hit Sitcoms",
   "id": "hitsitcoms.fast",
   "group": "Series",
@@ -12194,6 +12643,87 @@
    "size": "1280x720",
    "kbps": 2519,
    "ttff": 2.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Holvoet TV",
+  "id": "HolvoetTV.cl@SD",
+  "group": "Culture",
+  "lang": "spa",
+  "url": "https://unlimited1-us.dps.live/holvoettv/holvoettv.smil/playlist.m3u8",
+  "site": "https://holvoet.cl/",
+  "logo": "https://i.imgur.com/9JKRO3R.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "HolvoetTV.cl@SD",
+   "how": "stream",
+   "page": "https://rudo.video/live/holvoettv",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798614714,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1542,
+   "ttff": 2.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "HSE Extra",
+  "id": "HSEExtra.de@SD",
+  "group": "Shop",
+  "lang": "deu",
+  "url": "https://hse24extra.akamaized.net/hls/live/2006596/hse24extra/playlist.m3u8",
+  "site": "https://www.hse.de/dpl/c/live-im-tv/hse-extra",
+  "logo": "https://i.imgur.com/nvMpbip.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "HSEExtra.de@SD",
+   "how": "stream",
+   "page": "https://www.hse.de/dpl/c/live-im-tv/hse-extra",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798620389,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2630,
+   "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "HSE Trend",
+  "id": "HSETrend.de@SD",
+  "group": "Shop",
+  "lang": "deu",
+  "url": "https://hse24trend.akamaized.net/hls/live/2006597/hse24trend/playlist.m3u8",
+  "site": "https://www.hse.de/dpl/c/live-im-tv/hse-trend",
+  "logo": "https://i.imgur.com/qwh2urX.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "HSETrend.de@SD",
+   "how": "stream",
+   "page": "https://www.hse.de/dpl/c/live-im-tv/hse-trend",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798620531,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1024x576",
+   "kbps": 1514,
+   "ttff": 1.2,
    "stalls": 0
   }
  },
@@ -12225,6 +12755,27 @@
   }
  },
  {
+  "name": "Hype Radio TV",
+  "id": "HypeRadioTV.cw@SD",
+  "group": "Music",
+  "lang": "pap",
+  "url": "https://stream.hyperadio.nl/tv/master.m3u8",
+  "site": "https://hyperadio.nl/",
+  "logo": "https://i.imgur.com/yYAW34T.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798619376,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4720,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Immaculata TV",
   "id": "ImmaculataTV.ch@SD",
   "group": "Religious",
@@ -12248,6 +12799,33 @@
    "size": "1280x720",
    "kbps": 2140,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Impact Channel",
+  "id": "ImpactChannel.cr@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://5fe2654d6127d.streamlock.net/impactchannel/videoimpactchannel/playlist.m3u8",
+  "site": "https://impactchannelcr.com/",
+  "logo": "https://i.imgur.com/YRRID7W.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "ImpactChannel.cr@SD",
+   "how": "stream",
+   "page": "https://conceptoweb-studio.com/radio/video/impactchannel/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798618731,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 4152,
+   "ttff": 3.0,
    "stalls": 0
   }
  },
@@ -12279,6 +12857,33 @@
   }
  },
  {
+  "name": "Marga Marga TV",
+  "id": "MargaMargaTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://v1.tustreaming.cl/margamargatv/index.m3u8",
+  "site": "https://margamargatv.cl/",
+  "logo": "https://i.imgur.com/4cg51eE.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "MargaMargaTV.cl@SD",
+   "how": "stream",
+   "page": "https://margamargatv.cl/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798614714,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1562,
+   "ttff": 4.1,
+   "stalls": 0
+  }
+ },
+ {
   "name": "MBC Persia",
   "id": "MBCPersia.ae@SD",
   "group": "Entertainment",
@@ -12300,6 +12905,54 @@
   }
  },
  {
+  "name": "Mi Radio TV",
+  "id": "MiRadioTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://scl.edge.grupoz.cl/miradio2/live/playlist.m3u8",
+  "site": "https://miradiotv.cl/",
+  "logo": "https://i.imgur.com/XEpLWJw.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "MiRadioTV.cl@SD",
+   "how": "stream",
+   "page": "https://directorcloud.grupoz.cl/storage/players/17/sheduler_547e4a3289256fb82b920ehyi6778fw.html",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798614858,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3159,
+   "ttff": 4.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "MTNA TV",
+  "id": "MTNATV.cl@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://live.mtna.tv/hls/mtna/mtna.m3u8",
+  "site": "https://www.mtna.tv/",
+  "logo": "https://i.imgur.com/v7SA92F.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798614858,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "",
+   "kbps": 131,
+   "ttff": 3.7,
+   "stalls": 0
+  }
+ },
+ {
   "name": "MTV Spankin' New",
   "id": "MTVSpankinNew.us@CA",
   "group": "Music",
@@ -12317,6 +12970,134 @@
    "size": "1280x720",
    "kbps": 2507,
    "ttff": 2.9,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "NicoyaTV",
+  "id": "NicoyaTV.cr@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://59ef525c24caa.streamlock.net/nicoyatv/nicoyatv/playlist.m3u8",
+  "site": "https://www.nicoyatv.com/",
+  "logo": "https://i.imgur.com/Lj2jRn3.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "NicoyaTV.cr@SD",
+   "how": "stream",
+   "page": "https://www.nicoyatv.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798619117,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1545,
+   "ttff": 3.1,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Oasis TV",
+  "id": "OasisTV.co@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://5e85d90130e77.streamlock.net/6020/6020/playlist.m3u8",
+  "site": "https://canaloasis.com/",
+  "logo": "https://i.imgur.com/VKYzFpZ.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "OasisTV.co@SD",
+   "how": "stream",
+   "page": "https://canaloasis.com/en-vivo/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798617978,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3349,
+   "ttff": 3.7,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Odisea TV",
+  "id": "OdiseaTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://v2.tustreaming.cl/odiseatv/index.m3u8",
+  "site": "https://radioodisea.cl/",
+  "logo": "https://i.imgur.com/8SCnoiZ.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "OdiseaTV.cl@SD",
+   "how": "stream",
+   "page": "https://radioodisea.cl/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798614858,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1633,
+   "ttff": 4.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "PalMundo FM",
+  "id": "PalMundoFM.cl@SD",
+  "group": "Music",
+  "lang": "spa",
+  "url": "https://streampanelcp.palmundofm.cl/hls/palmundofm/visual/hd.m3u8",
+  "logo": "https://cdn.m3u.cl/logo/1803_PalMundo_FM.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "domain",
+  "played": {
+   "at": 1798614858,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 3155,
+   "ttff": 4.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Patagonia Radio TV",
+  "id": "PatagoniaRadioTV.cl@SD",
+  "group": "Music",
+  "lang": "spa",
+  "url": "https://video01.logicahost.com.br/grupomedia/grupomedia/playlist.m3u8",
+  "site": "https://patagoniaradio.cl/",
+  "logo": "https://i.imgur.com/oFuWBZO.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "PatagoniaRadioTV.cl@SD",
+   "how": "stream",
+   "page": "https://playerv.logicahost.com.br/video/grupomedia/3/true/false/Wkcxc2ExcFhPSGROVXpWellqSmtjRmt5Um05aU0wNHdURzFPZG1KVE5XbGpaejA5KzM=/16:9//nao/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798615014,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1569,
+   "ttff": 4.0,
    "stalls": 0
   }
  },
@@ -12421,6 +13202,33 @@
   }
  },
  {
+  "name": "Radio America TV",
+  "id": "RadioAmericaTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://v2.tustreaming.cl/radioamericatv/index.m3u8",
+  "site": "https://www.radioamerica.cl/",
+  "logo": "https://i.imgur.com/8DXWU8z.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "RadioAmericaTV.cl@SD",
+   "how": "stream",
+   "page": "https://www.radioamerica.cl/app.js?v=20261212h",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798615014,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1571,
+   "ttff": 4.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "RADIO DISCOunt TV",
   "id": "RADIODISCOuntTV.ch@SD",
   "group": "Music",
@@ -12475,6 +13283,60 @@
   }
  },
  {
+  "name": "Ritoque TV",
+  "id": "RitoqueTV.cl@SD",
+  "group": "Music",
+  "lang": "spa",
+  "url": "https://streaming.purum.cl/ritoquetv/index.m3u8",
+  "site": "https://ritoquefm.cl/ritoquetv/",
+  "logo": "https://i.imgur.com/nTVJcFA.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "RitoqueTV.cl@SD",
+   "how": "stream",
+   "page": "https://ritoquefm.cl/ritoquetv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798615458,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1874,
+   "ttff": 4.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "San Vito Television",
+  "id": "SanVitoTelevision.cr@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://stream.lamegatv.com/hls/sanvitotelevision/index.m3u8",
+  "site": "https://sanvito-television.com/",
+  "logo": "https://i.imgur.com/Yd7JOxr.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SanVitoTelevision.cr@SD",
+   "how": "stream",
+   "page": "https://sanvito-television.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798619117,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 1962,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
   "name": "Show Plus TV",
   "id": "ShowPlusTV.az@SD",
   "group": "Entertainment",
@@ -12519,6 +13381,60 @@
    "size": "1920x1080",
    "kbps": 3156,
    "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Soona TV",
+  "id": "SoonaTV.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://vs20.live.opencaster.com/soonatv_a1a564a9/index.m3u8",
+  "site": "https://www.conectandosoluciones.com/soonatv/",
+  "logo": "https://i.imgur.com/Pk8zzTL.jpeg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SoonaTV.co@SD",
+   "how": "stream",
+   "page": "https://new.opencaster.com/player/embed?user=SoonaTV",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798618125,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 1644,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "SOY Plancha TV",
+  "id": "SOYPlanchaTV.cr@SD",
+  "group": "Music",
+  "lang": "spa",
+  "url": "https://59ef525c24caa.streamlock.net/vmtv/soyplancha/playlist.m3u8",
+  "site": "https://soyplancha.tv/",
+  "logo": "https://i.ibb.co/P4kpMgk/1689344714578.jpg",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SOYPlanchaTV.cr@SD",
+   "how": "stream",
+   "page": "https://soyplancha.tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798619117,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1874,
+   "ttff": 2.8,
    "stalls": 0
   }
  },
@@ -12571,6 +13487,33 @@
   }
  },
  {
+  "name": "Surena TV",
+  "id": "SurenaTV.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://vs20.live.opencaster.com/surenatv_187f915a/index.m3u8",
+  "site": "https://www.radiodelsur.cl/",
+  "logo": "https://i.imgur.com/ZQRb3L3.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "SurenaTV.cl@SD",
+   "how": "stream",
+   "page": "https://new.opencaster.com/player/embed?user=Surenatv",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798615458,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3938,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
   "name": "T5 Satelital",
   "id": "T5Satelital.ar@SD",
   "group": "General",
@@ -12615,6 +13558,33 @@
    "size": "1920x1080",
    "kbps": 5138,
    "ttff": 4.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Tele San Jacinto",
+  "id": "TeleSanJacinto.co@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://vs20.live.opencaster.com/sjradio_4c916ece/index.m3u8",
+  "site": "https://www.telesanjacinto.com/",
+  "logo": "https://i.imgur.com/t8aT4eT.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TeleSanJacinto.co@SD",
+   "how": "stream",
+   "page": "https://www.telesanjacinto.com/tv.html",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798618274,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2488,
+   "ttff": 2.4,
    "stalls": 0
   }
  },
@@ -12694,6 +13664,135 @@
   }
  },
  {
+  "name": "TV Bozsike Hamburg HD",
+  "id": "TVBozsikeHamburgHD.de@HD",
+  "group": "Music",
+  "lang": "hun",
+  "url": "https://rtmp.radiobozsike.com/hls/stream1.m3u8",
+  "site": "https://radiobozsike.com/",
+  "logo": "https://radiobozsike.com/img/icons/android-chrome-512x512.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "recognised": "picture",
+  "played": {
+   "at": 1798620663,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2681,
+   "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV Golfo Uraba",
+  "id": "TVGolfoUraba.co@SD",
+  "group": "Entertainment",
+  "lang": "spa",
+  "url": "https://stmv7.voxtvhd.com.br/golfo/golfo/playlist.m3u8",
+  "site": "https://tvgolfouraba.com",
+  "logo": "https://i.imgur.com/Nd5axnS.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TVGolfoUraba.co@SD",
+   "how": "stream",
+   "page": "https://tvgolfouraba.com",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798618451,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "480x360",
+   "kbps": 354,
+   "ttff": 2.2,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TVGracia",
+  "id": "TVGracia.co@SD",
+  "group": "Religious",
+  "lang": "spa",
+  "url": "https://vs20.live.opencaster.com/diego_57244803/index.m3u8",
+  "site": "https://tvgracia.com/",
+  "logo": "https://i.imgur.com/tMl4ISO.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TVGracia.co@SD",
+   "how": "stream",
+   "page": "https://tvgracia.com/envivo.html",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798618602,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2528,
+   "ttff": 2.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "T-Vinet",
+  "id": "TVinet.cl@SD",
+  "group": "General",
+  "lang": "spa",
+  "url": "https://unlimited1-us.dps.live/inet2/inet2.smil/playlist.m3u8",
+  "site": "https://www.tvinet.cl/",
+  "logo": "https://i.imgur.com/KisHIpA.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TVinet.cl@SD",
+   "how": "stream",
+   "page": "https://rudo.video/live/inet2",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798615810,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 2547,
+   "ttff": 3.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "TV Ingolstadt",
+  "id": "TVIngolstadt.de@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://stream01.welocal.stream/stream/fhd-tvingolstadt_44349/ngrp:stream_all/playlist.m3u8",
+  "site": "https://www.tvingolstadt.de/",
+  "logo": "https://i.imgur.com/Ymh11VV.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "TVIngolstadt.de@SD",
+   "how": "stream",
+   "page": "https://www.tvingolstadt.de/",
+   "date": "2026-12-29"
+  },
+  "recognised": "picture",
+  "played": {
+   "at": 1798620802,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 3902,
+   "ttff": 1.4,
+   "stalls": 0
+  }
+ },
+ {
   "name": "TV Spravedliva Bulgariya",
   "id": "TVSpravedlivaBulgariya.bg@SD",
   "group": "General",
@@ -12711,6 +13810,33 @@
    "size": "1920x1080",
    "kbps": 2189,
    "ttff": 1.5,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "UMC TV",
+  "id": "UMCTV.co@SD",
+  "group": "Outdoor",
+  "lang": "spa",
+  "url": "https://streaming5.globalhostla.com/rtplive/unamirad/playlist.m3u8",
+  "site": "https://unamiradaalcampo.com",
+  "logo": "https://i.imgur.com/YQUK4wO.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "UMCTV.co@SD",
+   "how": "stream",
+   "page": "https://globalstreaming.com.ve/reproductor/video.php?p=3&s=unamirad",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798618602,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1663,
+   "ttff": 3.6,
    "stalls": 0
   }
  },
@@ -12738,6 +13864,87 @@
    "size": "1280x720",
    "kbps": 1963,
    "ttff": 1.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Urbano TV",
+  "id": "UrbanoTV.cr@SD",
+  "group": "Music",
+  "lang": "spa",
+  "url": "https://59ef525c24caa.streamlock.net/tvurbano/tvurbano/playlist.m3u8",
+  "site": "https://urbanotvcr.com/",
+  "logo": "https://i.imgur.com/KVVU9PI.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "UrbanoTV.cr@SD",
+   "how": "stream",
+   "page": "https://urbanotvcr.com/video3.php",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798619117,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1911,
+   "ttff": 3.4,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Verso TV",
+  "id": "VersoTV.cl@SD",
+  "group": "Culture",
+  "lang": "spa",
+  "url": "https://verso.coopcom.cl/live/SHf6GLCpn4hDSpWdzaDzgX0ciU82/index.m3u8",
+  "site": "https://www.verso.cl/television",
+  "logo": "https://i.imgur.com/zdv4IF8.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "VersoTV.cl@SD",
+   "how": "stream",
+   "page": "https://www.verso.cl/index.php?option=com_yendifvideoshare&view=player&id=1&format=raw&volume=50",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798615810,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 6106,
+   "ttff": 3.0,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Video Tour Channel",
+  "id": "VideoTourChannel.cr@SD",
+  "group": "Music",
+  "lang": "spa",
+  "url": "https://59ef525c24caa.streamlock.net/videotour/videotour/playlist.m3u8",
+  "site": "https://videotourchannel.com/",
+  "logo": "https://i.imgur.com/zEi8eMC.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "VideoTourChannel.cr@SD",
+   "how": "stream",
+   "page": "https://videotourchannel.com/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798619228,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1280x720",
+   "kbps": 1960,
+   "ttff": 2.8,
    "stalls": 0
   }
  },
@@ -12792,6 +13999,33 @@
    "size": "960x540",
    "kbps": 1488,
    "ttff": 1.3,
+   "stalls": 0
+  }
+ },
+ {
+  "name": "Welt der Wunder TV",
+  "id": "WeltderWunderTV.de@SD",
+  "group": "General",
+  "lang": "deu",
+  "url": "https://wdw.iptv-playoutcenter.de/wdw/wdw1/playlist.m3u8",
+  "site": "https://www.weltderwunder.de/",
+  "logo": "https://i.imgur.com/DLXssJe.png",
+  "upstream": "https://github.com/iptv-org/iptv",
+  "proof": {
+   "id": "WeltderWunderTV.de@SD",
+   "how": "stream",
+   "page": "https://www.weltderwunder.de/live-tv/",
+   "date": "2026-12-29"
+  },
+  "recognised": "page",
+  "played": {
+   "at": 1798620802,
+   "seconds": 120,
+   "status": "PLAYS",
+   "vantage": "home-pt",
+   "size": "1920x1080",
+   "kbps": 2922,
+   "ttff": 1.6,
    "stalls": 0
   }
  },
