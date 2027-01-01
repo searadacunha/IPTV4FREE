@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import repair as r  # noqa: E402
@@ -107,6 +107,13 @@ class RepairTest(unittest.TestCase):
         self.assertEqual([tuple(e) for e in self.db.execute("select channel, what from events")], [("Um", "mended")])
         self.db.executescript("delete from streams; delete from kv")
         self.assertEqual(self.deliver({"u1": "00", "u3": "1"}, fail=True), (catalog(), False))
+
+    def test_a_conflict_in_the_files_made_again_does_not_stop_the_merge(self):
+        files, asked = (r.CATALOG, r.REGISTRY, r.HEALTH), []
+        with patch.object(r.h, "run", return_value=Mock(returncode=1)), patch.object(r, "log"), \
+                patch.object(r.h, "git", side_effect=lambda *a, **k: asked.append(a) or ("\n".join(files) if a[0] == "diff" else "")):
+            self.assertTrue(r.take_in())
+        self.assertIn(("checkout", "--theirs", "--", *files), asked)
 
     def test_half_the_catalog_down_is_this_line_not_the_channels(self):
         self.assertEqual(self.deliver({u: "00" for u in ("o1", "s1", "d1")}, fail=True), (catalog(), False))

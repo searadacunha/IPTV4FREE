@@ -386,7 +386,7 @@ def take_in():
         return False
     if h.run(["git", "merge", "--no-edit", "-q", BELOW]).returncode:
         files = h.git("diff", "--name-only", "--diff-filter=U", check=False).split()
-        if not files or set(files) - {CATALOG, REGISTRY}:
+        if not files or set(files) - {CATALOG, REGISTRY, HEALTH}:
             h.run(["git", "merge", "--abort"])
             raise RuntimeError(f"{BELOW} does not combine by itself: {files or '?'}")
         h.git("checkout", "--theirs", "--", *files)
