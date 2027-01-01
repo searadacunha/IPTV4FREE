@@ -1,18 +1,18 @@
-# Stream check, github-actions, 2026-12-31 21:55 UTC
+# Stream check, github-actions, 2027-01-01 02:49 UTC
 
-2953 URLs, 2864 working. Channels: 2437, 2362 working once the app's fallbacks are counted.
+2953 URLs, 2837 working. Channels: 2437, 2342 working once the app's fallbacks are counted.
 
 | List | Channels | Working | Not checked (this computer's network) |
 |---|---:|---:|---:|
-| catalog | 2437 | 2362 | 0 |
+| catalog | 2437 | 2342 | 0 |
 
 | What failed (URLs) | Number | Detail |
 |---|---:|---|
-| The stream itself | 36 | HTTP404 27, EMPTY 4, WEBPAGE 3, SEGMENT404 1, ENDED 1 |
-| Access refused: rights or territory | 40 | HTTP403 38, HTTP401 2 |
-| Its server or the way to it | 13 | TIMEOUT 9, HTTP500 2, TLS 1, SEGMENT0 1 |
+| The stream itself | 48 | HTTP404 29, EMPTY 13, WEBPAGE 3, VARIANT404 2, ENDED 1 |
+| Access refused: rights or territory | 43 | HTTP403 41, HTTP401 2 |
+| Its server or the way to it | 25 | TIMEOUT 13, UNREACHABLE 8, HTTP500 2, CDN 1, TLS 1 |
 
-Since the last run: 17 stopped working: 7 TeleValencia, ACTV, ALWifak News TV, CAN TV36, Canal 4 Mancha, Canal Doñana, Imás TV, MMA TV, Nautical Channel, Pardesi TV, RNN, RNN DOS, RTV Mogán, Red TV Lebanon, Samarra TV, Surf Channel TV, TGRT Haber
-39 work again: ADN TV, Al Iraqia Sport, BIG Civic Channel, Boishakhi TV, Claro Sports FAST, Cosmos TV, DAZN Darts x Pluto TV, DAZN Heldinnen x Pluto TV, Detroit Channel 21, Detroit Channel 22, Detroit Channel 68, FB TV, Fortis TV, La 2, La 2, La 2 Canarias, Louga TV, MTV Rocks LatAm, Meltem TV, Multicable TV Las Vegas, My Padel TV, NW Economie, NW Info, NW Info 2, NW Magazine, NowMedia Television, Pluto TV Sport NO, Pluto TV Sport NO, RTP 2, SIPSE TV 8.1
+Since the last run: 32 stopped working: Africa 7, Alalam News Channel Syria, CAN TV19, CAN TV21, CAN TV27, CNN Portugal, Canal Pulpo TV, Digital Channel, Filinfo TV, GMD TV, Galaxy TV, HGPTV, Kuriakos Cine, Kuriakos Cine, La 2 Canarias, Le Nouveau Manager TV, MBC Brasil TV, My Padel TV, RTP 1, RTP 1, RTP 1, RTP Acores, RTP Acores, RTP Noticias, RTP Noticias, RTP Noticias, RTP Noticias, TVI, TVI Ficção, TVI Internacional
+5 work again: ACTV, Imás TV, RTV Mogán, TGRT Haber, Telesambre
 
 
